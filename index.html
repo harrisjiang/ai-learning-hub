@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261219g" />
+  <link rel="stylesheet" href="./styles.css?v=20261219h" />
 </head>
 <body>
   <!-- Ambient Background -->
@@ -336,12 +336,12 @@
       <div class="section-head reveal">
         <div>
           <span class="eyebrow">CURATED MULTI-PLATFORM HUB</span>
-          <h2 class="section-title">AI Agent 进阶必看资源中心</h2>
+          <h2 class="section-title">三大赛道必看精选资源中心</h2>
         </div>
         <div class="resource-controls">
           <div class="search-box">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" id="resource-search" placeholder="筛选 Claude / Codex / Antigravity / Blog..." />
+            <input type="text" id="resource-search" placeholder="筛选 Claude / MedGemma / Jetson / ESP32..." />
           </div>
         </div>
       </div>
@@ -356,10 +356,18 @@
       </div>
 
       <div class="resource-status-bar reveal" id="resource-status-bar">
-        <div class="status-segmented" id="resource-status-filters">
-          <button class="status-seg active" data-status="all">全部 <span id="res-count-all">0</span></button>
-          <button class="status-seg" data-status="todo">未完成 <span id="res-count-todo">0</span></button>
-          <button class="status-seg" data-status="done">已完成 <span id="res-count-done">0</span></button>
+        <div class="res-toolbar-left">
+          <div class="status-segmented track-segmented" id="resource-track-filters" aria-label="按赛道筛选">
+            <button class="status-seg active" data-track="all">全部赛道 <span id="res-track-all">0</span></button>
+            <button class="status-seg" data-track="coding"><i class="track-pill-dot coding"></i>AI 编程 <span id="res-track-coding">0</span></button>
+            <button class="status-seg" data-track="bio"><i class="track-pill-dot bio"></i>AI 医疗生物 <span id="res-track-bio">0</span></button>
+            <button class="status-seg" data-track="hardware"><i class="track-pill-dot hardware"></i>AIoT 与AI硬件 <span id="res-track-hardware">0</span></button>
+          </div>
+          <div class="status-segmented" id="resource-status-filters" aria-label="按完成状态筛选">
+            <button class="status-seg active" data-status="all">全部 <span id="res-count-all">0</span></button>
+            <button class="status-seg" data-status="todo">未完成 <span id="res-count-todo">0</span></button>
+            <button class="status-seg" data-status="done">已完成 <span id="res-count-done">0</span></button>
+          </div>
         </div>
         <div class="res-progress-inline">
           <span class="res-progress-label">已学</span>
@@ -443,6 +451,6 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./app.js?v=20261219g"></script>
+  <script type="module" src="./app.js?v=20261219h"></script>
 </body>
 </html>

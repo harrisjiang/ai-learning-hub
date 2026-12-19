@@ -8,20 +8,21 @@
       "badge": "启动就绪 · Day 1 预习",
       "headline": "知识库底座就绪 & 2026年12月三大赛道重磅动态",
       "focusNotebook": "NB-1",
+      "focusTrack": "coding",
       "mission": {
         "input40": "打开 NB-1《上下文工程与AI原生工作流》，精读 Anthropic《Effective context engineering for AI agents》并查看信息图《上下文工程与AI工作流图谱》。",
         "practice60": "用 Python + Pydantic + Instructor 写一个 ≤50 行脚本，对 5 条不同格式文本实现 100% 校验通过的结构化 JSON 提取，打印 Token 与 Prompt Caching 命中数据。",
-        "review20": "整理 3 条上下文工程核心原则与踩坑记录，保存为 NotebookLM Note 并在本页打卡 Day 1。"
+        "review20": "整理 3 条上下文工程核心原则与踩坑记录，保存为 NotebookLM Note 并在本页打卡记录今日学习。"
       },
       "missionLinks": {
-        "input40": { "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents", "label": "阅读 Anthropic 原文" },
-        "practice60": { "url": "https://python.useinstructor.com/concepts/reask_validation/", "label": "Instructor Pydantic 文档" },
-        "review20": { "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd", "label": "打开 NB-1 保存笔记" }
+        "input40": { "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents", "label": "阅读 Anthropic 原文", "track": "coding" },
+        "practice60": { "url": "https://python.useinstructor.com/concepts/reask_validation/", "label": "Instructor Pydantic 文档", "track": "coding" },
+        "review20": { "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd", "label": "打开 NB-1 保存笔记", "track": "coding" }
       },
       "news": [
         {
           "track": "coding",
-          "tag": "AI 编程 Agent",
+          "tag": "Claude Code",
           "title": "Anthropic 公测 Claude Code「Skills over MCP」",
           "summary": "MCP Server 现可直接随工具原生发布 Skills，团队无需单独分发安装脚本，极大降低跨项目工作流复用门槛。",
           "url": "https://www.anthropic.com/engineering"
@@ -35,17 +36,31 @@
         },
         {
           "track": "bio",
-          "tag": "AI 生物研发",
+          "tag": "AlphaFold Kinome",
           "title": "DeepMind & EMBL-EBI 发布 AlphaFold Kinome",
           "summary": "向 AlphaFold 数据库新增超 1.5 亿条激酶-底物相互作用预测，全面绘制细胞信号传导分子开关图谱。",
           "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1"
         },
         {
           "track": "bio",
-          "tag": "AI 医疗",
+          "tag": "MedGemma 2",
           "title": "Google Research 正式发布 MedGemma 2（含离线端侧 E4B）",
           "summary": "基于 Gemma 4 架构，提供云端 26B MoE 与可完全离线运行在手机/笔记本的 E4B 端侧模型，原生支持 FHIR/SQL 临床工具调用。",
-          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1"
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/"
+        },
+        {
+          "track": "hardware",
+          "tag": "Physical AI",
+          "title": "NVIDIA Jetson Thor 引领端侧物理 AI（Physical AI）部署浪潮",
+          "summary": "Blackwell 架构 Jetson Thor 提供高达 2070 FP4 TFLOPS 端侧算力，原生支持本地运行大型 VLA 视觉-语言-动作模型与多传感器实时追踪。",
+          "url": "https://www.jetson-ai-lab.com/"
+        },
+        {
+          "track": "hardware",
+          "tag": "边缘视觉 · 运动硬件",
+          "title": "PyTorch ExecuTorch + Raspberry Pi AI HAT+ 加速端侧实时球路追踪",
+          "summary": "借助 INT8/FP4 量化导出与 Hailo NPU 加速，低成本树莓派 5 边缘盒子现可离线运行实时高速目标检测与姿态分析流水线。",
+          "url": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html"
         }
       ],
       "studyTips": [

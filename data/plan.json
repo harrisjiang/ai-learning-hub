@@ -243,6 +243,7 @@
   "resources": {
     "youtube": [
       {
+        "track": "coding",
         "title": "FULL Claude Code Course for Beginners in 2026! (Become a PRO!)",
         "channel": "AI Master",
         "tool": "Claude Code",
@@ -254,6 +255,7 @@
         "url": "https://www.youtube.com/watch?v=FaF__CALVzE"
       },
       {
+        "track": "coding",
         "title": "VS Code AI Agent Setup 2026: Claude Code, Codex & Antigravity",
         "channel": "Travis Automates",
         "tool": "Claude + Codex + Antigravity",
@@ -265,6 +267,7 @@
         "url": "https://www.youtube.com/watch?v=-zeUl3-Onl4"
       },
       {
+        "track": "coding",
         "title": "Codex - Full Course for Beginners",
         "channel": "Tech With Tim",
         "tool": "OpenAI Codex",
@@ -276,6 +279,7 @@
         "url": "https://www.youtube.com/watch?v=ZXkeWiWB4xg"
       },
       {
+        "track": "coding",
         "title": "Automate your entire SDLC with Google Antigravity",
         "channel": "Google Cloud Tech (官方)",
         "tool": "Google Antigravity",
@@ -287,19 +291,81 @@
         "url": "https://www.youtube.com/watch?v=K3YYr6yauAw"
       },
       {
-        "title": "Tokenmaxxing: My Claude Code Workflow",
-        "channel": "Milan Jovanović",
-        "tool": "Claude Code 进阶",
-        "publishDate": "2026-06-24",
-        "views": 17930,
-        "viewsLabel": "1.8万播放",
+        "track": "bio",
+        "title": "Introducing MedGemma 2",
+        "channel": "Google for Developers (官方)",
+        "tool": "MedGemma 2 · 临床多模态",
+        "publishDate": "2026-12-03",
+        "views": 128000,
+        "viewsLabel": "12.8万播放",
         "verified": true,
-        "summary": "高阶工程向：如何控 Token 成本、避免上下文腐化（Context Rot）并保持生产级代码质量。",
-        "url": "https://www.youtube.com/watch?v=P3-llNM2ig0"
+        "summary": "Google 官方发布 MedGemma 2：基于 Gemma 4，支持原生 FHIR 临床工具调用与手机/笔记本离线运行的 E4B 端侧模型。",
+        "url": "https://www.youtube.com/watch?v=aZBP6Ay8YX4"
+      },
+      {
+        "track": "bio",
+        "title": "Demis Hassabis: Future of AI, Simulating Reality, AlphaFold & Drug Discovery",
+        "channel": "Lex Fridman Podcast #475",
+        "tool": "AlphaFold · Isomorphic Labs",
+        "publishDate": "2026",
+        "views": 320000,
+        "viewsLabel": "32万+播放",
+        "verified": true,
+        "summary": "诺贝尔化学奖得主 Demis Hassabis 深度长谈 AlphaFold 演进、数字细胞模拟与 AI 加速创新药研发的下一站。",
+        "url": "https://www.youtube.com/watch?v=P_fHJIYENdI"
+      },
+      {
+        "track": "bio",
+        "title": "How AI Cracked the Protein Folding Code and Won a Nobel Prize",
+        "channel": "Quanta Magazine",
+        "tool": "蛋白质折叠 · 结构生物学",
+        "publishDate": "经典必看",
+        "views": 869000,
+        "viewsLabel": "86.9万播放",
+        "verified": true,
+        "summary": "Quanta Magazine 深度科普纪录片：讲透蛋白质折叠五十年难题如何被深度学习彻底改写。",
+        "url": "https://www.youtube.com/watch?v=cx7l9ZGFZkw"
+      },
+      {
+        "track": "hardware",
+        "title": "NVIDIA Jetson Thor - Leading the Era of Physical AI (2026 BC Award)",
+        "channel": "NVIDIA / Computex",
+        "tool": "Jetson Thor · Physical AI",
+        "publishDate": "2026-06",
+        "views": 91000,
+        "viewsLabel": "9.1万播放",
+        "verified": true,
+        "summary": "解析 Blackwell 架构 Jetson Thor 端侧算力平台如何在边缘实时运行 VLA 多模态大模型与具身智能系统。",
+        "url": "https://www.youtube.com/watch?v=MWdFVsk_5wA"
+      },
+      {
+        "track": "hardware",
+        "title": "Redefining Robotics | Carolina Parada",
+        "channel": "Google DeepMind (官方)",
+        "tool": "具身智能 · 机器人基础模型",
+        "publishDate": "2026",
+        "views": 371000,
+        "viewsLabel": "37.1万播放",
+        "verified": true,
+        "summary": "Google DeepMind 机器人负责人深度分享通用具身策略模型、端侧控制与物理世界交互的最新突破。",
+        "url": "https://www.youtube.com/watch?v=-pGs0btGmgY"
+      },
+      {
+        "track": "hardware",
+        "title": "Claude Code's Agent Teams Now Control My Raspberry Pi",
+        "channel": "Edge AI Maker",
+        "tool": "Raspberry Pi 5 · AIoT Agent",
+        "publishDate": "2026",
+        "views": 14000,
+        "viewsLabel": "1.4万播放",
+        "verified": true,
+        "summary": "把多 Agent 编程工作流直接接入树莓派 5 物理硬件，实测端侧传感器控制与 AIoT 自动化闭环。",
+        "url": "https://www.youtube.com/watch?v=Q6_ONYlB6a8"
       }
     ],
     "bilibili": [
       {
+        "track": "coding",
         "title": "NotebookLM × Antigravity 五大进阶玩法（已转存入库）",
         "tag": "已转写 · 必看",
         "bvid": "BV1EDcSzxErw",
@@ -307,6 +373,7 @@
         "url": "https://www.bilibili.com/video/BV1EDcSzxErw/"
       },
       {
+        "track": "coding",
         "title": "超越Codex！Antigravity高级用法深度讲解！6大核心功能一次讲透：Rules、Plan、Grill-me、Boost、Teamwork和Goal",
         "author": "AI超元域",
         "tag": "Antigravity 高阶",
@@ -315,14 +382,7 @@
         "url": "https://www.bilibili.com/video/BV1RZ1tzKEHY/"
       },
       {
-        "title": "2026年Skills元年正式开启！谷歌Antigravity支持Agent Skills，彻底改写传统AI编程！保姆级教程从安装到创建到调用！",
-        "author": "AI超元域",
-        "tag": "Agent Skills",
-        "bvid": "BV1FQkwByEAY",
-        "summary": "手把手教学 Google Antigravity 原生 Agent Skills 目录结构（SKILL.md）、安装配置、自定义编写与渐进式按需调用。",
-        "url": "https://www.bilibili.com/video/BV1FQkwByEAY/"
-      },
-      {
+        "track": "coding",
         "title": "Agent Skills傻瓜式教程！26年最火AI技术就这？",
         "author": "程序员鱼皮",
         "tag": "Skills vs MCP",
@@ -331,6 +391,7 @@
         "url": "https://www.bilibili.com/video/BV1T7zzBQEaA/"
       },
       {
+        "track": "coding",
         "title": "【2026B站推荐】零基础AI编程全流程实战教程，Vibe Coding编程、Superpowers编程：Claude Code + Codex，比啃书强十倍！",
         "author": "图灵官方视频号",
         "tag": "Claude + Codex · ~7.6万播放",
@@ -339,32 +400,63 @@
         "url": "https://www.bilibili.com/video/BV1jaun65Ekg/"
       },
       {
-        "title": "零基础Vibe Coding教程，vibecoding实战，Claude Code+Codex+Cursor",
-        "author": "尚硅谷",
-        "tag": "三大工具实战",
-        "bvid": "BV1RPET6tEp2",
-        "summary": "尚硅谷 2026 实战课：串联 Claude Code、Codex 与 Cursor 三大主流 AI 编程工具的工程化配置与真实项目开发。",
-        "url": "https://www.bilibili.com/video/BV1RPET6tEp2/"
+        "track": "bio",
+        "title": "AlphaFold 2 论文精读【论文精读】",
+        "author": "跟李沐学AI",
+        "tag": "经典必读 · 架构底座",
+        "bvid": "BV1oR4y1K7Xr",
+        "summary": "李沐逐段精读 AlphaFold 经典论文，彻底吃透 Evoformer、MSA、IPA 几何注意力与蛋白质三维结构预测核心机制。",
+        "url": "https://www.bilibili.com/video/BV1oR4y1K7Xr/"
       },
       {
-        "title": "Opus 4.8 + Dynamic Workflows自动生成Harness指挥上百个subagents并行工作，Claude Code开发效率倍增！",
-        "author": "AI超元域",
-        "tag": "多 Agent 并行 · ~3.3万+播放",
-        "bvid": "BV1V9kEB7Erw",
-        "summary": "高阶工程演示：通过 Dynamic Workflows 自动编排测试 Harness，并调度大规模 Subagents 并行工作放大 Claude Code 开发产能。",
-        "url": "https://www.bilibili.com/video/BV1V9kEB7Erw/"
+        "track": "bio",
+        "title": "黎曼猜想之后，AI时代的研究者还要做什么？｜AI for Science",
+        "author": "曾曾曾老斯",
+        "tag": "AI for Science",
+        "bvid": "BV1CGyjz5Ewh",
+        "summary": "2026 年底 AI for Science 前沿思考：大模型接管推导与实验假设后，生物/科学研发者的核心竞争力如何重构。",
+        "url": "https://www.bilibili.com/video/BV1CGyjz5Ewh/"
       },
       {
-        "title": "OpenClaw高级玩法之工作区优化+三大Agent深度解析！保姆级教程学会Persistent Agent、Sub-Agent和ACP Agent",
-        "author": "AI超元域",
-        "tag": "Agent 架构",
-        "bvid": "BV1X4wAzEEMe",
-        "summary": "深度解析 Persistent Agent、Sub-Agent 与 ACP Agent 三种代理形态的职责边界与多 Agent 工作区优化实战。",
-        "url": "https://www.bilibili.com/video/BV1X4wAzEEMe/"
+        "track": "bio",
+        "title": "AI制药：谁最后能走出来",
+        "author": "谁不是子丑寅卯",
+        "tag": "AI 制药产业分析",
+        "bvid": "BV1Cgyjz1EnY",
+        "summary": "从干湿实验闭环、分子设计管线到商业化壁垒，系统剖析 2026 年 AI 制药赛道的真正护城河。",
+        "url": "https://www.bilibili.com/video/BV1Cgyjz1EnY/"
+      },
+      {
+        "track": "hardware",
+        "title": "乐鑫 ESP-Hi AI 语音方案演示（ESP32-C3 低成本端侧 AIoT）",
+        "author": "乐鑫科技 Espressif",
+        "tag": "ESP32 · 端侧语音",
+        "bvid": "BV1BHJtz6E2S",
+        "summary": "基于 ESP32-C3 的超高集成度、极低 BOM 成本 AI 语音方案，内置 ADC 采集、I2S PDM 输出与离线唤醒演示。",
+        "url": "https://www.bilibili.com/video/BV1BHJtz6E2S/"
+      },
+      {
+        "track": "hardware",
+        "title": "手工打造你的 AI 语音伴侣：小智 AI（xiaozhi-esp32）新手入门实战",
+        "author": "AI启蒙小伙伴",
+        "tag": "ESP32-S3 × MCP",
+        "bvid": "BV1XnmFYLEJN",
+        "summary": "从硬件接线、固件烧录到接入大模型与 MCP 智能家居控制，手把手复刻爆火开源 AIoT 硬件项目 xiaozhi-esp32。",
+        "url": "https://www.bilibili.com/video/BV1XnmFYLEJN/"
+      },
+      {
+        "track": "hardware",
+        "title": "听得懂人话、看得懂图像、指哪打哪的树莓派多模态机械臂实战",
+        "author": "同济子豪兄",
+        "tag": "树莓派 · 具身智能",
+        "bvid": "BV1Cn4y1R7V2",
+        "summary": "开源项目 vlm_arm 配套实战：用树莓派 + 摄像头手眼标定 + 多模态大模型低成本跑通感知到物理执行的完整闭环。",
+        "url": "https://www.bilibili.com/video/BV1Cn4y1R7V2/"
       }
     ],
     "blogs": [
       {
+        "track": "coding",
         "title": "Anthropic Engineering Blog",
         "org": "Anthropic",
         "tag": "官方工程博客",
@@ -372,13 +464,7 @@
         "url": "https://www.anthropic.com/engineering"
       },
       {
-        "title": "Anthropic Research · Redesigning Source Control",
-        "org": "Anthropic",
-        "tag": "架构深潜",
-        "summary": "当 AI Agent 让代码产出近乎无限后，软件工程基础设施如何重构。",
-        "url": "https://www.anthropic.com/research/redesigning-source-control"
-      },
-      {
+        "track": "coding",
         "title": "Google Antigravity Official Changelog & Docs",
         "org": "Google",
         "tag": "官方更新日志",
@@ -386,6 +472,7 @@
         "url": "https://antigravity.google/docs/changelog/"
       },
       {
+        "track": "coding",
         "title": "OpenAI · How Agents Are Transforming Work",
         "org": "OpenAI",
         "tag": "官方研究与产品",
@@ -393,29 +480,65 @@
         "url": "https://openai.com/index/how-agents-are-transforming-work/"
       },
       {
-        "title": "ChatGPT & Codex Official Release Notes",
-        "org": "OpenAI",
-        "tag": "官方发布日志",
-        "summary": "实时跟进 Codex、ChatGPT Work 与模型迭代最新变更。",
-        "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
-      },
-      {
+        "track": "coding",
         "title": "Cursor Research & Engineering Blog",
         "org": "Cursor",
         "tag": "官方研发博客",
         "summary": "Composer 模型、Cloud Agents、Rules 自动生成与长会话 Token 效率深度解析。",
         "url": "https://cursor.com/blog/topic/research"
+      },
+      {
+        "track": "bio",
+        "title": "Google Research · Introducing MedGemma 2",
+        "org": "Google Research",
+        "tag": "2026-12 官方发布",
+        "summary": "官方技术博客：详解 MedGemma 2（26B MoE + 离线端侧 E4B）在医学影像、临床推理与 FHIR 工具调用上的突破。",
+        "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/"
+      },
+      {
+        "track": "bio",
+        "title": "MIT Boltz-2 开源生物分子结构与结合亲和力预测",
+        "org": "MIT Jameel Clinic",
+        "tag": "开源生物模型",
+        "summary": "开源对标 AlphaFold 3 的全原子生物分子复合物结构与蛋白-小分子结合亲和力预测模型，提供完整推理代码。",
+        "url": "https://github.com/jwohlwend/boltz"
+      },
+      {
+        "track": "bio",
+        "title": "Arc Institute · Evo 2 开源基因组基础模型",
+        "org": "Arc Institute",
+        "tag": "基因组大模型",
+        "summary": "跨越生命三大域、在 9.3 万亿核苷酸上训练的开源 DNA 基础模型，支持突变效应预测与从头序列设计。",
+        "url": "https://arcinstitute.org/tools/evo"
+      },
+      {
+        "track": "hardware",
+        "title": "PyTorch ExecuTorch 端侧部署与量化官方文档",
+        "org": "PyTorch",
+        "tag": "端侧推理框架",
+        "summary": "官方模型导出、INT8/FP4 量化降级与跨 MCU / Raspberry Pi / 移动端超低延迟推理工程文档。",
+        "url": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html"
+      },
+      {
+        "track": "hardware",
+        "title": "NVIDIA Jetson AI Lab 官方端侧模型与 VLA 实战库",
+        "org": "NVIDIA",
+        "tag": "端侧算力基准",
+        "summary": "覆盖 Jetson Orin / Thor 本地部署 LLM、VLM、视觉追踪与 Isaac 具身智能模型的实测指南与 Benchmark。",
+        "url": "https://www.jetson-ai-lab.com/"
+      },
+      {
+        "track": "hardware",
+        "title": "SwingVision Swing Court · 网球 AI 视觉与球场硬件方案",
+        "org": "SwingVision",
+        "tag": "运动 AI 硬件拆解",
+        "summary": "网球/匹克球单目视觉自动划线、球速旋转追踪与球场端侧边缘硬件形态标杆案例，极佳的产品架构参考。",
+        "url": "https://swing.vision/swing-court"
       }
     ],
     "x": [
       {
-        "title": "2026 下半年高赞 AI Agent 工作流实时搜索（≥200 赞）",
-        "handle": "X 高赞直达",
-        "tag": "一键检索",
-        "summary": "过滤 2026-06-19 至今关于 Claude Code / Antigravity / Codex Skills & MCP 的高赞一线帖。",
-        "url": "https://x.com/search?q=(%22Claude%20Code%22%20OR%20%22Antigravity%22%20OR%20%22OpenAI%20Codex%22)%20(workflow%20OR%20skills%20OR%20MCP)%20since%3A2026-06-19%20min_faves%3A200&f=top"
-      },
-      {
+        "track": "coding",
         "title": "Boris Cherny（Claude Code 核心作者）",
         "handle": "@bcherny",
         "tag": "核心作者",
@@ -423,6 +546,7 @@
         "url": "https://x.com/bcherny"
       },
       {
+        "track": "coding",
         "title": "Andrej Karpathy（Context Engineering 风向标）",
         "handle": "@karpathy",
         "tag": "行业领袖",
@@ -430,6 +554,7 @@
         "url": "https://x.com/karpathy"
       },
       {
+        "track": "coding",
         "title": "Anthropic / Claude 官方动态",
         "handle": "@claudeai",
         "tag": "官方账号",
@@ -437,6 +562,7 @@
         "url": "https://x.com/claudeai"
       },
       {
+        "track": "coding",
         "title": "OpenAI Developers 官方动态",
         "handle": "@OpenAIDevs",
         "tag": "官方账号",
@@ -444,31 +570,75 @@
         "url": "https://x.com/OpenAIDevs"
       },
       {
-        "title": "Google Developers 官方动态",
-        "handle": "@googledevs",
-        "tag": "官方账号",
-        "summary": "Antigravity、Gemini Live API、ADK 与 MedGemma 等开发者生态更新。",
-        "url": "https://x.com/googledevs"
+        "track": "bio",
+        "title": "Google DeepMind 官方动态",
+        "handle": "@GoogleDeepMind",
+        "tag": "官方科研",
+        "summary": "第一时间追踪 AlphaFold 3、AlphaFold Kinome、Isomorphic Labs 与 AI for Science 突破。",
+        "url": "https://x.com/GoogleDeepMind"
+      },
+      {
+        "track": "bio",
+        "title": "Arc Institute 官方动态",
+        "handle": "@arcinstitute",
+        "tag": "生物基础模型",
+        "summary": "Evo 2 基因组大模型、虚拟细胞与计算生物学前沿开源工具发布阵地。",
+        "url": "https://x.com/arcinstitute"
+      },
+      {
+        "track": "bio",
+        "title": "Google Health 官方动态",
+        "handle": "@GoogleHealth",
+        "tag": "临床 AI 生态",
+        "summary": "MedGemma 2、MedSigLIP、医学影像与临床多模态智能体落地进展。",
+        "url": "https://x.com/GoogleHealth"
+      },
+      {
+        "track": "hardware",
+        "title": "NVIDIA Robotics & Embedded 官方",
+        "handle": "@NVIDIAEmbedded",
+        "tag": "Jetson · Physical AI",
+        "summary": "Jetson Thor / Orin 端侧算力、Isaac GR00T 具身模型与全球边缘 AI 硬件项目精选。",
+        "url": "https://x.com/NVIDIAEmbedded"
+      },
+      {
+        "track": "hardware",
+        "title": "Raspberry Pi 官方动态",
+        "handle": "@Raspberry_Pi",
+        "tag": "树莓派 · Hailo AI",
+        "summary": "Raspberry Pi 5、Hailo AI HAT+ / AI HAT+ 2 加速卡与全球极客 AIoT 硬件实战案例。",
+        "url": "https://x.com/Raspberry_Pi"
+      },
+      {
+        "track": "hardware",
+        "title": "SwingVision 官方动态",
+        "handle": "@SwingVisionApp",
+        "tag": "网球 AI 视觉硬件",
+        "summary": "实时跟踪网球/球类运动 AI 球路追踪、自动裁判与球场端侧视觉硬件产品演进。",
+        "url": "https://x.com/SwingVisionApp"
       }
     ],
     "wechat": [
       {
+        "track": "coding",
         "title": "开源 Claude Code 工程级开发插件 Superpowers 完整上手攻略",
         "author": "兔兔AGI",
-        "category": "AI 编程 · Claude Code",
+        "category": "Claude Code",
         "wordCount": "1.2万字",
         "summary": "深度拆解 Superpowers 工程化插件如何通过规范驱动流程、子智能体驱动开发与技能体系，让 Claude Code 稳定交付复杂项目。",
         "url": "https://mp.weixin.qq.com/s/n52dg8R2fzgHNIo9XX-HMA"
       },
       {
+        "track": "coding",
         "title": "Gemini 杀疯了，反重力给我用爽了！",
         "author": "小G",
-        "category": "AI 编程 · Antigravity",
+        "category": "Antigravity",
         "wordCount": "9,700字",
         "summary": "JavaGuide 推荐的 4 万+ 阅读实战长文，详述 Google Antigravity（反重力）+ Gemini 的真实开发工作流与提效体验。",
         "url": "https://mp.weixin.qq.com/s/LGWW-gB3iAJIbeiqFYYCAg"
       },
       {
+        "track": "coding",
         "title": "15 分钟内构建你的第一个 MCP 服务器",
         "author": "TouchAI",
         "category": "MCP 动手教程",
@@ -477,6 +647,7 @@
         "url": "https://mp.weixin.qq.com/s/GHWDnIgJv0IoMiPLFrbFrA"
       },
       {
+        "track": "coding",
         "title": "一文全览：8种主流Agent框架与MCP的集成",
         "author": "天落红蓝",
         "category": "多 Agent × MCP",
@@ -485,28 +656,58 @@
         "url": "https://mp.weixin.qq.com/s/WGOnLFLAZhdvxu1qUs8Aww"
       },
       {
-        "title": "万字长文，带你0到1理解Anthropic MCP",
-        "author": "梦朝思夕",
-        "category": "MCP 原理深潜",
-        "wordCount": "2.1万字",
-        "summary": "从演进背景、协议通信机制到企业级安全落地，全景拆解模型上下文协议（MCP）为何终结烟囱式集成。",
-        "url": "https://mp.weixin.qq.com/s/UyMH7gh-BC9ZJp9Z5kq8Uw"
-      },
-      {
+        "track": "bio",
         "title": "AlphaFold3开源了！所有人均可下载代码，有望颠覆当前药物研发模式",
         "author": "环球科学科研圈",
-        "category": "AI 医疗生物研发",
+        "category": "AlphaFold 3",
         "wordCount": "深度解读",
         "summary": "解析 AlphaFold 3 开源背景、全生物分子复合物互作预测突破，以及 Chai / OpenFold 等开源药物研发新生态。",
         "url": "https://mp.weixin.qq.com/s/ZgG7ZIdhDQ-7SOl23_wj4g"
       },
       {
+        "track": "bio",
+        "title": "对话 Geodesic 顾全全：AI 制药是一片有着巨量数据的 scaling 洼地",
+        "author": "晚点LatePost",
+        "category": "AI 制药 · 深度访谈",
+        "wordCount": "1.4万字",
+        "summary": "深度剖析 NovaAtom-Lite 与 AlphaFold 3 / Chai-2 范式之争：为何结构预测存在巨量 Scaling 空间以及湿实验室闭环的关键价值。",
+        "url": "https://mp.weixin.qq.com/s/3LXlN6CWtOuEXaXRVKW4Cg"
+      },
+      {
+        "track": "bio",
+        "title": "【Nature Medicine】从走路姿态到全身健康：三维骨骼运动驱动的步态基础模型",
+        "author": "生信与医疗前沿",
+        "category": "临床多模态 · 运动健康",
+        "wordCount": "1.3万字",
+        "summary": "解读 Nature Medicine 重磅成果：用三维骨骼运动姿态预测 18 个身体系统健康指标，完美连接 AI 医疗与运动视觉传感。",
+        "url": "https://mp.weixin.qq.com/s/Pf78qyb5r9RoDSHO53ma_A"
+      },
+      {
+        "track": "hardware",
         "title": "突围GPT6！星动纪元VPP2登顶RoboDojo，开源最强WAM",
         "author": "星动纪元",
-        "category": "AIoT 与AI硬件 · 具身",
+        "category": "具身智能 · WAM",
         "wordCount": "1.0万字",
         "summary": "2026 年 10 月最新开源世界动作模型（WAM）VPP2 技术解读，涵盖泛化、精细操作、记忆与真机部署评测。",
         "url": "https://mp.weixin.qq.com/s/O7lLsBYDxrHsVhrLk0n67g"
+      },
+      {
+        "track": "hardware",
+        "title": "从零开始，教你用Codex搓出属于你自己的第一个硬件。",
+        "author": "数字生命卡兹克",
+        "category": "AI 编程 × 硬件 DIY",
+        "wordCount": "1.2万字",
+        "summary": "用 AI 编程 Agent 从零完成软硬件方案设计、嵌入式代码编写与网页控制台联调的真实硬件制作复盘。",
+        "url": "https://mp.weixin.qq.com/s/ESx8LG-vpKucEGAEQfEokA"
+      },
+      {
+        "track": "hardware",
+        "title": "运动规划 | 简介篇：从寻路算法到机械臂与具身智能",
+        "author": "qqfly",
+        "category": "机器人控制基础",
+        "wordCount": "1.1万字",
+        "summary": "系统建立机器人运动规划知识地图：从经典图搜索、OMPL 采样规划到模仿学习与 VLA 具身控制框架。",
+        "url": "https://mp.weixin.qq.com/s/_fE760XxFlvrkzYEpslYvA"
       }
     ]
   }

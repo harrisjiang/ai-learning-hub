@@ -29,6 +29,7 @@ const state = {
   lastChosenMinutes: null,
   roadmapFilter: 'all',
   platformFilter: 'all',
+  resourceTrackFilter: 'all',
   resourceStatusFilter: 'all',
   resourceSearch: '',
   timer: {
@@ -43,6 +44,17 @@ const state = {
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+const TRACK_META = {
+  coding: { label: 'AI 编程', color: '#818cf8' },
+  bio: { label: 'AI 医疗生物', color: '#34d399' },
+  hardware: { label: 'AIoT 与AI硬件', color: '#fbbf24' },
+};
+
+function renderTrackBadge(track, compact = false) {
+  const key = TRACK_META[track] ? track : 'coding';
+  return `<span class="track-pill ${key}${compact ? ' compact' : ''}"><i class="track-pill-dot"></i>${TRACK_META[key].label}</span>`;
+}
 
 /* ---------- Toast ---------- */
 let toastTimeout = null;
@@ -598,9 +610,10 @@ function renderDayDetail() {
     listEl.innerHTML = rec.items
       .map((item) => {
         const badge = typeLabelMap[item.type] || { text: '学习', cls: '' };
+        const trackBadgeHtml = item.track ? renderTrackBadge(item.track, true) : '';
         const inner = `
           <div class="detail-item-main">
-            <span class="detail-item-type ${badge.cls}">${badge.text}</span>
+            <span class="detail-item-type ${badge.cls}">${badge.text}</span>${trackBadgeHtml}
             <span class="detail-item-title">${item.title}</span>
             <span class="detail-item-meta">${formatClockHHMM(item.completedAt)} · +${item.minutes}m</span>
           </div>
@@ -645,11 +658,13 @@ function renderDailyBrief() {
 
   const nbMap = Object.fromEntries(state.plan.notebooks.map((n) => [n.code, n]));
   const focusNb = nbMap[entry.focusNotebook] || state.plan.notebooks[0];
+  const defaultTrack = entry.focusTrack || focusNb.track || 'coding';
   const mLinks = entry.missionLinks || {};
   const blocks = [
     {
       key: 'input40',
       mins: 40,
+      track: mLinks.input40?.track || defaultTrack,
       label: '0:00 – 0:40 · 40分钟输入精读',
       text: entry.mission.input40,
       url: mLinks.input40?.url || focusNb.url,
@@ -658,6 +673,7 @@ function renderDailyBrief() {
     {
       key: 'practice60',
       mins: 60,
+      track: mLinks.practice60?.track || defaultTrack,
       label: '0:40 – 1:40 · 60分钟动手实战',
       text: entry.mission.practice60,
       url: mLinks.practice60?.url || focusNb.url,
@@ -666,6 +682,7 @@ function renderDailyBrief() {
     {
       key: 'review20',
       mins: 20,
+      track: mLinks.review20?.track || defaultTrack,
       label: '1:40 – 2:00 · 20分钟复盘沉淀',
       text: entry.mission.review20,
       url: mLinks.review20?.url || focusNb.url,
@@ -682,7 +699,7 @@ function renderDailyBrief() {
           <button type="button" class="mission-check" data-mkey="${b.key}" aria-label="标记完成：${b.label}" title="点击复选框标记完成">${done ? '✓' : ''}</button>
           <a class="mission-body" href="${b.url}" target="_blank" rel="noopener noreferrer">
             <div class="mission-head-line">
-              <span class="mission-tag">${b.label}</span>
+              <span class="mission-head-left">${renderTrackBadge(b.track, true)}<span class="mission-tag">${b.label}</span></span>
               <span class="item-link-hint">${b.linkLabel} ↗</span>
             </div>
             <div class="mission-text">${b.text}</div>
@@ -711,6 +728,7 @@ function renderDailyBrief() {
         recordCompletedItem({
           id: itemId,
           type: 'mission',
+          track: blk.track,
           title: `${blk.label}：${blk.text.slice(0, 36)}`,
           url: blk.url,
           minutes: chosenMins,
@@ -729,8 +747,11 @@ function renderDailyBrief() {
   $('#daily-news-grid').innerHTML = entry.news
     .map(
       (n) => `
-      <a class="news-card" href="${n.url}" target="_blank" rel="noopener noreferrer">
-        <span class="news-tag ${n.track}">${n.tag} ↗</span>
+      <a class="news-card" data-track="${n.track || 'coding'}" href="${n.url}" target="_blank" rel="noopener noreferrer">
+        <div class="news-head-row">
+          ${renderTrackBadge(n.track, true)}
+          <span class="news-subtag">${n.tag} ↗</span>
+        </div>
         <span class="news-title">${n.title}</span>
         <p class="news-summary">${n.summary}</p>
       </a>`
@@ -795,15 +816,18 @@ function renderRoadmap() {
         .join('');
 
       return `
-        <article class="week-card glass spotlight">
+        <article class="week-card glass spotlight" data-track="${w.track}">
           <div class="week-top">
             <div>
-              <span class="week-badge ${w.track}">阶段 ${w.week} · ${w.phase}</span>
+              <div class="week-badge-row">
+                ${renderTrackBadge(w.track)}
+                <span class="week-badge ${w.track}">阶段 ${w.week}</span>
+              </div>
               <h3 class="week-title">${w.title}</h3>
             </div>
             <span class="week-pct">${pct}%</span>
           </div>
-          <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:var(--indigo)"></div></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${TRACK_META[w.track]?.color || 'var(--indigo)'}"></div></div>
           <div class="week-nb-links">${nbLinksHtml}</div>
           <div class="task-list">${tasksHtml}</div>
           <div class="milestone-bar"><strong>🏆 阶段交付物：</strong>${w.milestone}</div>
@@ -837,6 +861,7 @@ function renderRoadmap() {
           {
             id: itemId,
             type: 'task',
+            track: w.track,
             title: `[阶段${weekNum}] ${task.title}`,
             url: task.link || fallbackNb?.url || null,
             minutes: chosenMins,
@@ -863,10 +888,11 @@ function renderNotebooks() {
   $('#notebooks-grid').innerHTML = state.plan.notebooks
     .map(
       (nb) => `
-      <a class="nb-card glass spotlight" href="${nb.url}" target="_blank" rel="noopener noreferrer">
+      <a class="nb-card glass spotlight" data-track="${nb.track || 'coding'}" href="${nb.url}" target="_blank" rel="noopener noreferrer">
         <div class="nb-top">
-          <span class="nb-code">${nb.code} · ${nb.category}</span>
-          <span class="nb-count">${nb.sources} 篇来源</span>
+          <span class="nb-code">${nb.code}</span>
+          ${renderTrackBadge(nb.track, true)}
+          <span class="nb-count">${nb.sources} 篇</span>
         </div>
         <h3 class="nb-title">${nb.title}</h3>
         <p class="nb-desc">${nb.description}</p>
@@ -883,76 +909,86 @@ function renderNotebooks() {
 function buildAllResources() {
   const res = state.plan.resources;
   const all = [];
-  res.youtube.forEach((v) =>
+  res.youtube.forEach((v) => {
+    const tr = v.track || 'coding';
     all.push({
       id: `youtube::${v.url}`,
       platform: 'youtube',
+      track: tr,
       title: v.title,
       url: v.url,
       minutes: 30,
-      searchBlob: `${v.title} ${v.channel} ${v.tool} ${v.summary}`.toLowerCase(),
-      badgesHtml: `<span class="res-badge yt">YouTube</span><span class="res-badge verified">✅ ${v.publishDate} · ${v.viewsLabel}</span>`,
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${v.title} ${v.channel} ${v.tool} ${v.summary}`.toLowerCase(),
+      badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge yt">YouTube</span><span class="res-badge verified">${v.publishDate} · ${v.viewsLabel}</span>`,
       meta: `${v.channel} · ${v.tool}`,
       summary: v.summary,
       linkText: '观看原视频 ↗',
-    })
-  );
-  res.bilibili.forEach((v) =>
+    });
+  });
+  res.bilibili.forEach((v) => {
+    const tr = v.track || 'coding';
     all.push({
       id: `bilibili::${v.url}`,
       platform: 'bilibili',
+      track: tr,
       title: v.title,
       url: v.url,
       minutes: 30,
-      searchBlob: `${v.title} ${v.author || ''} ${v.tag} ${v.bvid} ${v.summary}`.toLowerCase(),
-      badgesHtml: `<span class="res-badge bili">Bilibili</span><span class="res-badge">${v.tag}</span>`,
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${v.title} ${v.author || ''} ${v.tag} ${v.bvid} ${v.summary}`.toLowerCase(),
+      badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge bili">Bilibili</span><span class="res-badge">${v.tag}</span>`,
       meta: v.author ? `UP主：${v.author} · ${v.bvid}` : v.bvid,
       summary: v.summary,
       linkText: '前往 B 站观看 ↗',
-    })
-  );
-  res.blogs.forEach((b) =>
+    });
+  });
+  res.blogs.forEach((b) => {
+    const tr = b.track || 'coding';
     all.push({
       id: `blogs::${b.url}`,
       platform: 'blogs',
+      track: tr,
       title: b.title,
       url: b.url,
       minutes: 20,
-      searchBlob: `${b.title} ${b.org} ${b.tag} ${b.summary}`.toLowerCase(),
-      badgesHtml: `<span class="res-badge blog">${b.org}</span><span class="res-badge">${b.tag}</span>`,
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${b.title} ${b.org} ${b.tag} ${b.summary}`.toLowerCase(),
+      badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge blog">${b.org}</span><span class="res-badge">${b.tag}</span>`,
       meta: b.org,
       summary: b.summary,
       linkText: '阅读官方更新 ↗',
-    })
-  );
-  res.x.forEach((x) =>
+    });
+  });
+  res.x.forEach((x) => {
+    const tr = x.track || 'coding';
     all.push({
       id: `x::${x.url}`,
       platform: 'x',
+      track: tr,
       title: x.title,
       url: x.url,
       minutes: 10,
-      searchBlob: `${x.title} ${x.handle} ${x.tag} ${x.summary}`.toLowerCase(),
-      badgesHtml: `<span class="res-badge">X / Twitter</span><span class="res-badge">${x.tag}</span>`,
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${x.title} ${x.handle} ${x.tag} ${x.summary}`.toLowerCase(),
+      badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge">X / Twitter</span><span class="res-badge">${x.tag}</span>`,
       meta: x.handle,
       summary: x.summary,
       linkText: '打开 X 查看最新动态 ↗',
-    })
-  );
-  res.wechat.forEach((w) =>
+    });
+  });
+  res.wechat.forEach((w) => {
+    const tr = w.track || 'coding';
     all.push({
       id: `wechat::${w.url}`,
       platform: 'wechat',
+      track: tr,
       title: w.title,
       url: w.url,
       minutes: 20,
-      searchBlob: `${w.title} ${w.author} ${w.category} ${w.summary}`.toLowerCase(),
-      badgesHtml: `<span class="res-badge wx">微信公众号</span><span class="res-badge verified">✅ ${w.category} · ${w.wordCount || '已验证'}</span>`,
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${w.title} ${w.author} ${w.category} ${w.summary}`.toLowerCase(),
+      badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge wx">微信公众号</span><span class="res-badge verified">${w.category} · ${w.wordCount || '原文'}</span>`,
       meta: `公众号：${w.author}`,
       summary: w.summary,
       linkText: '阅读微信原文 ↗',
-    })
-  );
+    });
+  });
   return all;
 }
 
@@ -973,6 +1009,7 @@ async function toggleResourceDone(item) {
       {
         id: itemId,
         type: 'resource',
+        track: item.track,
         title: item.title,
         url: item.url,
         minutes: chosenMins,
@@ -993,6 +1030,7 @@ async function toggleResourceDone(item) {
 function renderResources() {
   const q = state.resourceSearch.trim().toLowerCase();
   const pf = state.platformFilter;
+  const tf = state.resourceTrackFilter;
   const sf = state.resourceStatusFilter;
   const notice = $('#resource-notice');
   if (notice) notice.classList.add('hidden');
@@ -1000,7 +1038,15 @@ function renderResources() {
   const allItems = buildAllResources();
   const allMap = Object.fromEntries(allItems.map((i) => [i.id, i]));
   const platformScoped = pf === 'all' ? allItems : allItems.filter((it) => it.platform === pf);
-  const searched = q ? platformScoped.filter((it) => it.searchBlob.includes(q)) : platformScoped;
+  const searchedBeforeTrack = q ? platformScoped.filter((it) => it.searchBlob.includes(q)) : platformScoped;
+
+  // Live 4:3:3 track breakdown counts for current platform & search
+  $('#res-track-all').textContent = searchedBeforeTrack.length;
+  $('#res-track-coding').textContent = searchedBeforeTrack.filter((it) => it.track === 'coding').length;
+  $('#res-track-bio').textContent = searchedBeforeTrack.filter((it) => it.track === 'bio').length;
+  $('#res-track-hardware').textContent = searchedBeforeTrack.filter((it) => it.track === 'hardware').length;
+
+  const searched = tf === 'all' ? searchedBeforeTrack : searchedBeforeTrack.filter((it) => it.track === tf);
 
   const doneCount = searched.filter((it) => Boolean(state.completedResources[it.id])).length;
   const totalCount = searched.length;
@@ -1050,7 +1096,7 @@ function renderResources() {
         ? `<a class="res-body" href="${it.url}" target="_blank" rel="noopener noreferrer">${bodyInner}</a>`
         : `<div class="res-body">${bodyInner}</div>`;
       return `
-        <article class="res-card glass spotlight ${isDone ? 'done' : ''}">
+        <article class="res-card glass spotlight ${isDone ? 'done' : ''}" data-track="${it.track}">
           <button type="button" class="res-check" data-resid="${encodeURIComponent(it.id)}" aria-label="标记完成：${it.title}" title="点击复选框标记已完成/未完成">${isDone ? '✓' : ''}</button>
           ${bodyTag}
         </article>`;
@@ -1426,6 +1472,15 @@ function bindEvents() {
       $$('#platform-tabs .platform-tab').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.platformFilter = btn.dataset.platform;
+      renderResources();
+    });
+  });
+
+  $$('#resource-track-filters .status-seg').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $$('#resource-track-filters .status-seg').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.resourceTrackFilter = btn.dataset.track;
       renderResources();
     });
   });
