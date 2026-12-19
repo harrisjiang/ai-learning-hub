@@ -1,13 +1,13 @@
 # 个人 AI 学习档案（Profile）
 
 - **更新时间**：2026-12-19
-- **每日投入时间**：2 小时 / 天（总计 2 个月 ≈ 60 天 / 120 小时）
+- **每日投入时间**：2 小时 / 天（持续每日学习与打卡，无天数上限）
 - **学习目标**：既跟上 2026 年底 AI 工程与 Agent 前沿趋势，又能在未来从事 AI 相关核心工作或垂直领域创业/研发。
 
 ## 核心关注方向
 1. **AI 编程（主武器）**：Claude Code、OpenAI Codex、Google Antigravity、Cursor、MCP、Skills、Subagents、Spec-Driven Development、AI Evals。
 2. **AI 医疗与生物研发（垂直赛道 A）**：AlphaFold 3 / Boltz-2 / Chai-1 分子结构预测、Evo 2 基因组基础模型、MedGemma 开源医疗模型、FHIR 临床数据 Agent（HealthChain / MCP）与 FDA SaMD/PCCP 合规。
-3. **AI 硬件：AIoT 物联网 + 网球/羽毛球运动 AI 硬件（垂直赛道 B）**：Raspberry Pi 5 + Hailo-8 / Jetson / ESP32 端侧推理、ExecuTorch 量化部署、TrackNetV3–V5 高速小球追踪、羽毛球击球识别（BST / SmartRef）、挥拍 IMU 传感器与 SwingVision / PongBot 商业智能硬件拆解。
+3. **AIoT 与AI硬件（垂直赛道 B，含网球/羽毛球运动智能硬件）**：Raspberry Pi 5 + Hailo-8 / Jetson / ESP32 端侧推理、ExecuTorch 量化部署、TrackNetV3–V5 高速小球追踪、羽毛球击球识别（BST / SmartRef）、挥拍 IMU 传感器与 SwingVision / PongBot 商业智能硬件拆解。
 
 ## 关联 NotebookLM 知识库（分组：AI学习）
 | 编号 | 笔记本名称 | ID | 来源数 |
