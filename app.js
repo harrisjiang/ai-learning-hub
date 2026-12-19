@@ -257,30 +257,56 @@ function calcCalendarStreak() {
   return streak;
 }
 
-/* ---------- Clock Dial SVG Generator ---------- */
-function buildClockDialSVG(minutes, sizeClass = 'cal-clock-svg') {
+/* ---------- Progress Disc SVG Generator ---------- */
+function buildProgressDiscSVG(minutes, sizeClass = 'cal-clock-svg') {
   const ratio = Math.min(1, Math.max(0, minutes / DAILY_GOAL_MINUTES));
+  const pct = Math.round(ratio * 100);
   const r = 16;
   const C = 2 * Math.PI * r;
   const dashOffset = C * (1 - ratio);
   const strokeColor =
     minutes >= DAILY_GOAL_MINUTES ? '#34D399' : minutes > 0 ? '#818CF8' : 'transparent';
-  const handAngle = ratio * 360;
-  const rad = ((handAngle - 90) * Math.PI) / 180;
-  const hx = (22 + Math.cos(rad) * 9.5).toFixed(2);
-  const hy = (22 + Math.sin(rad) * 9.5).toFixed(2);
 
   return `
     <svg class="${sizeClass}" viewBox="0 0 44 44" aria-hidden="true">
-      <circle class="clock-face" cx="22" cy="22" r="19" />
-      <line class="clock-tick" x1="22" y1="5" x2="22" y2="7.6" />
-      <line class="clock-tick" x1="39" y1="22" x2="36.4" y2="22" />
-      <line class="clock-tick" x1="22" y1="39" x2="22" y2="36.4" />
-      <line class="clock-tick" x1="5" y1="22" x2="7.6" y2="22" />
-      <circle class="clock-arc" cx="22" cy="22" r="${r}" stroke="${strokeColor}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}" />
-      <line class="clock-hand" x1="22" y1="22" x2="${hx}" y2="${hy}" />
-      <circle class="clock-center-dot" cx="22" cy="22" r="1.8" />
+      <circle class="disc-bg" cx="22" cy="22" r="19" />
+      <circle class="disc-track" cx="22" cy="22" r="${r}" />
+      <circle class="disc-arc" cx="22" cy="22" r="${r}" stroke="${strokeColor}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}" />
+      <text class="disc-pct" x="22" y="22">${pct > 0 ? `${pct}%` : ''}</text>
     </svg>`;
+}
+
+function syncCompletedResourcesToDailyRecords() {
+  if (!state.plan?.resources) return;
+  const allMap = Object.fromEntries(buildAllResources().map((i) => [i.id, i]));
+  let changed = false;
+
+  Object.entries(state.completedResources).forEach(([resId, meta]) => {
+    const resItem = allMap[resId];
+    if (!resItem) return;
+    const itemId = `resource::${resId}`;
+    const alreadyLogged = Object.values(state.dailyRecords).some((rec) =>
+      rec?.items?.some((x) => x.id === itemId)
+    );
+    if (!alreadyLogged) {
+      const dateStr =
+        meta?.date ||
+        (meta?.completedAt ? getLocalDateStr(new Date(meta.completedAt)) : getLocalDateStr());
+      if (!meta.date) state.completedResources[resId] = { ...meta, date: dateStr };
+      const rec = ensureDayRecord(dateStr);
+      rec.items.unshift({
+        id: itemId,
+        type: 'resource',
+        title: resItem.title,
+        url: resItem.url,
+        minutes: resItem.minutes,
+        completedAt: meta?.completedAt || new Date().toISOString(),
+      });
+      changed = true;
+    }
+  });
+
+  if (changed) saveLocalState();
 }
 
 /* ---------- Renderers ---------- */
@@ -410,7 +436,7 @@ function renderCalendar() {
         <span>${day}</span>
         ${isToday ? '<span class="cal-today-tag">今</span>' : ''}
       </span>
-      ${buildClockDialSVG(mins, 'cal-clock-svg')}
+      ${buildProgressDiscSVG(mins, 'cal-clock-svg')}
       <span class="cal-mins-label">${isFuture ? '—' : formatDurationBadge(mins)}</span>
     `;
     grid.appendChild(cell);
@@ -426,7 +452,7 @@ function renderDayDetail() {
 
   $('#detail-date-badge').textContent = dateStr === today ? 'TODAY · 今日记录' : 'HISTORY · 历史学习日';
   $('#detail-date-title').textContent = `${dateStr} 学习详情`;
-  $('#detail-clock-wrap').innerHTML = buildClockDialSVG(mins, 'detail-clock-svg');
+  $('#detail-clock-wrap').innerHTML = buildProgressDiscSVG(mins, 'detail-clock-svg');
 
   $('#detail-stats-strip').innerHTML = `
     <div class="detail-stat-box">
@@ -434,7 +460,7 @@ function renderDayDetail() {
       <strong>${mins}m</strong>
     </div>
     <div class="detail-stat-box">
-      <span>时钟盘进度</span>
+      <span>圆盘进度</span>
       <strong>${pct}%</strong>
     </div>
     <div class="detail-stat-box">
@@ -1194,6 +1220,7 @@ function initProgressIO() {
       if (data.missions_done && typeof data.missions_done === 'object') {
         state.missionsDone = { ...state.missionsDone, ...data.missions_done };
       }
+      syncCompletedResourcesToDailyRecords();
       saveLocalState();
       renderProgressUI();
       renderCalendar();
@@ -1339,6 +1366,7 @@ async function init() {
   loadLocalState();
   try {
     await loadAllData(false);
+    syncCompletedResourcesToDailyRecords();
     renderHeroTracks();
     renderProgressUI();
     renderDailyBrief();
