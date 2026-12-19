@@ -139,7 +139,7 @@ STAGES = {
     },
     3: {
         'id': 'stage-3',
-        'name': '第三阶段 · AIoT 与AI硬件专攻',
+        'name': '第三阶段 · AIoT与AI硬件专攻',
         'weeks': [5, 6],
         'track': 'hardware',
         'notebooks': ['NB-8', 'NB-6', 'NB-5'],

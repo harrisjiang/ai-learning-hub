@@ -57,6 +57,13 @@
         },
         {
           "track": "hardware",
+          "tag": "ESP32 硬件创新",
+          "title": "乐鑫发布 ESP32-S31（2 秒直启 Linux 6.18）与 ESP32-S3 USB-HID 零越狱 Agent 操控方案",
+          "summary": "ESP32 生态迎来架构级跃迁：带 MMU 的 RISC-V 芯片 ESP32-S31 可直接运行 Linux 6.18 与 CPython 3.12；同时 $7 的 ESP32-S3 即可充当 AirPlay 视觉眼 + USB HID 物理手让视觉大模型直控原生手机，配合 ESP ZeroCode AI 大幅降低智能硬件原型门槛。",
+          "url": "https://developer.espressif.com/blog/2026/12/linux-on-esp32-s31/"
+        },
+        {
+          "track": "hardware",
           "tag": "边缘视觉 · 运动硬件",
           "title": "PyTorch ExecuTorch + Raspberry Pi AI HAT+ 加速端侧实时球路追踪",
           "summary": "借助 INT8/FP4 量化导出与 Hailo NPU 加速，低成本树莓派 5 边缘盒子现可离线运行实时高速目标检测与姿态分析流水线。",

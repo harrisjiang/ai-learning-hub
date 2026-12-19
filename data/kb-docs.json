@@ -1,7 +1,7 @@
 {
   "lastSynced": "2026-12-19",
   "totalNotebooks": 8,
-  "totalSources": 466,
+  "totalSources": 470,
   "notebooks": {
     "NB-1": {
       "code": "NB-1",
@@ -2787,7 +2787,7 @@
       "track": "hardware",
       "readingMinutes": 26,
       "infographicPath": "assets/infographics/nb-8.png",
-      "tldr": "打造网球/羽毛球运动 AI 硬件的核心工程公式是：高速低模糊采集（全局快门/高帧率）+ 轻量小目标追踪（TrackNetV3–V5 INT8）+ 球拍 6 轴 IMU 传感融合（ESP32）+ 端侧实时推理（RPi 5+Hailo / Jetson）+ 语音/可视化教练闭环。",
+      "tldr": "2026 年底 AIoT与AI硬件的两条黄金主线：① ESP32 硬件创新跃迁——ESP32-S31（RISC-V+MMU 2 秒直启 Linux 6.18）、ESP32-P4（MIPI-CSI/DSI 跨界算力与 CM4 形态）与 ESP32-S3（MCP + USB HID 让大模型物理操控真实设备 + ESP ZeroCode AI 零代码开发）；② 运动/视觉边缘闭环——高速低模糊采集 + TrackNetV3–V5 轻量小目标追踪 + 6 轴 IMU 球拍传感融合 + 端侧实时推理（RPi 5+Hailo / Jetson）。",
       "architectureDiagram": "   [球场视觉端 · 手机 / RPi 5 + Hailo-8/10H]      [球拍传感端 · ESP32-C3 + 6轴 IMU]\n     • 60~120fps / 高速快门 (防运动模糊)              • 500Hz 采集加速度 + 陀螺仪\n     • 球场透视标定 (Homography 2D─►3D)              • 击球冲击波峰检测 + 挥拍速度\n                    │                                            │ BLE / Wi-Fi\n                    ▼                                            ▼\n   ┌─────────────────────────────────────────────────────────────────────────┐\n   │                 运动 AI 核心算法流水线 (端侧 INT8 / TensorRT)             │\n   │  1. 高速小球追踪: TrackNetV3 / V5 (连续3帧堆叠解决运动模糊与遮挡)        │\n   │  2. 姿态与击球分类: YOLOv8-Pose + BST (Badminton Stroke Transformer)    │\n   │  3. 落点与出界判定: 物理抛物线拟合 + 边线 Homography 投影 (低成本鹰眼)  │\n   └──────────────────────────────────┬──────────────────────────────────────┘\n                                      ▼\n       [输出层: 落点热力图 · 击球技术报告 · Gemini Live 实时语音 AI 教练]",
       "sections": [
         {
@@ -2848,6 +2848,44 @@
             "参考 BOM：ESP32-C3 SuperMini（极轻体积）+ BMI270/MPU6050（±16g / ±2000°/s，高量程防杀球饱和！）+ 60mAh 锂电池，整重控制在 5–8g 以内不影响球拍平衡点。",
             "端侧触发：MCU 本地做 500Hz 环形缓冲，仅在检测到击球冲击峰值（> 8g）时截取前后 200ms 波形，经 BLE 传给手机/边缘盒与视觉时间戳对齐，自动算出挥拍速度、拍面角度与甜区命中率。"
           ]
+        },
+        {
+          "id": "s5",
+          "title": "五、2026 ESP32 硬件创新全景：从跑 Linux 6.18 到 AI Agent 物理操控",
+          "summary": "2026 下半年乐鑫（Espressif）生态实现了从“联网单片机”到“AI 原生端侧计算与 Agent 物理执行器”的代际跨越，以下四大方向最值得跟进和动手验证：",
+          "table": {
+            "headers": [
+              "创新芯片 / 框架",
+              "关键能力突破",
+              "典型落地场景"
+            ],
+            "rows": [
+              [
+                "ESP32-S31（2026.12）",
+                "双核 320MHz RISC-V + 硬件 MMU，16–32MB PSRAM，2 秒内启动 Linux 6.18 并运行标准 POSIX 与 CPython 3.12",
+                "低成本 Linux 边缘网关、Python 脚本化 AIoT 节点、轻量端侧推理控制盒"
+              ],
+              [
+                "ESP32-P4 & SCINTIX P4",
+                "高性能跨界 RISC-V MCU，原生 MIPI-CSI/DSI、高速 USB 与多媒体硬件加速；SCINTIX P4 首次采用树莓派 CM4/CM5 模组形态",
+                "AI 视觉屏显终端、ESP-Brookesia 智能 HMI、复用现有 CM4/CM5 底板快速量产"
+              ],
+              [
+                "ESP32-S3 × AI Agent 硬件桥",
+                "$7 的 XIAO ESP32-S3 免解码透传 AirPlay H.264 画面并枚举为 USB HID 键鼠；叠加 xiaozhi-esp32 / MCP 协议直控物理外设",
+                "无需 Mac/越狱让视觉大模型操控真机 App、桌面 AI 语音伴侣、物理环境 MCP 执行节点"
+              ],
+              [
+                "ESP ZeroCode AI & ESP-GMF / micro-ROS",
+                "浏览器端自然语言生成规格+ESP-IDF 固件+云端仿真验收；ESP-GMF v1.0 统一音视频/AI 流水线；micro-ROS 直连 ROS 2",
+                "极速硬件 MVP 验证、低延迟 WebRTC 对话硬件、嵌入式机器人子系统"
+              ]
+            ]
+          },
+          "bullets": [
+            "AI 编程 Agent 协同硬件开发闭环：乐鑫官方已推出 ESP-IDF Documentation MCP Server、本地构建/烧录 MCP Server 与 Rust 编写的 `esparagus`（结构化 NDJSON 烧录遥测），让 Claude Code / Antigravity / Cursor 可以自主完成改代码→编译→烧录→串口读日志的闭环。",
+            "超低成本物理世界接口思维：用 ESP32-S3 做“USB HID 物理手 + AirPlay/摄像头视觉眼 + BLE/IMU 传感触角”，再通过 MCP 暴露成标准工具给云端或端侧大模型，是 2026 年最具性价比的独立 AI 硬件创新切入点。"
+          ]
         }
       ],
       "handsOnLab": {
@@ -2875,7 +2913,7 @@
           "a": "通过对球场标准尺寸四个角点做单应性变换（Homography）建立图像像素到 2D 球场物理坐标的映射，再结合落地瞬间速度方向突变（弹跳点检测）判定落点是否在边线内。"
         }
       ],
-      "sourceCount": 57,
+      "sourceCount": 61,
       "studioArtifacts": [],
       "sources": [
         {
@@ -3162,6 +3200,26 @@
           "title": "NVIDIA Announces Jetson Orin Nano 2 Robotics Computer to Redefine Entry-Level Edge AI | NVIDIA Newsroom",
           "url": "https://nvidianews.nvidia.com/news/nvidia-announces-jetson-orin-nano-2-robotics-computer-to-redefine-entry-level-edge-ai",
           "domain": "nvidianews.nvidia.com"
+        },
+        {
+          "title": "Linux on a Microcontroller: The ESP32-S31 · Developer Portal",
+          "url": "https://developer.espressif.com/blog/2026/12/linux-on-esp32-s31/",
+          "domain": "developer.espressif.com"
+        },
+        {
+          "title": "Give an agent a phone: ESP32-S3 as AirPlay eyes and USB HID hands on a stock iPhone · Developer Portal",
+          "url": "https://developer.espressif.com/blog/2026/12/esp32-s3-usb-hid-iphone-agent/",
+          "domain": "developer.espressif.com"
+        },
+        {
+          "title": "Introducing ESP ZeroCode AI · Developer Portal",
+          "url": "https://developer.espressif.com/blog/2026/11/introducing-esp-zerocode-ai/",
+          "domain": "developer.espressif.com"
+        },
+        {
+          "title": "SCINTIX P4: An ESP32-P4 Compute Module for Raspberry Pi CM4/CM5 Carriers · Developer Portal",
+          "url": "https://developer.espressif.com/blog/2026/10/scintix-p4-esp32-p4-compute-module/",
+          "domain": "developer.espressif.com"
         }
       ]
     }

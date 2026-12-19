@@ -7,7 +7,7 @@
 ## 核心关注方向
 1. **AI 编程（主武器）**：Claude Code、OpenAI Codex、Google Antigravity、Cursor、MCP、Skills、Subagents、Spec-Driven Development、AI Evals。
 2. **AI 医疗与生物研发（垂直赛道 A）**：AlphaFold 3 / Boltz-2 / Chai-1 分子结构预测、Evo 2 基因组基础模型、MedGemma 开源医疗模型、FHIR 临床数据 Agent（HealthChain / MCP）与 FDA SaMD/PCCP 合规。
-3. **AIoT 与AI硬件（垂直赛道 B，含网球/羽毛球运动智能硬件）**：Raspberry Pi 5 + Hailo-8 / Jetson / ESP32 端侧推理、ExecuTorch 量化部署、TrackNetV3–V5 高速小球追踪、羽毛球击球识别（BST / SmartRef）、挥拍 IMU 传感器与 SwingVision / PongBot 商业智能硬件拆解。
+3. **AIoT与AI硬件（垂直赛道 B，含 ESP32 硬件创新与运动智能硬件）**：ESP32-S31（RISC-V MMU 跑 Linux 6.18）/ ESP32-P4（MIPI-CSI/DSI 与 CM4 形态 SCINTIX P4）/ ESP32-S3 × MCP & USB-HID Agent 硬件操控 / ESP ZeroCode AI / ESP-GMF / ESP-Brookesia、Raspberry Pi 5 + Hailo-8 / Jetson 端侧推理、ExecuTorch 量化部署、TrackNetV3–V5 高速小球追踪、羽毛球击球识别（BST / SmartRef）与球拍 IMU 传感硬件。
 
 ## 关联 NotebookLM 知识库（分组：AI学习）
 | 编号 | 笔记本名称 | ID | 来源数 |

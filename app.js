@@ -60,7 +60,7 @@ const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 const TRACK_META = {
   coding: { label: 'AI 编程', color: '#818cf8' },
   bio: { label: 'AI 医疗生物', color: '#34d399' },
-  hardware: { label: 'AIoT 与AI硬件', color: '#fbbf24' },
+  hardware: { label: 'AIoT与AI硬件', color: '#fbbf24' },
 };
 
 function renderTrackBadge(track, compact = false) {

@@ -1,13 +1,13 @@
 {
   "meta": {
     "title": "AI Mastery Hub · 2个月深度进阶计划",
-    "subtitle": "AI 编程 Agent × AI 医疗生物研发 × AIoT 与AI硬件",
+    "subtitle": "AI 编程 Agent × AI 医疗生物研发 × AIoT与AI硬件",
     "startDate": "2026-12-20",
     "endDate": "2027-02-17",
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 466
+    "totalSources": 470
   },
   "tracks": [
     {
@@ -38,11 +38,11 @@
     },
     {
       "id": "hardware",
-      "name": "AIoT 与AI硬件",
+      "name": "AIoT与AI硬件",
       "weight": 30,
       "color": "#F59E0B",
       "accent": "amber",
-      "summary": "RPi 5 + Hailo-8 · Jetson · ESP32 IMU · ExecuTorch · TrackNetV5 · SwingVision · PongBot",
+      "summary": "ESP32-S31/P4/S3 × MCP · ESP ZeroCode AI · RPi 5 + Hailo-8 · Jetson · ExecuTorch · TrackNetV5 · 运动硬件",
       "weeks": [
         5,
         6
@@ -144,12 +144,12 @@
     {
       "code": "NB-8",
       "id": "eb181c5a-438c-4010-a376-858a554f311b",
-      "title": "8. AIoT 与AI硬件（含运动智能硬件）",
+      "title": "8. AIoT与AI硬件（含ESP32创新与运动硬件）",
       "category": "垂直专攻",
       "track": "hardware",
-      "sources": 57,
+      "sources": 61,
       "artifacts": [],
-      "description": "SwingVision / PongBot / AI鹰眼拆解、RPi 5 + Hailo-8、TrackNetV3-V5 球路追踪、BST 羽毛球识别与 IMU 传感。",
+      "description": "ESP32-S31 跑 Linux / ESP32-P4 / ESP32-S3×MCP / ESP ZeroCode AI、RPi 5 + Hailo-8、TrackNetV3-V5 球路追踪与 IMU 运动硬件。",
       "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b"
     }
   ],
@@ -379,14 +379,14 @@
     },
     {
       "week": 5,
-      "phase": "第三阶段 · AIoT 与AI硬件",
+      "phase": "第三阶段 · AIoT与AI硬件",
       "track": "hardware",
-      "title": "AIoT 端侧算力选型、量化与 ExecuTorch 部署",
+      "title": "AIoT 端侧算力选型、ESP32 硬件创新与 ExecuTorch 部署",
       "notebooks": [
         "NB-6",
         "NB-8"
       ],
-      "milestone": "跑通端侧实时视觉推理流水线 + 输出 AIoT 硬件选型 BOM 与延迟基准报告",
+      "milestone": "跑通端侧视觉推理或 ESP32 × AI Agent 创新原型 + 输出 AIoT 硬件选型 BOM 与延迟基准报告",
       "tasks": [
         {
           "days": [
@@ -394,10 +394,10 @@
             30
           ],
           "label": "Day 29–30",
-          "title": "主流 AIoT 硬件平台横向对比",
-          "detail": "对比 ESP32-S3（低功耗 IMU 采集）、Raspberry Pi 5 + Hailo-8（26 TOPS 视觉盒）与 NVIDIA Jetson Orin。",
-          "link": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",
-          "linkLabel": "打开 NB-8 AIoT 硬件对比"
+          "title": "主流 AIoT 硬件平台与 ESP32 创新矩阵",
+          "detail": "横向对比 ESP32-S31（RISC-V MMU 跑 Linux 6.18）/ ESP32-P4（MIPI-CSI + CM4 形态）/ ESP32-S3（MCP & USB-HID Agent）、Raspberry Pi 5 + Hailo-8 与 Jetson Orin Nano 2。",
+          "link": "https://developer.espressif.com/blog/2026/12/linux-on-esp32-s31/",
+          "linkLabel": "乐鑫官方：ESP32-S31 跑 Linux 6.18"
         },
         {
           "days": [
@@ -416,10 +416,10 @@
             34
           ],
           "label": "Day 33–34",
-          "title": "端侧实时推理基准测试",
-          "detail": "跑通 ExecuTorch 官方导出教程与轻量 YOLOv8n / 姿态估计流水线，实测帧率（FPS）与端到端延迟。",
-          "link": "https://github.com/pytorch/executorch",
-          "linkLabel": "GitHub: pytorch/executorch"
+          "title": "端侧实时推理基准与 ESP32 × AI Agent 硬件原型",
+          "detail": "二选一/双线实战：跑通 ExecuTorch 轻量视觉流水线实测 FPS，或用 ESP ZeroCode AI / ESP32-S3（USB HID + MCP）搭建可被大模型直接操控的创新硬件原型。",
+          "link": "https://developer.espressif.com/blog/2026/12/esp32-s3-usb-hid-iphone-agent/",
+          "linkLabel": "乐鑫官方：ESP32-S3 给 Agent 装上眼和手"
         },
         {
           "days": [
@@ -435,7 +435,7 @@
     },
     {
       "week": 6,
-      "phase": "第三阶段 · AIoT 与AI硬件",
+      "phase": "第三阶段 · AIoT与AI硬件",
       "track": "hardware",
       "title": "网球 & 羽毛球运动 AI 硬件拆解与视觉/IMU 原型",
       "notebooks": [
@@ -696,7 +696,7 @@
       },
       {
         "track": "hardware",
-        "title": "A /bin/zsh.001 Cloud AI Model Beats My Raspberry Pi Setup",
+        "title": "A $0.001 Cloud AI Model Beats My Raspberry Pi Setup",
         "channel": "Edge AI Hardware Benchmark",
         "tool": "Raspberry Pi 5 · 端云性价比实测",
         "publishDate": "2026",
@@ -908,6 +908,36 @@
         "summary": "NVIDIA 官方发布新一代入门级物理 AI 计算模组 Jetson Orin Nano 2：保持紧凑尺寸的同时提供 78 TOPS 算力、8 核 Arm CPU 与 8GB 内存，推理性能较前代翻倍、同性能功耗直降 40%，可本地直跑轻量 LLM/VLM 与高速视觉追踪系统。",
         "excerpt": "Jetson Orin Nano 2 delivers 2x the inference performance of its predecessor in the same form factor and consumes 40% less power at the same performance.",
         "url": "https://nvidianews.nvidia.com/news/nvidia-announces-jetson-orin-nano-2-robotics-computer-to-redefine-entry-level-edge-ai"
+      },
+      {
+        "track": "hardware",
+        "title": "Linux on a Microcontroller：乐鑫发布 ESP32-S31（RISC-V + MMU），2 秒启动 Linux 6.18 与 CPython",
+        "org": "Espressif",
+        "tag": "ESP32 芯片突破",
+        "publishDate": "2026-12-10",
+        "summary": "乐鑫官方重磅揭秘 ESP32-S31：内置双核 320MHz 32 位 RISC-V 处理器与硬件 MMU，配合 16–32MB PSRAM 与 16MB NOR Flash，可在 MCU 上 2 秒内直启 Linux 6.18 内核并运行标准 POSIX 软件与 CPython 3.12，彻底打破 MCU 与 Linux 边缘板边界。",
+        "excerpt": "The ESP32-S31 is a 32-bit RISC-V microcontroller with an MMU, booting a Linux 6.18-based kernel to user space within two seconds and running standard POSIX software and CPython.",
+        "url": "https://developer.espressif.com/blog/2026/12/linux-on-esp32-s31/"
+      },
+      {
+        "track": "hardware",
+        "title": "Give an Agent a Phone：用 $7 的 ESP32-S3 做 AirPlay 视觉眼与 USB HID 机械手操控原生 iPhone",
+        "org": "Espressif",
+        "tag": "ESP32 × AI Agent",
+        "publishDate": "2026-12-04",
+        "summary": "极具想象力的 ESP32 硬件创新实战：仅需一颗约 7 美元的 Seeed XIAO ESP32-S3 插入原生未越狱 iPhone 的 USB-C 口，即可免解码透传 AirPlay H.264 画面给视觉大模型，并模拟 USB HID 键鼠点击真实 App，无需常开 Mac 或云手机农场。",
+        "excerpt": "A Seeed XIAO ESP32-S3 (~$7) plugs into a stock iPhone's USB-C port, forwards AirPlay H.264 video without decoding, and enumerates as a USB mouse and keyboard for a vision-model agent.",
+        "url": "https://developer.espressif.com/blog/2026/12/esp32-s3-usb-hid-iphone-agent/"
+      },
+      {
+        "track": "hardware",
+        "title": "Introducing ESP ZeroCode AI：乐鑫官方浏览器端 AI 硬件零代码固件研发工作室",
+        "org": "Espressif",
+        "tag": "ESP32 AI 开发范式",
+        "publishDate": "2026-11-27",
+        "summary": "乐鑫正式发布浏览器端 ESP ZeroCode AI：用自然语言描述想要的 ESP32 硬件产品，即可全自动生成产品规格、编写并审查完整 ESP-IDF 工程、在云端仿真器测试并引导真机验收，彻底消除嵌入式引脚、外设与本地工具链配置门槛。",
+        "excerpt": "Describe a device in plain words, and ESP ZeroCode AI writes the product specification, builds and reviews a complete ESP-IDF project, tests it in an emulator, and guides checks on real hardware.",
+        "url": "https://developer.espressif.com/blog/2026/11/introducing-esp-zerocode-ai/"
       }
     ],
     "x": [
