@@ -1,10 +1,15 @@
 :root {
+  color-scheme: dark;
   --bg: #07090f;
-  --bg-elevated: rgba(15, 20, 32, 0.72);
-  --bg-card-hover: rgba(22, 29, 46, 0.88);
+  --bg-card: #0c101b;
+  --bg-elevated: rgba(15, 20, 32, 0.94);
+  --bg-card-hover: rgba(22, 29, 46, 0.92);
   --surface-subtle: rgba(255, 255, 255, 0.04);
   --border: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.18);
+  --scroll-track: rgba(255, 255, 255, 0.02);
+  --scroll-thumb: rgba(148, 163, 184, 0.22);
+  --scroll-thumb-hover: rgba(148, 163, 184, 0.42);
   --text: #f1f5f9;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
@@ -21,12 +26,17 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --bg: #f8fafc;
-  --bg-elevated: rgba(255, 255, 255, 0.84);
-  --bg-card-hover: rgba(255, 255, 255, 0.98);
+  --bg-card: #f1f5f9;
+  --bg-elevated: rgba(255, 255, 255, 0.96);
+  --bg-card-hover: rgba(255, 255, 255, 0.99);
   --surface-subtle: rgba(15, 23, 42, 0.04);
   --border: rgba(15, 23, 42, 0.09);
   --border-strong: rgba(15, 23, 42, 0.18);
+  --scroll-track: rgba(15, 23, 42, 0.03);
+  --scroll-thumb: rgba(100, 116, 139, 0.28);
+  --scroll-thumb-hover: rgba(100, 116, 139, 0.48);
   --text: #0f172a;
   --text-secondary: #475569;
   --text-muted: #64748b;
@@ -38,7 +48,32 @@
   --shadow: 0 18px 40px -20px rgba(15, 23, 42, 0.16);
 }
 
-*, *::before, *::after { box-sizing: border-box; }
+*, *::before, *::after {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+  border: 1.5px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
 html { scroll-behavior: smooth; }
 body {
   margin: 0;

@@ -344,7 +344,13 @@ function findStageArticleByUrl(url) {
 }
 
 function renderMarkdownToHtml(md) {
-  const src = String(md || '').replace(/\r\n/g, '\n');
+  let src = String(md || '').replace(/\r\n/g, '\n');
+  // Strip empty anchor links [](url) and MkDocs pilcrow anchors [¶](#...)
+  src = src.replace(/\[\]\([^)]+\)/g, '').replace(/\[¶\]\(#[^)]+\)/g, '');
+  // Convert Setext headings (Title\n=== or Title ====) into ATX headings
+  src = src.replace(/^([^\n]+)\n={3,}\s*$/gm, '## $1');
+  src = src.replace(/^([^\n]+?)\s+={4,}\s*$/gm, '## $1');
+  src = src.replace(/^([^\n]+)\n-{3,}\s*$/gm, '### $1');
   const codeBlocks = [];
   const withPlaceholders = src.replace(/```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
     const idx = codeBlocks.length;
