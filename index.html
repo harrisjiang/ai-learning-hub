@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261219e" />
+  <link rel="stylesheet" href="./styles.css?v=20261219f" />
 </head>
 <body>
   <!-- Ambient Background -->
@@ -355,22 +355,19 @@
         <button class="platform-tab" data-platform="wechat">微信公众号</button>
       </div>
 
-      <div class="resource-status-bar glass reveal" id="resource-status-bar">
-        <div class="status-filter-pills" id="resource-status-filters">
-          <button class="status-pill active" data-status="all">全部 <span id="res-count-all">0</span></button>
-          <button class="status-pill" data-status="todo">⏳ 未完成 <span id="res-count-todo">0</span></button>
-          <button class="status-pill" data-status="done">✅ 已完成 <span id="res-count-done">0</span></button>
+      <div class="resource-status-bar reveal" id="resource-status-bar">
+        <div class="status-segmented" id="resource-status-filters">
+          <button class="status-seg active" data-status="all">全部 <span id="res-count-all">0</span></button>
+          <button class="status-seg" data-status="todo">未完成 <span id="res-count-todo">0</span></button>
+          <button class="status-seg" data-status="done">已完成 <span id="res-count-done">0</span></button>
         </div>
-        <div class="res-progress-wrap">
-          <div class="res-progress-meta">
-            <span>资源学习进度</span>
-            <strong id="res-progress-text" class="mono-muted">0 / 0 (0%)</strong>
-          </div>
+        <div class="res-progress-inline">
+          <span class="res-progress-label">已学</span>
           <div class="bar-track res-bar-track">
-            <div class="bar-fill" id="res-progress-bar" style="width:0%; background:var(--emerald)"></div>
+            <div class="bar-fill" id="res-progress-bar" style="width:0%; background:linear-gradient(90deg, #818cf8, #34d399)"></div>
           </div>
+          <strong id="res-progress-text" class="res-progress-val">0/0 · 0%</strong>
         </div>
-        <button id="clear-res-done-btn" class="btn-ghost-sm res-clear-btn" title="将全部资源重置为未完成">重置已学记录</button>
       </div>
 
       <div id="resource-notice" class="resource-notice hidden"></div>
@@ -446,6 +443,6 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./app.js?v=20261219e"></script>
+  <script type="module" src="./app.js?v=20261219f"></script>
 </body>
 </html>

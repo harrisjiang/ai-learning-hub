@@ -998,10 +998,7 @@ function renderResources() {
 
   if (pf === 'bilibili') {
     notice.classList.remove('hidden');
-    notice.innerHTML = '⚠️ <strong>透明说明</strong>：因 B 站接口对脚本启用了 412 风控拦截，无法自动直读实时播放量；点击下方召回链接或「按最多播放排序」入口即可直接在 B 站确认近 6 个月 1 万+ 播放视频。遇到好视频可发给 Antigravity 用 Get笔记一键转存到 NotebookLM。';
-  } else if (pf === 'wechat') {
-    notice.classList.remove('hidden');
-    notice.innerHTML = '✅ <strong>全文实测可访问</strong>：以下 7 篇微信公众号深度长文均已通过 <code>weixin-reader</code> MCP 实测抓取验证，点击卡片即可直达微信原文阅读；如需导入 NotebookLM 深度提问，直接把链接发给 Antigravity 即可。';
+    notice.innerHTML = '⚠️ <strong>透明说明</strong>：因 B 站接口对脚本启用了 412 风控拦截，无法自动直读实时播放量；点击下方召回链接或「按最多播放排序」入口即可直接在 B 站确认近 6 个月 1 万+ 播放视频。';
   } else {
     notice.classList.add('hidden');
   }
@@ -1019,7 +1016,7 @@ function renderResources() {
   $('#res-count-all').textContent = totalCount;
   $('#res-count-todo').textContent = todoCount;
   $('#res-count-done').textContent = doneCount;
-  $('#res-progress-text').textContent = `${doneCount} / ${totalCount} (${pct}%)`;
+  $('#res-progress-text').textContent = `${doneCount}/${totalCount} · ${pct}%`;
   $('#res-progress-bar').style.width = `${pct}%`;
 
   const visible = searched.filter((it) => {
@@ -1439,34 +1436,13 @@ function bindEvents() {
     });
   });
 
-  $$('#resource-status-filters .status-pill').forEach((btn) => {
+  $$('#resource-status-filters .status-seg').forEach((btn) => {
     btn.addEventListener('click', () => {
-      $$('#resource-status-filters .status-pill').forEach((b) => b.classList.remove('active'));
+      $$('#resource-status-filters .status-seg').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.resourceStatusFilter = btn.dataset.status;
       renderResources();
     });
-  });
-
-  $('#clear-res-done-btn').addEventListener('click', () => {
-    const keys = Object.keys(state.completedResources);
-    if (!keys.length) {
-      showToast('当前暂无已完成资源记录');
-      return;
-    }
-    if (window.confirm(`确认清空全部 ${keys.length} 条精选资源的已完成状态吗？`)) {
-      keys.forEach((k) => {
-        const oldDate = state.completedResources[k]?.date || null;
-        removeCompletedItem(`resource::${k}`, oldDate);
-      });
-      state.completedResources = {};
-      saveLocalState();
-      renderProgressUI();
-      renderCalendar();
-      renderDayDetail();
-      renderResources();
-      showToast('已重置全部资源完成状态');
-    }
   });
 
   $('#resource-search').addEventListener('input', (e) => {
