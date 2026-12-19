@@ -1712,6 +1712,7 @@ function buildAllResources() {
   });
   res.blogs.forEach((b) => {
     const tr = b.track || 'coding';
+    const dt = b.publishDate || b.updatedAt || '2026';
     all.push({
       id: `blogs::${b.url}`,
       platform: 'blogs',
@@ -1719,16 +1720,20 @@ function buildAllResources() {
       title: b.title,
       url: b.url,
       minutes: 20,
-      dateLabel: b.updatedAt || b.publishDate || '2026 持续更新',
-      searchBlob: `${TRACK_META[tr]?.label || ''} ${b.title} ${b.org} ${b.tag} ${b.updatedAt || ''} ${b.summary}`.toLowerCase(),
+      dateLabel: dt,
+      datePrefix: '更新于 ',
+      prominentDate: true,
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${b.title} ${b.org} ${b.tag} ${dt} ${b.summary} ${b.excerpt || ''}`.toLowerCase(),
       badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge blog">${b.org}</span><span class="res-badge">${b.tag}</span>`,
-      meta: b.org,
+      meta: `${b.org} 官方博客`,
       summary: b.summary,
-      linkText: '阅读官方更新 ↗',
+      excerpt: b.excerpt || '',
+      linkText: '阅读官方原文 ↗',
     });
   });
   res.x.forEach((x) => {
     const tr = x.track || 'coding';
+    const dt = x.publishDate || x.updatedAt || '2026';
     all.push({
       id: `x::${x.url}`,
       platform: 'x',
@@ -1736,8 +1741,10 @@ function buildAllResources() {
       title: x.title,
       url: x.url,
       minutes: 10,
-      dateLabel: x.publishDate || x.updatedAt || '2026',
-      searchBlob: `${TRACK_META[tr]?.label || ''} ${x.title} ${x.author || ''} ${x.handle} ${x.tag} ${x.publishDate || ''} ${x.summary} ${x.excerpt || ''}`.toLowerCase(),
+      dateLabel: dt,
+      datePrefix: '更新于 ',
+      prominentDate: true,
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${x.title} ${x.author || ''} ${x.handle} ${x.tag} ${dt} ${x.summary} ${x.excerpt || ''}`.toLowerCase(),
       badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge">X 精选热帖</span><span class="res-badge">${x.tag}</span>`,
       meta: x.author ? `${x.author} (${x.handle})` : x.handle,
       summary: x.summary,
@@ -1862,7 +1869,7 @@ function renderResources() {
         <h3 class="res-title">${it.title}</h3>
         <div class="res-meta-row">
           <span class="res-meta">${it.meta}</span>
-          ${it.dateLabel ? `<span class="res-date-chip" title="发布/更新日期">🕒 ${it.dateLabel}</span>` : ''}
+          ${it.dateLabel ? `<span class="res-date-chip${it.prominentDate ? ' prominent' : ''}" title="内容发布/更新时间">🕒 ${it.datePrefix || ''}${it.dateLabel}</span>` : ''}
         </div>
         <p class="res-summary">${it.summary}</p>
         ${it.excerpt ? `<blockquote class="res-excerpt">“${escapeHtml(it.excerpt)}”</blockquote>` : ''}

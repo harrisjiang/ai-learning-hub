@@ -7,7 +7,7 @@
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 458
+    "totalSources": 466
   },
   "tracks": [
     {
@@ -97,7 +97,7 @@
       "title": "4. AI原生软件工程与全栈开发实践",
       "category": "核心底座",
       "track": "coding",
-      "sources": 111,
+      "sources": 114,
       "artifacts": [
         "信息图"
       ],
@@ -136,7 +136,7 @@
       "title": "7. AI医疗与生物研发前沿",
       "category": "垂直专攻",
       "track": "bio",
-      "sources": 65,
+      "sources": 67,
       "artifacts": [],
       "description": "AlphaFold 3 / Boltz-2 / Chai-1 分子预测、Evo 2 基因组模型、MedGemma 2、FHIR Health Agents 与 FDA 合规。",
       "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1"
@@ -147,7 +147,7 @@
       "title": "8. AIoT 与AI硬件（含运动智能硬件）",
       "category": "垂直专攻",
       "track": "hardware",
-      "sources": 54,
+      "sources": 57,
       "artifacts": [],
       "description": "SwingVision / PongBot / AI鹰眼拆解、RPi 5 + Hailo-8、TrackNetV3-V5 球路追踪、BST 羽毛球识别与 IMU 传感。",
       "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b"
@@ -811,93 +811,103 @@
     "blogs": [
       {
         "track": "coding",
-        "title": "Anthropic Engineering Blog",
+        "title": "Redesigning Source Control at Anthropic：AI 编码让日合并飙升 12 倍，自研 Scion 替代 Git",
         "org": "Anthropic",
-        "tag": "官方工程博客",
-        "summary": "Agent Skills 工程化、Managed Agents、Context Engineering 与内部 8–10x 产能下的源码控制重构。",
-        "url": "https://www.anthropic.com/engineering",
-        "updatedAt": "2026-12 持续更新"
+        "tag": "工程架构爆文",
+        "publishDate": "2026-10-13",
+        "summary": "披露 Claude Code 大规模普及后的内部工程冲击：Monorepo 日合并量从 2026 年 5 月的 2,500 次飙升至 9 月的超 30,000 次；7 名工程师用 5 个月自研服务端中心化源码系统 Scion，CPU/内存占用较 Git 镜像缩小 200 倍、CI 检出从数分钟降至秒级。",
+        "excerpt": "Daily monorepo merges jumped from ~2,500 in May 2026 to over 30,000 by September — prompting a 7-engineer team to build Scion in 5 months.",
+        "url": "https://www.anthropic.com/research/redesigning-source-control"
       },
       {
         "track": "coding",
-        "title": "Google Antigravity Official Changelog & Docs",
+        "title": "Gemini 4 Argon 面向开发者开放：长程软件工程、Antigravity 与安全工作流基座",
         "org": "Google",
-        "tag": "官方更新日志",
-        "summary": "持续追踪 Gemini 4 Neon/Hydrogen、Custom Subagents、MCP、App v2.42 与 CLI 最新特性。",
-        "url": "https://antigravity.google/docs/changelog/",
-        "updatedAt": "2026-12 持续更新"
+        "tag": "官方模型发布",
+        "publishDate": "2026-10-13",
+        "summary": "Google 官方宣布 Gemini 4 Argon 登陆 Gemini API、AI Studio 与 Google Antigravity：专为大规模代码库迁移、多步深度推理与安全防御打造，DeepSWE v1.1 达 77.9%、Vibe Code Bench 91.9%、长上下文 GraphWalks（256K–1M）达 84.2%。",
+        "excerpt": "Gemini 4 Argon is designed for long-horizon workflows that require deep reasoning and structural precision, including code migrations and frontier research.",
+        "url": "https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-4-argon/"
       },
       {
         "track": "coding",
-        "title": "OpenAI · How Agents Are Transforming Work",
-        "org": "OpenAI",
-        "tag": "官方研究与产品",
-        "summary": "Codex 桌面指挥中心、Subagents GA、Goal Mode 长周期自主任务与跨岗位效率研究。",
-        "url": "https://openai.com/index/how-agents-are-transforming-work/",
-        "updatedAt": "2026 下半年"
-      },
-      {
-        "track": "coding",
-        "title": "Cursor Research & Engineering Blog",
+        "title": "Improved Token Efficiency for Longer Agent Runs：Cursor 深度拆解长会话 Harness 降本 7%",
         "org": "Cursor",
-        "tag": "官方研发博客",
-        "summary": "Composer 模型、Cloud Agents、Rules 自动生成与长会话 Token 效率深度解析。",
-        "url": "https://cursor.com/blog/topic/research",
-        "updatedAt": "2026-12 持续更新"
+        "tag": "Harness 工程精读",
+        "publishDate": "2026-09-23",
+        "summary": "Cursor 工程团队系统复盘长程 Agent 上下文成本优化四大实战手段：精简过时系统提示词、按需动态加载 MCP 工具定义（MCP 消耗直降近 47%）、代码读取改为每 10 行标号、精简 Subagent 调度开销——在零质量折损前提下整体降低用户 7% Token 成本。",
+        "excerpt": "Changes across Cursor's agent harness — prompt trimming, dynamic tool discovery, and subagent refinement — reduced token costs for users by 7% without reducing agent quality.",
+        "url": "https://cursor.com/blog/improved-token-efficiency"
+      },
+      {
+        "track": "coding",
+        "title": "How Agents Are Transforming Work：OpenAI 经济研究实测 Codex 重塑全岗位长程工作流",
+        "org": "OpenAI",
+        "tag": "官方研究报告",
+        "publishDate": "2026-06-25",
+        "summary": "OpenAI 经济研究团队基于真实企业与内部用量数据指出：知识工作的最小单位正从短对话变成数十分钟至数小时的委托式长程任务；超 80% 个人用户用 Codex 委托耗时超 30 分钟的工作（超 70% 跨过 1 小时门槛），连法务与招聘部门也将其作为主力工具。",
+        "excerpt": "Agentic AI changes the unit of knowledge work from single interactions to delegated, long-horizon tasks operating independently for minutes or hours.",
+        "url": "https://openai.com/index/how-agents-are-transforming-work/"
       },
       {
         "track": "bio",
-        "title": "Google Research · Introducing MedGemma 2",
+        "title": "AlphaFold Kinome：基于 AF3 破解细胞激酶信号网络，开源 1.5 亿条预测与 Antigravity Skill",
+        "org": "Google DeepMind",
+        "tag": "AI4S 里程碑",
+        "publishDate": "2026-12-10",
+        "summary": "基于 AlphaFold 3 架构将激酶、全长底物蛋白与关键化学辅因子在 3D 空间联合建模，攻克超 95% 磷酸化位点上游激酶未知难题；联合 EMBL-EBI 公开 6 大物种逾 1.5 亿条预测，并同步发布面向 Google Antigravity 的 AlphaFold Kinome Science Skill。",
+        "excerpt": "With EMBL-EBI, we are releasing more than 150 million kinase signaling predictions across six species in the AlphaFold Database, alongside an AlphaFold Kinome Science Skill for Google Antigravity.",
+        "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/"
+      },
+      {
+        "track": "bio",
+        "title": "Introducing MedGemma 2：基于 Gemma 4 的开源临床多模态基座（26B MoE + 端侧 E4B）",
         "org": "Google Research",
-        "tag": "2026-12 官方发布",
-        "summary": "官方技术博客：详解 MedGemma 2（26B MoE + 离线端侧 E4B）在医学影像、临床推理与 FHIR 工具调用上的突破。",
-        "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
-        "updatedAt": "2026-12-03"
+        "tag": "临床 AI 开源发布",
+        "publishDate": "2026-12-03",
+        "summary": "面向医疗开发者全面升级临床 Agent 底座：提供 26B MoE（每 Token 激活 ~4B、256K 上下文）与端侧离线 E4B（128K 上下文）双规格，原生支持 2D 医学影像、临床音频与长程病历 SQL/FHIR 工具调用及可核验指南引用。",
+        "excerpt": "Built on Gemma 4, MedGemma 2 serves as the reasoning and orchestration backbone for clinical agents with native medical tool calling across imaging, audio, and FHIR records.",
+        "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/"
       },
       {
         "track": "bio",
-        "title": "MIT Boltz-2 开源生物分子结构与结合亲和力预测",
-        "org": "MIT Jameel Clinic",
-        "tag": "开源生物模型",
-        "summary": "开源对标 AlphaFold 3 的全原子生物分子复合物结构与蛋白-小分子结合亲和力预测模型，提供完整推理代码。",
-        "url": "https://github.com/jwohlwend/boltz",
-        "updatedAt": "2026 持续更新"
-      },
-      {
-        "track": "bio",
-        "title": "Arc Institute · Evo 2 开源基因组基础模型",
-        "org": "Arc Institute",
-        "tag": "基因组大模型",
-        "summary": "跨越生命三大域、在 9.3 万亿核苷酸上训练的开源 DNA 基础模型，支持突变效应预测与从头序列设计。",
-        "url": "https://arcinstitute.org/tools/evo",
-        "updatedAt": "2026 开源发布"
-      },
-      {
-        "track": "hardware",
-        "title": "PyTorch ExecuTorch 端侧部署与量化官方文档",
-        "org": "PyTorch",
-        "tag": "端侧推理框架",
-        "summary": "官方模型导出、INT8/FP4 量化降级与跨 MCU / Raspberry Pi / 移动端超低延迟推理工程文档。",
-        "url": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html",
-        "updatedAt": "2026 v1.5 文档"
-      },
-      {
-        "track": "hardware",
-        "title": "NVIDIA Jetson AI Lab 官方端侧模型与 VLA 实战库",
+        "title": "NVIDIA × Baker Lab 发布开源蛋白设计模型 RFD4-Proteina，加速 BioNeMo 科研 Agent 闭环",
         "org": "NVIDIA",
-        "tag": "端侧算力基准",
-        "summary": "覆盖 Jetson Orin / Thor 本地部署 LLM、VLM、视觉追踪与 Isaac 具身智能模型的实测指南与 Benchmark。",
-        "url": "https://www.jetson-ai-lab.com/",
-        "updatedAt": "2026-12 持续更新"
+        "tag": "蛋白设计与 BioNeMo",
+        "publishDate": "2026-10-21",
+        "summary": "GTC Berlin 重磅发布：NVIDIA 联合华盛顿大学蛋白设计研究所（Baker Lab）开源 RFD4-Proteina，将可编程全原子蛋白设计与推理时搜索结合；同时披露 Siemens Healthineers 放疗智能体协同规划及 Boltz、Benchling 等基于 BioNeMo 打通干湿实验闭环。",
+        "excerpt": "NVIDIA and the UW Medicine Institute for Protein Design debut RFD4-Proteina, a new open model that combines programmable protein design with search capabilities.",
+        "url": "https://nvidianews.nvidia.com/news/healthcare-and-life-sciences-leaders-build-on-nvidia-to-advance-drug-discovery-and-expand-patient-care"
       },
       {
         "track": "hardware",
-        "title": "SwingVision Swing Court · 网球 AI 视觉与球场硬件方案",
-        "org": "SwingVision",
-        "tag": "运动 AI 硬件拆解",
-        "summary": "网球/匹克球单目视觉自动划线、球速旋转追踪与球场端侧边缘硬件形态标杆案例，极佳的产品架构参考。",
-        "url": "https://swing.vision/swing-court",
-        "updatedAt": "2026 产品方案"
+        "title": "π₁: Expanding the Horizon of Physical Autonomy：动作原生预训练将物理自主操作延长至 7 分钟",
+        "org": "Physical Intelligence",
+        "tag": "具身基础模型",
+        "publishDate": "2026-12-16",
+        "summary": "Physical Intelligence 旗舰研究博客：采用动作原生多模态预训练与 Mixture of Transformers 架构，将复杂物理任务的 50% 进度自主执行跨度从 π₀.₇ 的约 39 秒拉长至约 7 分钟，实现线束装配、做菜备餐与跨全新机器人本体的零样本泛化。",
+        "excerpt": "π₁ extends the physical autonomy horizon from ~39 seconds in π₀.₇ to ~7 minutes on complex multi-step manipulation and generalizes zero-shot to new robot embodiments.",
+        "url": "https://www.pi.website/blog/pi1"
+      },
+      {
+        "track": "hardware",
+        "title": "ExecuTorch-TensorRT：免 PyTorch 依赖让 3.6B 机器人策略直跑 8GB Jetson Orin Nano",
+        "org": "PyTorch",
+        "tag": "端侧推理实战",
+        "publishDate": "2026-11-24",
+        "summary": "Meta PyTorch 与 NVIDIA Torch-TensorRT 团队联合详解：通过 Torch-TensorRT 2.15 + ExecuTorch 1.6 编译为轻量 `.pte` 程序，在 8GB Jetson Orin Nano 上跑通原本会 OOM 的 3.6B 机器人策略（GR00T 1.7 约 200ms/action chunk），速度内存逼近纯 TensorRT 4% 以内。",
+        "excerpt": "On an NVIDIA Jetson Orin Nano it comes within 4% of the fastest TensorRT setup measured — a 3.6B-parameter policy fits on the 8 GB board without loading PyTorch.",
+        "url": "https://pytorch.org/blog/executorch-tensorrt-pytorch-robot-policies-at-nvidia-tensorrt-speed/"
+      },
+      {
+        "track": "hardware",
+        "title": "NVIDIA 发布 Jetson Orin Nano 2：78 TOPS 算力翻倍、同性能功耗直降 40%，重塑端侧 AI 硬件",
+        "org": "NVIDIA",
+        "tag": "端侧硬件发布",
+        "publishDate": "2026-08-25",
+        "summary": "NVIDIA 官方发布新一代入门级物理 AI 计算模组 Jetson Orin Nano 2：保持紧凑尺寸的同时提供 78 TOPS 算力、8 核 Arm CPU 与 8GB 内存，推理性能较前代翻倍、同性能功耗直降 40%，可本地直跑轻量 LLM/VLM 与高速视觉追踪系统。",
+        "excerpt": "Jetson Orin Nano 2 delivers 2x the inference performance of its predecessor in the same form factor and consumes 40% less power at the same performance.",
+        "url": "https://nvidianews.nvidia.com/news/nvidia-announces-jetson-orin-nano-2-robotics-computer-to-redefine-entry-level-edge-ai"
       }
     ],
     "x": [

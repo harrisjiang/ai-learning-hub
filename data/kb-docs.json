@@ -1,7 +1,7 @@
 {
-  "lastSynced": "2026-12-19T21:38:28+08:00",
+  "lastSynced": "2026-12-19",
   "totalNotebooks": 8,
-  "totalSources": 458,
+  "totalSources": 466,
   "notebooks": {
     "NB-1": {
       "code": "NB-1",
@@ -1167,7 +1167,7 @@
           "a": "瓶颈转移到了需求规约清晰度（Spec）、自动化测试与 Evals 覆盖率、架构一致性把关，以及 Review 吞吐量。"
         }
       ],
-      "sourceCount": 111,
+      "sourceCount": 114,
       "studioArtifacts": [
         {
           "type": "infographic",
@@ -1729,6 +1729,21 @@
           "title": "nb4_grillme_pstack.md",
           "url": "",
           "domain": "NotebookLM 文档来源"
+        },
+        {
+          "title": "Redesigning source control at Anthropic \\ Anthropic",
+          "url": "https://www.anthropic.com/research/redesigning-source-control",
+          "domain": "anthropic.com"
+        },
+        {
+          "title": "Gemini 4 Argon is now available for developers",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-4-argon/",
+          "domain": "blog.google"
+        },
+        {
+          "title": "Improved token efficiency for longer agent runs · Cursor",
+          "url": "https://cursor.com/blog/improved-token-efficiency",
+          "domain": "cursor.com"
         }
       ]
     },
@@ -2427,7 +2442,7 @@
           "a": "传统医疗器械软件一经获批几乎不能随意改动算法；PCCP 允许厂商在审批阶段提前约定模型更新范围、验证指标与监控护栏，从而在合规前提下合法持续迭代 AI 模型。"
         }
       ],
-      "sourceCount": 65,
+      "sourceCount": 67,
       "studioArtifacts": [],
       "sources": [
         {
@@ -2754,6 +2769,16 @@
           "title": "vinogrannia/fhir-patient-snapshot-agent: A Python AI agent that retrieves FHIR R4 patient resources from InterSystems IRIS for Health and generates a clinical summary. - GitHub",
           "url": "https://github.com/vinogrannia/fhir-patient-snapshot-agent",
           "domain": "github.com"
+        },
+        {
+          "title": "AlphaFold Kinome: Mapping the internal wiring of the cell — Google DeepMind",
+          "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
+          "domain": "deepmind.google"
+        },
+        {
+          "title": "Healthcare and Life Sciences Leaders Build on NVIDIA to Advance Drug Discovery and Expand Patient Care | NVIDIA Newsroom",
+          "url": "https://nvidianews.nvidia.com/news/healthcare-and-life-sciences-leaders-build-on-nvidia-to-advance-drug-discovery-and-expand-patient-care",
+          "domain": "nvidianews.nvidia.com"
         }
       ]
     },
@@ -2850,7 +2875,7 @@
           "a": "通过对球场标准尺寸四个角点做单应性变换（Homography）建立图像像素到 2D 球场物理坐标的映射，再结合落地瞬间速度方向突变（弹跳点检测）判定落点是否在边线内。"
         }
       ],
-      "sourceCount": 54,
+      "sourceCount": 57,
       "studioArtifacts": [],
       "sources": [
         {
@@ -3122,6 +3147,21 @@
           "title": "公众号：让 Claude Code 爆改电视（CleanYourTV 开源硬件控制项目）",
           "url": "",
           "domain": "NotebookLM 文档来源"
+        },
+        {
+          "title": "π₁: Expanding the Horizon of Physical Autonomy (Physical Intelligence, 2026-12-16)",
+          "url": "https://www.pi.website/blog/pi1",
+          "domain": "pi.website"
+        },
+        {
+          "title": "ExecuTorch-TensorRT: PyTorch Robot Policies at NVIDIA TensorRT Speed - PyTorch",
+          "url": "https://pytorch.org/blog/executorch-tensorrt-pytorch-robot-policies-at-nvidia-tensorrt-speed/",
+          "domain": "pytorch.org"
+        },
+        {
+          "title": "NVIDIA Announces Jetson Orin Nano 2 Robotics Computer to Redefine Entry-Level Edge AI | NVIDIA Newsroom",
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-jetson-orin-nano-2-robotics-computer-to-redefine-entry-level-edge-ai",
+          "domain": "nvidianews.nvidia.com"
         }
       ]
     }
