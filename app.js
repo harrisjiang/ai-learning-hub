@@ -1736,12 +1736,13 @@ function buildAllResources() {
       title: x.title,
       url: x.url,
       minutes: 10,
-      dateLabel: x.updatedAt || '实时动态',
-      searchBlob: `${TRACK_META[tr]?.label || ''} ${x.title} ${x.handle} ${x.tag} ${x.summary}`.toLowerCase(),
-      badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge">X / Twitter</span><span class="res-badge">${x.tag}</span>`,
-      meta: x.handle,
+      dateLabel: x.publishDate || x.updatedAt || '2026',
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${x.title} ${x.author || ''} ${x.handle} ${x.tag} ${x.publishDate || ''} ${x.summary} ${x.excerpt || ''}`.toLowerCase(),
+      badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge">X 精选热帖</span><span class="res-badge">${x.tag}</span>`,
+      meta: x.author ? `${x.author} (${x.handle})` : x.handle,
       summary: x.summary,
-      linkText: '打开 X 查看最新动态 ↗',
+      excerpt: x.excerpt || '',
+      linkText: '查看 X 原帖 ↗',
     });
   });
   res.wechat.forEach((w) => {
@@ -1864,6 +1865,7 @@ function renderResources() {
           ${it.dateLabel ? `<span class="res-date-chip" title="发布/更新日期">🕒 ${it.dateLabel}</span>` : ''}
         </div>
         <p class="res-summary">${it.summary}</p>
+        ${it.excerpt ? `<blockquote class="res-excerpt">“${escapeHtml(it.excerpt)}”</blockquote>` : ''}
         ${doneStamp}
         ${it.url ? `<span class="res-link">${it.linkText}</span>` : `<button type="button" class="copy-btn" data-copy="${it.copyKeyword}">复制搜一搜关键词</button>`}
       `;

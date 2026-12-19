@@ -1393,6 +1393,17 @@ a.detail-item:hover {
   white-space: nowrap;
 }
 .res-summary { margin: 0; font-size: 13px; color: var(--text-secondary); flex: 1; }
+.res-excerpt {
+  margin: 2px 0 0;
+  padding: 7px 10px;
+  border-left: 2px solid var(--border-strong);
+  background: var(--surface-subtle);
+  border-radius: 0 7px 7px 0;
+  font-size: 11.8px;
+  line-height: 1.48;
+  color: var(--text-muted);
+  font-style: italic;
+}
 .res-link {
   display: inline-flex;
   align-items: center;

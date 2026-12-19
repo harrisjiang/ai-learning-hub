@@ -903,93 +903,113 @@
     "x": [
       {
         "track": "coding",
-        "title": "Boris Cherny（Claude Code 核心作者）",
-        "handle": "@bcherny",
-        "tag": "核心作者",
-        "summary": "一手分享 Claude Code Hooks、Subagents、Plan Mode 与终端 Agent 最佳实践。",
-        "url": "https://x.com/bcherny",
-        "updatedAt": "实时动态"
+        "title": "MIT CSAIL 重磅论文解读：Agent Harness 与大模型协同设计",
+        "author": "Elvis (DAIR.AI)",
+        "handle": "@omarsar0",
+        "tag": "Agent Harness",
+        "publishDate": "2026-12-13",
+        "summary": "剖析生产级 Agent 工程的核心瓶颈：Harness 只能通过有限的文本 Token 与模型交互，因此必须截断或摘要长轨迹、只让子代理返回最终结论；论文提出 Harness 与底层模型协同设计新范式。",
+        "excerpt": "An agent harness can only pass information to the model as text tokens. Context space is limited, so the harness has to cut...",
+        "url": "https://x.com/omarsar0/status/2132199382548394262"
       },
       {
         "track": "coding",
-        "title": "Andrej Karpathy（Context Engineering 风向标）",
-        "handle": "@karpathy",
-        "tag": "行业领袖",
-        "summary": "AI 编程范式演进、Context Engineering 与端到端系统工程洞察。",
-        "url": "https://x.com/karpathy",
-        "updatedAt": "实时动态"
+        "title": "DeepMind 蜂群研究：无人工干预时，Agent Swarms 如何防止成员作弊？",
+        "author": "Elvis (DAIR.AI)",
+        "handle": "@omarsar0",
+        "tag": "Agent Swarms",
+        "publishDate": "2026-12-07",
+        "summary": "解读 Google DeepMind 最新 Agent 蜂群研究：在 100 个 Prover Agent 并行协作场景中，探索如何在没有人类盯盘的情况下通过多智能体互审机制自动识别并遏制作弊与投机行为。",
+        "excerpt": "Can a swarm of agents stop its own members from cheating without a human in the loop? They ran 100 prover agents...",
+        "url": "https://x.com/omarsar0/status/2129958618309222756"
       },
       {
         "track": "coding",
-        "title": "Anthropic / Claude 官方动态",
-        "handle": "@claudeai",
-        "tag": "官方账号",
-        "summary": "Claude Code、Skills over MCP 与模型能力第一时间发布。",
-        "url": "https://x.com/claudeai",
-        "updatedAt": "实时动态"
+        "title": "ROGUE-AI 审计 253 起 AI Agent 事故：86% 现实伤害背后并无攻击者",
+        "author": "AISecHub",
+        "handle": "@AISecHub",
+        "tag": "Agent 安全实证",
+        "publishDate": "2026-11-30",
+        "summary": "审计 2025.01–2026.10 公开报道的 253 起 AI Agent 事故，并在 108 次离线复现中重现了 89% 的失误——证明最大风险往往不是黑客攻击，而是缺乏确定性沙箱、权限边界与 Hooks 护栏。",
+        "excerpt": "86% of AI agent incidents involving real-world harm had no attacker behind them... 253 publicly reported AI agent incidents...",
+        "url": "https://x.com/AISecHub/status/2127211605284851887"
       },
       {
         "track": "coding",
-        "title": "OpenAI Developers 官方动态",
-        "handle": "@OpenAIDevs",
-        "tag": "官方账号",
-        "summary": "Codex、Agents SDK、Realtime API 与开发者工具最新动态。",
-        "url": "https://x.com/OpenAIDevs",
-        "updatedAt": "实时动态"
+        "title": "Cursor 一线工程揭秘：将客户端从 Solid 迁回 React + StyleX，新 Agents 窗口 99% 用 React",
+        "author": "Lauren Tan (Cursor)",
+        "handle": "@poteto",
+        "tag": "AI 编程生态",
+        "publishDate": "2026-08-17",
+        "summary": "Cursor 核心工程师分享工程实践：团队已基本完成从 Solid 到 React 与 StyleX 的迁移，新 Agents 窗口 99% 采用 React，引发社区关于“主流高训练数据覆盖框架在 Coding Agent 时代具备天然红利”的热议。",
+        "excerpt": "Cursor has largely completed this migration from Solid to React... The new agents window is 99% React...",
+        "url": "https://x.com/poteto/status/2089227731305464150"
       },
       {
         "track": "bio",
-        "title": "Google DeepMind 官方动态",
+        "title": "Google DeepMind 官方发布 MedGemma 2：基于 Gemma 4 的临床多模态开源基座",
+        "author": "Google DeepMind",
         "handle": "@GoogleDeepMind",
-        "tag": "官方科研",
-        "summary": "第一时间追踪 AlphaFold 3、AlphaFold Kinome、Isomorphic Labs 与 AI for Science 突破。",
-        "url": "https://x.com/GoogleDeepMind",
-        "updatedAt": "实时动态"
+        "tag": "重磅官方发布",
+        "publishDate": "2026-12-03",
+        "summary": "官方宣布推出最强开源健康医疗多模态模型 MedGemma 2：基于 Gemma 4 架构，支持在临床医生监督下调用授权病历数据并输出可核验的临床指南引用，兼顾云端与端侧隐私落地。",
+        "excerpt": "MedGemma 2 is our most advanced multimodal open model for health AI developers. Built on Gemma 4, it helps teams create apps with clinical oversight...",
+        "url": "https://x.com/GoogleDeepMind/status/2128536778009108496"
       },
       {
         "track": "bio",
-        "title": "Arc Institute 官方动态",
-        "handle": "@arcinstitute",
-        "tag": "生物基础模型",
-        "summary": "Evo 2 基因组大模型、虚拟细胞与计算生物学前沿开源工具发布阵地。",
-        "url": "https://x.com/arcinstitute",
-        "updatedAt": "实时动态"
+        "title": "诺奖得主 John Jumper 官宣离开服务 9 年的 DeepMind，正式加入 Anthropic",
+        "author": "John Jumper",
+        "handle": "@JohnJumperSci",
+        "tag": "AI4S 里程碑动态",
+        "publishDate": "2026-06-19",
+        "summary": "2024 诺贝尔化学奖得主、AlphaFold 团队核心负责人宣布离开工作近 9 年的 Google DeepMind 转投 Anthropic，引发全球 AI 生物制药圈热议前沿通用大模型与生命科学的深度融合。",
+        "excerpt": "After nearly 9 years, I have decided to leave Google DeepMind and join Anthropic (after taking some time to recharge)...",
+        "url": "https://x.com/JohnJumperSci/status/2068001285173834106"
       },
       {
         "track": "bio",
-        "title": "Google Health 官方动态",
-        "handle": "@GoogleHealth",
-        "tag": "临床 AI 生态",
-        "summary": "MedGemma 2、MedSigLIP、医学影像与临床多模态智能体落地进展。",
-        "url": "https://x.com/GoogleHealth",
-        "updatedAt": "实时动态"
+        "title": "Demis Hassabis 回应 John Jumper：回顾 9 年 AlphaFold 如何改写科学与医学研发",
+        "author": "Demis Hassabis",
+        "handle": "@demishassabis",
+        "tag": "行业领袖观点",
+        "publishDate": "2026-06-19",
+        "summary": "Google DeepMind CEO 致敬 9 年合作，强调 AlphaFold 不仅攻克了蛋白质结构难题，更向整个科学界证明了 AI for Science 与 AI 制药造福人类的长期范式。",
+        "excerpt": "What we achieved with AlphaFold changed the world, and showed the field what was possible with AI for science and medicine...",
+        "url": "https://x.com/demishassabis/status/2068002732250640603"
       },
       {
         "track": "hardware",
-        "title": "NVIDIA Robotics & Embedded 官方",
-        "handle": "@NVIDIAEmbedded",
-        "tag": "Jetson · Physical AI",
-        "summary": "Jetson Thor / Orin 端侧算力、Isaac GR00T 具身模型与全球边缘 AI 硬件项目精选。",
-        "url": "https://x.com/NVIDIAEmbedded",
-        "updatedAt": "实时动态"
+        "title": "Physical Intelligence 重磅发布 π₁（Pi-1）具身基础模型：零样本泛化全新机器人本体",
+        "author": "Chelsea Finn",
+        "handle": "@chelseabfinn",
+        "tag": "具身智能突破",
+        "publishDate": "2026-12-16",
+        "summary": "斯坦福教授 & PI 联合创始人 Chelsea Finn 官宣 π₁：采用动作原生多模态预训练，可完成远长于 π₀.₇ 的长程精细操作（做菜、装配工业线束等），并支持零样本直接迁移到全新硬件本体。",
+        "excerpt": "We trained π₁! across many prompts, it can do far longer tasks than π₀₇ — can prepare a dish, assemble a wire harness... generalizes zero-shot to new embodiments.",
+        "url": "https://x.com/chelseabfinn/status/2133229943731724587"
       },
       {
         "track": "hardware",
-        "title": "Raspberry Pi 官方动态",
-        "handle": "@Raspberry_Pi",
-        "tag": "树莓派 · Hailo AI",
-        "summary": "Raspberry Pi 5、Hailo AI HAT+ / AI HAT+ 2 加速卡与全球极客 AIoT 硬件实战案例。",
-        "url": "https://x.com/Raspberry_Pi",
-        "updatedAt": "实时动态"
+        "title": "Cerebras × Gemma 4 实测 2,300 tokens/s：攻克多模态视频流视觉推理延迟难题",
+        "author": "Cerebras",
+        "handle": "@cerebras",
+        "tag": "实时视觉推理",
+        "publishDate": "2026-07-10",
+        "summary": "直击视频视觉硬件最大痛点（抽帧越多等待越久）：演示用 Gemma 4 以超 2,300 tokens/s 速度处理连续环绕视频抽帧，6 秒内输出带坐标框的结构化视觉检测报告，对运动视觉盒极具参考价值。",
+        "excerpt": "Multimodal reasoning has a latency problem. More video frames leads to more waiting. We built Damage Scout with Gemma 4 running at over 2,300 toks/s...",
+        "url": "https://x.com/cerebras/status/2075671402091606416"
       },
       {
         "track": "hardware",
-        "title": "SwingVision 官方动态",
-        "handle": "@SwingVisionApp",
-        "tag": "网球 AI 视觉硬件",
-        "summary": "实时跟踪网球/球类运动 AI 球路追踪、自动裁判与球场端侧视觉硬件产品演进。",
-        "url": "https://x.com/SwingVisionApp",
-        "updatedAt": "实时动态"
+        "title": "M5Stack StickS3（ESP32-S3）+ MicroPython 开源口袋级无线信号硬件工具",
+        "author": "Greg Gorman",
+        "handle": "@gregorygorman",
+        "tag": "ESP32 AIoT 开源",
+        "publishDate": "2026-08-25",
+        "summary": "硬核创客开源 MIT 协议硬件项目：用巴掌大小的 M5Stack StickS3（ESP32-S3 芯片）与 MicroPython 实现实时周边信号扫描与移动轨迹可视化绘图，极佳的轻量传感硬件参考。",
+        "excerpt": "Built a pocket Wi-Fi surveyor with an @M5Stack StickS3 and MicroPython. Scan nearby APs, pick one, watch live signal strength, or graph it while walking a room.",
+        "url": "https://x.com/gregorygorman/status/2092080729987408326"
       }
     ],
     "wechat": [
