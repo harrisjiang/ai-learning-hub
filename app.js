@@ -4,6 +4,10 @@ const RESOURCES_KEY = 'ai_mastery_hub_resources_v1';
 const MISSIONS_KEY = 'ai_mastery_hub_missions_v1';
 const LAST_DURATION_KEY = 'ai_mastery_hub_last_duration_v1';
 const KB_NOTES_KEY = 'ai_mastery_hub_kb_notes_v1';
+const KB_NOTES_META_KEY = 'ai_mastery_hub_kb_notes_meta_v1';
+const DELETED_ITEMS_KEY = 'ai_mastery_hub_deleted_items_v1';
+const ACTIVE_USER_KEY = 'ai_mastery_hub_active_user_v1';
+const USERS_REGISTRY_KEY = 'ai_mastery_hub_users_v1';
 const THEME_KEY = 'ai_mastery_hub_theme_v1';
 const DAILY_GOAL_MINUTES = 120;
 
@@ -31,6 +35,17 @@ const state = {
     largeText: false,
   },
   kbNotes: {}, // { 'NB-1': '...' }
+  kbNotesMeta: {}, // { 'NB-1': isoTimestamp }
+  deletedItems: {}, // { itemId: isoTimestamp }
+  sync: {
+    activeUserId: 'default',
+    users: {}, // { id: { id, username, gistToken, gistId, githubLogin, lastSyncedAt } }
+    status: 'local', // 'local' | 'syncing' | 'synced' | 'pending' | 'error'
+    lastError: '',
+    debounceTimer: null,
+    inFlight: false,
+    lastPullAt: 0,
+  },
   calYear: new Date().getFullYear(),
   calMonth: new Date().getMonth(), // 0-indexed
   selectedCalDate: TODAY_STR,
@@ -154,6 +169,7 @@ function recordCompletedItem(item, dateStr = getLocalDateStr()) {
   };
   if (idx >= 0) rec.items[idx] = entry;
   else rec.items.unshift(entry);
+  if (state.deletedItems[item.id]) delete state.deletedItems[item.id];
   saveLocalState();
 }
 
@@ -165,42 +181,729 @@ function removeCompletedItem(itemId, dateStr = null) {
       rec.items = rec.items.filter((x) => x.id !== itemId);
     }
   });
+  state.deletedItems[itemId] = new Date().toISOString();
   saveLocalState();
 }
 
-function loadLocalState() {
+/* ---------- Multi-User Registry & Storage Isolation ---------- */
+function normalizeUsername(raw) {
+  const cleaned = String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 32);
+  return cleaned || 'default';
+}
+
+function storageKeyForUser(baseKey, userId = state.sync.activeUserId) {
+  if (!userId || userId === 'default') return baseKey;
+  return `ai_mastery_hub_u::${userId}::${baseKey}`;
+}
+
+function loadUsersRegistry() {
   try {
-    state.dailyRecords = JSON.parse(localStorage.getItem(DAILY_RECORDS_KEY) || '{}');
-    state.completedTasks = JSON.parse(localStorage.getItem(TASKS_DONE_KEY) || '{}');
-    state.completedResources = JSON.parse(localStorage.getItem(RESOURCES_KEY) || '{}');
-    state.missionsDone = JSON.parse(localStorage.getItem(MISSIONS_KEY) || '{}');
-    state.kbNotes = JSON.parse(localStorage.getItem(KB_NOTES_KEY) || '{}');
-    const savedDur = Number(localStorage.getItem(LAST_DURATION_KEY));
+    const active = localStorage.getItem(ACTIVE_USER_KEY) || 'default';
+    const users = JSON.parse(localStorage.getItem(USERS_REGISTRY_KEY) || '{}');
+    if (!users.default) {
+      users.default = {
+        id: 'default',
+        username: 'default',
+        gistToken: '',
+        gistId: '',
+        githubLogin: '',
+        lastSyncedAt: '',
+      };
+    }
+    state.sync.users = users;
+    state.sync.activeUserId = users[active] ? active : 'default';
+  } catch {
+    state.sync.users = {
+      default: { id: 'default', username: 'default', gistToken: '', gistId: '', githubLogin: '', lastSyncedAt: '' },
+    };
+    state.sync.activeUserId = 'default';
+  }
+}
+
+function saveUsersRegistry() {
+  localStorage.setItem(ACTIVE_USER_KEY, state.sync.activeUserId);
+  localStorage.setItem(USERS_REGISTRY_KEY, JSON.stringify(state.sync.users));
+}
+
+function getActiveUserProfile() {
+  const id = state.sync.activeUserId || 'default';
+  if (!state.sync.users[id]) {
+    state.sync.users[id] = { id, username: id, gistToken: '', gistId: '', githubLogin: '', lastSyncedAt: '' };
+  }
+  return state.sync.users[id];
+}
+
+function loadLocalState() {
+  const uid = state.sync.activeUserId || 'default';
+  try {
+    state.dailyRecords = JSON.parse(localStorage.getItem(storageKeyForUser(DAILY_RECORDS_KEY, uid)) || '{}');
+    state.completedTasks = JSON.parse(localStorage.getItem(storageKeyForUser(TASKS_DONE_KEY, uid)) || '{}');
+    state.completedResources = JSON.parse(localStorage.getItem(storageKeyForUser(RESOURCES_KEY, uid)) || '{}');
+    state.missionsDone = JSON.parse(localStorage.getItem(storageKeyForUser(MISSIONS_KEY, uid)) || '{}');
+    state.kbNotes = JSON.parse(localStorage.getItem(storageKeyForUser(KB_NOTES_KEY, uid)) || '{}');
+    state.kbNotesMeta = JSON.parse(localStorage.getItem(storageKeyForUser(KB_NOTES_META_KEY, uid)) || '{}');
+    state.deletedItems = JSON.parse(localStorage.getItem(storageKeyForUser(DELETED_ITEMS_KEY, uid)) || '{}');
+    const savedDur = Number(localStorage.getItem(storageKeyForUser(LAST_DURATION_KEY, uid)));
     state.lastChosenMinutes = Number.isFinite(savedDur) && savedDur >= 10 ? savedDur : null;
-    // Migrate legacy notes if present
-    const legacyNotes = JSON.parse(localStorage.getItem('ai_mastery_hub_notes_v1') || '{}');
-    Object.entries(legacyNotes).forEach(([d, txt]) => {
-      if (txt && !state.dailyRecords[d]?.summary) {
-        ensureDayRecord(d).summary = txt;
-      }
-    });
+    if (uid === 'default') {
+      const legacyNotes = JSON.parse(localStorage.getItem('ai_mastery_hub_notes_v1') || '{}');
+      Object.entries(legacyNotes).forEach(([d, txt]) => {
+        if (txt && !state.dailyRecords[d]?.summary) {
+          ensureDayRecord(d).summary = txt;
+        }
+      });
+    }
   } catch {
     state.dailyRecords = {};
     state.completedTasks = {};
     state.completedResources = {};
     state.missionsDone = {};
+    state.kbNotes = {};
+    state.kbNotesMeta = {};
+    state.deletedItems = {};
   }
 }
 
-function saveLocalState() {
-  localStorage.setItem(DAILY_RECORDS_KEY, JSON.stringify(state.dailyRecords));
-  localStorage.setItem(TASKS_DONE_KEY, JSON.stringify(state.completedTasks));
-  localStorage.setItem(RESOURCES_KEY, JSON.stringify(state.completedResources));
-  localStorage.setItem(MISSIONS_KEY, JSON.stringify(state.missionsDone));
-  localStorage.setItem(KB_NOTES_KEY, JSON.stringify(state.kbNotes));
+function saveLocalState(skipCloudSync = false) {
+  const uid = state.sync.activeUserId || 'default';
+  localStorage.setItem(storageKeyForUser(DAILY_RECORDS_KEY, uid), JSON.stringify(state.dailyRecords));
+  localStorage.setItem(storageKeyForUser(TASKS_DONE_KEY, uid), JSON.stringify(state.completedTasks));
+  localStorage.setItem(storageKeyForUser(RESOURCES_KEY, uid), JSON.stringify(state.completedResources));
+  localStorage.setItem(storageKeyForUser(MISSIONS_KEY, uid), JSON.stringify(state.missionsDone));
+  localStorage.setItem(storageKeyForUser(KB_NOTES_KEY, uid), JSON.stringify(state.kbNotes));
+  localStorage.setItem(storageKeyForUser(KB_NOTES_META_KEY, uid), JSON.stringify(state.kbNotesMeta));
+  localStorage.setItem(storageKeyForUser(DELETED_ITEMS_KEY, uid), JSON.stringify(state.deletedItems));
   if (state.lastChosenMinutes != null) {
-    localStorage.setItem(LAST_DURATION_KEY, String(state.lastChosenMinutes));
+    localStorage.setItem(storageKeyForUser(LAST_DURATION_KEY, uid), String(state.lastChosenMinutes));
   }
+  if (!skipCloudSync) {
+    scheduleCloudSync();
+  }
+}
+
+/* ---------- GitHub Private Gist Cloud Sync Engine ---------- */
+function gistFilenameForUser(username) {
+  return `ai-learning-hub-progress-${normalizeUsername(username)}.json`;
+}
+
+function buildProgressPayload() {
+  const profile = getActiveUserProfile();
+  return {
+    schema_version: 3,
+    username: profile.username || profile.id || 'default',
+    daily_goal_minutes: DAILY_GOAL_MINUTES,
+    daily_records: state.dailyRecords,
+    completed_tasks: state.completedTasks,
+    completed_resources: state.completedResources,
+    missions_done: state.missionsDone,
+    kb_notes: state.kbNotes,
+    kb_notes_meta: state.kbNotesMeta,
+    deleted_items: state.deletedItems,
+    last_chosen_minutes: state.lastChosenMinutes,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function mergeProgressPayloads(local, remote) {
+  if (!remote || typeof remote !== 'object') return local;
+
+  // 1. Merge deletion tombstones (keep latest deletion per id)
+  const deleted = { ...(local.deleted_items || {}) };
+  Object.entries(remote.deleted_items || {}).forEach(([id, ts]) => {
+    if (!deleted[id] || String(ts) > String(deleted[id])) {
+      deleted[id] = ts;
+    }
+  });
+
+  const isDeletedAfter = (itemId, completedAt) => {
+    const delTs = deleted[itemId];
+    if (!delTs) return false;
+    if (!completedAt) return true;
+    return String(delTs) > String(completedAt);
+  };
+
+  // 2. Merge completed_tasks
+  const tasks = {};
+  const mergeMap = (target, src, prefix) => {
+    Object.entries(src || {}).forEach(([k, v]) => {
+      const ts = v?.completedAt || '';
+      if (isDeletedAfter(`${prefix}${k}`, ts)) return;
+      if (!target[k] || String(ts) >= String(target[k]?.completedAt || '')) {
+        target[k] = v;
+      }
+    });
+  };
+  mergeMap(tasks, local.completed_tasks, 'task::');
+  mergeMap(tasks, remote.completed_tasks, 'task::');
+
+  // 3. Merge completed_resources
+  const resources = {};
+  mergeMap(resources, local.completed_resources, 'resource::');
+  mergeMap(resources, remote.completed_resources, 'resource::');
+
+  // 4. Merge missions_done
+  const missions = {};
+  const allMissionDates = new Set([
+    ...Object.keys(local.missions_done || {}),
+    ...Object.keys(remote.missions_done || {}),
+  ]);
+  allMissionDates.forEach((d) => {
+    const mergedDay = { ...(local.missions_done?.[d] || {}), ...(remote.missions_done?.[d] || {}) };
+    Object.keys(mergedDay).forEach((mKey) => {
+      if (!mergedDay[mKey]) {
+        delete mergedDay[mKey];
+        return;
+      }
+      const localItem = (local.daily_records?.[d]?.items || []).find((x) => x.id === `mission::${d}::${mKey}`);
+      const remoteItem = (remote.daily_records?.[d]?.items || []).find((x) => x.id === `mission::${d}::${mKey}`);
+      const latestAt = [localItem?.completedAt || '', remoteItem?.completedAt || ''].sort().pop() || '';
+      if (isDeletedAfter(`mission::${d}::${mKey}`, latestAt)) {
+        delete mergedDay[mKey];
+      }
+    });
+    if (Object.keys(mergedDay).length) missions[d] = mergedDay;
+  });
+
+  // 5. Merge daily_records (per-day item union + timestamped summary merge)
+  const daily = {};
+  const allDates = new Set([
+    ...Object.keys(local.daily_records || {}),
+    ...Object.keys(remote.daily_records || {}),
+  ]);
+  allDates.forEach((d) => {
+    const lRec = local.daily_records?.[d] || { items: [], summary: '' };
+    const rRec = remote.daily_records?.[d] || { items: [], summary: '' };
+    const itemMap = new Map();
+    [...(lRec.items || []), ...(rRec.items || [])].forEach((it) => {
+      if (!it?.id) return;
+      if (isDeletedAfter(it.id, it.completedAt || '')) return;
+      const prev = itemMap.get(it.id);
+      if (!prev || String(it.completedAt || '') >= String(prev.completedAt || '')) {
+        itemMap.set(it.id, it);
+      }
+    });
+    const items = Array.from(itemMap.values()).sort((a, b) =>
+      String(b.completedAt || '').localeCompare(String(a.completedAt || ''))
+    );
+
+    const lTs = lRec.summaryUpdatedAt || '';
+    const rTs = rRec.summaryUpdatedAt || '';
+    let summary = lRec.summary || '';
+    let summaryUpdatedAt = lTs;
+    if (rTs && (!lTs || rTs > lTs)) {
+      summary = rRec.summary || '';
+      summaryUpdatedAt = rTs;
+    } else if (!summary && rRec.summary) {
+      summary = rRec.summary;
+      summaryUpdatedAt = rTs || lTs;
+    }
+    daily[d] = summaryUpdatedAt ? { items, summary, summaryUpdatedAt } : { items, summary };
+  });
+
+  // 6. Merge kb_notes with timestamps
+  const kbNotes = {};
+  const kbNotesMeta = {};
+  const allCodes = new Set([
+    ...Object.keys(local.kb_notes || {}),
+    ...Object.keys(remote.kb_notes || {}),
+  ]);
+  allCodes.forEach((code) => {
+    const lTxt = local.kb_notes?.[code] || '';
+    const rTxt = remote.kb_notes?.[code] || '';
+    const lTs = local.kb_notes_meta?.[code] || '';
+    const rTs = remote.kb_notes_meta?.[code] || '';
+    if (rTs && (!lTs || rTs > lTs)) {
+      kbNotes[code] = rTxt;
+      kbNotesMeta[code] = rTs;
+    } else if (!lTxt && rTxt) {
+      kbNotes[code] = rTxt;
+      kbNotesMeta[code] = rTs || lTs;
+    } else {
+      kbNotes[code] = lTxt;
+      if (lTs) kbNotesMeta[code] = lTs;
+    }
+  });
+
+  return {
+    schema_version: 3,
+    username: local.username || remote.username || 'default',
+    daily_goal_minutes: DAILY_GOAL_MINUTES,
+    daily_records: daily,
+    completed_tasks: tasks,
+    completed_resources: resources,
+    missions_done: missions,
+    kb_notes: kbNotes,
+    kb_notes_meta: kbNotesMeta,
+    deleted_items: deleted,
+    last_chosen_minutes: local.last_chosen_minutes ?? remote.last_chosen_minutes ?? null,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function rerenderAllProgressViews() {
+  if (!state.plan) return;
+  syncCompletedResourcesToDailyRecords();
+  renderProgressUI();
+  renderDailyBrief();
+  renderCalendar();
+  renderDayDetail();
+  renderRoadmap();
+  renderResources();
+  if (state.kbReader.open) renderKbReader();
+}
+
+function applyProgressPayload(payload) {
+  state.dailyRecords = payload.daily_records || {};
+  state.completedTasks = payload.completed_tasks || {};
+  state.completedResources = payload.completed_resources || {};
+  state.missionsDone = payload.missions_done || {};
+  state.kbNotes = payload.kb_notes || {};
+  state.kbNotesMeta = payload.kb_notes_meta || {};
+  state.deletedItems = payload.deleted_items || {};
+  if (payload.last_chosen_minutes != null && Number(payload.last_chosen_minutes) >= 10) {
+    state.lastChosenMinutes = Number(payload.last_chosen_minutes);
+  }
+  saveLocalState(true);
+  rerenderAllProgressViews();
+}
+
+async function githubApi(path, token, opts = {}) {
+  const res = await fetch(`https://api.github.com${path}`, {
+    method: opts.method || 'GET',
+    headers: {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${token.trim()}`,
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+    },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    if (res.status === 401) throw new Error('GitHub Token 无效或已过期，请检查是否勾选了 gist 权限');
+    if (res.status === 403) throw new Error('GitHub 权限不足或触发频率限制，请确认 Token 包含 gist 读写权限');
+    if (res.status === 404) throw new Error('未找到对应的私密 Gist（可能已被删除，请清空 Gist ID 重新自动创建）');
+    throw new Error(`GitHub API 请求失败 (${res.status})`);
+  }
+  return res.json();
+}
+
+async function findExistingUserGist(token, username) {
+  const targetFile = gistFilenameForUser(username);
+  const gists = await githubApi('/gists?per_page=100', token);
+  const matched = (gists || []).find((g) => g.files && Object.prototype.hasOwnProperty.call(g.files, targetFile));
+  return matched ? matched.id : null;
+}
+
+function renderSyncPill() {
+  const btn = $('#sync-btn');
+  if (!btn) return;
+  const profile = getActiveUserProfile();
+  const isConnected = Boolean(profile.gistToken);
+  const uname = profile.username || profile.id || 'default';
+  const labelEl = $('#sync-btn-label');
+  const dotEl = $('#sync-btn-dot');
+
+  btn.classList.remove('sync-connected', 'sync-syncing', 'sync-error');
+  if (!isConnected) {
+    if (dotEl) dotEl.className = 'sync-dot idle';
+    if (labelEl) labelEl.textContent = uname !== 'default' ? `${uname} · 云同步` : '云同步';
+    btn.title = '配置 GitHub 私密 Gist 跨浏览器云端同步 / 切换用户';
+    return;
+  }
+
+  if (state.sync.status === 'syncing') {
+    btn.classList.add('sync-syncing');
+    if (dotEl) dotEl.className = 'sync-dot syncing';
+    if (labelEl) labelEl.textContent = `${uname} · 同步中`;
+    btn.title = '正在与 GitHub 私密 Gist 同步进度...';
+  } else if (state.sync.status === 'error' || state.sync.status === 'pending') {
+    btn.classList.add('sync-error');
+    if (dotEl) dotEl.className = 'sync-dot error';
+    if (labelEl) labelEl.textContent = `${uname} · 待同步`;
+    btn.title = state.sync.lastError || '等待重新同步至云端';
+  } else {
+    btn.classList.add('sync-connected');
+    if (dotEl) dotEl.className = 'sync-dot ok';
+    const hhmm = profile.lastSyncedAt ? formatClockHHMM(profile.lastSyncedAt) : '';
+    if (labelEl) labelEl.textContent = hhmm ? `${uname} · ${hhmm}` : `${uname} · 已同步`;
+    btn.title = `已连接 GitHub 私密 Gist（用户：${uname}）· 点击管理或复制跨设备同步链接`;
+  }
+}
+
+function scheduleCloudSync() {
+  const profile = getActiveUserProfile();
+  if (!profile.gistToken) return;
+  state.sync.status = 'pending';
+  renderSyncPill();
+  clearTimeout(state.sync.debounceTimer);
+  state.sync.debounceTimer = setTimeout(() => {
+    syncWithCloud({ silent: true });
+  }, 1200);
+}
+
+async function syncWithCloud({ silent = false, forceFind = false } = {}) {
+  const profile = getActiveUserProfile();
+  if (!profile.gistToken) {
+    state.sync.status = 'local';
+    renderSyncPill();
+    return false;
+  }
+  if (state.sync.inFlight) return false;
+
+  state.sync.inFlight = true;
+  state.sync.status = 'syncing';
+  state.sync.lastError = '';
+  renderSyncPill();
+  renderSyncModalStatus();
+
+  try {
+    const token = profile.gistToken.trim();
+    const uname = normalizeUsername(profile.username || profile.id);
+    profile.username = uname;
+    const filename = gistFilenameForUser(uname);
+
+    if (!profile.githubLogin) {
+      const ghUser = await githubApi('/user', token);
+      profile.githubLogin = ghUser.login || '';
+    }
+
+    let gistId = forceFind ? null : (profile.gistId || '').trim() || null;
+    if (!gistId) {
+      gistId = await findExistingUserGist(token, uname);
+    }
+
+    const localPayload = buildProgressPayload();
+
+    if (gistId) {
+      let gistData;
+      try {
+        gistData = await githubApi(`/gists/${gistId}`, token);
+      } catch (err) {
+        if (String(err.message).includes('未找到')) {
+          gistId = await findExistingUserGist(token, uname);
+          if (gistId) gistData = await githubApi(`/gists/${gistId}`, token);
+        } else {
+          throw err;
+        }
+      }
+
+      if (gistData) {
+        const fileObj = gistData.files?.[filename] || Object.values(gistData.files || {})[0];
+        let remotePayload = null;
+        if (fileObj) {
+          let rawText = fileObj.content || '';
+          if (fileObj.truncated && fileObj.raw_url) {
+            const rawRes = await fetch(fileObj.raw_url, { cache: 'no-store' });
+            rawText = await rawRes.text();
+          }
+          try {
+            remotePayload = JSON.parse(rawText);
+          } catch {
+            remotePayload = null;
+          }
+        }
+
+        const merged = mergeProgressPayloads(localPayload, remotePayload);
+        applyProgressPayload(merged);
+
+        await githubApi(`/gists/${gistId}`, token, {
+          method: 'PATCH',
+          body: {
+            description: `AI Mastery Hub Cloud Sync (user: ${uname})`,
+            files: {
+              [filename]: { content: JSON.stringify(merged, null, 2) },
+            },
+          },
+        });
+        profile.gistId = gistId;
+      }
+    }
+
+    if (!profile.gistId) {
+      const created = await githubApi('/gists', token, {
+        method: 'POST',
+        body: {
+          description: `AI Mastery Hub Cloud Sync (user: ${uname})`,
+          public: false,
+          files: {
+            [filename]: { content: JSON.stringify(localPayload, null, 2) },
+          },
+        },
+      });
+      profile.gistId = created.id;
+    }
+
+    profile.lastSyncedAt = new Date().toISOString();
+    state.sync.lastPullAt = Date.now();
+    state.sync.status = 'synced';
+    state.sync.lastError = '';
+    saveUsersRegistry();
+    renderSyncPill();
+    renderSyncModal();
+    if (!silent) showToast(`☁️ 云端同步完成（用户：${uname}）`);
+    return true;
+  } catch (err) {
+    state.sync.status = 'error';
+    state.sync.lastError = err?.message || '云同步失败，已保留本地记录';
+    renderSyncPill();
+    renderSyncModalStatus();
+    if (!silent) showToast(`⚠️ ${state.sync.lastError}`);
+    return false;
+  } finally {
+    state.sync.inFlight = false;
+  }
+}
+
+function encodeCrossDeviceSyncLink(profile) {
+  const payload = JSON.stringify({
+    u: normalizeUsername(profile.username || profile.id),
+    t: profile.gistToken.trim(),
+    g: (profile.gistId || '').trim(),
+  });
+  const bytes = new TextEncoder().encode(payload);
+  let bin = '';
+  bytes.forEach((b) => {
+    bin += String.fromCharCode(b);
+  });
+  const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `${window.location.origin}${window.location.pathname}#sync=${b64}`;
+}
+
+function consumeSyncHashFromUrl() {
+  const hash = window.location.hash || '';
+  if (!hash.startsWith('#sync=')) return false;
+  const encoded = hash.slice(6).trim();
+  // Immediately remove sensitive fragment from URL bar & history
+  try {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  } catch {
+    window.location.hash = '';
+  }
+  if (!encoded) return false;
+  try {
+    const padded = encoded.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((encoded.length + 3) % 4);
+    const bin = atob(padded);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    const data = JSON.parse(new TextDecoder().decode(bytes));
+    if (!data?.t) return false;
+    const uname = normalizeUsername(data.u || 'default');
+    const uid = state.sync.users[uname] ? uname : (Object.keys(state.sync.users).length === 1 && !state.sync.users.default?.gistToken ? 'default' : uname);
+    state.sync.users[uid] = {
+      id: uid,
+      username: uname,
+      gistToken: String(data.t).trim(),
+      gistId: String(data.g || '').trim(),
+      githubLogin: '',
+      lastSyncedAt: '',
+    };
+    state.sync.activeUserId = uid;
+    saveUsersRegistry();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function switchActiveUser(userId) {
+  if (!state.sync.users[userId]) return;
+  clearTimeout(state.sync.debounceTimer);
+  state.sync.activeUserId = userId;
+  state.sync.status = state.sync.users[userId].gistToken ? 'synced' : 'local';
+  state.sync.lastError = '';
+  saveUsersRegistry();
+  loadLocalState();
+  rerenderAllProgressViews();
+  renderSyncPill();
+  renderSyncModal();
+  const profile = getActiveUserProfile();
+  showToast(`👤 已切换至用户：${profile.username || profile.id}`);
+  if (profile.gistToken) {
+    syncWithCloud({ silent: true });
+  }
+}
+
+function createNewUserProfile(rawName) {
+  const uname = normalizeUsername(rawName);
+  if (!uname) return;
+  const uid = state.sync.users[uname] ? `${uname}-${Date.now().toString(36).slice(-3)}` : uname;
+  state.sync.users[uid] = {
+    id: uid,
+    username: uname,
+    gistToken: '',
+    gistId: '',
+    githubLogin: '',
+    lastSyncedAt: '',
+  };
+  saveUsersRegistry();
+  switchActiveUser(uid);
+}
+
+function renderSyncModalStatus() {
+  const el = $('#sync-status-banner');
+  if (!el) return;
+  const profile = getActiveUserProfile();
+  if (!profile.gistToken) {
+    el.className = 'sync-status-banner local';
+    el.innerHTML = `<strong>当前仅保存在本浏览器</strong><span>连接 GitHub 私密 Gist 后，不同电脑、手机与浏览器将自动实时双向同步（完全私密，零服务器费用）。</span>`;
+    return;
+  }
+  if (state.sync.status === 'syncing') {
+    el.className = 'sync-status-banner syncing';
+    el.innerHTML = `<strong>⏳ 正在与 GitHub 私密 Gist 双向同步...</strong><span>正在拉取云端最新记录并做无冲突合并。</span>`;
+  } else if (state.sync.status === 'error') {
+    el.className = 'sync-status-banner error';
+    el.innerHTML = `<strong>⚠️ 同步遇阻（本地进度已安全保存）</strong><span>${escapeHtml(state.sync.lastError)}</span>`;
+  } else {
+    const activeDays = Object.keys(state.dailyRecords).filter((d) => getDayMinutes(d) > 0).length;
+    const doneTotal =
+      Object.keys(state.completedTasks).length + Object.keys(state.completedResources).length;
+    const gistLink = profile.gistId
+      ? `<a href="https://gist.github.com/${encodeURIComponent(profile.gistId)}" target="_blank" rel="noopener noreferrer" data-ext-nb="1">查看私密 Gist ↗</a>`
+      : '';
+    el.className = 'sync-status-banner ok';
+    el.innerHTML = `<strong>✅ 已连接云端（GitHub：${escapeHtml(profile.githubLogin || '已验证')} · 用户：${escapeHtml(profile.username)}）</strong><span>上次同步：${profile.lastSyncedAt ? formatShortTime(profile.lastSyncedAt) : '刚刚'} · 已同步 ${activeDays} 个学习日、${doneTotal} 项完成记录 ${gistLink}</span>`;
+  }
+}
+
+function renderSyncModal() {
+  const modal = $('#sync-modal');
+  if (!modal) return;
+  const profile = getActiveUserProfile();
+
+  // Render user switcher pills
+  const switcher = $('#sync-user-list');
+  if (switcher) {
+    switcher.innerHTML = Object.values(state.sync.users)
+      .map((u) => {
+        const active = u.id === state.sync.activeUserId;
+        const badge = u.gistToken ? '☁️' : '💻';
+        return `<button type="button" class="sync-user-pill ${active ? 'active' : ''}" data-switch-uid="${escapeHtml(u.id)}">${badge} ${escapeHtml(u.username || u.id)}</button>`;
+      })
+      .join('');
+    switcher.querySelectorAll('[data-switch-uid]').forEach((btn) => {
+      btn.addEventListener('click', () => switchActiveUser(btn.dataset.switchUid));
+    });
+  }
+
+  const unameInput = $('#sync-username-input');
+  const tokenInput = $('#sync-token-input');
+  const gistInput = $('#sync-gist-input');
+  if (unameInput) unameInput.value = profile.username || profile.id || 'default';
+  if (tokenInput) tokenInput.value = profile.gistToken || '';
+  if (gistInput) gistInput.value = profile.gistId || '';
+
+  const connectedBox = $('#sync-connected-tools');
+  if (connectedBox) {
+    connectedBox.classList.toggle('hidden', !profile.gistToken);
+  }
+  const disconnectBtn = $('#sync-disconnect-btn');
+  if (disconnectBtn) {
+    disconnectBtn.classList.toggle('hidden', !profile.gistToken);
+  }
+  renderSyncModalStatus();
+}
+
+function openSyncModal() {
+  renderSyncModal();
+  $('#sync-modal')?.classList.remove('hidden');
+}
+
+function closeSyncModal() {
+  $('#sync-modal')?.classList.add('hidden');
+}
+
+function initCloudSync() {
+  $('#sync-btn')?.addEventListener('click', openSyncModal);
+  $('#sync-close-btn')?.addEventListener('click', closeSyncModal);
+  $('#sync-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'sync-modal') closeSyncModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('#sync-modal')?.classList.contains('hidden')) {
+      closeSyncModal();
+    }
+  });
+
+  $('#sync-add-user-btn')?.addEventListener('click', () => {
+    const raw = window.prompt('输入新用户档案名（字母/数字/短横线，如 work 或 alice）：');
+    if (raw && raw.trim()) {
+      createNewUserProfile(raw);
+    }
+  });
+
+  $('#sync-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const profile = getActiveUserProfile();
+    const newUsername = normalizeUsername($('#sync-username-input').value);
+    const newToken = $('#sync-token-input').value.trim();
+    const newGistId = $('#sync-gist-input').value.trim();
+
+    if (!newToken) {
+      showToast('请先填写 GitHub Token（仅需勾选 gist 权限）');
+      return;
+    }
+
+    const usernameChanged = profile.username !== newUsername;
+    profile.username = newUsername;
+    profile.gistToken = newToken;
+    profile.gistId = newGistId || (usernameChanged ? '' : profile.gistId);
+    profile.githubLogin = '';
+    saveUsersRegistry();
+
+    const submitBtn = $('#sync-connect-btn');
+    if (submitBtn) submitBtn.disabled = true;
+    await syncWithCloud({ silent: false, forceFind: !newGistId });
+    if (submitBtn) submitBtn.disabled = false;
+  });
+
+  $('#sync-now-btn')?.addEventListener('click', async () => {
+    await syncWithCloud({ silent: false });
+  });
+
+  $('#sync-copy-link-btn')?.addEventListener('click', async () => {
+    const profile = getActiveUserProfile();
+    if (!profile.gistToken) {
+      showToast('请先连接 GitHub 云同步');
+      return;
+    }
+    const link = encodeCrossDeviceSyncLink(profile);
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast('🔗 已复制跨浏览器一键同步链接！在手机或新浏览器打开即可自动同步');
+    } catch {
+      window.prompt('复制下方跨浏览器同步链接（请仅在本人设备间使用）：', link);
+    }
+  });
+
+  $('#sync-disconnect-btn')?.addEventListener('click', () => {
+    const profile = getActiveUserProfile();
+    profile.gistToken = '';
+    profile.gistId = '';
+    profile.githubLogin = '';
+    profile.lastSyncedAt = '';
+    state.sync.status = 'local';
+    state.sync.lastError = '';
+    saveUsersRegistry();
+    renderSyncPill();
+    renderSyncModal();
+    showToast('已断开云端同步（本浏览器记录已保留）');
+  });
+
+  // Auto-pull silently when returning to tab from another device (throttled 30s)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      const profile = getActiveUserProfile();
+      if (profile.gistToken && Date.now() - state.sync.lastPullAt > 30000) {
+        syncWithCloud({ silent: true });
+      }
+    }
+  });
 }
 
 /* ---------- Custom Duration Picker Modal (10-min step) ---------- */
@@ -1624,6 +2327,7 @@ function renderKbReader() {
     const noteEl = body.querySelector('#kb-personal-note');
     noteEl.addEventListener('input', (e) => {
       state.kbNotes[code] = e.target.value;
+      state.kbNotesMeta[code] = new Date().toISOString();
       saveLocalState();
       body.querySelector('#kb-note-save-state').textContent = '✓ 已自动保存';
     });
@@ -1653,11 +2357,12 @@ function initKbReader() {
     if (e.key === 'Escape' && state.kbReader.open) closeKbReader();
   });
 
-  // Intercept NotebookLM links AND synced Stage full-text original article links (except explicit external links)
+  // Intercept NotebookLM links AND synced Stage full-text original article links (except explicit external links & WeChat official URLs)
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
     if (!a || a.dataset.extNb || a.id === 'kb-ext-link' || a.closest('.kb-md-article')) return;
     const href = a.getAttribute('href');
+    if (/^https?:\/\/mp\.weixin\.qq\.com\//i.test(href || '')) return;
     const matchedArt = findStageArticleByUrl(href);
     if (matchedArt) {
       e.preventDefault();
@@ -1876,8 +2581,9 @@ function renderResources() {
         ${doneStamp}
         ${it.url ? `<span class="res-link">${it.linkText}</span>` : `<button type="button" class="copy-btn" data-copy="${it.copyKeyword}">复制搜一搜关键词</button>`}
       `;
+      const extAttr = it.platform === 'wechat' ? ' data-ext-nb="1"' : '';
       const bodyTag = it.url
-        ? `<a class="res-body" href="${it.url}" target="_blank" rel="noopener noreferrer">${bodyInner}</a>`
+        ? `<a class="res-body" href="${it.url}" target="_blank" rel="noopener noreferrer"${extAttr}>${bodyInner}</a>`
         : `<div class="res-body">${bodyInner}</div>`;
       return `
         <article class="res-card glass spotlight ${isDone ? 'done' : ''}" data-track="${it.track}">
@@ -2226,7 +2932,9 @@ function bindEvents() {
   $('#detail-summary-input').addEventListener('input', (e) => {
     const d = state.selectedCalDate;
     if (!d || d > getLocalDateStr()) return;
-    ensureDayRecord(d).summary = e.target.value;
+    const rec = ensureDayRecord(d);
+    rec.summary = e.target.value;
+    rec.summaryUpdatedAt = new Date().toISOString();
     saveLocalState();
     $('#detail-save-state').textContent = '✓ 已自动保存';
     if (d === getLocalDateStr()) {
@@ -2237,7 +2945,9 @@ function bindEvents() {
   // Today's sidebar summary input syncs directly with today's calendar record
   $('#daily-note-input').addEventListener('input', (e) => {
     const today = getLocalDateStr();
-    ensureDayRecord(today).summary = e.target.value;
+    const rec = ensureDayRecord(today);
+    rec.summary = e.target.value;
+    rec.summaryUpdatedAt = new Date().toISOString();
     saveLocalState();
     if (state.selectedCalDate === today) {
       $('#detail-summary-input').value = e.target.value;
@@ -2295,7 +3005,12 @@ function bindEvents() {
       await loadAllData(true);
       renderDailyBrief();
       renderProgressUI();
-      showToast('✨ 已拉取最新每日学习数据');
+      if (getActiveUserProfile().gistToken) {
+        await syncWithCloud({ silent: true });
+        showToast('✨ 已刷新学习内容并完成云端进度同步');
+      } else {
+        showToast('✨ 已拉取最新每日学习数据');
+      }
     } catch {
       showToast('刷新失败，请检查网络连接');
     } finally {
@@ -2307,7 +3022,10 @@ function bindEvents() {
 /* ---------- Bootstrap ---------- */
 async function init() {
   initTheme();
+  loadUsersRegistry();
+  const importedFromLink = consumeSyncHashFromUrl();
   loadLocalState();
+  renderSyncPill();
   try {
     await loadAllData(false);
     syncCompletedResourcesToDailyRecords();
@@ -2322,11 +3040,19 @@ async function init() {
     initTimer();
     initDurationModal();
     initKbReader();
+    initCloudSync();
     initCommandPalette();
     initProgressIO();
     bindEvents();
     attachSpotlightListeners();
     initScrollReveal();
+
+    if (getActiveUserProfile().gistToken) {
+      await syncWithCloud({ silent: !importedFromLink });
+      if (importedFromLink) {
+        showToast(`☁️ 已自动登录 ${getActiveUserProfile().username} 并同步云端学习进度！`);
+      }
+    }
   } catch (err) {
     console.error(err);
     showToast('数据加载失败：请通过 HTTP 服务访问本页面');

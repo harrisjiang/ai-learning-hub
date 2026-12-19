@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261219p" />
+  <link rel="stylesheet" href="./styles.css?v=20261219q" />
 </head>
 <body>
   <!-- Ambient Background -->
@@ -44,6 +44,10 @@
       </nav>
 
       <div class="nav-actions">
+        <button id="sync-btn" class="icon-pill sync-pill" title="配置 GitHub 私密 Gist 跨浏览器云端同步 / 切换用户">
+          <span id="sync-btn-dot" class="sync-dot idle" aria-hidden="true"></span>
+          <span id="sync-btn-label">云同步</span>
+        </button>
         <button id="cmdk-btn" class="icon-pill" title="快速搜索 (⌘K)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <span>搜索</span>
@@ -485,9 +489,69 @@
     </div>
   </div>
 
+  <!-- Cloud Sync & Multi-User Account Modal -->
+  <div id="sync-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="多用户云端同步设置">
+    <div class="sync-box glass">
+      <div class="sync-head">
+        <div>
+          <span class="eyebrow">GITHUB PRIVATE GIST SYNC</span>
+          <h3 class="sync-title">多用户账号与跨浏览器云端同步</h3>
+        </div>
+        <button type="button" id="sync-close-btn" class="icon-btn" aria-label="关闭同步窗口">✕</button>
+      </div>
+
+      <div id="sync-status-banner" class="sync-status-banner local"></div>
+
+      <div class="sync-section">
+        <div class="sync-section-head">
+          <span class="sync-label">👤 用户档案（按用户独立隔离与同步）</span>
+          <button type="button" id="sync-add-user-btn" class="btn-ghost-sm">+ 新增用户</button>
+        </div>
+        <div id="sync-user-list" class="sync-user-list"></div>
+      </div>
+
+      <form id="sync-form" class="sync-form">
+        <div class="sync-field">
+          <label for="sync-username-input">用户名 / 同步标识（用于自动匹配对应私密 Gist）</label>
+          <input id="sync-username-input" class="sync-input" type="text" placeholder="例如：harris" autocomplete="username" required />
+        </div>
+
+        <div class="sync-field">
+          <div class="sync-field-head">
+            <label for="sync-token-input">GitHub Token（仅需勾选 <code>gist</code> 权限）</label>
+            <a class="sync-help-link" href="https://github.com/settings/tokens/new?scopes=gist&description=AI+Mastery+Hub+Cloud+Sync" target="_blank" rel="noopener noreferrer" data-ext-nb="1">10 秒创建 Gist Token ↗</a>
+          </div>
+          <input id="sync-token-input" class="sync-input" type="password" placeholder="ghp_... 或 github_pat_..." autocomplete="off" />
+          <p class="sync-hint">Token 仅保存在当前浏览器本地，直接请求 GitHub 官方 API 读写你的<strong>私密 Gist（Secret）</strong>，不经过任何第三方服务器。</p>
+        </div>
+
+        <div class="sync-field">
+          <label for="sync-gist-input">私密 Gist ID（选填，留空则按用户名自动查找或新建）</label>
+          <input id="sync-gist-input" class="sync-input" type="text" placeholder="留空即可自动发现" autocomplete="off" />
+        </div>
+
+        <div class="sync-actions">
+          <button type="submit" id="sync-connect-btn" class="btn btn-primary btn-sm">☁️ 保存并立即同步</button>
+          <button type="button" id="sync-disconnect-btn" class="btn-ghost-sm hidden">断开云同步</button>
+        </div>
+      </form>
+
+      <div id="sync-connected-tools" class="sync-connected-tools hidden">
+        <div class="sync-tools-head">
+          <strong>🚀 跨浏览器 / 手机秒同步</strong>
+          <span>复制下方链接发送到手机或另一台浏览器打开，即可免填 Token 自动登录并同步进度（打开后会自动清除地址栏参数）。</span>
+        </div>
+        <div class="sync-tools-btns">
+          <button type="button" id="sync-copy-link-btn" class="btn btn-success btn-sm">🔗 复制跨浏览器一键同步链接</button>
+          <button type="button" id="sync-now-btn" class="btn btn-secondary btn-sm">↻ 立即双向同步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./app.js?v=20261219p"></script>
+  <script type="module" src="./app.js?v=20261219q"></script>
 </body>
 </html>
