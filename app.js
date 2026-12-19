@@ -1,17 +1,30 @@
-const STORAGE_KEY = 'ai_mastery_hub_progress_v1';
-const NOTES_KEY = 'ai_mastery_hub_notes_v1';
-const MISSIONS_KEY = 'ai_mastery_hub_missions_v1';
+const DAILY_RECORDS_KEY = 'ai_mastery_hub_daily_records_v2';
+const TASKS_DONE_KEY = 'ai_mastery_hub_tasks_done_v2';
 const RESOURCES_KEY = 'ai_mastery_hub_resources_v1';
+const MISSIONS_KEY = 'ai_mastery_hub_missions_v1';
 const THEME_KEY = 'ai_mastery_hub_theme_v1';
+const DAILY_GOAL_MINUTES = 120;
+
+function getLocalDateStr(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+const TODAY_STR = getLocalDateStr();
 
 const state = {
   plan: null,
   dailyData: null,
-  selectedDate: null,
-  completedDays: new Set(),
-  completedResources: {},
-  missionsDone: {},
-  notesByDate: {},
+  selectedBriefDate: null,
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(), // 0-indexed
+  selectedCalDate: TODAY_STR,
+  dailyRecords: {}, // { 'YYYY-MM-DD': { items: [{ id, type, title, url, minutes, completedAt }], summary: '' } }
+  completedTasks: {}, // { 'w1-t0': { date, completedAt } }
+  completedResources: {}, // { resId: { date, completedAt } }
+  missionsDone: {}, // { 'YYYY-MM-DD': { input40: true } }
   roadmapFilter: 'all',
   platformFilter: 'all',
   resourceStatusFilter: 'all',
@@ -19,6 +32,7 @@ const state = {
   timer: {
     totalSeconds: 40 * 60,
     remainingSeconds: 40 * 60,
+    loggedMinutesThisRun: 0,
     running: false,
     intervalId: null,
     label: '40m 输入精读',
@@ -45,7 +59,7 @@ function fireConfetti() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
   const colors = ['#818CF8', '#34D399', '#FBBF24', '#FB7185', '#38BDF8'];
-  const particles = Array.from({ length: 55 }, () => ({
+  const particles = Array.from({ length: 48 }, () => ({
     x: window.innerWidth * (0.3 + Math.random() * 0.4),
     y: window.innerHeight * 0.42,
     vx: (Math.random() - 0.5) * 11,
@@ -74,39 +88,85 @@ function fireConfetti() {
         ctx.restore();
       }
     });
-    if (++frame < 75) requestAnimationFrame(tick);
+    if (++frame < 72) requestAnimationFrame(tick);
     else ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
   requestAnimationFrame(tick);
 }
 
 /* ---------- Persistence ---------- */
+function ensureDayRecord(dateStr) {
+  if (!state.dailyRecords[dateStr]) {
+    state.dailyRecords[dateStr] = { items: [], summary: '' };
+  }
+  if (!Array.isArray(state.dailyRecords[dateStr].items)) {
+    state.dailyRecords[dateStr].items = [];
+  }
+  if (typeof state.dailyRecords[dateStr].summary !== 'string') {
+    state.dailyRecords[dateStr].summary = '';
+  }
+  return state.dailyRecords[dateStr];
+}
+
+function getDayMinutes(dateStr) {
+  const rec = state.dailyRecords[dateStr];
+  if (!rec || !Array.isArray(rec.items)) return 0;
+  return rec.items.reduce((sum, item) => sum + (Number(item.minutes) || 0), 0);
+}
+
+function recordCompletedItem(item, dateStr = getLocalDateStr()) {
+  const rec = ensureDayRecord(dateStr);
+  const idx = rec.items.findIndex((x) => x.id === item.id);
+  const entry = {
+    id: item.id,
+    type: item.type, // 'mission' | 'task' | 'resource' | 'timer'
+    title: item.title,
+    url: item.url || null,
+    minutes: Number(item.minutes) || 0,
+    completedAt: item.completedAt || new Date().toISOString(),
+  };
+  if (idx >= 0) rec.items[idx] = entry;
+  else rec.items.unshift(entry);
+  saveLocalState();
+}
+
+function removeCompletedItem(itemId, dateStr = null) {
+  const dates = dateStr ? [dateStr] : Object.keys(state.dailyRecords);
+  dates.forEach((d) => {
+    const rec = state.dailyRecords[d];
+    if (rec?.items) {
+      rec.items = rec.items.filter((x) => x.id !== itemId);
+    }
+  });
+  saveLocalState();
+}
+
 function loadLocalState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    if (Array.isArray(saved.completedDays)) {
-      state.completedDays = new Set(saved.completedDays.map(Number).filter((d) => d >= 1 && d <= 60));
-    }
+    state.dailyRecords = JSON.parse(localStorage.getItem(DAILY_RECORDS_KEY) || '{}');
+    state.completedTasks = JSON.parse(localStorage.getItem(TASKS_DONE_KEY) || '{}');
     state.completedResources = JSON.parse(localStorage.getItem(RESOURCES_KEY) || '{}');
     state.missionsDone = JSON.parse(localStorage.getItem(MISSIONS_KEY) || '{}');
-    state.notesByDate = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}');
+    // Migrate legacy notes if present
+    const legacyNotes = JSON.parse(localStorage.getItem('ai_mastery_hub_notes_v1') || '{}');
+    Object.entries(legacyNotes).forEach(([d, txt]) => {
+      if (txt && !state.dailyRecords[d]?.summary) {
+        ensureDayRecord(d).summary = txt;
+      }
+    });
   } catch {
-    state.completedDays = new Set();
+    state.dailyRecords = {};
+    state.completedTasks = {};
     state.completedResources = {};
+    state.missionsDone = {};
   }
 }
 
 function saveLocalState() {
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({
-      completedDays: Array.from(state.completedDays).sort((a, b) => a - b),
-      updatedAt: new Date().toISOString(),
-    })
-  );
+  localStorage.setItem(DAILY_RECORDS_KEY, JSON.stringify(state.dailyRecords));
+  localStorage.setItem(TASKS_DONE_KEY, JSON.stringify(state.completedTasks));
   localStorage.setItem(RESOURCES_KEY, JSON.stringify(state.completedResources));
   localStorage.setItem(MISSIONS_KEY, JSON.stringify(state.missionsDone));
-  localStorage.setItem(NOTES_KEY, JSON.stringify(state.notesByDate));
 }
 
 /* ---------- Theme ---------- */
@@ -120,7 +180,7 @@ function initTheme() {
   });
 }
 
-/* ---------- Data Loading (Dynamic Fetch) ---------- */
+/* ---------- Data Loading ---------- */
 async function fetchJSON(path, bust = false) {
   const url = bust ? `${path}?t=${Date.now()}` : path;
   const res = await fetch(url, { cache: 'no-store' });
@@ -129,80 +189,103 @@ async function fetchJSON(path, bust = false) {
 }
 
 async function loadAllData(bust = false) {
-  const [plan, daily, serverProgress] = await Promise.all([
+  const [plan, daily] = await Promise.all([
     fetchJSON('./data/plan.json', bust),
     fetchJSON('./data/daily-updates.json', bust),
-    fetchJSON('./progress.json', bust).catch(() => null),
   ]);
   state.plan = plan;
   state.dailyData = daily;
-  if (!state.selectedDate && daily.entries?.length) {
-    state.selectedDate = daily.latestDate || daily.entries[0].date;
-  }
-  if (serverProgress?.completed_days?.length && state.completedDays.size === 0) {
-    serverProgress.completed_days.forEach((d) => state.completedDays.add(Number(d)));
-    saveLocalState();
+  if (!state.selectedBriefDate && daily.entries?.length) {
+    state.selectedBriefDate = daily.latestDate || daily.entries[0].date;
   }
 }
 
 /* ---------- Helpers ---------- */
-function getDayMeta(dayNum) {
-  for (const w of state.plan.weeks) {
-    for (const t of w.tasks) {
-      const start = t.days[0];
-      const end = t.days[t.days.length - 1];
-      if (dayNum >= start && dayNum <= end) {
-        return { week: w.week, phase: w.phase, track: w.track, taskTitle: t.title, isMilestone: dayNum % 7 === 0 || dayNum === 60 };
-      }
-    }
+function formatShortTime(isoStr) {
+  if (!isoStr) return '';
+  try {
+    return new Date(isoStr).toLocaleString('zh-CN', {
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+  } catch {
+    return '';
   }
-  return { week: 8, phase: '第四阶段', track: 'coding', taskTitle: '综合作品集与答辩', isMilestone: dayNum === 60 };
 }
 
-function calcStreak() {
-  const sorted = Array.from(state.completedDays).sort((a, b) => a - b);
-  if (!sorted.length) return 0;
-  let best = 1;
-  let cur = 1;
-  for (let i = 1; i < sorted.length; i++) {
-    if (sorted[i] === sorted[i - 1] + 1) {
-      cur++;
-      if (cur > best) best = cur;
-    } else {
-      cur = 1;
-    }
+function formatClockHHMM(isoStr) {
+  if (!isoStr) return '';
+  try {
+    return new Date(isoStr).toLocaleTimeString('zh-CN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+  } catch {
+    return '';
   }
-  return cur;
 }
 
-function expandTaskDays(daysArr) {
-  if (daysArr.length === 1) return [daysArr[0]];
-  const out = [];
-  for (let d = daysArr[0]; d <= daysArr[daysArr.length - 1]; d++) out.push(d);
-  return out;
+function formatDurationBadge(mins) {
+  if (!mins || mins <= 0) return '0m';
+  if (mins >= 60) {
+    const h = (mins / 60).toFixed(1).replace(/\.0$/, '');
+    return `${h}h`;
+  }
+  return `${mins}m`;
 }
 
-function toggleDay(dayNum, silent = false) {
-  if (state.completedDays.has(dayNum)) {
-    state.completedDays.delete(dayNum);
-    if (!silent) showToast(`已取消 Day ${dayNum} 打卡`);
-  } else {
-    state.completedDays.add(dayNum);
-    if (!silent) {
-      fireConfetti();
-      showToast(`🎉 Day ${dayNum} 打卡成功！累计 +2 小时`);
-    }
+function calcCalendarStreak() {
+  const activeDates = Object.keys(state.dailyRecords)
+    .filter((d) => getDayMinutes(d) > 0 && d <= getLocalDateStr())
+    .sort();
+  if (!activeDates.length) return 0;
+
+  const set = new Set(activeDates);
+  const cursor = new Date();
+  if (!set.has(getLocalDateStr(cursor))) {
+    cursor.setDate(cursor.getDate() - 1);
   }
-  saveLocalState();
-  renderProgressUI();
-  renderRoadmap();
-  renderHeatmap();
+  let streak = 0;
+  while (set.has(getLocalDateStr(cursor))) {
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+/* ---------- Clock Dial SVG Generator ---------- */
+function buildClockDialSVG(minutes, sizeClass = 'cal-clock-svg') {
+  const ratio = Math.min(1, Math.max(0, minutes / DAILY_GOAL_MINUTES));
+  const r = 16;
+  const C = 2 * Math.PI * r;
+  const dashOffset = C * (1 - ratio);
+  const strokeColor =
+    minutes >= DAILY_GOAL_MINUTES ? '#34D399' : minutes > 0 ? '#818CF8' : 'transparent';
+  const handAngle = ratio * 360;
+  const rad = ((handAngle - 90) * Math.PI) / 180;
+  const hx = (22 + Math.cos(rad) * 9.5).toFixed(2);
+  const hy = (22 + Math.sin(rad) * 9.5).toFixed(2);
+
+  return `
+    <svg class="${sizeClass}" viewBox="0 0 44 44" aria-hidden="true">
+      <circle class="clock-face" cx="22" cy="22" r="19" />
+      <line class="clock-tick" x1="22" y1="5" x2="22" y2="7.6" />
+      <line class="clock-tick" x1="39" y1="22" x2="36.4" y2="22" />
+      <line class="clock-tick" x1="22" y1="39" x2="22" y2="36.4" />
+      <line class="clock-tick" x1="5" y1="22" x2="7.6" y2="22" />
+      <circle class="clock-arc" cx="22" cy="22" r="${r}" stroke="${strokeColor}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}" />
+      <line class="clock-hand" x1="22" y1="22" x2="${hx}" y2="${hy}" />
+      <circle class="clock-center-dot" cx="22" cy="22" r="1.8" />
+    </svg>`;
 }
 
 /* ---------- Renderers ---------- */
 function renderHeroTracks() {
-  const wrap = $('#hero-tracks');
-  wrap.innerHTML = state.plan.tracks
+  $('#hero-tracks').innerHTML = state.plan.tracks
     .map(
       (t) => `
       <span class="track-chip">
@@ -214,86 +297,187 @@ function renderHeroTracks() {
 }
 
 function renderProgressUI() {
-  const doneCount = state.completedDays.size;
-  const totalDays = state.plan.meta.totalDays;
-  const pct = Math.round((doneCount / totalDays) * 100);
-  const hours = doneCount * state.plan.meta.dailyHours;
-  const streak = calcStreak();
+  const today = getLocalDateStr();
+  const todayMins = getDayMinutes(today);
+  const todayPct = Math.min(100, Math.round((todayMins / DAILY_GOAL_MINUTES) * 100));
 
-  // SVG Ring (r=58 => C ≈ 364.4)
-  const circumference = 2 * Math.PI * 58;
-  $('#overall-ring').style.strokeDashoffset = circumference * (1 - pct / 100);
-  $('#overall-percent').textContent = `${pct}%`;
-  $('#overall-days-sub').textContent = `${doneCount} / ${totalDays} 天`;
-  $('#kpi-hours').textContent = hours;
+  const activeDates = Object.keys(state.dailyRecords).filter((d) => getDayMinutes(d) > 0 && d <= today);
+  const totalMins = activeDates.reduce((s, d) => s + getDayMinutes(d), 0);
+  const totalHours = (totalMins / 60).toFixed(1);
+  const totalItems = Object.values(state.dailyRecords).reduce((s, r) => s + (r.items?.length || 0), 0);
+  const streak = calcCalendarStreak();
+
+  // Hero Ring shows Today's 120-min Clock Progress
+  const C = 2 * Math.PI * 58;
+  $('#overall-ring').style.strokeDashoffset = C * (1 - todayPct / 100);
+  $('#overall-percent').textContent = formatDurationBadge(todayMins);
+  $('#overall-days-sub').textContent = `今日 ${todayPct}% · 目标 2h`;
+  $('#kpi-days').textContent = activeDates.length;
+  $('#kpi-hours').textContent = totalHours;
+  $('#kpi-items').textContent = totalItems;
   $('#streak-badge').textContent = `🔥 连续 ${streak} 天`;
 
-  // Active Week
-  let nextDay = 1;
-  while (nextDay <= 60 && state.completedDays.has(nextDay)) nextDay++;
-  if (nextDay > 60) nextDay = 60;
-  const nextMeta = getDayMeta(nextDay);
-  const weekObj = state.plan.weeks.find((w) => w.week === nextMeta.week);
-  $('#kpi-week').textContent = `Week ${nextMeta.week} · ${weekObj.phase.split('·')[1]?.trim() || ''}`;
-
-  // Check-in select
-  const sel = $('#checkin-day-select');
-  if (!sel.options.length) {
-    for (let d = 1; d <= 60; d++) {
-      const m = getDayMeta(d);
-      const opt = document.createElement('option');
-      opt.value = d;
-      opt.textContent = `Day ${d} (W${m.week}) · ${m.taskTitle.slice(0, 14)}`;
-      sel.appendChild(opt);
-    }
-  }
-  sel.value = String(nextDay);
-  updateCheckinButtonText();
-
-  // Track Progress Bars
+  // Track Curriculum Progress Bars
   const trackWrap = $('#track-progress-list');
+  let totalRoadmapTasks = 0;
+  let totalRoadmapDone = 0;
+
   trackWrap.innerHTML = state.plan.tracks
     .map((t) => {
       const trackWeeks = state.plan.weeks.filter((w) => t.weeks.includes(w.week));
-      const allDays = trackWeeks.flatMap((w) => w.tasks.flatMap((tk) => expandTaskDays(tk.days)));
-      const uniqDays = [...new Set(allDays)];
-      const trackDone = uniqDays.filter((d) => state.completedDays.has(d)).length;
-      const trackPct = uniqDays.length ? Math.round((trackDone / uniqDays.length) * 100) : 0;
+      let count = 0;
+      let done = 0;
+      trackWeeks.forEach((w) => {
+        w.tasks.forEach((_, idx) => {
+          count++;
+          if (state.completedTasks[`w${w.week}-t${idx}`]) done++;
+        });
+      });
+      totalRoadmapTasks += count;
+      totalRoadmapDone += done;
+      const pct = count ? Math.round((done / count) * 100) : 0;
       return `
         <div class="track-bar-item">
           <div class="row">
             <strong>${t.name}</strong>
-            <span class="mono-muted">${trackDone}/${uniqDays.length}天 (${trackPct}%)</span>
+            <span class="mono-muted">${done}/${count} (${pct}%)</span>
           </div>
           <div class="bar-track">
-            <div class="bar-fill" style="width:${trackPct}%; background:${t.color}"></div>
+            <div class="bar-fill" style="width:${pct}%; background:${t.color}"></div>
           </div>
         </div>`;
     })
     .join('');
 
-  // Milestones count
-  const completedWeeks = state.plan.weeks.filter((w) => {
-    const days = [...new Set(w.tasks.flatMap((t) => expandTaskDays(t.days)))];
-    return days.every((d) => state.completedDays.has(d));
-  }).length;
-  $('#milestone-summary').innerHTML = `已完成周里程碑：<strong>${completedWeeks} / 8 周</strong> · 下一步建议打卡 <strong>Day ${nextDay}</strong>（${nextMeta.taskTitle}）`;
+  $('#milestone-summary').textContent = `课程任务已完成 ${totalRoadmapDone} / ${totalRoadmapTasks} 项`;
 }
 
-function updateCheckinButtonText() {
-  const day = Number($('#checkin-day-select').value);
-  const btn = $('#quick-checkin-btn');
-  if (state.completedDays.has(day)) {
-    btn.innerHTML = `<span>↩ 取消 Day ${day} 打卡</span>`;
-    btn.classList.remove('btn-success');
-    btn.classList.add('btn-secondary');
-  } else {
-    btn.innerHTML = `<span>✓ 标记 Day ${day} 已完成（+2h）</span>`;
-    btn.classList.add('btn-success');
-    btn.classList.remove('btn-secondary');
+/* ---------- Real Calendar + Historical Day Detail ---------- */
+function renderCalendar() {
+  const year = state.calYear;
+  const month = state.calMonth;
+  const today = getLocalDateStr();
+  $('#cal-month-title').textContent = `${year}年${String(month + 1).padStart(2, '0')}月`;
+
+  const firstDay = new Date(year, month, 1);
+  const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const grid = $('#calendar-grid');
+  grid.innerHTML = '';
+
+  for (let i = 0; i < startOffset; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'cal-empty';
+    grid.appendChild(empty);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const isFuture = dateStr > today;
+    const isToday = dateStr === today;
+    const isSelected = dateStr === state.selectedCalDate;
+    const mins = getDayMinutes(dateStr);
+
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = [
+      'cal-cell',
+      isFuture ? 'future' : '',
+      isToday ? 'today' : '',
+      isSelected ? 'selected' : '',
+      mins > 0 ? 'has-study' : '',
+      mins >= DAILY_GOAL_MINUTES ? 'goal-met' : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    if (isFuture) {
+      cell.disabled = true;
+      cell.title = `${dateStr}（未来日期不可点击）`;
+    } else {
+      cell.title = `${dateStr} · 已学习 ${mins} 分钟（点击查看当日详情与总结）`;
+      cell.addEventListener('click', () => {
+        if (dateStr > getLocalDateStr()) return;
+        state.selectedCalDate = dateStr;
+        renderCalendar();
+        renderDayDetail();
+      });
+    }
+
+    cell.innerHTML = `
+      <span class="cal-day-top">
+        <span>${day}</span>
+        ${isToday ? '<span class="cal-today-tag">今</span>' : ''}
+      </span>
+      ${buildClockDialSVG(mins, 'cal-clock-svg')}
+      <span class="cal-mins-label">${isFuture ? '—' : formatDurationBadge(mins)}</span>
+    `;
+    grid.appendChild(cell);
   }
 }
 
+function renderDayDetail() {
+  const dateStr = state.selectedCalDate;
+  const today = getLocalDateStr();
+  const rec = state.dailyRecords[dateStr] || { items: [], summary: '' };
+  const mins = getDayMinutes(dateStr);
+  const pct = Math.min(100, Math.round((mins / DAILY_GOAL_MINUTES) * 100));
+
+  $('#detail-date-badge').textContent = dateStr === today ? 'TODAY · 今日记录' : 'HISTORY · 历史学习日';
+  $('#detail-date-title').textContent = `${dateStr} 学习详情`;
+  $('#detail-clock-wrap').innerHTML = buildClockDialSVG(mins, 'detail-clock-svg');
+
+  $('#detail-stats-strip').innerHTML = `
+    <div class="detail-stat-box">
+      <span>自动累计时长</span>
+      <strong>${mins}m</strong>
+    </div>
+    <div class="detail-stat-box">
+      <span>时钟盘进度</span>
+      <strong>${pct}%</strong>
+    </div>
+    <div class="detail-stat-box">
+      <span>完成内容项</span>
+      <strong>${rec.items.length} 项</strong>
+    </div>
+  `;
+
+  const typeLabelMap = {
+    mission: { text: '今日任务', cls: '' },
+    task: { text: '路线任务', cls: '' },
+    resource: { text: '精选资源', cls: 'resource' },
+    timer: { text: '专注计时', cls: 'timer' },
+  };
+
+  const listEl = $('#detail-items-list');
+  if (!rec.items.length) {
+    listEl.innerHTML = `<div class="detail-empty">${dateStr === today ? '今天还没有已完成的任务或专注记录；勾选任务/精选资源或运行专注仪后将自动记录到这里。' : '该历史日暂无已完成的学习内容记录。'}</div>`;
+  } else {
+    listEl.innerHTML = rec.items
+      .map((item) => {
+        const badge = typeLabelMap[item.type] || { text: '学习', cls: '' };
+        const inner = `
+          <div class="detail-item-main">
+            <span class="detail-item-type ${badge.cls}">${badge.text}</span>
+            <span class="detail-item-title">${item.title}</span>
+            <span class="detail-item-meta">${formatClockHHMM(item.completedAt)} · +${item.minutes}m</span>
+          </div>
+          ${item.url ? '<span class="detail-item-arrow">打开 ↗</span>' : ''}
+        `;
+        return item.url
+          ? `<a class="detail-item" href="${item.url}" target="_blank" rel="noopener noreferrer">${inner}</a>`
+          : `<div class="detail-item">${inner}</div>`;
+      })
+      .join('');
+  }
+
+  const summaryInput = $('#detail-summary-input');
+  summaryInput.value = rec.summary || '';
+  $('#detail-save-state').textContent = '可编辑 · 自动保存';
+}
+
+/* ---------- Daily Briefing ---------- */
 function renderDailyBrief() {
   const data = state.dailyData;
   const updated = new Date(data.lastUpdated);
@@ -303,29 +487,51 @@ function renderDailyBrief() {
   pills.innerHTML = data.entries
     .map(
       (e) =>
-        `<button class="date-pill ${e.date === state.selectedDate ? 'active' : ''}" data-date="${e.date}">${e.date}</button>`
+        `<button class="date-pill ${e.date === state.selectedBriefDate ? 'active' : ''}" data-date="${e.date}">${e.date}</button>`
     )
     .join('');
 
   pills.querySelectorAll('.date-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.selectedDate = btn.dataset.date;
+      state.selectedBriefDate = btn.dataset.date;
       renderDailyBrief();
     });
   });
 
-  const entry = data.entries.find((e) => e.date === state.selectedDate) || data.entries[0];
-  $('#daily-badge').textContent = entry.badge || `Day ${entry.dayNumber}`;
+  const entry = data.entries.find((e) => e.date === state.selectedBriefDate) || data.entries[0];
+  $('#daily-badge').textContent = entry.badge || '今日简报';
   $('#daily-headline').textContent = entry.headline;
 
   const nbMap = Object.fromEntries(state.plan.notebooks.map((n) => [n.code, n]));
   const focusNb = nbMap[entry.focusNotebook] || state.plan.notebooks[0];
   const mLinks = entry.missionLinks || {};
   const blocks = [
-    { key: 'input40', label: '0:00 – 0:40 · 40分钟输入精读', text: entry.mission.input40, url: mLinks.input40?.url || focusNb.url, linkLabel: mLinks.input40?.label || `打开 ${focusNb.code}` },
-    { key: 'practice60', label: '0:40 – 1:40 · 60分钟动手实战', text: entry.mission.practice60, url: mLinks.practice60?.url || focusNb.url, linkLabel: mLinks.practice60?.label || `打开 ${focusNb.code}` },
-    { key: 'review20', label: '1:40 – 2:00 · 20分钟复盘沉淀', text: entry.mission.review20, url: mLinks.review20?.url || focusNb.url, linkLabel: mLinks.review20?.label || `打开 ${focusNb.code}` },
+    {
+      key: 'input40',
+      mins: 40,
+      label: '0:00 – 0:40 · 40分钟输入精读',
+      text: entry.mission.input40,
+      url: mLinks.input40?.url || focusNb.url,
+      linkLabel: mLinks.input40?.label || `打开 ${focusNb.code}`,
+    },
+    {
+      key: 'practice60',
+      mins: 60,
+      label: '0:40 – 1:40 · 60分钟动手实战',
+      text: entry.mission.practice60,
+      url: mLinks.practice60?.url || focusNb.url,
+      linkLabel: mLinks.practice60?.label || `打开 ${focusNb.code}`,
+    },
+    {
+      key: 'review20',
+      mins: 20,
+      label: '1:40 – 2:00 · 20分钟复盘沉淀',
+      text: entry.mission.review20,
+      url: mLinks.review20?.url || focusNb.url,
+      linkLabel: mLinks.review20?.label || `打开 ${focusNb.code}`,
+    },
   ];
+
   const dayMissions = state.missionsDone[entry.date] || {};
   $('#mission-blocks').innerHTML = blocks
     .map((b) => {
@@ -348,12 +554,30 @@ function renderDailyBrief() {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const k = btn.dataset.mkey;
+      const blk = blocks.find((b) => b.key === k);
       state.missionsDone[entry.date] = state.missionsDone[entry.date] || {};
       const next = !state.missionsDone[entry.date][k];
       state.missionsDone[entry.date][k] = next;
-      if (next) showToast('✅ 已完成本阶段任务');
+      const itemId = `mission::${entry.date}::${k}`;
+      if (next) {
+        recordCompletedItem({
+          id: itemId,
+          type: 'mission',
+          title: `${blk.label}：${blk.text.slice(0, 36)}`,
+          url: blk.url,
+          minutes: blk.mins,
+        });
+        fireConfetti();
+        showToast(`✅ 已记入今日学习 +${blk.mins}m`);
+      } else {
+        removeCompletedItem(itemId);
+        showToast(`↩ 已从今日记录移除（-${blk.mins}m）`);
+      }
       saveLocalState();
       renderDailyBrief();
+      renderProgressUI();
+      renderCalendar();
+      renderDayDetail();
     });
   });
 
@@ -373,29 +597,11 @@ function renderDailyBrief() {
     <ul>${entry.studyTips.map((t) => `<li>${t}</li>`).join('')}</ul>
   `;
 
-  // Sync note textarea for selectedDate
-  const noteEl = $('#daily-note-input');
-  noteEl.value = state.notesByDate[entry.date] || '';
+  // Sync top right Today's summary input with today's calendar summary
+  $('#daily-note-input').value = state.dailyRecords[getLocalDateStr()]?.summary || '';
 }
 
-function renderHeatmap() {
-  const grid = $('#heatmap-grid');
-  grid.innerHTML = '';
-  for (let d = 1; d <= 60; d++) {
-    const meta = getDayMeta(d);
-    const done = state.completedDays.has(d);
-    const btn = document.createElement('button');
-    btn.className = `day-cell ${done ? 'done' : ''} ${meta.isMilestone ? 'milestone' : ''}`;
-    btn.textContent = d;
-    btn.title = `Day ${d} · Week ${meta.week} · ${meta.taskTitle}`;
-    btn.addEventListener('mouseenter', () => {
-      $('#heatmap-detail').innerHTML = `<strong>Day ${d}（Week ${meta.week} · ${meta.phase}）</strong>：${meta.taskTitle} — 状态：${done ? '✅ 已完成 (+2h)' : '⏳ 待学习'}`;
-    });
-    btn.addEventListener('click', () => toggleDay(d));
-    grid.appendChild(btn);
-  }
-}
-
+/* ---------- Roadmap ---------- */
 function renderRoadmap() {
   const grid = $('#roadmap-grid');
   const nbMap = Object.fromEntries(state.plan.notebooks.map((n) => [n.code, n]));
@@ -406,23 +612,23 @@ function renderRoadmap() {
 
   grid.innerHTML = weeks
     .map((w) => {
-      const weekDays = [...new Set(w.tasks.flatMap((t) => expandTaskDays(t.days)))];
-      const doneCount = weekDays.filter((d) => state.completedDays.has(d)).length;
-      const pct = Math.round((doneCount / weekDays.length) * 100);
+      const totalTasks = w.tasks.length;
+      const doneTasks = w.tasks.filter((_, idx) => Boolean(state.completedTasks[`w${w.week}-t${idx}`])).length;
+      const pct = Math.round((doneTasks / totalTasks) * 100);
 
       const tasksHtml = w.tasks
         .map((t, idx) => {
-          const days = expandTaskDays(t.days);
-          const allDone = days.every((d) => state.completedDays.has(d));
+          const taskKey = `w${w.week}-t${idx}`;
+          const isDone = Boolean(state.completedTasks[taskKey]);
           const fallbackNb = nbMap[w.notebooks[0]];
           const taskUrl = t.link || fallbackNb?.url || '#notebooks';
           const linkLabel = t.linkLabel || (fallbackNb ? `打开 ${fallbackNb.code}` : '查看资料');
           return `
-            <div class="task-row ${allDone ? 'done' : ''}">
-              <button type="button" class="task-check" data-week="${w.week}" data-tidx="${idx}" aria-label="标记完成：${t.title}" title="点击复选框标记完成">${allDone ? '✓' : ''}</button>
+            <div class="task-row ${isDone ? 'done' : ''}">
+              <button type="button" class="task-check" data-week="${w.week}" data-tidx="${idx}" aria-label="标记完成：${t.title}" title="点击复选框标记完成">${isDone ? '✓' : ''}</button>
               <a class="task-body" href="${taskUrl}" target="_blank" rel="noopener noreferrer">
                 <div class="task-head-line">
-                  <span class="task-day-tag">${t.label}</span>
+                  <span class="task-day-tag">模块 ${idx + 1} · +45m</span>
                   <span class="item-link-hint">${linkLabel} ↗</span>
                 </div>
                 <span class="task-title">${t.title}</span>
@@ -445,7 +651,7 @@ function renderRoadmap() {
         <article class="week-card glass spotlight">
           <div class="week-top">
             <div>
-              <span class="week-badge ${w.track}">WEEK ${w.week} · ${w.phase}</span>
+              <span class="week-badge ${w.track}">阶段 ${w.week} · ${w.phase}</span>
               <h3 class="week-title">${w.title}</h3>
             </div>
             <span class="week-pct">${pct}%</span>
@@ -453,7 +659,7 @@ function renderRoadmap() {
           <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:var(--indigo)"></div></div>
           <div class="week-nb-links">${nbLinksHtml}</div>
           <div class="task-list">${tasksHtml}</div>
-          <div class="milestone-bar"><strong>🏆 本周交付物：</strong>${w.milestone}</div>
+          <div class="milestone-bar"><strong>🏆 阶段交付物：</strong>${w.milestone}</div>
         </article>`;
     })
     .join('');
@@ -461,22 +667,41 @@ function renderRoadmap() {
   grid.querySelectorAll('.task-check').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const w = state.plan.weeks.find((wk) => wk.week === Number(btn.dataset.week));
-      const days = expandTaskDays(w.tasks[Number(btn.dataset.tidx)].days);
-      const allDone = days.every((d) => state.completedDays.has(d));
-      days.forEach((d) => {
-        if (allDone) state.completedDays.delete(d);
-        else state.completedDays.add(d);
-      });
-      if (!allDone) {
-        fireConfetti();
-        showToast(`✅ 已完成 ${w.tasks[Number(btn.dataset.tidx)].label} 任务组！`);
+      const weekNum = Number(btn.dataset.week);
+      const tidx = Number(btn.dataset.tidx);
+      const w = state.plan.weeks.find((wk) => wk.week === weekNum);
+      const task = w.tasks[tidx];
+      const taskKey = `w${weekNum}-t${tidx}`;
+      const itemId = `task::${taskKey}`;
+      const fallbackNb = nbMap[w.notebooks[0]];
+
+      if (state.completedTasks[taskKey]) {
+        const oldDate = state.completedTasks[taskKey].date;
+        delete state.completedTasks[taskKey];
+        removeCompletedItem(itemId, oldDate);
+        showToast(`↩ 已取消任务：${task.title.slice(0, 16)}`);
       } else {
-        showToast(`↩ 已取消 ${w.tasks[Number(btn.dataset.tidx)].label} 完成状态`);
+        const today = getLocalDateStr();
+        const now = new Date().toISOString();
+        state.completedTasks[taskKey] = { date: today, completedAt: now };
+        recordCompletedItem(
+          {
+            id: itemId,
+            type: 'task',
+            title: `[阶段${weekNum}] ${task.title}`,
+            url: task.link || fallbackNb?.url || null,
+            minutes: 45,
+            completedAt: now,
+          },
+          today
+        );
+        fireConfetti();
+        showToast(`✅ 已完成并计入今日 +45m`);
       }
       saveLocalState();
       renderProgressUI();
-      renderHeatmap();
+      renderCalendar();
+      renderDayDetail();
       renderRoadmap();
     });
   });
@@ -484,6 +709,7 @@ function renderRoadmap() {
   attachSpotlightListeners();
 }
 
+/* ---------- Notebooks ---------- */
 function renderNotebooks() {
   $('#notebooks-grid').innerHTML = state.plan.notebooks
     .map(
@@ -504,16 +730,7 @@ function renderNotebooks() {
     .join('');
 }
 
-function formatShortTime(isoStr) {
-  if (!isoStr) return '';
-  try {
-    const d = new Date(isoStr);
-    return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
-  } catch {
-    return '';
-  }
-}
-
+/* ---------- Curated Resources with Completion Tracking ---------- */
 function buildAllResources() {
   const res = state.plan.resources;
   const all = [];
@@ -523,9 +740,10 @@ function buildAllResources() {
       platform: 'youtube',
       title: v.title,
       url: v.url,
+      minutes: 30,
       searchBlob: `${v.title} ${v.channel} ${v.tool} ${v.summary}`.toLowerCase(),
       badgesHtml: `<span class="res-badge yt">YouTube</span><span class="res-badge verified">✅ ${v.publishDate} · ${v.viewsLabel}</span>`,
-      meta: `${v.channel} · ${v.tool}`,
+      meta: `${v.channel} · ${v.tool} · +30m`,
       summary: v.summary,
       linkText: '观看原视频 ↗',
     })
@@ -536,9 +754,10 @@ function buildAllResources() {
       platform: 'bilibili',
       title: v.title,
       url: v.url,
+      minutes: 25,
       searchBlob: `${v.title} ${v.tag} ${v.bvid} ${v.summary}`.toLowerCase(),
       badgesHtml: `<span class="res-badge bili">Bilibili</span><span class="res-badge">${v.tag}</span>`,
-      meta: v.bvid,
+      meta: `${v.bvid} · +25m`,
       summary: v.summary,
       linkText: '前往 B 站打开 ↗',
     })
@@ -549,9 +768,10 @@ function buildAllResources() {
       platform: 'blogs',
       title: b.title,
       url: b.url,
+      minutes: 20,
       searchBlob: `${b.title} ${b.org} ${b.tag} ${b.summary}`.toLowerCase(),
       badgesHtml: `<span class="res-badge blog">${b.org}</span><span class="res-badge">${b.tag}</span>`,
-      meta: b.org,
+      meta: `${b.org} · +20m`,
       summary: b.summary,
       linkText: '阅读官方更新 ↗',
     })
@@ -562,9 +782,10 @@ function buildAllResources() {
       platform: 'x',
       title: x.title,
       url: x.url,
+      minutes: 15,
       searchBlob: `${x.title} ${x.handle} ${x.tag} ${x.summary}`.toLowerCase(),
       badgesHtml: `<span class="res-badge">X / Twitter</span><span class="res-badge">${x.tag}</span>`,
-      meta: x.handle,
+      meta: `${x.handle} · +15m`,
       summary: x.summary,
       linkText: '打开 X 查看最新动态 ↗',
     })
@@ -576,25 +797,45 @@ function buildAllResources() {
       title: `搜一搜：${w.title}`,
       copyKeyword: w.title,
       url: null,
+      minutes: 20,
       searchBlob: `${w.title} ${w.category} ${w.accounts} ${w.tip}`.toLowerCase(),
       badgesHtml: `<span class="res-badge wx">微信公众号</span><span class="res-badge">${w.category}</span>`,
-      meta: `推荐号：${w.accounts}`,
+      meta: `推荐号：${w.accounts} · +20m`,
       summary: w.tip,
     })
   );
   return all;
 }
 
-function toggleResourceDone(resId, title) {
-  if (state.completedResources[resId]) {
-    delete state.completedResources[resId];
-    showToast(`↩ 已移回未完成：${title.slice(0, 18)}`);
+function toggleResourceDone(item) {
+  const itemId = `resource::${item.id}`;
+  if (state.completedResources[item.id]) {
+    const oldDate = state.completedResources[item.id].date || null;
+    delete state.completedResources[item.id];
+    removeCompletedItem(itemId, oldDate);
+    showToast(`↩ 已移回未完成：${item.title.slice(0, 18)}`);
   } else {
-    state.completedResources[resId] = { completedAt: new Date().toISOString() };
+    const today = getLocalDateStr();
+    const now = new Date().toISOString();
+    state.completedResources[item.id] = { date: today, completedAt: now };
+    recordCompletedItem(
+      {
+        id: itemId,
+        type: 'resource',
+        title: item.title,
+        url: item.url,
+        minutes: item.minutes,
+        completedAt: now,
+      },
+      today
+    );
     fireConfetti();
-    showToast(`✅ 已记录完成：${title.slice(0, 18)}`);
+    showToast(`✅ 已记入今日学习 +${item.minutes}m`);
   }
   saveLocalState();
+  renderProgressUI();
+  renderCalendar();
+  renderDayDetail();
   renderResources();
 }
 
@@ -615,6 +856,7 @@ function renderResources() {
   }
 
   const allItems = buildAllResources();
+  const allMap = Object.fromEntries(allItems.map((i) => [i.id, i]));
   const platformScoped = pf === 'all' ? allItems : allItems.filter((it) => it.platform === pf);
   const searched = q ? platformScoped.filter((it) => it.searchBlob.includes(q)) : platformScoped;
 
@@ -665,7 +907,7 @@ function renderResources() {
         : `<div class="res-body">${bodyInner}</div>`;
       return `
         <article class="res-card glass spotlight ${isDone ? 'done' : ''}">
-          <button type="button" class="res-check" data-resid="${encodeURIComponent(it.id)}" data-title="${encodeURIComponent(it.title)}" aria-label="标记完成：${it.title}" title="点击复选框标记已完成/未完成">${isDone ? '✓' : ''}</button>
+          <button type="button" class="res-check" data-resid="${encodeURIComponent(it.id)}" aria-label="标记完成：${it.title}" title="点击复选框标记已完成/未完成">${isDone ? '✓' : ''}</button>
           ${bodyTag}
         </article>`;
     })
@@ -674,7 +916,8 @@ function renderResources() {
   $$('#resources-grid .res-check').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      toggleResourceDone(decodeURIComponent(btn.dataset.resid), decodeURIComponent(btn.dataset.title));
+      const item = allMap[decodeURIComponent(btn.dataset.resid)];
+      if (item) toggleResourceDone(item);
     });
   });
 
@@ -693,7 +936,7 @@ function renderResources() {
   attachSpotlightListeners();
 }
 
-/* ---------- Focus Timer ---------- */
+/* ---------- Focus Timer (Auto-Logs Real Study Minutes) ---------- */
 function playSoftChime() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -710,7 +953,28 @@ function playSoftChime() {
       osc.start(ctx.currentTime + i * 0.14);
       osc.stop(ctx.currentTime + i * 0.14 + 0.6);
     });
-  } catch { /* ignore audio policy */ }
+  } catch { /* ignore */ }
+}
+
+function flushElapsedTimerMinutes(finished = false) {
+  const elapsedSecs = state.timer.totalSeconds - state.timer.remainingSeconds;
+  const elapsedMins = Math.floor(elapsedSecs / 60);
+  const delta = elapsedMins - state.timer.loggedMinutesThisRun;
+  if (delta > 0) {
+    state.timer.loggedMinutesThisRun = elapsedMins;
+    recordCompletedItem({
+      id: `timer::${Date.now()}`,
+      type: 'timer',
+      title: `专注计时 · ${state.timer.label}${finished ? '（完整达成）' : '（阶段累计）'}`,
+      url: null,
+      minutes: delta,
+    });
+    renderProgressUI();
+    renderCalendar();
+    renderDayDetail();
+    return delta;
+  }
+  return 0;
 }
 
 function updateTimerView() {
@@ -723,15 +987,23 @@ function updateTimerView() {
   $('#timer-mode-label').textContent = state.timer.label;
 }
 
+function stopTimer() {
+  state.timer.running = false;
+  clearInterval(state.timer.intervalId);
+  $('#timer-toggle-btn').textContent = '开始专注';
+}
+
 function initTimer() {
   $$('.preset-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      flushElapsedTimerMinutes(false);
       $$('.preset-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       stopTimer();
       const mins = Number(btn.dataset.mins);
       state.timer.totalSeconds = mins * 60;
       state.timer.remainingSeconds = mins * 60;
+      state.timer.loggedMinutesThisRun = 0;
       state.timer.label = btn.dataset.label;
       $('#timer-state').textContent = '准备就绪';
       updateTimerView();
@@ -741,7 +1013,8 @@ function initTimer() {
   $('#timer-toggle-btn').addEventListener('click', () => {
     if (state.timer.running) {
       stopTimer();
-      $('#timer-state').textContent = '已暂停';
+      const added = flushElapsedTimerMinutes(false);
+      $('#timer-state').textContent = added > 0 ? `已暂停（+${added}m 已记入今日）` : '已暂停';
     } else {
       state.timer.running = true;
       $('#timer-toggle-btn').textContent = '暂停专注';
@@ -752,10 +1025,11 @@ function initTimer() {
           state.timer.remainingSeconds = 0;
           updateTimerView();
           stopTimer();
+          const added = flushElapsedTimerMinutes(true);
           $('#timer-state').textContent = '🎉 本阶段完成！';
           playSoftChime();
           fireConfetti();
-          showToast(`🎉 完成 ${state.timer.label}！`);
+          showToast(`🎉 完成 ${state.timer.label}，自动记入今日 +${added}m！`);
           return;
         }
         updateTimerView();
@@ -764,19 +1038,16 @@ function initTimer() {
   });
 
   $('#timer-reset-btn').addEventListener('click', () => {
+    const added = flushElapsedTimerMinutes(false);
     stopTimer();
     state.timer.remainingSeconds = state.timer.totalSeconds;
+    state.timer.loggedMinutesThisRun = 0;
     $('#timer-state').textContent = '准备就绪';
     updateTimerView();
+    if (added > 0) showToast(`已将本次 ${added} 分钟自动保存至今日记录`);
   });
 
   updateTimerView();
-}
-
-function stopTimer() {
-  state.timer.running = false;
-  clearInterval(state.timer.intervalId);
-  $('#timer-toggle-btn').textContent = '开始专注';
 }
 
 /* ---------- Command Palette (⌘K) ---------- */
@@ -798,7 +1069,7 @@ function buildSearchIndex() {
     list.push({ title: x.title, meta: `X · ${x.handle}`, url: x.url })
   );
   state.plan.weeks.forEach((w) =>
-    list.push({ title: `Week ${w.week}: ${w.title}`, meta: w.phase, anchor: '#roadmap' })
+    list.push({ title: `阶段 ${w.week}: ${w.title}`, meta: w.phase, anchor: '#roadmap' })
   );
   return list;
 }
@@ -858,7 +1129,7 @@ function initCommandPalette() {
   });
 }
 
-/* ---------- Spotlight Hover & Scroll Reveal ---------- */
+/* ---------- Spotlight & Scroll Reveal ---------- */
 function attachSpotlightListeners() {
   $$('.spotlight').forEach((el) => {
     if (el.dataset.spotBound) return;
@@ -889,23 +1160,21 @@ function initScrollReveal() {
 /* ---------- Export / Import JSON ---------- */
 function initProgressIO() {
   $('#export-progress-btn').addEventListener('click', () => {
-    const completed = Array.from(state.completedDays).sort((a, b) => a - b);
     const payload = {
-      plan_start_date: state.plan.meta.startDate,
-      plan_end_date: state.plan.meta.endDate,
-      daily_hours: state.plan.meta.dailyHours,
-      current_day: completed.length ? Math.max(...completed) : 0,
-      completed_days: completed,
+      schema_version: 2,
+      daily_goal_minutes: DAILY_GOAL_MINUTES,
+      daily_records: state.dailyRecords,
+      completed_tasks: state.completedTasks,
       completed_resources: state.completedResources,
-      notes_by_date: state.notesByDate,
+      missions_done: state.missionsDone,
       exported_at: new Date().toISOString(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'progress.json';
+    a.download = `ai-learning-log-${getLocalDateStr()}.json`;
     a.click();
-    showToast('📦 已导出 progress.json');
+    showToast('📦 已导出每日学习记录 JSON');
   });
 
   $('#import-progress-input').addEventListener('change', async (e) => {
@@ -913,19 +1182,26 @@ function initProgressIO() {
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      const days = data.completed_days || data.completedDays || [];
-      state.completedDays = new Set(days.map(Number).filter((d) => d >= 1 && d <= 60));
+      if (data.daily_records && typeof data.daily_records === 'object') {
+        state.dailyRecords = { ...state.dailyRecords, ...data.daily_records };
+      }
+      if (data.completed_tasks && typeof data.completed_tasks === 'object') {
+        state.completedTasks = { ...state.completedTasks, ...data.completed_tasks };
+      }
       if (data.completed_resources && typeof data.completed_resources === 'object') {
         state.completedResources = { ...state.completedResources, ...data.completed_resources };
       }
-      if (data.notes_by_date) state.notesByDate = { ...state.notesByDate, ...data.notes_by_date };
+      if (data.missions_done && typeof data.missions_done === 'object') {
+        state.missionsDone = { ...state.missionsDone, ...data.missions_done };
+      }
       saveLocalState();
       renderProgressUI();
-      renderHeatmap();
+      renderCalendar();
+      renderDayDetail();
       renderRoadmap();
       renderDailyBrief();
       renderResources();
-      showToast(`✅ 已导入 ${state.completedDays.size} 天进度与 ${Object.keys(state.completedResources).length} 项资源记录`);
+      showToast(`✅ 已成功导入学习记录`);
     } catch {
       showToast('❌ JSON 格式无效，导入失败');
     }
@@ -935,17 +1211,58 @@ function initProgressIO() {
 
 /* ---------- Bind UI Events ---------- */
 function bindEvents() {
-  $('#checkin-day-select').addEventListener('change', updateCheckinButtonText);
-  $('#quick-checkin-btn').addEventListener('click', () => {
-    toggleDay(Number($('#checkin-day-select').value));
+  // Calendar Month Navigation
+  $('#cal-prev-btn').addEventListener('click', () => {
+    state.calMonth--;
+    if (state.calMonth < 0) {
+      state.calMonth = 11;
+      state.calYear--;
+    }
+    renderCalendar();
   });
 
-  $('#daily-note-input').addEventListener('input', (e) => {
-    if (!state.selectedDate) return;
-    state.notesByDate[state.selectedDate] = e.target.value;
+  $('#cal-next-btn').addEventListener('click', () => {
+    state.calMonth++;
+    if (state.calMonth > 11) {
+      state.calMonth = 0;
+      state.calYear++;
+    }
+    renderCalendar();
+  });
+
+  $('#cal-today-btn').addEventListener('click', () => {
+    const now = new Date();
+    state.calYear = now.getFullYear();
+    state.calMonth = now.getMonth();
+    state.selectedCalDate = getLocalDateStr(now);
+    renderCalendar();
+    renderDayDetail();
+  });
+
+  // Editable Historical Day Summary (auto-saves + syncs with Today's sidebar box)
+  $('#detail-summary-input').addEventListener('input', (e) => {
+    const d = state.selectedCalDate;
+    if (!d || d > getLocalDateStr()) return;
+    ensureDayRecord(d).summary = e.target.value;
     saveLocalState();
+    $('#detail-save-state').textContent = '✓ 已自动保存';
+    if (d === getLocalDateStr()) {
+      $('#daily-note-input').value = e.target.value;
+    }
   });
 
+  // Today's sidebar summary input syncs directly with today's calendar record
+  $('#daily-note-input').addEventListener('input', (e) => {
+    const today = getLocalDateStr();
+    ensureDayRecord(today).summary = e.target.value;
+    saveLocalState();
+    if (state.selectedCalDate === today) {
+      $('#detail-summary-input').value = e.target.value;
+      $('#detail-save-state').textContent = '✓ 已自动保存';
+    }
+  });
+
+  // Roadmap filter
   $$('#roadmap-filters .filter-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
       $$('#roadmap-filters .filter-pill').forEach((b) => b.classList.remove('active'));
@@ -955,6 +1272,7 @@ function bindEvents() {
     });
   });
 
+  // Resource platform & status filters
   $$('#platform-tabs .platform-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
       $$('#platform-tabs .platform-tab').forEach((b) => b.classList.remove('active'));
@@ -974,14 +1292,21 @@ function bindEvents() {
   });
 
   $('#clear-res-done-btn').addEventListener('click', () => {
-    const count = Object.keys(state.completedResources).length;
-    if (!count) {
+    const keys = Object.keys(state.completedResources);
+    if (!keys.length) {
       showToast('当前暂无已完成资源记录');
       return;
     }
-    if (window.confirm(`确认清空全部 ${count} 条精选资源的已完成记录吗？`)) {
+    if (window.confirm(`确认清空全部 ${keys.length} 条精选资源的已完成状态吗？`)) {
+      keys.forEach((k) => {
+        const oldDate = state.completedResources[k]?.date || null;
+        removeCompletedItem(`resource::${k}`, oldDate);
+      });
       state.completedResources = {};
       saveLocalState();
+      renderProgressUI();
+      renderCalendar();
+      renderDayDetail();
       renderResources();
       showToast('已重置全部资源完成状态');
     }
@@ -1017,7 +1342,8 @@ async function init() {
     renderHeroTracks();
     renderProgressUI();
     renderDailyBrief();
-    renderHeatmap();
+    renderCalendar();
+    renderDayDetail();
     renderRoadmap();
     renderNotebooks();
     renderResources();

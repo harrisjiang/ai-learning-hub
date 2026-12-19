@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Mastery Hub · 2个月深度进阶交互学习平台</title>
-  <meta name="description" content="AI 编程 Agent × AI 医疗生物研发 × AIoT 与网球/羽毛球运动智能硬件 — 60天每日2小时交互式学习追踪与每日动态同步平台" />
+  <title>AI Mastery Hub · 持续进阶交互学习平台</title>
+  <meta name="description" content="AI 编程 Agent × AI 医疗生物研发 × AIoT 与网球/羽毛球运动智能硬件 — 每日2小时持续学习日历记录、时钟盘进度与每日动态同步平台" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -37,8 +37,8 @@
 
       <nav class="nav-links" aria-label="主导航">
         <a href="#daily-brief">今日简报</a>
-        <a href="#tracker">进度矩阵</a>
-        <a href="#roadmap">8周路线</a>
+        <a href="#tracker">学习日历</a>
+        <a href="#roadmap">阶段路线</a>
         <a href="#notebooks">知识库</a>
         <a href="#resources">精选资源</a>
       </nav>
@@ -70,10 +70,10 @@
             <span id="live-status-text">每日 08:30 自动同步更新 · 联动 8 大 NotebookLM 知识库（425 份权威来源）</span>
           </div>
           <h1 class="hero-title">
-            60 天成为 <span class="gradient-text">AI 全栈实战派</span>
+            每日进阶 <span class="gradient-text">AI 全栈实战派</span>
           </h1>
           <p class="hero-subtitle">
-            每天 <strong>2 小时</strong>（40m 精读 + 60m 动手 + 20m 复盘），以 <strong>AI 编程 Agent</strong> 为杠杆，系统攻克 <strong>AI 医疗与生物研发</strong> 及 <strong>AIoT / 网球羽毛球运动智能硬件</strong> 三大高价值赛道。
+            每天坚持 <strong>2 小时</strong>（40m 精读 + 60m 动手 + 20m 复盘），无期限持续记录你的学习轨迹——以 <strong>AI 编程 Agent</strong> 为杠杆，深耕 <strong>AI 医疗与生物研发</strong> 及 <strong>AIoT / 网球羽毛球运动智能硬件</strong>。
           </p>
 
           <div class="track-chips" id="hero-tracks"></div>
@@ -91,8 +91,8 @@
         <div class="hero-card glass spotlight reveal" style="--delay: 120ms">
           <div class="card-header-row">
             <div>
-              <span class="eyebrow">OVERALL PROGRESS</span>
-              <h2 class="card-title">学习总览仪表盘</h2>
+              <span class="eyebrow">TODAY'S CLOCK &amp; TOTALS</span>
+              <h2 class="card-title">每日持续学习总览</h2>
             </div>
             <span class="streak-pill" id="streak-badge">🔥 连续 0 天</span>
           </div>
@@ -111,19 +111,19 @@
                 <circle class="ring-fill" id="overall-ring" cx="70" cy="70" r="58" stroke="url(#ringGrad)" />
               </svg>
               <div class="ring-center">
-                <span class="ring-percent" id="overall-percent">0%</span>
-                <span class="ring-sub" id="overall-days-sub">0 / 60 天</span>
+                <span class="ring-percent" id="overall-percent">0m</span>
+                <span class="ring-sub" id="overall-days-sub">今日 / 120m</span>
               </div>
             </div>
 
             <div class="kpi-stack">
               <div class="kpi-box">
-                <span class="kpi-label">累计投入时长</span>
-                <strong class="kpi-val"><span id="kpi-hours">0</span><small> / 120h</small></strong>
+                <span class="kpi-label">累计学习天数 / 时长</span>
+                <strong class="kpi-val"><span id="kpi-days">0</span><small> 天 · </small><span id="kpi-hours">0.0</span><small>h</small></strong>
               </div>
               <div class="kpi-box">
-                <span class="kpi-label">当前冲刺阶段</span>
-                <strong class="kpi-val kpi-sm" id="kpi-week">Week 1 · AI编程</strong>
+                <span class="kpi-label">已完成内容项</span>
+                <strong class="kpi-val"><span id="kpi-items">0</span><small> 项（任务+资源）</small></strong>
               </div>
               <div class="kpi-box">
                 <span class="kpi-label">知识库权威来源</span>
@@ -133,9 +133,9 @@
           </div>
 
           <div class="card-footer-actions">
-            <button id="export-progress-btn" class="btn-ghost-sm">导出 progress.json</button>
+            <button id="export-progress-btn" class="btn-ghost-sm">导出学习记录 JSON</button>
             <label class="btn-ghost-sm file-import-label">
-              导入进度
+              导入记录
               <input type="file" id="import-progress-input" accept="application/json" hidden />
             </label>
           </div>
@@ -213,49 +213,90 @@
           <div class="divider"></div>
 
           <div class="checkin-area">
-            <div class="checkin-row">
-              <label for="checkin-day-select" class="mono-muted">快速打卡目标日</label>
-              <select id="checkin-day-select" class="day-select"></select>
+            <div class="auto-record-hint">
+              <span>🔒 学习时长自动记录</span>
+              <p>勾选今日任务、路线项、精选资源或结束专注计时，均会自动计入今日时钟盘与学习明细，不可手动修改时长。</p>
             </div>
-            <button id="quick-checkin-btn" class="btn btn-success full-width">
-              <span>✓ 标记该日已完成（+2h）</span>
-            </button>
-            <label for="daily-note-input" class="note-label">今日学习复盘笔记（自动本地保存）</label>
+            <label for="daily-note-input" class="note-label">今日学习总结（与下方日历当日总结实时同步）</label>
             <textarea id="daily-note-input" class="note-textarea" rows="4" placeholder="记录今天跑通的 Demo、踩过的坑或想在 NotebookLM 追问的问题..."></textarea>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- Section 2: 60-Day Interactive Progress Matrix & Track Bars -->
+    <!-- Section 2: Real Calendar Study Log with Clock-Dial Progress -->
     <section id="tracker" class="section container">
       <div class="section-head reveal">
         <div>
-          <span class="eyebrow">PROGRESS ANALYTICS</span>
-          <h2 class="section-title">60 天学习热力图 &amp; 三大赛道进度</h2>
+          <span class="eyebrow">DAILY STUDY CALENDAR</span>
+          <h2 class="section-title">每日学习打卡日历 &amp; 时钟盘记录</h2>
         </div>
-        <span class="mono-muted">点击任意日期格子即可切换打卡状态</span>
+        <span class="mono-muted">时钟盘满盘 = 2小时（120m）· 时长自动统计不可手动修改 · 仅可点击历史日与今日</span>
       </div>
 
-      <div class="tracker-grid">
-        <div class="glass spotlight track-bars-card reveal">
-          <h3 class="card-title">赛道掌握进度</h3>
-          <div id="track-progress-list" class="track-progress-list"></div>
-          <div class="milestone-summary" id="milestone-summary"></div>
-        </div>
-
-        <div class="glass spotlight heatmap-card reveal" style="--delay: 100ms">
-          <div class="heatmap-head">
-            <h3 class="card-title">60 天打卡矩阵（Day 1 — Day 60）</h3>
-            <div class="legend">
-              <span><i class="dot dot-todo"></i>待完成</span>
-              <span><i class="dot dot-done"></i>已完成</span>
-              <span><i class="dot dot-milestone"></i>周里程碑</span>
+      <div class="calendar-layout">
+        <!-- Left: Real Month Calendar with Clock Dials -->
+        <div class="glass spotlight calendar-card reveal">
+          <div class="calendar-toolbar">
+            <div class="cal-nav">
+              <button type="button" id="cal-prev-btn" class="icon-btn" title="上一月" aria-label="上一月">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <h3 id="cal-month-title" class="cal-month-title">2026年12月</h3>
+              <button type="button" id="cal-next-btn" class="icon-btn" title="下一月" aria-label="下一月">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+            <div class="cal-right-tools">
+              <button type="button" id="cal-today-btn" class="btn-ghost-sm cal-today-btn">回到本月</button>
+              <div class="legend">
+                <span><i class="dot dot-clock-partial"></i>学习中</span>
+                <span><i class="dot dot-done"></i>≥2h 达标</span>
+                <span><i class="dot dot-future"></i>未来锁定</span>
+              </div>
             </div>
           </div>
-          <div id="heatmap-grid" class="heatmap-grid"></div>
-          <div id="heatmap-detail" class="heatmap-detail">点击或悬停上方任意日期格子，查看当日对应学习主题与打卡状态。</div>
+
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          </div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+
+          <div class="track-bars-inline">
+            <div class="subsection-label" style="margin-bottom:10px">
+              <span>三大赛道课程完成度</span>
+              <span class="mono-muted" id="milestone-summary">加载中...</span>
+            </div>
+            <div id="track-progress-list" class="track-progress-inline-grid"></div>
+          </div>
         </div>
+
+        <!-- Right: Selected Historical Day Detail Panel -->
+        <aside class="glass spotlight day-detail-card reveal" style="--delay: 100ms">
+          <div class="day-detail-head">
+            <div>
+              <span class="eyebrow" id="detail-date-badge">历史学习详情</span>
+              <h3 id="detail-date-title" class="card-title">选择任意历史日期</h3>
+            </div>
+            <div id="detail-clock-wrap" class="detail-clock-wrap"></div>
+          </div>
+
+          <div class="detail-stats-strip" id="detail-stats-strip"></div>
+
+          <div class="subsection-label">
+            <span>当日已完成内容清单</span>
+            <span class="mono-muted">点击条目直达原资料</span>
+          </div>
+          <div id="detail-items-list" class="detail-items-list"></div>
+
+          <div class="detail-summary-wrap">
+            <div class="detail-summary-head">
+              <label for="detail-summary-input">当日学习总结（可随时编辑）</label>
+              <span id="detail-save-state" class="mono-muted">自动保存</span>
+            </div>
+            <textarea id="detail-summary-input" class="note-textarea" rows="5" placeholder="写下这一天的收获、关键感悟或待跟进的问题..."></textarea>
+          </div>
+        </aside>
       </div>
     </section>
 
