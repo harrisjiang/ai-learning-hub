@@ -453,34 +453,60 @@
     ],
     "wechat": [
       {
-        "title": "Claude Code Skills Hooks 实战 2026",
-        "category": "AI 编程搜一搜",
-        "accounts": "向阳乔木推荐看 · 归藏的AI工具箱 · InfoQ",
-        "tip": "复制关键词在微信搜一搜检索，找到好文章直接把 mp.weixin.qq.com 链接发给 Antigravity 一键入库 NotebookLM。"
+        "title": "开源 Claude Code 工程级开发插件 Superpowers 完整上手攻略",
+        "author": "兔兔AGI",
+        "category": "AI 编程 · Claude Code",
+        "wordCount": "1.2万字",
+        "summary": "深度拆解 Superpowers 工程化插件如何通过规范驱动流程、子智能体驱动开发与技能体系，让 Claude Code 稳定交付复杂项目。",
+        "url": "https://mp.weixin.qq.com/s/n52dg8R2fzgHNIo9XX-HMA"
       },
       {
-        "title": "Google Antigravity 教程 工作流",
-        "category": "AI 编程搜一搜",
-        "accounts": "数字生命卡兹克 · 机器之心 · 新智元",
-        "tip": "聚焦 Antigravity 多子代理编排、MCP 与 NotebookLM 联动实战。"
+        "title": "Gemini 杀疯了，反重力给我用爽了！",
+        "author": "小G",
+        "category": "AI 编程 · Antigravity",
+        "wordCount": "9,700字",
+        "summary": "JavaGuide 推荐的 4 万+ 阅读实战长文，详述 Google Antigravity（反重力）+ Gemini 的真实开发工作流与提效体验。",
+        "url": "https://mp.weixin.qq.com/s/LGWW-gB3iAJIbeiqFYYCAg"
       },
       {
-        "title": "OpenAI Codex CLI 进阶 配置",
-        "category": "AI 编程搜一搜",
-        "accounts": "InfoQ · 腾讯研究院 · 开发者技术社区",
-        "tip": "聚焦 AGENTS.md、GitHub @Codex 闭环与多模型网关配置。"
+        "title": "15 分钟内构建你的第一个 MCP 服务器",
+        "author": "TouchAI",
+        "category": "MCP 动手教程",
+        "wordCount": "完整代码",
+        "summary": "手把手用 Python FastMCP 写出 15 行 MCP Server + Client 动态工具发现，并展示切换到 HTTP 生产端点的全流程。",
+        "url": "https://mp.weixin.qq.com/s/GHWDnIgJv0IoMiPLFrbFrA"
       },
       {
-        "title": "AlphaFold 3 Boltz-2 MedGemma 实践",
-        "category": "AI 医疗生物搜一搜",
-        "accounts": "医药魔方 · 生辉 · 智药局 · 动脉网",
-        "tip": "追踪结构生物学开源模型、临床 FHIR Agent 与医疗 AI 监管动态。"
+        "title": "一文全览：8种主流Agent框架与MCP的集成",
+        "author": "天落红蓝",
+        "category": "多 Agent × MCP",
+        "wordCount": "9,800字",
+        "summary": "系统对比 8 大主流 AI Agent 框架如何接入并编排 MCP 工具生态，适合架构选型与落地参考。",
+        "url": "https://mp.weixin.qq.com/s/WGOnLFLAZhdvxu1qUs8Aww"
       },
       {
-        "title": "网球 羽毛球 AI 视觉 鹰眼 智能硬件",
-        "category": "AIoT 运动硬件搜一搜",
-        "accounts": "智东西 · 物联网智库 · 硬件笔记本",
-        "tip": "追踪球类运动视觉盒、AI 发球机、球拍 IMU 传感器与端侧芯片方案。"
+        "title": "万字长文，带你0到1理解Anthropic MCP",
+        "author": "梦朝思夕",
+        "category": "MCP 原理深潜",
+        "wordCount": "2.1万字",
+        "summary": "从演进背景、协议通信机制到企业级安全落地，全景拆解模型上下文协议（MCP）为何终结烟囱式集成。",
+        "url": "https://mp.weixin.qq.com/s/UyMH7gh-BC9ZJp9Z5kq8Uw"
+      },
+      {
+        "title": "AlphaFold3开源了！所有人均可下载代码，有望颠覆当前药物研发模式",
+        "author": "环球科学科研圈",
+        "category": "AI 医疗生物研发",
+        "wordCount": "深度解读",
+        "summary": "解析 AlphaFold 3 开源背景、全生物分子复合物互作预测突破，以及 Chai / OpenFold 等开源药物研发新生态。",
+        "url": "https://mp.weixin.qq.com/s/ZgG7ZIdhDQ-7SOl23_wj4g"
+      },
+      {
+        "title": "突围GPT6！星动纪元VPP2登顶RoboDojo，开源最强WAM",
+        "author": "星动纪元",
+        "category": "AIoT 与AI硬件 · 具身",
+        "wordCount": "1.0万字",
+        "summary": "2026 年 10 月最新开源世界动作模型（WAM）VPP2 技术解读，涵盖泛化、精细操作、记忆与真机部署评测。",
+        "url": "https://mp.weixin.qq.com/s/O7lLsBYDxrHsVhrLk0n67g"
       }
     ]
   }

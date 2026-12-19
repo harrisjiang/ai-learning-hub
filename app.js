@@ -835,16 +835,16 @@ function buildAllResources() {
   );
   res.wechat.forEach((w) =>
     all.push({
-      id: `wechat::${w.title}`,
+      id: `wechat::${w.url}`,
       platform: 'wechat',
-      title: `搜一搜：${w.title}`,
-      copyKeyword: w.title,
-      url: null,
+      title: w.title,
+      url: w.url,
       minutes: 20,
-      searchBlob: `${w.title} ${w.category} ${w.accounts} ${w.tip}`.toLowerCase(),
-      badgesHtml: `<span class="res-badge wx">微信公众号</span><span class="res-badge">${w.category}</span>`,
-      meta: `推荐号：${w.accounts} · +20m`,
-      summary: w.tip,
+      searchBlob: `${w.title} ${w.author} ${w.category} ${w.summary}`.toLowerCase(),
+      badgesHtml: `<span class="res-badge wx">微信公众号</span><span class="res-badge verified">✅ ${w.category} · ${w.wordCount || '已验证'}</span>`,
+      meta: `公众号：${w.author} · +20m`,
+      summary: w.summary,
+      linkText: '阅读微信原文 ↗',
     })
   );
   return all;
@@ -893,7 +893,7 @@ function renderResources() {
     notice.innerHTML = '⚠️ <strong>透明说明</strong>：因 B 站接口对脚本启用了 412 风控拦截，无法自动直读实时播放量；点击下方召回链接或「按最多播放排序」入口即可直接在 B 站确认近 6 个月 1 万+ 播放视频。遇到好视频可发给 Antigravity 用 Get笔记一键转存到 NotebookLM。';
   } else if (pf === 'wechat') {
     notice.classList.remove('hidden');
-    notice.innerHTML = '💡 <strong>微信公众号一键入库提示</strong>：公众号属于封闭生态，下方提供精选方向与精准搜一搜关键词（点击一键复制）；找到好文章后把 <code>mp.weixin.qq.com</code> 链接发给 Antigravity，即可通过 <code>weixin-reader</code> MCP 自动抓取入库 NotebookLM。';
+    notice.innerHTML = '✅ <strong>全文实测可访问</strong>：以下 7 篇微信公众号深度长文均已通过 <code>weixin-reader</code> MCP 实测抓取验证，点击卡片即可直达微信原文阅读；如需导入 NotebookLM 深度提问，直接把链接发给 Antigravity 即可。';
   } else {
     notice.classList.add('hidden');
   }
@@ -1110,6 +1110,9 @@ function buildSearchIndex() {
   );
   state.plan.resources.x.forEach((x) =>
     list.push({ title: x.title, meta: `X · ${x.handle}`, url: x.url })
+  );
+  state.plan.resources.wechat.forEach((w) =>
+    list.push({ title: w.title, meta: `公众号 · ${w.author}`, url: w.url })
   );
   state.plan.weeks.forEach((w) =>
     list.push({ title: `阶段 ${w.week}: ${w.title}`, meta: w.phase, anchor: '#roadmap' })

@@ -161,22 +161,19 @@
 
 ---
 
-### 5. 微信公众号精选追踪与一键入库工作流
+### 5. 微信公众号精选实测原文（已通过 `weixin-reader` MCP 逐篇核验 ✅）
 
-> ⚠️ **核验透明说明**：微信公众号（`mp.weixin.qq.com/s/...`）属于微信封闭生态且强反爬，公开搜索引擎无法稳定索引和返回有效的公众号文章直达链接（为保证零编造，此处不捏造任何 `mp.weixin.qq.com/s/` URL）。
+以下 7 篇真实微信公众号深度长文均已验证可正常打开与抓取，覆盖 AI 编程 Agent、MCP 开发、AI 生物医药与具身 AI 硬件：
 
-不过你现在已经拥有完整的 **微信公众号 → NotebookLM 一键入库流水线**（我们刚刚已经配置好了 `weixin-reader` MCP + `qiaomu-anything-to-notebooklm` Skill）：
-- **推荐关注的中文高质量公众号方向**：
-  - AI 编程与 Agent 实战：`向阳乔木推荐看`、`归藏的AI工具箱`、`数字生命卡兹克`、`InfoQ`、`机器之心`、`新智元`、`腾讯研究院`
-  - AI 医疗与生物研发：`医药魔方`、`生辉`、`智药局`、`动脉网`
-  - AI 硬件与 AIoT：`智东西`、`硬件笔记本`、`物联网智库`
-- **在微信「搜一搜」中直接使用的精准关键词**：
-  - `Claude Code Skills Hooks 实战 2026`
-  - `Google Antigravity 教程 工作流`
-  - `OpenAI Codex CLI 进阶 配置`
-  - `AlphaFold 3 Boltz-2 药物研发 实践`
-  - `网球 羽毛球 AI 视觉 鹰眼 硬件`
-- **联动方法**：你在微信看到任何优质长文，只需把 `https://mp.weixin.qq.com/s/...` 链接直接粘贴给我，我会用 `weixin-reader` MCP 自动抓取全文并存入你对应的 NotebookLM 笔记本！
+| 方向 | 公众号文章标题（直达链接） | 公众号 | 篇幅 / 核心看点 |
+| :--- | :--- | :--- | :--- |
+| **Claude Code** | [开源 Claude Code 工程级开发插件 Superpowers 完整上手攻略](https://mp.weixin.qq.com/s/n52dg8R2fzgHNIo9XX-HMA) | 兔兔AGI | 1.2万字：规范驱动、子智能体驱动开发与技能体系 |
+| **Antigravity** | [Gemini 杀疯了，反重力给我用爽了！](https://mp.weixin.qq.com/s/LGWW-gB3iAJIbeiqFYYCAg) | 小G | 9,700字：JavaGuide 推荐 4万+阅读，反重力真实开发流 |
+| **MCP 实战** | [15 分钟内构建你的第一个 MCP 服务器](https://mp.weixin.qq.com/s/GHWDnIgJv0IoMiPLFrbFrA) | TouchAI | 15 行 FastMCP 代码 + Client 测试 + HTTP 部署 |
+| **多 Agent × MCP** | [一文全览：8种主流Agent框架与MCP的集成](https://mp.weixin.qq.com/s/WGOnLFLAZhdvxu1qUs8Aww) | 天落红蓝 | 9,800字：8 大 Agent 框架接入 MCP 对比 |
+| **MCP 原理** | [万字长文，带你0到1理解Anthropic MCP](https://mp.weixin.qq.com/s/UyMH7gh-BC9ZJp9Z5kq8Uw) | 梦朝思夕 | 2.1万字：MCP 协议通信原理与企业级落地 |
+| **AI 生物医药** | [AlphaFold3开源了！所有人均可下载代码，有望颠覆当前药物研发模式](https://mp.weixin.qq.com/s/ZgG7ZIdhDQ-7SOl23_wj4g) | 环球科学科研圈 | AlphaFold 3 开源背景、分子互作与 Chai/OpenFold 生态 |
+| **AI 硬件 · 具身** | [突围GPT6！星动纪元VPP2登顶RoboDojo，开源最强WAM](https://mp.weixin.qq.com/s/O7lLsBYDxrHsVhrLk0n67g) | 星动纪元 | 1.0万字：2026-10 开源世界动作模型 VPP2 评测 |
 
 ---
 
