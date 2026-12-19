@@ -314,6 +314,24 @@
         <button class="platform-tab" data-platform="wechat">微信公众号</button>
       </div>
 
+      <div class="resource-status-bar glass reveal" id="resource-status-bar">
+        <div class="status-filter-pills" id="resource-status-filters">
+          <button class="status-pill active" data-status="all">全部 <span id="res-count-all">0</span></button>
+          <button class="status-pill" data-status="todo">⏳ 未完成 <span id="res-count-todo">0</span></button>
+          <button class="status-pill" data-status="done">✅ 已完成 <span id="res-count-done">0</span></button>
+        </div>
+        <div class="res-progress-wrap">
+          <div class="res-progress-meta">
+            <span>资源学习进度</span>
+            <strong id="res-progress-text" class="mono-muted">0 / 0 (0%)</strong>
+          </div>
+          <div class="bar-track res-bar-track">
+            <div class="bar-fill" id="res-progress-bar" style="width:0%; background:var(--emerald)"></div>
+          </div>
+        </div>
+        <button id="clear-res-done-btn" class="btn-ghost-sm res-clear-btn" title="将全部资源重置为未完成">重置已学记录</button>
+      </div>
+
       <div id="resource-notice" class="resource-notice hidden"></div>
       <div id="resources-grid" class="resources-grid"></div>
     </section>

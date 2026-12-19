@@ -1,6 +1,7 @@
 const STORAGE_KEY = 'ai_mastery_hub_progress_v1';
 const NOTES_KEY = 'ai_mastery_hub_notes_v1';
 const MISSIONS_KEY = 'ai_mastery_hub_missions_v1';
+const RESOURCES_KEY = 'ai_mastery_hub_resources_v1';
 const THEME_KEY = 'ai_mastery_hub_theme_v1';
 
 const state = {
@@ -8,10 +9,12 @@ const state = {
   dailyData: null,
   selectedDate: null,
   completedDays: new Set(),
+  completedResources: {},
   missionsDone: {},
   notesByDate: {},
   roadmapFilter: 'all',
   platformFilter: 'all',
+  resourceStatusFilter: 'all',
   resourceSearch: '',
   timer: {
     totalSeconds: 40 * 60,
@@ -84,10 +87,12 @@ function loadLocalState() {
     if (Array.isArray(saved.completedDays)) {
       state.completedDays = new Set(saved.completedDays.map(Number).filter((d) => d >= 1 && d <= 60));
     }
+    state.completedResources = JSON.parse(localStorage.getItem(RESOURCES_KEY) || '{}');
     state.missionsDone = JSON.parse(localStorage.getItem(MISSIONS_KEY) || '{}');
     state.notesByDate = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}');
   } catch {
     state.completedDays = new Set();
+    state.completedResources = {};
   }
 }
 
@@ -99,6 +104,7 @@ function saveLocalState() {
       updatedAt: new Date().toISOString(),
     })
   );
+  localStorage.setItem(RESOURCES_KEY, JSON.stringify(state.completedResources));
   localStorage.setItem(MISSIONS_KEY, JSON.stringify(state.missionsDone));
   localStorage.setItem(NOTES_KEY, JSON.stringify(state.notesByDate));
 }
@@ -498,10 +504,104 @@ function renderNotebooks() {
     .join('');
 }
 
-function renderResources() {
+function formatShortTime(isoStr) {
+  if (!isoStr) return '';
+  try {
+    const d = new Date(isoStr);
+    return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+  } catch {
+    return '';
+  }
+}
+
+function buildAllResources() {
   const res = state.plan.resources;
+  const all = [];
+  res.youtube.forEach((v) =>
+    all.push({
+      id: `youtube::${v.url}`,
+      platform: 'youtube',
+      title: v.title,
+      url: v.url,
+      searchBlob: `${v.title} ${v.channel} ${v.tool} ${v.summary}`.toLowerCase(),
+      badgesHtml: `<span class="res-badge yt">YouTube</span><span class="res-badge verified">✅ ${v.publishDate} · ${v.viewsLabel}</span>`,
+      meta: `${v.channel} · ${v.tool}`,
+      summary: v.summary,
+      linkText: '观看原视频 ↗',
+    })
+  );
+  res.bilibili.forEach((v) =>
+    all.push({
+      id: `bilibili::${v.url}`,
+      platform: 'bilibili',
+      title: v.title,
+      url: v.url,
+      searchBlob: `${v.title} ${v.tag} ${v.bvid} ${v.summary}`.toLowerCase(),
+      badgesHtml: `<span class="res-badge bili">Bilibili</span><span class="res-badge">${v.tag}</span>`,
+      meta: v.bvid,
+      summary: v.summary,
+      linkText: '前往 B 站打开 ↗',
+    })
+  );
+  res.blogs.forEach((b) =>
+    all.push({
+      id: `blogs::${b.url}`,
+      platform: 'blogs',
+      title: b.title,
+      url: b.url,
+      searchBlob: `${b.title} ${b.org} ${b.tag} ${b.summary}`.toLowerCase(),
+      badgesHtml: `<span class="res-badge blog">${b.org}</span><span class="res-badge">${b.tag}</span>`,
+      meta: b.org,
+      summary: b.summary,
+      linkText: '阅读官方更新 ↗',
+    })
+  );
+  res.x.forEach((x) =>
+    all.push({
+      id: `x::${x.url}`,
+      platform: 'x',
+      title: x.title,
+      url: x.url,
+      searchBlob: `${x.title} ${x.handle} ${x.tag} ${x.summary}`.toLowerCase(),
+      badgesHtml: `<span class="res-badge">X / Twitter</span><span class="res-badge">${x.tag}</span>`,
+      meta: x.handle,
+      summary: x.summary,
+      linkText: '打开 X 查看最新动态 ↗',
+    })
+  );
+  res.wechat.forEach((w) =>
+    all.push({
+      id: `wechat::${w.title}`,
+      platform: 'wechat',
+      title: `搜一搜：${w.title}`,
+      copyKeyword: w.title,
+      url: null,
+      searchBlob: `${w.title} ${w.category} ${w.accounts} ${w.tip}`.toLowerCase(),
+      badgesHtml: `<span class="res-badge wx">微信公众号</span><span class="res-badge">${w.category}</span>`,
+      meta: `推荐号：${w.accounts}`,
+      summary: w.tip,
+    })
+  );
+  return all;
+}
+
+function toggleResourceDone(resId, title) {
+  if (state.completedResources[resId]) {
+    delete state.completedResources[resId];
+    showToast(`↩ 已移回未完成：${title.slice(0, 18)}`);
+  } else {
+    state.completedResources[resId] = { completedAt: new Date().toISOString() };
+    fireConfetti();
+    showToast(`✅ 已记录完成：${title.slice(0, 18)}`);
+  }
+  saveLocalState();
+  renderResources();
+}
+
+function renderResources() {
   const q = state.resourceSearch.trim().toLowerCase();
   const pf = state.platformFilter;
+  const sf = state.resourceStatusFilter;
   const notice = $('#resource-notice');
 
   if (pf === 'bilibili') {
@@ -514,109 +614,73 @@ function renderResources() {
     notice.classList.add('hidden');
   }
 
-  let items = [];
-  if (pf === 'all' || pf === 'youtube') {
-    items.push(
-      ...res.youtube.map((v) => ({
-        platform: 'youtube',
-        searchBlob: `${v.title} ${v.channel} ${v.tool} ${v.summary}`.toLowerCase(),
-        html: `
-          <a class="res-card glass spotlight" href="${v.url}" target="_blank" rel="noopener noreferrer">
-            <div class="res-badges">
-              <span class="res-badge yt">YouTube</span>
-              <span class="res-badge verified">✅ ${v.publishDate} · ${v.viewsLabel}</span>
-            </div>
-            <h3 class="res-title">${v.title}</h3>
-            <span class="res-meta">${v.channel} · ${v.tool}</span>
-            <p class="res-summary">${v.summary}</p>
-            <span class="res-link">观看原视频 ↗</span>
-          </a>`,
-      }))
-    );
-  }
-  if (pf === 'all' || pf === 'bilibili') {
-    items.push(
-      ...res.bilibili.map((v) => ({
-        platform: 'bilibili',
-        searchBlob: `${v.title} ${v.tag} ${v.bvid} ${v.summary}`.toLowerCase(),
-        html: `
-          <a class="res-card glass spotlight" href="${v.url}" target="_blank" rel="noopener noreferrer">
-            <div class="res-badges">
-              <span class="res-badge bili">Bilibili</span>
-              <span class="res-badge">${v.tag}</span>
-            </div>
-            <h3 class="res-title">${v.title}</h3>
-            <span class="res-meta">${v.bvid}</span>
-            <p class="res-summary">${v.summary}</p>
-            <span class="res-link">前往 B 站打开 ↗</span>
-          </a>`,
-      }))
-    );
-  }
-  if (pf === 'all' || pf === 'blogs') {
-    items.push(
-      ...res.blogs.map((b) => ({
-        platform: 'blogs',
-        searchBlob: `${b.title} ${b.org} ${b.tag} ${b.summary}`.toLowerCase(),
-        html: `
-          <a class="res-card glass spotlight" href="${b.url}" target="_blank" rel="noopener noreferrer">
-            <div class="res-badges">
-              <span class="res-badge blog">${b.org}</span>
-              <span class="res-badge">${b.tag}</span>
-            </div>
-            <h3 class="res-title">${b.title}</h3>
-            <p class="res-summary">${b.summary}</p>
-            <span class="res-link">阅读官方更新 ↗</span>
-          </a>`,
-      }))
-    );
-  }
-  if (pf === 'all' || pf === 'x') {
-    items.push(
-      ...res.x.map((x) => ({
-        platform: 'x',
-        searchBlob: `${x.title} ${x.handle} ${x.tag} ${x.summary}`.toLowerCase(),
-        html: `
-          <a class="res-card glass spotlight" href="${x.url}" target="_blank" rel="noopener noreferrer">
-            <div class="res-badges">
-              <span class="res-badge">X / Twitter</span>
-              <span class="res-badge">${x.tag}</span>
-            </div>
-            <h3 class="res-title">${x.title}</h3>
-            <span class="res-meta">${x.handle}</span>
-            <p class="res-summary">${x.summary}</p>
-            <span class="res-link">打开 X 查看最新动态 ↗</span>
-          </a>`,
-      }))
-    );
-  }
-  if (pf === 'all' || pf === 'wechat') {
-    items.push(
-      ...res.wechat.map((w) => ({
-        platform: 'wechat',
-        searchBlob: `${w.title} ${w.category} ${w.accounts} ${w.tip}`.toLowerCase(),
-        html: `
-          <div class="res-card glass spotlight">
-            <div class="res-badges">
-              <span class="res-badge wx">微信公众号</span>
-              <span class="res-badge">${w.category}</span>
-            </div>
-            <h3 class="res-title">搜一搜：${w.title}</h3>
-            <span class="res-meta">推荐号：${w.accounts}</span>
-            <p class="res-summary">${w.tip}</p>
-            <button class="copy-btn" data-copy="${w.title}">复制搜一搜关键词</button>
-          </div>`,
-      }))
-    );
+  const allItems = buildAllResources();
+  const platformScoped = pf === 'all' ? allItems : allItems.filter((it) => it.platform === pf);
+  const searched = q ? platformScoped.filter((it) => it.searchBlob.includes(q)) : platformScoped;
+
+  const doneCount = searched.filter((it) => Boolean(state.completedResources[it.id])).length;
+  const totalCount = searched.length;
+  const todoCount = totalCount - doneCount;
+  const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+
+  $('#res-count-all').textContent = totalCount;
+  $('#res-count-todo').textContent = todoCount;
+  $('#res-count-done').textContent = doneCount;
+  $('#res-progress-text').textContent = `${doneCount} / ${totalCount} (${pct}%)`;
+  $('#res-progress-bar').style.width = `${pct}%`;
+
+  const visible = searched.filter((it) => {
+    const isDone = Boolean(state.completedResources[it.id]);
+    if (sf === 'done') return isDone;
+    if (sf === 'todo') return !isDone;
+    return true;
+  });
+
+  if (!visible.length) {
+    const emptyMsg =
+      sf === 'done'
+        ? '当前筛选下还没有标记已完成的资源，点击资源卡片左侧复选框即可记录！'
+        : sf === 'todo'
+        ? '🎉 太棒了！当前筛选下的全部资源均已学习完成！'
+        : `未找到匹配 “${state.resourceSearch}” 的资源，请更换关键词。`;
+    $('#resources-grid').innerHTML = `<div class="glass" style="padding:28px;grid-column:1/-1;text-align:center;color:var(--text-secondary)">${emptyMsg}</div>`;
+    return;
   }
 
-  if (q) items = items.filter((it) => it.searchBlob.includes(q));
-  $('#resources-grid').innerHTML = items.length
-    ? items.map((i) => i.html).join('')
-    : `<div class="glass" style="padding:24px;grid-column:1/-1;text-align:center;color:var(--text-secondary)">未找到匹配 “${state.resourceSearch}” 的资源，请更换关键词。</div>`;
+  $('#resources-grid').innerHTML = visible
+    .map((it) => {
+      const rec = state.completedResources[it.id];
+      const isDone = Boolean(rec);
+      const doneStamp = isDone ? `<span class="res-done-time">✓ 完成于 ${formatShortTime(rec.completedAt)}</span>` : '';
+      const bodyInner = `
+        <div class="res-badges">${it.badgesHtml}</div>
+        <h3 class="res-title">${it.title}</h3>
+        <span class="res-meta">${it.meta}</span>
+        <p class="res-summary">${it.summary}</p>
+        ${doneStamp}
+        ${it.url ? `<span class="res-link">${it.linkText}</span>` : `<button type="button" class="copy-btn" data-copy="${it.copyKeyword}">复制搜一搜关键词</button>`}
+      `;
+      const bodyTag = it.url
+        ? `<a class="res-body" href="${it.url}" target="_blank" rel="noopener noreferrer">${bodyInner}</a>`
+        : `<div class="res-body">${bodyInner}</div>`;
+      return `
+        <article class="res-card glass spotlight ${isDone ? 'done' : ''}">
+          <button type="button" class="res-check" data-resid="${encodeURIComponent(it.id)}" data-title="${encodeURIComponent(it.title)}" aria-label="标记完成：${it.title}" title="点击复选框标记已完成/未完成">${isDone ? '✓' : ''}</button>
+          ${bodyTag}
+        </article>`;
+    })
+    .join('');
+
+  $$('#resources-grid .res-check').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleResourceDone(decodeURIComponent(btn.dataset.resid), decodeURIComponent(btn.dataset.title));
+    });
+  });
 
   $$('.copy-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
       try {
         await navigator.clipboard.writeText(btn.dataset.copy);
         showToast(`📋 已复制关键词：${btn.dataset.copy}`);
@@ -832,6 +896,7 @@ function initProgressIO() {
       daily_hours: state.plan.meta.dailyHours,
       current_day: completed.length ? Math.max(...completed) : 0,
       completed_days: completed,
+      completed_resources: state.completedResources,
       notes_by_date: state.notesByDate,
       exported_at: new Date().toISOString(),
     };
@@ -850,13 +915,17 @@ function initProgressIO() {
       const data = JSON.parse(await file.text());
       const days = data.completed_days || data.completedDays || [];
       state.completedDays = new Set(days.map(Number).filter((d) => d >= 1 && d <= 60));
+      if (data.completed_resources && typeof data.completed_resources === 'object') {
+        state.completedResources = { ...state.completedResources, ...data.completed_resources };
+      }
       if (data.notes_by_date) state.notesByDate = { ...state.notesByDate, ...data.notes_by_date };
       saveLocalState();
       renderProgressUI();
       renderHeatmap();
       renderRoadmap();
       renderDailyBrief();
-      showToast(`✅ 已导入 ${state.completedDays.size} 天进度记录`);
+      renderResources();
+      showToast(`✅ 已导入 ${state.completedDays.size} 天进度与 ${Object.keys(state.completedResources).length} 项资源记录`);
     } catch {
       showToast('❌ JSON 格式无效，导入失败');
     }
@@ -893,6 +962,29 @@ function bindEvents() {
       state.platformFilter = btn.dataset.platform;
       renderResources();
     });
+  });
+
+  $$('#resource-status-filters .status-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $$('#resource-status-filters .status-pill').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.resourceStatusFilter = btn.dataset.status;
+      renderResources();
+    });
+  });
+
+  $('#clear-res-done-btn').addEventListener('click', () => {
+    const count = Object.keys(state.completedResources).length;
+    if (!count) {
+      showToast('当前暂无已完成资源记录');
+      return;
+    }
+    if (window.confirm(`确认清空全部 ${count} 条精选资源的已完成记录吗？`)) {
+      state.completedResources = {};
+      saveLocalState();
+      renderResources();
+      showToast('已重置全部资源完成状态');
+    }
   });
 
   $('#resource-search').addEventListener('input', (e) => {
