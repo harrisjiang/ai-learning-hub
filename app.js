@@ -904,11 +904,11 @@ function buildAllResources() {
       title: v.title,
       url: v.url,
       minutes: 30,
-      searchBlob: `${v.title} ${v.tag} ${v.bvid} ${v.summary}`.toLowerCase(),
+      searchBlob: `${v.title} ${v.author || ''} ${v.tag} ${v.bvid} ${v.summary}`.toLowerCase(),
       badgesHtml: `<span class="res-badge bili">Bilibili</span><span class="res-badge">${v.tag}</span>`,
-      meta: v.bvid,
+      meta: v.author ? `UP主：${v.author} · ${v.bvid}` : v.bvid,
       summary: v.summary,
-      linkText: '前往 B 站打开 ↗',
+      linkText: '前往 B 站观看 ↗',
     })
   );
   res.blogs.forEach((b) =>
@@ -995,13 +995,7 @@ function renderResources() {
   const pf = state.platformFilter;
   const sf = state.resourceStatusFilter;
   const notice = $('#resource-notice');
-
-  if (pf === 'bilibili') {
-    notice.classList.remove('hidden');
-    notice.innerHTML = '⚠️ <strong>透明说明</strong>：因 B 站接口对脚本启用了 412 风控拦截，无法自动直读实时播放量；点击下方召回链接或「按最多播放排序」入口即可直接在 B 站确认近 6 个月 1 万+ 播放视频。';
-  } else {
-    notice.classList.add('hidden');
-  }
+  if (notice) notice.classList.add('hidden');
 
   const allItems = buildAllResources();
   const allMap = Object.fromEntries(allItems.map((i) => [i.id, i]));

@@ -303,64 +303,64 @@
         "title": "NotebookLM × Antigravity 五大进阶玩法（已转存入库）",
         "tag": "已转写 · 必看",
         "bvid": "BV1EDcSzxErw",
-        "summary": "如何用 MCP 打通 NotebookLM 知识大脑与 Antigravity 执行躯干、用 Skills 固化学习与工作流。",
+        "summary": "用 MCP 打通 NotebookLM 知识大脑与 Antigravity 执行躯干，通过 Skills 固化个人学习与自动化工作流。",
         "url": "https://www.bilibili.com/video/BV1EDcSzxErw/"
       },
       {
-        "title": "B站精选召回 · Claude Code / Vibe Coding / Agent 实战合集 #1",
-        "tag": "2026 实战",
+        "title": "超越Codex！Antigravity高级用法深度讲解！6大核心功能一次讲透：Rules、Plan、Grill-me、Boost、Teamwork和Goal",
+        "author": "AI超元域",
+        "tag": "Antigravity 高阶",
+        "bvid": "BV1RZ1tzKEHY",
+        "summary": "系统拆解 Google Antigravity 六大高阶功能与多智能体协作机制：Rules 规范、Plan 规划、Grill-me 架构访谈、Boost、Teamwork 与 Goal。",
+        "url": "https://www.bilibili.com/video/BV1RZ1tzKEHY/"
+      },
+      {
+        "title": "2026年Skills元年正式开启！谷歌Antigravity支持Agent Skills，彻底改写传统AI编程！保姆级教程从安装到创建到调用！",
+        "author": "AI超元域",
+        "tag": "Agent Skills",
+        "bvid": "BV1FQkwByEAY",
+        "summary": "手把手教学 Google Antigravity 原生 Agent Skills 目录结构（SKILL.md）、安装配置、自定义编写与渐进式按需调用。",
+        "url": "https://www.bilibili.com/video/BV1FQkwByEAY/"
+      },
+      {
+        "title": "Agent Skills傻瓜式教程！26年最火AI技术就这？",
+        "author": "程序员鱼皮",
+        "tag": "Skills vs MCP",
+        "bvid": "BV1T7zzBQEaA",
+        "summary": "从零讲透 Agent Skills 的核心概念、安装使用、底层原理、自建 Skill 流程，以及与 MCP 协议的本质差异。",
+        "url": "https://www.bilibili.com/video/BV1T7zzBQEaA/"
+      },
+      {
+        "title": "【2026B站推荐】零基础AI编程全流程实战教程，Vibe Coding编程、Superpowers编程：Claude Code + Codex，比啃书强十倍！",
+        "author": "图灵官方视频号",
+        "tag": "Claude + Codex · ~7.6万播放",
         "bvid": "BV1jaun65Ekg",
-        "summary": "搜索引擎召回的 2026 AI 编程 Agent 进阶教程直达链接（点击后在 B 站页面确认播放量）。",
+        "summary": "结合 Claude Code 与 OpenAI Codex 讲透 Vibe Coding 与 Superpowers 规范化编程，涵盖需求拆解、开发到交付全流程。",
         "url": "https://www.bilibili.com/video/BV1jaun65Ekg/"
       },
       {
-        "title": "B站精选召回 · Claude Code / Antigravity / Codex 进阶 #2",
-        "tag": "2026 实战",
+        "title": "零基础Vibe Coding教程，vibecoding实战，Claude Code+Codex+Cursor",
+        "author": "尚硅谷",
+        "tag": "三大工具实战",
         "bvid": "BV1RPET6tEp2",
-        "summary": "涵盖多 Agent 工作流、规范需求开发与实战配置。",
+        "summary": "尚硅谷 2026 实战课：串联 Claude Code、Codex 与 Cursor 三大主流 AI 编程工具的工程化配置与真实项目开发。",
         "url": "https://www.bilibili.com/video/BV1RPET6tEp2/"
       },
       {
-        "title": "B站精选召回 · 终端 AI Agent 与 Skills 工程实战 #3",
-        "tag": "2026 实战",
-        "bvid": "BV1rBRQBSEwB",
-        "summary": "终端 AI 编程代理与自定义 Skills 配置教程。",
-        "url": "https://www.bilibili.com/video/BV1rBRQBSEwB/"
-      },
-      {
-        "title": "B站精选召回 · Claude Code 记忆管理与 Subagent 并行 #4",
-        "tag": "2026 实战",
-        "bvid": "BV1zSd8BdEwA",
-        "summary": "CLAUDE.md、Plan Mode 与多线程子代理开发实战。",
-        "url": "https://www.bilibili.com/video/BV1zSd8BdEwA/"
-      },
-      {
-        "title": "B站精选召回 · Antigravity 新特性与高阶技巧 #5",
-        "tag": "2026 实战",
+        "title": "Opus 4.8 + Dynamic Workflows自动生成Harness指挥上百个subagents并行工作，Claude Code开发效率倍增！",
+        "author": "AI超元域",
+        "tag": "多 Agent 并行 · ~3.3万+播放",
         "bvid": "BV1V9kEB7Erw",
-        "summary": "Antigravity 动态工作流、Agent Skills 与多模型协同技巧。",
+        "summary": "高阶工程演示：通过 Dynamic Workflows 自动编排测试 Harness，并调度大规模 Subagents 并行工作放大 Claude Code 开发产能。",
         "url": "https://www.bilibili.com/video/BV1V9kEB7Erw/"
       },
       {
-        "title": "一键筛选：Claude Code 进阶 2026（按最多播放排序）",
-        "tag": "高播放筛选入口",
-        "bvid": "SEARCH",
-        "summary": "直达 B 站按最高播放量排序结果，快速锁定最新 1 万+ 爆款实战视频。",
-        "url": "https://search.bilibili.com/video?keyword=Claude+Code+%E8%BF%9B%E9%98%B6+2026&order=click"
-      },
-      {
-        "title": "一键筛选：Antigravity 教程 2026（按最多播放排序）",
-        "tag": "高播放筛选入口",
-        "bvid": "SEARCH",
-        "summary": "直达 B 站按最高播放量排序的 Antigravity 最新高赞实战教程。",
-        "url": "https://search.bilibili.com/video?keyword=Antigravity+%E6%95%99%E7%A8%8B+2026&order=click"
-      },
-      {
-        "title": "一键筛选：OpenAI Codex Agent 2026（按最多播放排序）",
-        "tag": "高播放筛选入口",
-        "bvid": "SEARCH",
-        "summary": "直达 B 站按最高播放量排序的 Codex CLI 与多 Agent 实战视频。",
-        "url": "https://search.bilibili.com/video?keyword=OpenAI+Codex+Agent+2026&order=click"
+        "title": "OpenClaw高级玩法之工作区优化+三大Agent深度解析！保姆级教程学会Persistent Agent、Sub-Agent和ACP Agent",
+        "author": "AI超元域",
+        "tag": "Agent 架构",
+        "bvid": "BV1X4wAzEEMe",
+        "summary": "深度解析 Persistent Agent、Sub-Agent 与 ACP Agent 三种代理形态的职责边界与多 Agent 工作区优化实战。",
+        "url": "https://www.bilibili.com/video/BV1X4wAzEEMe/"
       }
     ],
     "blogs": [
