@@ -257,23 +257,42 @@ function calcCalendarStreak() {
   return streak;
 }
 
-/* ---------- Progress Disc SVG Generator ---------- */
-function buildProgressDiscSVG(minutes, sizeClass = 'cal-clock-svg') {
+/* ---------- Minimal Activity Ring SVG Generator ---------- */
+function buildCalendarRingHTML(day, minutes) {
   const ratio = Math.min(1, Math.max(0, minutes / DAILY_GOAL_MINUTES));
-  const pct = Math.round(ratio * 100);
-  const r = 16;
+  const r = 17;
   const C = 2 * Math.PI * r;
   const dashOffset = C * (1 - ratio);
   const strokeColor =
     minutes >= DAILY_GOAL_MINUTES ? '#34D399' : minutes > 0 ? '#818CF8' : 'transparent';
 
   return `
-    <svg class="${sizeClass}" viewBox="0 0 44 44" aria-hidden="true">
-      <circle class="disc-bg" cx="22" cy="22" r="19" />
-      <circle class="disc-track" cx="22" cy="22" r="${r}" />
-      <circle class="disc-arc" cx="22" cy="22" r="${r}" stroke="${strokeColor}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}" />
-      <text class="disc-pct" x="22" y="22">${pct > 0 ? `${pct}%` : ''}</text>
-    </svg>`;
+    <div class="cal-ring-wrap">
+      <svg class="cal-ring-svg" viewBox="0 0 42 42" aria-hidden="true">
+        <circle class="cal-ring-track" cx="21" cy="21" r="${r}" />
+        <circle class="cal-ring-arc" cx="21" cy="21" r="${r}" stroke="${strokeColor}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}" />
+      </svg>
+      <span class="cal-ring-day">${day}</span>
+    </div>`;
+}
+
+function buildDetailRingHTML(minutes) {
+  const ratio = Math.min(1, Math.max(0, minutes / DAILY_GOAL_MINUTES));
+  const pct = Math.round(ratio * 100);
+  const r = 25;
+  const C = 2 * Math.PI * r;
+  const dashOffset = C * (1 - ratio);
+  const strokeColor =
+    minutes >= DAILY_GOAL_MINUTES ? '#34D399' : minutes > 0 ? '#818CF8' : 'transparent';
+
+  return `
+    <div class="detail-ring-wrap">
+      <svg class="detail-ring-svg" viewBox="0 0 62 62" aria-hidden="true">
+        <circle class="cal-ring-track" cx="31" cy="31" r="${r}" stroke-width="4.5" />
+        <circle class="cal-ring-arc" cx="31" cy="31" r="${r}" stroke="${strokeColor}" stroke-width="4.8" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}" />
+      </svg>
+      <span class="detail-ring-pct">${pct}%</span>
+    </div>`;
 }
 
 function syncCompletedResourcesToDailyRecords() {
@@ -431,13 +450,11 @@ function renderCalendar() {
       });
     }
 
+    const label = isFuture ? '' : mins >= DAILY_GOAL_MINUTES ? `${formatDurationBadge(mins)} ✓` : mins > 0 ? formatDurationBadge(mins) : '·';
     cell.innerHTML = `
-      <span class="cal-day-top">
-        <span>${day}</span>
-        ${isToday ? '<span class="cal-today-tag">今</span>' : ''}
-      </span>
-      ${buildProgressDiscSVG(mins, 'cal-clock-svg')}
-      <span class="cal-mins-label">${isFuture ? '—' : formatDurationBadge(mins)}</span>
+      ${isToday ? '<span class="cal-today-tag">今</span>' : ''}
+      ${buildCalendarRingHTML(day, mins)}
+      <span class="cal-mins-label">${label}</span>
     `;
     grid.appendChild(cell);
   }
@@ -452,7 +469,7 @@ function renderDayDetail() {
 
   $('#detail-date-badge').textContent = dateStr === today ? 'TODAY · 今日记录' : 'HISTORY · 历史学习日';
   $('#detail-date-title').textContent = `${dateStr} 学习详情`;
-  $('#detail-clock-wrap').innerHTML = buildProgressDiscSVG(mins, 'detail-clock-svg');
+  $('#detail-clock-wrap').innerHTML = buildDetailRingHTML(mins);
 
   $('#detail-stats-strip').innerHTML = `
     <div class="detail-stat-box">

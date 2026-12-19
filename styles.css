@@ -716,88 +716,122 @@ button, input, select, textarea { font-family: inherit; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: 7px 4px 6px;
-  border-radius: 13px;
-  border: 1px solid var(--border);
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 4px 8px;
+  border-radius: 14px;
+  border: 1px solid transparent;
   background: var(--surface-subtle);
   color: var(--text);
   cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  transition: transform 0.18s ease, border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 .cal-cell:hover:not(:disabled) {
   transform: translateY(-2px);
-  border-color: var(--indigo);
+  border-color: var(--border-strong);
   background: var(--bg-card-hover);
 }
 .cal-cell.selected {
   border-color: var(--indigo);
-  background: rgba(99, 102, 241, 0.14);
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.28);
+  background: rgba(99, 102, 241, 0.12);
+  box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.35), 0 8px 20px -10px rgba(99, 102, 241, 0.45);
 }
 .cal-cell.today {
-  border-color: rgba(52, 211, 153, 0.55);
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(52, 211, 153, 0.05);
 }
 .cal-cell.future,
 .cal-cell:disabled {
-  opacity: 0.34;
-  border-style: dashed;
+  opacity: 0.28;
+  background: transparent;
+  border: 1px dashed var(--border);
   cursor: not-allowed;
   transform: none;
 }
-.cal-day-top {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1;
-}
 .cal-today-tag {
+  position: absolute;
+  top: 5px;
+  right: 5px;
   font-family: var(--font-sans);
-  font-size: 9.5px;
-  padding: 1px 4px;
-  border-radius: 4px;
+  font-size: 9px;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 5px;
   background: var(--emerald);
   color: #fff;
   font-weight: 700;
 }
-.cal-clock-svg {
-  width: 38px;
-  height: 38px;
-  margin: 4px 0 2px;
+.cal-ring-wrap {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
 }
-.disc-bg { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; }
-.disc-track { fill: none; stroke: var(--surface-subtle); stroke-width: 4.5; }
-.disc-arc {
-  fill: none;
-  stroke-width: 4.5;
-  stroke-linecap: round;
+.cal-ring-svg {
+  width: 42px;
+  height: 42px;
   transform: rotate(-90deg);
-  transform-origin: center;
-  transition: stroke-dashoffset 0.5s ease;
 }
-.disc-pct {
-  fill: var(--text-secondary);
+.cal-ring-track {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 3;
+}
+.cal-ring-arc {
+  fill: none;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cal-cell.has-study .cal-ring-arc {
+  filter: drop-shadow(0 0 4px rgba(129, 140, 248, 0.55));
+}
+.cal-cell.goal-met .cal-ring-arc {
+  filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.6));
+}
+.cal-ring-day {
+  position: absolute;
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  text-anchor: middle;
-  dominant-baseline: central;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  line-height: 1;
 }
-.cal-cell.goal-met .disc-pct { fill: var(--emerald); }
-.cal-cell.has-study .disc-pct { fill: var(--text); }
+.cal-cell.today .cal-ring-day,
+.cal-cell.has-study .cal-ring-day,
+.cal-cell.selected .cal-ring-day { color: var(--text); font-weight: 700; }
+.cal-cell.goal-met .cal-ring-day { color: var(--emerald); }
+
 .cal-mins-label {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   color: var(--text-muted);
   line-height: 1;
+  min-height: 11px;
 }
 .cal-cell.has-study .cal-mins-label { color: var(--indigo); font-weight: 600; }
 .cal-cell.goal-met .cal-mins-label { color: var(--emerald); font-weight: 700; }
+
+.detail-ring-wrap {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+}
+.detail-ring-svg {
+  width: 62px;
+  height: 62px;
+  transform: rotate(-90deg);
+}
+.detail-ring-pct {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
 
 .track-bars-inline {
   margin-top: 20px;
