@@ -1685,8 +1685,9 @@ function buildAllResources() {
       title: v.title,
       url: v.url,
       minutes: 30,
-      searchBlob: `${TRACK_META[tr]?.label || ''} ${v.title} ${v.channel} ${v.tool} ${v.summary}`.toLowerCase(),
-      badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge yt">YouTube</span><span class="res-badge verified">${v.publishDate} · ${v.viewsLabel}</span>`,
+      dateLabel: v.publishDate || '2026',
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${v.title} ${v.channel} ${v.tool} ${v.publishDate || ''} ${v.summary}`.toLowerCase(),
+      badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge yt">YouTube</span><span class="res-badge verified">${v.viewsLabel}</span>`,
       meta: `${v.channel} · ${v.tool}`,
       summary: v.summary,
       linkText: '观看原视频 ↗',
@@ -1701,7 +1702,8 @@ function buildAllResources() {
       title: v.title,
       url: v.url,
       minutes: 30,
-      searchBlob: `${TRACK_META[tr]?.label || ''} ${v.title} ${v.author || ''} ${v.tag} ${v.bvid} ${v.summary}`.toLowerCase(),
+      dateLabel: v.publishDate || '2026',
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${v.title} ${v.author || ''} ${v.tag} ${v.bvid} ${v.publishDate || ''} ${v.summary}`.toLowerCase(),
       badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge bili">Bilibili</span><span class="res-badge">${v.tag}</span>`,
       meta: v.author ? `UP主：${v.author} · ${v.bvid}` : v.bvid,
       summary: v.summary,
@@ -1717,7 +1719,8 @@ function buildAllResources() {
       title: b.title,
       url: b.url,
       minutes: 20,
-      searchBlob: `${TRACK_META[tr]?.label || ''} ${b.title} ${b.org} ${b.tag} ${b.summary}`.toLowerCase(),
+      dateLabel: b.updatedAt || b.publishDate || '2026 持续更新',
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${b.title} ${b.org} ${b.tag} ${b.updatedAt || ''} ${b.summary}`.toLowerCase(),
       badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge blog">${b.org}</span><span class="res-badge">${b.tag}</span>`,
       meta: b.org,
       summary: b.summary,
@@ -1733,6 +1736,7 @@ function buildAllResources() {
       title: x.title,
       url: x.url,
       minutes: 10,
+      dateLabel: x.updatedAt || '实时动态',
       searchBlob: `${TRACK_META[tr]?.label || ''} ${x.title} ${x.handle} ${x.tag} ${x.summary}`.toLowerCase(),
       badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge">X / Twitter</span><span class="res-badge">${x.tag}</span>`,
       meta: x.handle,
@@ -1749,7 +1753,8 @@ function buildAllResources() {
       title: w.title,
       url: w.url,
       minutes: 20,
-      searchBlob: `${TRACK_META[tr]?.label || ''} ${w.title} ${w.author} ${w.category} ${w.summary}`.toLowerCase(),
+      dateLabel: w.publishDate || '2026',
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${w.title} ${w.author} ${w.category} ${w.publishDate || ''} ${w.summary}`.toLowerCase(),
       badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge wx">微信公众号</span><span class="res-badge verified">${w.category} · ${w.wordCount || '原文'}</span>`,
       meta: `公众号：${w.author}`,
       summary: w.summary,
@@ -1854,7 +1859,10 @@ function renderResources() {
       const bodyInner = `
         <div class="res-badges">${it.badgesHtml}</div>
         <h3 class="res-title">${it.title}</h3>
-        <span class="res-meta">${it.meta}</span>
+        <div class="res-meta-row">
+          <span class="res-meta">${it.meta}</span>
+          ${it.dateLabel ? `<span class="res-date-chip" title="发布/更新日期">🕒 ${it.dateLabel}</span>` : ''}
+        </div>
         <p class="res-summary">${it.summary}</p>
         ${doneStamp}
         ${it.url ? `<span class="res-link">${it.linkText}</span>` : `<button type="button" class="copy-btn" data-copy="${it.copyKeyword}">复制搜一搜关键词</button>`}

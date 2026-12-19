@@ -1,5 +1,5 @@
 {
-  "lastSynced": "2026-12-19T20:14:20+08:00",
+  "lastSynced": "2026-12-19T21:38:28+08:00",
   "totalNotebooks": 8,
   "totalSources": 458,
   "notebooks": {
@@ -1711,7 +1711,7 @@
           "domain": "aipm-registry.com"
         },
         {
-          "title": "nb4_8agents_mcp.md",
+          "title": "nb4_agent_dispatch_skill.md",
           "url": "",
           "domain": "NotebookLM 文档来源"
         },
@@ -1721,12 +1721,12 @@
           "domain": "NotebookLM 文档来源"
         },
         {
-          "title": "nb4_fastmcp15m.md",
+          "title": "nb4_claudecode_guide4.md",
           "url": "",
           "domain": "NotebookLM 文档来源"
         },
         {
-          "title": "nb4_superpowers.md",
+          "title": "nb4_grillme_pstack.md",
           "url": "",
           "domain": "NotebookLM 文档来源"
         }
@@ -2726,6 +2726,11 @@
           "domain": "github.com"
         },
         {
+          "title": "nb7_18_protein_tools.md",
+          "url": "",
+          "domain": "NotebookLM 文档来源"
+        },
+        {
           "title": "nb7_geodesic_ai_pharma.md",
           "url": "",
           "domain": "NotebookLM 文档来源"
@@ -2749,11 +2754,6 @@
           "title": "vinogrannia/fhir-patient-snapshot-agent: A Python AI agent that retrieves FHIR R4 patient resources from InterSystems IRIS for Health and generates a clinical summary. - GitHub",
           "url": "https://github.com/vinogrannia/fhir-patient-snapshot-agent",
           "domain": "github.com"
-        },
-        {
-          "title": "公众号：AlphaFold3开源了！所有人均可下载代码，有望颠覆当前药物研发模式",
-          "url": "",
-          "domain": "NotebookLM 文档来源"
         }
       ]
     },
@@ -3114,12 +3114,12 @@
           "domain": "NotebookLM 文档来源"
         },
         {
-          "title": "nb8_motion_planning.md",
+          "title": "nb8_vpp2_wam.md",
           "url": "",
           "domain": "NotebookLM 文档来源"
         },
         {
-          "title": "nb8_vpp2_wam.md",
+          "title": "公众号：让 Claude Code 爆改电视（CleanYourTV 开源硬件控制项目）",
           "url": "",
           "domain": "NotebookLM 文档来源"
         }
