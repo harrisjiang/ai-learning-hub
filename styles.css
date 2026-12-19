@@ -1287,6 +1287,107 @@ a.detail-item:hover {
 .cmdk-item:hover { background: var(--surface-subtle); }
 .cmdk-item small { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
 
+/* Duration Picker Modal */
+.duration-box {
+  width: min(440px, calc(100% - 28px));
+  padding: 22px;
+  animation: popIn 0.18s ease-out;
+}
+.duration-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.duration-item-title {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+.duration-stepper {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.step-btn {
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.step-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+.duration-value-wrap {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+}
+.duration-value-wrap input {
+  width: 84px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 800;
+  border: none;
+  border-bottom: 2px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  outline: none;
+}
+.duration-value-wrap input:focus { border-bottom-color: var(--indigo); }
+.duration-value-wrap span { font-size: 13.5px; color: var(--text-secondary); font-weight: 600; }
+.duration-range {
+  width: 100%;
+  accent-color: var(--indigo-solid);
+  margin-bottom: 14px;
+  cursor: pointer;
+}
+.duration-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.dur-chip {
+  flex: 1 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.dur-chip:hover { border-color: var(--border-strong); color: var(--text); }
+.dur-chip.active { background: var(--indigo-solid); color: #fff; border-color: transparent; }
+.duration-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+.duration-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 /* Toast */
 .toast {
   position: fixed;

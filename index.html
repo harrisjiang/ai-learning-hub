@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261219c" />
+  <link rel="stylesheet" href="./styles.css?v=20261219e" />
 </head>
 <body>
   <!-- Ambient Background -->
@@ -401,9 +401,51 @@
     </div>
   </div>
 
+  <!-- Duration Picker Modal (10-min step) -->
+  <div id="duration-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="选择本次学习时长">
+    <div class="duration-box glass">
+      <div class="duration-head">
+        <div>
+          <span class="eyebrow">LOG STUDY DURATION</span>
+          <h3 class="card-title">记录本次实际学习时长</h3>
+        </div>
+        <button type="button" id="duration-close-btn" class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <p id="duration-item-title" class="duration-item-title"></p>
+
+      <div class="duration-stepper">
+        <button type="button" id="dur-minus-btn" class="step-btn" aria-label="减少10分钟">−10m</button>
+        <div class="duration-value-wrap">
+          <input type="number" id="duration-number-input" min="10" max="360" step="10" value="30" />
+          <span>分钟</span>
+        </div>
+        <button type="button" id="dur-plus-btn" class="step-btn" aria-label="增加10分钟">+10m</button>
+      </div>
+
+      <input type="range" id="duration-range-input" class="duration-range" min="10" max="240" step="10" value="30" />
+
+      <div class="duration-presets" id="duration-presets">
+        <button type="button" class="dur-chip" data-mins="10">10m</button>
+        <button type="button" class="dur-chip" data-mins="20">20m</button>
+        <button type="button" class="dur-chip" data-mins="30">30m</button>
+        <button type="button" class="dur-chip" data-mins="40">40m</button>
+        <button type="button" class="dur-chip" data-mins="60">60m</button>
+        <button type="button" class="dur-chip" data-mins="90">90m</button>
+        <button type="button" class="dur-chip" data-mins="120">120m</button>
+      </div>
+
+      <div id="duration-hint" class="duration-hint"></div>
+
+      <div class="duration-actions">
+        <button type="button" id="duration-cancel-btn" class="btn btn-secondary btn-sm">取消</button>
+        <button type="button" id="duration-confirm-btn" class="btn btn-success btn-sm">✓ 确认完成并记录</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./app.js?v=20261219d"></script>
+  <script type="module" src="./app.js?v=20261219e"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@ const DAILY_RECORDS_KEY = 'ai_mastery_hub_daily_records_v2';
 const TASKS_DONE_KEY = 'ai_mastery_hub_tasks_done_v2';
 const RESOURCES_KEY = 'ai_mastery_hub_resources_v1';
 const MISSIONS_KEY = 'ai_mastery_hub_missions_v1';
+const LAST_DURATION_KEY = 'ai_mastery_hub_last_duration_v1';
 const THEME_KEY = 'ai_mastery_hub_theme_v1';
 const DAILY_GOAL_MINUTES = 120;
 
@@ -25,6 +26,7 @@ const state = {
   completedTasks: {}, // { 'w1-t0': { date, completedAt } }
   completedResources: {}, // { resId: { date, completedAt } }
   missionsDone: {}, // { 'YYYY-MM-DD': { input40: true } }
+  lastChosenMinutes: null,
   roadmapFilter: 'all',
   platformFilter: 'all',
   resourceStatusFilter: 'all',
@@ -147,6 +149,8 @@ function loadLocalState() {
     state.completedTasks = JSON.parse(localStorage.getItem(TASKS_DONE_KEY) || '{}');
     state.completedResources = JSON.parse(localStorage.getItem(RESOURCES_KEY) || '{}');
     state.missionsDone = JSON.parse(localStorage.getItem(MISSIONS_KEY) || '{}');
+    const savedDur = Number(localStorage.getItem(LAST_DURATION_KEY));
+    state.lastChosenMinutes = Number.isFinite(savedDur) && savedDur >= 10 ? savedDur : null;
     // Migrate legacy notes if present
     const legacyNotes = JSON.parse(localStorage.getItem('ai_mastery_hub_notes_v1') || '{}');
     Object.entries(legacyNotes).forEach(([d, txt]) => {
@@ -167,6 +171,100 @@ function saveLocalState() {
   localStorage.setItem(TASKS_DONE_KEY, JSON.stringify(state.completedTasks));
   localStorage.setItem(RESOURCES_KEY, JSON.stringify(state.completedResources));
   localStorage.setItem(MISSIONS_KEY, JSON.stringify(state.missionsDone));
+  if (state.lastChosenMinutes != null) {
+    localStorage.setItem(LAST_DURATION_KEY, String(state.lastChosenMinutes));
+  }
+}
+
+/* ---------- Custom Duration Picker Modal (10-min step) ---------- */
+let durationResolve = null;
+
+function snapToStep10(val) {
+  const n = Math.round(Number(val) / 10) * 10;
+  return Math.max(10, Math.min(360, Number.isFinite(n) && n >= 10 ? n : 10));
+}
+
+function setDurationModalValue(mins) {
+  const snapped = snapToStep10(mins);
+  $('#duration-number-input').value = String(snapped);
+  $('#duration-range-input').value = String(Math.min(240, snapped));
+  $('#duration-confirm-btn').textContent = `✓ 确认完成并记录 (+${snapped}m)`;
+  $$('#duration-presets .dur-chip').forEach((chip) => {
+    chip.classList.toggle('active', Number(chip.dataset.mins) === snapped);
+  });
+}
+
+function askStudyDuration(itemTitle, fallbackDefaultMins) {
+  return new Promise((resolve) => {
+    durationResolve = resolve;
+    const initial =
+      state.lastChosenMinutes != null
+        ? snapToStep10(state.lastChosenMinutes)
+        : snapToStep10(fallbackDefaultMins || 30);
+
+    $('#duration-item-title').textContent = itemTitle;
+    $('#duration-hint').textContent =
+      state.lastChosenMinutes != null
+        ? `已默认沿用你上次选择的时长（${state.lastChosenMinutes} 分钟），按 10 分钟步长可随时调整。`
+        : `首次记录，已按该项推荐默认时长（${initial} 分钟）预填，确认后将记住你的偏好。`;
+
+    setDurationModalValue(initial);
+    $('#duration-modal').classList.remove('hidden');
+    setTimeout(() => $('#duration-confirm-btn').focus(), 30);
+  });
+}
+
+function closeDurationModal(resultMins = null) {
+  $('#duration-modal').classList.add('hidden');
+  if (resultMins != null) {
+    state.lastChosenMinutes = snapToStep10(resultMins);
+    saveLocalState();
+  }
+  const resolver = durationResolve;
+  durationResolve = null;
+  if (resolver) resolver(resultMins != null ? snapToStep10(resultMins) : null);
+}
+
+function initDurationModal() {
+  const modal = $('#duration-modal');
+  const numInput = $('#duration-number-input');
+  const rangeInput = $('#duration-range-input');
+
+  $('#dur-minus-btn').addEventListener('click', () => {
+    setDurationModalValue(Number(numInput.value) - 10);
+  });
+  $('#dur-plus-btn').addEventListener('click', () => {
+    setDurationModalValue(Number(numInput.value) + 10);
+  });
+  rangeInput.addEventListener('input', () => {
+    setDurationModalValue(Number(rangeInput.value));
+  });
+  numInput.addEventListener('change', () => {
+    setDurationModalValue(Number(numInput.value));
+  });
+  $$('#duration-presets .dur-chip').forEach((chip) => {
+    chip.addEventListener('click', () => setDurationModalValue(Number(chip.dataset.mins)));
+  });
+
+  $('#duration-confirm-btn').addEventListener('click', () => {
+    closeDurationModal(Number(numInput.value));
+  });
+  $('#duration-cancel-btn').addEventListener('click', () => closeDurationModal(null));
+  $('#duration-close-btn').addEventListener('click', () => closeDurationModal(null));
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeDurationModal(null);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (modal.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeDurationModal(null);
+    } else if (e.key === 'Enter' && document.activeElement?.id !== 'duration-cancel-btn') {
+      e.preventDefault();
+      closeDurationModal(Number(numInput.value));
+    }
+  });
 }
 
 /* ---------- Theme ---------- */
@@ -594,27 +692,31 @@ function renderDailyBrief() {
     .join('');
 
   $$('#mission-blocks .mission-check').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       const k = btn.dataset.mkey;
       const blk = blocks.find((b) => b.key === k);
       state.missionsDone[entry.date] = state.missionsDone[entry.date] || {};
-      const next = !state.missionsDone[entry.date][k];
-      state.missionsDone[entry.date][k] = next;
+      const alreadyDone = Boolean(state.missionsDone[entry.date][k]);
       const itemId = `mission::${entry.date}::${k}`;
-      if (next) {
+
+      if (alreadyDone) {
+        state.missionsDone[entry.date][k] = false;
+        removeCompletedItem(itemId);
+        showToast('↩ 已取消该阶段任务并移出当日记录');
+      } else {
+        const chosenMins = await askStudyDuration(`${blk.label}：${blk.text}`, blk.mins);
+        if (chosenMins == null) return;
+        state.missionsDone[entry.date][k] = true;
         recordCompletedItem({
           id: itemId,
           type: 'mission',
           title: `${blk.label}：${blk.text.slice(0, 36)}`,
           url: blk.url,
-          minutes: blk.mins,
+          minutes: chosenMins,
         });
         fireConfetti();
-        showToast(`✅ 已记入今日学习 +${blk.mins}m`);
-      } else {
-        removeCompletedItem(itemId);
-        showToast(`↩ 已从今日记录移除（-${blk.mins}m）`);
+        showToast(`✅ 已记入今日学习 +${chosenMins}m`);
       }
       saveLocalState();
       renderDailyBrief();
@@ -662,16 +764,18 @@ function renderRoadmap() {
       const tasksHtml = w.tasks
         .map((t, idx) => {
           const taskKey = `w${w.week}-t${idx}`;
-          const isDone = Boolean(state.completedTasks[taskKey]);
+          const taskRec = state.completedTasks[taskKey];
+          const isDone = Boolean(taskRec);
           const fallbackNb = nbMap[w.notebooks[0]];
           const taskUrl = t.link || fallbackNb?.url || '#notebooks';
           const linkLabel = t.linkLabel || (fallbackNb ? `打开 ${fallbackNb.code}` : '查看资料');
+          const durNote = isDone && taskRec.minutes ? ` · 已学 ${taskRec.minutes}m` : '';
           return `
             <div class="task-row ${isDone ? 'done' : ''}">
-              <button type="button" class="task-check" data-week="${w.week}" data-tidx="${idx}" aria-label="标记完成：${t.title}" title="点击复选框标记完成">${isDone ? '✓' : ''}</button>
+              <button type="button" class="task-check" data-week="${w.week}" data-tidx="${idx}" aria-label="标记完成：${t.title}" title="点击复选框选择学习时长并标记完成">${isDone ? '✓' : ''}</button>
               <a class="task-body" href="${taskUrl}" target="_blank" rel="noopener noreferrer">
                 <div class="task-head-line">
-                  <span class="task-day-tag">模块 ${idx + 1} · +45m</span>
+                  <span class="task-day-tag">模块 ${idx + 1}${durNote}</span>
                   <span class="item-link-hint">${linkLabel} ↗</span>
                 </div>
                 <span class="task-title">${t.title}</span>
@@ -708,7 +812,7 @@ function renderRoadmap() {
     .join('');
 
   grid.querySelectorAll('.task-check').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       const weekNum = Number(btn.dataset.week);
       const tidx = Number(btn.dataset.tidx);
@@ -724,22 +828,24 @@ function renderRoadmap() {
         removeCompletedItem(itemId, oldDate);
         showToast(`↩ 已取消任务：${task.title.slice(0, 16)}`);
       } else {
+        const chosenMins = await askStudyDuration(`[阶段${weekNum}] ${task.title}`, 40);
+        if (chosenMins == null) return;
         const today = getLocalDateStr();
         const now = new Date().toISOString();
-        state.completedTasks[taskKey] = { date: today, completedAt: now };
+        state.completedTasks[taskKey] = { date: today, minutes: chosenMins, completedAt: now };
         recordCompletedItem(
           {
             id: itemId,
             type: 'task',
             title: `[阶段${weekNum}] ${task.title}`,
             url: task.link || fallbackNb?.url || null,
-            minutes: 45,
+            minutes: chosenMins,
             completedAt: now,
           },
           today
         );
         fireConfetti();
-        showToast(`✅ 已完成并计入今日 +45m`);
+        showToast(`✅ 已完成并计入今日 +${chosenMins}m`);
       }
       saveLocalState();
       renderProgressUI();
@@ -786,7 +892,7 @@ function buildAllResources() {
       minutes: 30,
       searchBlob: `${v.title} ${v.channel} ${v.tool} ${v.summary}`.toLowerCase(),
       badgesHtml: `<span class="res-badge yt">YouTube</span><span class="res-badge verified">✅ ${v.publishDate} · ${v.viewsLabel}</span>`,
-      meta: `${v.channel} · ${v.tool} · +30m`,
+      meta: `${v.channel} · ${v.tool}`,
       summary: v.summary,
       linkText: '观看原视频 ↗',
     })
@@ -797,10 +903,10 @@ function buildAllResources() {
       platform: 'bilibili',
       title: v.title,
       url: v.url,
-      minutes: 25,
+      minutes: 30,
       searchBlob: `${v.title} ${v.tag} ${v.bvid} ${v.summary}`.toLowerCase(),
       badgesHtml: `<span class="res-badge bili">Bilibili</span><span class="res-badge">${v.tag}</span>`,
-      meta: `${v.bvid} · +25m`,
+      meta: v.bvid,
       summary: v.summary,
       linkText: '前往 B 站打开 ↗',
     })
@@ -814,7 +920,7 @@ function buildAllResources() {
       minutes: 20,
       searchBlob: `${b.title} ${b.org} ${b.tag} ${b.summary}`.toLowerCase(),
       badgesHtml: `<span class="res-badge blog">${b.org}</span><span class="res-badge">${b.tag}</span>`,
-      meta: `${b.org} · +20m`,
+      meta: b.org,
       summary: b.summary,
       linkText: '阅读官方更新 ↗',
     })
@@ -825,10 +931,10 @@ function buildAllResources() {
       platform: 'x',
       title: x.title,
       url: x.url,
-      minutes: 15,
+      minutes: 10,
       searchBlob: `${x.title} ${x.handle} ${x.tag} ${x.summary}`.toLowerCase(),
       badgesHtml: `<span class="res-badge">X / Twitter</span><span class="res-badge">${x.tag}</span>`,
-      meta: `${x.handle} · +15m`,
+      meta: x.handle,
       summary: x.summary,
       linkText: '打开 X 查看最新动态 ↗',
     })
@@ -842,7 +948,7 @@ function buildAllResources() {
       minutes: 20,
       searchBlob: `${w.title} ${w.author} ${w.category} ${w.summary}`.toLowerCase(),
       badgesHtml: `<span class="res-badge wx">微信公众号</span><span class="res-badge verified">✅ ${w.category} · ${w.wordCount || '已验证'}</span>`,
-      meta: `公众号：${w.author} · +20m`,
+      meta: `公众号：${w.author}`,
       summary: w.summary,
       linkText: '阅读微信原文 ↗',
     })
@@ -850,7 +956,7 @@ function buildAllResources() {
   return all;
 }
 
-function toggleResourceDone(item) {
+async function toggleResourceDone(item) {
   const itemId = `resource::${item.id}`;
   if (state.completedResources[item.id]) {
     const oldDate = state.completedResources[item.id].date || null;
@@ -858,22 +964,24 @@ function toggleResourceDone(item) {
     removeCompletedItem(itemId, oldDate);
     showToast(`↩ 已移回未完成：${item.title.slice(0, 18)}`);
   } else {
+    const chosenMins = await askStudyDuration(item.title, item.minutes);
+    if (chosenMins == null) return;
     const today = getLocalDateStr();
     const now = new Date().toISOString();
-    state.completedResources[item.id] = { date: today, completedAt: now };
+    state.completedResources[item.id] = { date: today, minutes: chosenMins, completedAt: now };
     recordCompletedItem(
       {
         id: itemId,
         type: 'resource',
         title: item.title,
         url: item.url,
-        minutes: item.minutes,
+        minutes: chosenMins,
         completedAt: now,
       },
       today
     );
     fireConfetti();
-    showToast(`✅ 已记入今日学习 +${item.minutes}m`);
+    showToast(`✅ 已记入今日学习 +${chosenMins}m`);
   }
   saveLocalState();
   renderProgressUI();
@@ -936,7 +1044,9 @@ function renderResources() {
     .map((it) => {
       const rec = state.completedResources[it.id];
       const isDone = Boolean(rec);
-      const doneStamp = isDone ? `<span class="res-done-time">✓ 完成于 ${formatShortTime(rec.completedAt)}</span>` : '';
+      const doneStamp = isDone
+        ? `<span class="res-done-time">✓ 完成于 ${formatShortTime(rec.completedAt)}${rec.minutes ? ` · ${rec.minutes}m` : ''}</span>`
+        : '';
       const bodyInner = `
         <div class="res-badges">${it.badgesHtml}</div>
         <h3 class="res-title">${it.title}</h3>
@@ -1396,6 +1506,7 @@ async function init() {
     renderNotebooks();
     renderResources();
     initTimer();
+    initDurationModal();
     initCommandPalette();
     initProgressIO();
     bindEvents();
