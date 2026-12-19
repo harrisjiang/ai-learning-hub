@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Mastery Hub · 2个月深度进阶交互学习平台</title>
+  <meta name="description" content="AI 编程 Agent × AI 医疗生物研发 × AIoT 与网球/羽毛球运动智能硬件 — 60天每日2小时交互式学习追踪与每日动态同步平台" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Ambient Background -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sticky Glass Header -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </span>
+        <span class="brand-text">AI Mastery Hub</span>
+        <span class="brand-pill">2026–2027</span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#daily-brief">今日简报</a>
+        <a href="#tracker">进度矩阵</a>
+        <a href="#roadmap">8周路线</a>
+        <a href="#notebooks">知识库</a>
+        <a href="#resources">精选资源</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="cmdk-btn" class="icon-pill" title="快速搜索 (⌘K)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>搜索</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <button id="refresh-data-btn" class="icon-btn" title="拉取最新每日更新">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+        <button id="theme-toggle" class="icon-btn" title="切换浅色/深色主题" aria-label="切换主题">
+          <svg class="sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero container">
+      <div class="hero-grid">
+        <div class="hero-copy reveal">
+          <div class="live-badge">
+            <span class="pulse-dot"></span>
+            <span id="live-status-text">每日 08:30 自动同步更新 · 联动 8 大 NotebookLM 知识库（425 份权威来源）</span>
+          </div>
+          <h1 class="hero-title">
+            60 天成为 <span class="gradient-text">AI 全栈实战派</span>
+          </h1>
+          <p class="hero-subtitle">
+            每天 <strong>2 小时</strong>（40m 精读 + 60m 动手 + 20m 复盘），以 <strong>AI 编程 Agent</strong> 为杠杆，系统攻克 <strong>AI 医疗与生物研发</strong> 及 <strong>AIoT / 网球羽毛球运动智能硬件</strong> 三大高价值赛道。
+          </p>
+
+          <div class="track-chips" id="hero-tracks"></div>
+
+          <div class="hero-cta">
+            <a href="#daily-brief" class="btn btn-primary">
+              <span>进入今日 2h 专注台</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a href="#resources" class="btn btn-secondary">浏览严选视频与博客</a>
+          </div>
+        </div>
+
+        <!-- Live Progress Ring Summary Card -->
+        <div class="hero-card glass spotlight reveal" style="--delay: 120ms">
+          <div class="card-header-row">
+            <div>
+              <span class="eyebrow">OVERALL PROGRESS</span>
+              <h2 class="card-title">学习总览仪表盘</h2>
+            </div>
+            <span class="streak-pill" id="streak-badge">🔥 连续 0 天</span>
+          </div>
+
+          <div class="ring-layout">
+            <div class="progress-ring-wrap">
+              <svg class="progress-ring" viewBox="0 0 140 140">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#818CF8"/>
+                    <stop offset="50%" stop-color="#34D399"/>
+                    <stop offset="100%" stop-color="#FBBF24"/>
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track" cx="70" cy="70" r="58" />
+                <circle class="ring-fill" id="overall-ring" cx="70" cy="70" r="58" stroke="url(#ringGrad)" />
+              </svg>
+              <div class="ring-center">
+                <span class="ring-percent" id="overall-percent">0%</span>
+                <span class="ring-sub" id="overall-days-sub">0 / 60 天</span>
+              </div>
+            </div>
+
+            <div class="kpi-stack">
+              <div class="kpi-box">
+                <span class="kpi-label">累计投入时长</span>
+                <strong class="kpi-val"><span id="kpi-hours">0</span><small> / 120h</small></strong>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label">当前冲刺阶段</span>
+                <strong class="kpi-val kpi-sm" id="kpi-week">Week 1 · AI编程</strong>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label">知识库权威来源</span>
+                <strong class="kpi-val">425<small> 篇</small></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-footer-actions">
+            <button id="export-progress-btn" class="btn-ghost-sm">导出 progress.json</button>
+            <label class="btn-ghost-sm file-import-label">
+              导入进度
+              <input type="file" id="import-progress-input" accept="application/json" hidden />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Daily Briefing + 2-Hour Focus Studio -->
+    <section id="daily-brief" class="section container">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">DAILY SYNC &amp; FOCUS STUDIO</span>
+          <h2 class="section-title">今日动态简报 &amp; 2 小时专注工作台</h2>
+        </div>
+        <div class="daily-meta-bar">
+          <span class="mono-muted" id="daily-updated-at">最近同步：加载中...</span>
+          <div id="daily-date-pills" class="date-pills"></div>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <!-- Left: Daily Dynamic Feed -->
+        <div class="glass spotlight daily-panel reveal">
+          <div class="daily-header">
+            <span class="badge-live" id="daily-badge">今日任务</span>
+            <h3 id="daily-headline" class="daily-headline">加载今日简报中...</h3>
+          </div>
+
+          <!-- Today's 3-Block 2h Checklist -->
+          <div class="mission-blocks" id="mission-blocks"></div>
+
+          <!-- Fresh Industry News -->
+          <div class="subsection-label">
+            <span>三大赛道最新精选动态</span>
+            <span class="mono-muted">点击卡片直达原页</span>
+          </div>
+          <div class="news-grid" id="daily-news-grid"></div>
+
+          <!-- Study Tips -->
+          <div class="tips-box" id="daily-tips-box"></div>
+        </div>
+
+        <!-- Right: 2-Hour Focus Timer & Check-in -->
+        <aside class="glass spotlight timer-panel reveal" style="--delay: 100ms">
+          <div class="card-header-row">
+            <div>
+              <span class="eyebrow">FOCUS TIMER</span>
+              <h3 class="card-title">2h 番茄专注仪</h3>
+            </div>
+            <span class="mono-chip" id="timer-mode-label">40m 输入精读</span>
+          </div>
+
+          <div class="timer-presets">
+            <button class="preset-btn active" data-mins="40" data-label="40m 输入精读">40m 输入</button>
+            <button class="preset-btn" data-mins="60" data-label="60m 动手实战">60m 实战</button>
+            <button class="preset-btn" data-mins="20" data-label="20m 复盘沉淀">20m 复盘</button>
+          </div>
+
+          <div class="timer-ring-wrap">
+            <svg class="timer-svg" viewBox="0 0 180 180">
+              <circle class="ring-track" cx="90" cy="90" r="76" />
+              <circle class="ring-fill timer-ring-fill" id="timer-ring" cx="90" cy="90" r="76" />
+            </svg>
+            <div class="timer-readout">
+              <span id="timer-display" class="timer-digits">40:00</span>
+              <span id="timer-state" class="timer-state">准备就绪</span>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button id="timer-toggle-btn" class="btn btn-primary btn-sm">开始专注</button>
+            <button id="timer-reset-btn" class="btn btn-secondary btn-sm">重置</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="checkin-area">
+            <div class="checkin-row">
+              <label for="checkin-day-select" class="mono-muted">快速打卡目标日</label>
+              <select id="checkin-day-select" class="day-select"></select>
+            </div>
+            <button id="quick-checkin-btn" class="btn btn-success full-width">
+              <span>✓ 标记该日已完成（+2h）</span>
+            </button>
+            <label for="daily-note-input" class="note-label">今日学习复盘笔记（自动本地保存）</label>
+            <textarea id="daily-note-input" class="note-textarea" rows="4" placeholder="记录今天跑通的 Demo、踩过的坑或想在 NotebookLM 追问的问题..."></textarea>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Section 2: 60-Day Interactive Progress Matrix & Track Bars -->
+    <section id="tracker" class="section container">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">PROGRESS ANALYTICS</span>
+          <h2 class="section-title">60 天学习热力图 &amp; 三大赛道进度</h2>
+        </div>
+        <span class="mono-muted">点击任意日期格子即可切换打卡状态</span>
+      </div>
+
+      <div class="tracker-grid">
+        <div class="glass spotlight track-bars-card reveal">
+          <h3 class="card-title">赛道掌握进度</h3>
+          <div id="track-progress-list" class="track-progress-list"></div>
+          <div class="milestone-summary" id="milestone-summary"></div>
+        </div>
+
+        <div class="glass spotlight heatmap-card reveal" style="--delay: 100ms">
+          <div class="heatmap-head">
+            <h3 class="card-title">60 天打卡矩阵（Day 1 — Day 60）</h3>
+            <div class="legend">
+              <span><i class="dot dot-todo"></i>待完成</span>
+              <span><i class="dot dot-done"></i>已完成</span>
+              <span><i class="dot dot-milestone"></i>周里程碑</span>
+            </div>
+          </div>
+          <div id="heatmap-grid" class="heatmap-grid"></div>
+          <div id="heatmap-detail" class="heatmap-detail">点击或悬停上方任意日期格子，查看当日对应学习主题与打卡状态。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 8-Week Interactive Study Roadmap -->
+    <section id="roadmap" class="section container">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">8-WEEK CURRICULUM</span>
+          <h2 class="section-title">8 周分阶段实战学习路线</h2>
+        </div>
+        <div class="filter-pills" id="roadmap-filters">
+          <button class="filter-pill active" data-track="all">全部 8 周</button>
+          <button class="filter-pill" data-track="coding">AI 编程</button>
+          <button class="filter-pill" data-track="bio">AI 医疗生物</button>
+          <button class="filter-pill" data-track="hardware">AIoT &amp; 球类硬件</button>
+        </div>
+      </div>
+
+      <div id="roadmap-grid" class="roadmap-grid"></div>
+    </section>
+
+    <!-- Section 4: NotebookLM 8 Vaults Launcher -->
+    <section id="notebooks" class="section container">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">NOTEBOOKLM KNOWLEDGE BASE</span>
+          <h2 class="section-title">NotebookLM「AI学习」8 大专属知识库</h2>
+        </div>
+        <span class="mono-muted">全部 425 份 Deep Research 权威来源 · 点击直接跳转</span>
+      </div>
+
+      <div id="notebooks-grid" class="notebooks-grid"></div>
+    </section>
+
+    <!-- Section 5: Multi-Platform Curated Resources -->
+    <section id="resources" class="section container">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">CURATED MULTI-PLATFORM HUB</span>
+          <h2 class="section-title">AI Agent 进阶必看资源中心</h2>
+        </div>
+        <div class="resource-controls">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="resource-search" placeholder="筛选 Claude / Codex / Antigravity / Blog..." />
+          </div>
+        </div>
+      </div>
+
+      <div class="platform-tabs reveal" id="platform-tabs">
+        <button class="platform-tab active" data-platform="all">全部精选</button>
+        <button class="platform-tab" data-platform="youtube">YouTube 严选 ✅</button>
+        <button class="platform-tab" data-platform="bilibili">Bilibili B站</button>
+        <button class="platform-tab" data-platform="blogs">官方 Blog</button>
+        <button class="platform-tab" data-platform="x">X 趋势与账号</button>
+        <button class="platform-tab" data-platform="wechat">微信公众号</button>
+      </div>
+
+      <div id="resource-notice" class="resource-notice hidden"></div>
+      <div id="resources-grid" class="resources-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <div class="footer-inner">
+      <div>
+        <strong>AI Mastery Hub</strong> · Powered by Antigravity + NotebookLM MCP + Daily AI Learning Coach
+      </div>
+      <div class="mono-muted">
+        数据动态加载自 <code>data/plan.json</code> &amp; <code>data/daily-updates.json</code>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette (⌘K) -->
+  <div id="cmdk-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="快速搜索">
+    <div class="cmdk-box glass">
+      <div class="cmdk-input-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmdk-input" type="text" placeholder="搜索笔记本、视频、官方博客、某一周任务或快捷操作..." autocomplete="off" />
+        <kbd>ESC</kbd>
+      </div>
+      <div id="cmdk-results" class="cmdk-results"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

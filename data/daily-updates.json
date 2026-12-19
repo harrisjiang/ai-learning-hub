@@ -1,0 +1,53 @@
+{
+  "lastUpdated": "2026-12-19T16:50:00+08:00",
+  "latestDate": "2026-12-19",
+  "entries": [
+    {
+      "date": "2026-12-19",
+      "dayNumber": 0,
+      "badge": "启动就绪 · Day 1 预习",
+      "headline": "知识库底座就绪 & 2026年12月三大赛道重磅动态",
+      "focusNotebook": "NB-1",
+      "mission": {
+        "input40": "打开 NB-1《上下文工程与AI原生工作流》，精读 Anthropic《Effective context engineering for AI agents》并查看信息图《上下文工程与AI工作流图谱》。",
+        "practice60": "用 Python + Pydantic + Instructor 写一个 ≤50 行脚本，对 5 条不同格式文本实现 100% 校验通过的结构化 JSON 提取，打印 Token 与 Prompt Caching 命中数据。",
+        "review20": "整理 3 条上下文工程核心原则与踩坑记录，保存为 NotebookLM Note 并在本页打卡 Day 1。"
+      },
+      "news": [
+        {
+          "track": "coding",
+          "tag": "AI 编程 Agent",
+          "title": "Anthropic 公测 Claude Code「Skills over MCP」",
+          "summary": "MCP Server 现可直接随工具原生发布 Skills，团队无需单独分发安装脚本，极大降低跨项目工作流复用门槛。",
+          "url": "https://www.anthropic.com/engineering"
+        },
+        {
+          "track": "coding",
+          "tag": "Google Antigravity",
+          "title": "Antigravity 发布 App v2.42.0 & CLI v1.5.32",
+          "summary": "新增本地对话分支（Conversation Forking）、增强 WebRTC 远程控制稳定性，并在 Workspace 推出企业级 AI Discovery Hub。",
+          "url": "https://antigravity.google/docs/changelog/"
+        },
+        {
+          "track": "bio",
+          "tag": "AI 生物研发",
+          "title": "DeepMind & EMBL-EBI 发布 AlphaFold Kinome",
+          "summary": "向 AlphaFold 数据库新增超 1.5 亿条激酶-底物相互作用预测，全面绘制细胞信号传导分子开关图谱。",
+          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1"
+        },
+        {
+          "track": "bio",
+          "tag": "AI 医疗",
+          "title": "Google Research 正式发布 MedGemma 2（含离线端侧 E4B）",
+          "summary": "基于 Gemma 4 架构，提供云端 26B MoE 与可完全离线运行在手机/笔记本的 E4B 端侧模型，原生支持 FHIR/SQL 临床工具调用。",
+          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1"
+        }
+      ],
+      "studyTips": [
+        "控制上下文质量比盲目堆长上下文更关键：把静态系统指令放最前面，最大化命中 Prompt Caching。",
+        "明天开始 Day 1 时，先开启本页内置的 40m / 60m / 20m 专注计时器，确保每天 2 小时高效闭环。",
+        "记得在本地终端执行一次 `nlm login`，确保每天 08:30 自动化任务可以无感自动刷新 NotebookLM 凭据。"
+      ]
+    }
+  ]
+}

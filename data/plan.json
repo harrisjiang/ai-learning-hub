@@ -1,0 +1,487 @@
+{
+  "meta": {
+    "title": "AI Mastery Hub · 2个月深度进阶计划",
+    "subtitle": "AI 编程 Agent × AI 医疗生物研发 × AIoT & 网球/羽毛球运动智能硬件",
+    "startDate": "2026-12-20",
+    "endDate": "2027-02-17",
+    "totalDays": 60,
+    "dailyHours": 2,
+    "totalHours": 120,
+    "totalSources": 425
+  },
+  "tracks": [
+    {
+      "id": "coding",
+      "name": "AI 编程与多智能体工程",
+      "weight": 40,
+      "color": "#6366F1",
+      "accent": "indigo",
+      "summary": "Claude Code · Antigravity · OpenAI Codex · Cursor · MCP · Skills · Evals",
+      "weeks": [1, 2, 7, 8]
+    },
+    {
+      "id": "bio",
+      "name": "AI 医疗与生物研发",
+      "weight": 30,
+      "color": "#10B981",
+      "accent": "emerald",
+      "summary": "AlphaFold 3 · Boltz-2 · Chai-1 · Evo 2 · MedGemma 2 · FHIR Agent · FDA SaMD",
+      "weeks": [3, 4]
+    },
+    {
+      "id": "hardware",
+      "name": "AIoT 与网球/羽毛球运动硬件",
+      "weight": 30,
+      "color": "#F59E0B",
+      "accent": "amber",
+      "summary": "RPi 5 + Hailo-8 · Jetson · ESP32 IMU · ExecuTorch · TrackNetV5 · SwingVision · PongBot",
+      "weeks": [5, 6]
+    }
+  ],
+  "notebooks": [
+    {
+      "code": "NB-1",
+      "id": "ae01a10b-bb6d-449b-b379-c989776df9fd",
+      "title": "1. 上下文工程与AI原生工作流",
+      "category": "核心底座",
+      "track": "coding",
+      "sources": 66,
+      "artifacts": ["信息图", "2份PPT"],
+      "description": "Anthropic 上下文工程、Prompt Caching、LangGraph 记忆与 Pydantic/Instructor 100% 可靠结构化输出。",
+      "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd"
+    },
+    {
+      "code": "NB-2",
+      "id": "356aa072-83d2-41a6-8747-1381e7be1709",
+      "title": "2. AI智能体开发与MCP协议生态",
+      "category": "核心底座",
+      "track": "coding",
+      "sources": 42,
+      "artifacts": ["信息图", "1份PPT"],
+      "description": "MCP 协议规范与代码执行优化、Google ADK、OpenAI Agents SDK、LangGraph Supervisor 与 FastMCP 实战。",
+      "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709"
+    },
+    {
+      "code": "NB-3",
+      "id": "d3cee6b8-d043-4218-9ede-518e282d2280",
+      "title": "3. 企业级RAG、数据治理与AI评测",
+      "category": "核心底座",
+      "track": "coding",
+      "sources": 39,
+      "artifacts": ["信息图"],
+      "description": "生产混合检索 vs 长上下文基准、文档级 ACL 权限、Ragas 评估与 OpenTelemetry GenAI 全链路追踪。",
+      "url": "https://notebook.google.com/notebook/d3cee6b8-d043-4218-9ede-518e282d2280"
+    },
+    {
+      "code": "NB-4",
+      "id": "17fcb19e-a781-4572-aeb9-3e0b9aafebef",
+      "title": "4. AI原生软件工程与全栈开发实践",
+      "category": "核心底座",
+      "track": "coding",
+      "sources": 98,
+      "artifacts": ["信息图"],
+      "description": "2026 下半年 Claude Code / Codex / Antigravity / Cursor 进阶实战、规范驱动开发（SDD）、Hooks 与安全沙箱。",
+      "url": "https://notebook.google.com/notebook/17fcb19e-a781-4572-aeb9-3e0b9aafebef"
+    },
+    {
+      "code": "NB-5",
+      "id": "bb2441a3-e556-488d-b78e-8cf10d209638",
+      "title": "5. 实时多模态交互与世界模型应用",
+      "category": "前沿进阶",
+      "track": "hardware",
+      "sources": 45,
+      "artifacts": ["信息图"],
+      "description": "Gemini Live API、OpenAI Realtime WebRTC/WebSocket、LiveKit 实时语音教练与 DeepMind Genie 世界模型。",
+      "url": "https://notebook.google.com/notebook/bb2441a3-e556-488d-b78e-8cf10d209638"
+    },
+    {
+      "code": "NB-6",
+      "id": "0aa7207c-7396-4edf-9913-96fc884e3e3c",
+      "title": "6. 端侧智能、具身智能与垂直落地",
+      "category": "前沿进阶",
+      "track": "hardware",
+      "sources": 36,
+      "artifacts": ["信息图"],
+      "description": "π0/π0.5/OpenVLA 具身模型、FP4/1-bit 量化技术、PyTorch ExecuTorch 端侧部署与 Edge MLOps。",
+      "url": "https://notebook.google.com/notebook/0aa7207c-7396-4edf-9913-96fc884e3e3c"
+    },
+    {
+      "code": "NB-7",
+      "id": "e95b4325-594b-4b0d-88a9-f39597bac0c1",
+      "title": "7. AI医疗与生物研发前沿",
+      "category": "垂直专攻",
+      "track": "bio",
+      "sources": 55,
+      "artifacts": [],
+      "description": "AlphaFold 3 / Boltz-2 / Chai-1 分子预测、Evo 2 基因组模型、MedGemma 2、FHIR Health Agents 与 FDA 合规。",
+      "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1"
+    },
+    {
+      "code": "NB-8",
+      "id": "eb181c5a-438c-4010-a376-858a554f311b",
+      "title": "8. AI硬件：AIoT与网球羽毛球智能硬件",
+      "category": "垂直专攻",
+      "track": "hardware",
+      "sources": 44,
+      "artifacts": [],
+      "description": "SwingVision / PongBot / AI鹰眼拆解、RPi 5 + Hailo-8、TrackNetV3-V5 球路追踪、BST 羽毛球识别与 IMU 传感。",
+      "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b"
+    }
+  ],
+  "weeks": [
+    {
+      "week": 1,
+      "phase": "第一阶段 · AI 编程底座",
+      "track": "coding",
+      "title": "吃透 Claude Code / Antigravity / Codex 进阶工作流",
+      "notebooks": ["NB-1", "NB-4"],
+      "milestone": "用 Spec-Driven Development 交付 1 个带自动测试的工具 + 封装 1 个自定义 SKILL.md",
+      "tasks": [
+        { "days": [1, 2], "label": "Day 1–2", "title": "上下文工程、Prompt Caching 与结构化输出", "detail": "精读 Anthropic 上下文工程指南，用 Pydantic + Instructor 跑通 100% 校验通过的 JSON 提取流水线。" },
+        { "days": [3, 4], "label": "Day 3–4", "title": "Antigravity SDLC + Claude Code 全流程实战", "detail": "观看核验 YouTube 课程，配置 CLAUDE.md / AGENTS.md / Rules，演练 Plan Mode 与规范驱动开发（SDD）。" },
+        { "days": [5, 6], "label": "Day 5–6", "title": "多 Agent 协同、Git Worktree 与自动化 Hooks", "detail": "用 Antigravity 做架构规划与并行子代理，用 Claude Code / Codex 做 Worktree 并行改码与提交前 Hooks 质检。" },
+        { "days": [7], "label": "Day 7", "title": "周里程碑交付与复盘", "detail": "先写 SPEC.md 再由 Agent 交付带单测的小工具，将 SOP 沉淀为可复用 SKILL.md。" }
+      ]
+    },
+    {
+      "week": 2,
+      "phase": "第一阶段 · AI 编程底座",
+      "track": "coding",
+      "title": "MCP 协议开发、多 Agent 编排与评测（RAG & Evals）",
+      "notebooks": ["NB-2", "NB-3"],
+      "milestone": "交付带自定义 FastMCP Server + 自动化 Evals 评测脚本的 Agent 模板仓库",
+      "tasks": [
+        { "days": [8, 9], "label": "Day 8–9", "title": "FastMCP 开发自定义 Python MCP Server", "detail": "吃透 MCP Tools / Resources / Prompts 协议规范，亲手编写并挂载 1 个本地业务 MCP 服务。" },
+        { "days": [10, 11], "label": "Day 10–11", "title": "多智能体编排框架实战", "detail": "实操 LangGraph Supervisor / Google ADK / OpenAI Agents SDK 至少 1 套多 Agent 路由与协作 Demo。" },
+        { "days": [12, 13], "label": "Day 12–13", "title": "生产 RAG、ACL 权限与 OpenTelemetry 追踪", "detail": "厘清混合检索 vs 长上下文边界，用 Ragas 与 OTel GenAI 搭建最小评测集与调用追踪。" },
+        { "days": [14], "label": "Day 14", "title": "周里程碑交付与复盘", "detail": "封装可复用的 Agent + MCP + Evals 工程脚手架，供医疗与硬件项目直接复用。" }
+      ]
+    },
+    {
+      "week": 3,
+      "phase": "第二阶段 · AI 医疗与生物研发",
+      "track": "bio",
+      "title": "分子结构预测与生物基础模型（AI for Biology）",
+      "notebooks": ["NB-7"],
+      "milestone": "跑通 Chai-1 / Boltz-2 复合物预测 Demo + 输出开源生物模型工程选型笔记",
+      "tasks": [
+        { "days": [15, 16], "label": "Day 15–16", "title": "AlphaFold 3 vs Boltz-2 vs Chai-1 架构精读", "detail": "掌握扩散共折叠（Diffusion Co-folding）、蛋白-配体结合亲和力预测及 AlphaFold Kinome 新进展。" },
+        { "days": [17, 18], "label": "Day 17–18", "title": "Evo 2 基因组基础模型与蛋白设计", "detail": "研读 Arc Institute Evo 2 架构与长序列 DNA 建模原理，理解生物基础模型的应用边界。" },
+        { "days": [19, 20], "label": "Day 19–20", "title": "开源分子模型推理实战", "detail": "用 AI 编程辅助部署 Chai-1 或 Boltz 开源推理环境（Colab/云 GPU），完成 1 组 3D 结构预测可视化。" },
+        { "days": [21], "label": "Day 21", "title": "周里程碑交付与复盘", "detail": "沉淀《主流开源生物基础模型工程选型与实测笔记》至 NB-7。" }
+      ]
+    },
+    {
+      "week": 4,
+      "phase": "第二阶段 · AI 医疗与生物研发",
+      "track": "bio",
+      "title": "临床 AI 智能体、MedGemma 2 与医疗合规落地",
+      "notebooks": ["NB-7", "NB-3"],
+      "milestone": "交付可运行的 FHIR R4 临床摘要 MCP Agent 原型（模拟数据）+ FDA 合规清单",
+      "tasks": [
+        { "days": [22, 23], "label": "Day 22–23", "title": "MedGemma / MedGemma 2 端侧与临床能力评测", "detail": "研读 MedGemma 2（26B MoE + 离线 E4B）技术报告，体验医学多模态理解与原生临床工具调用。" },
+        { "days": [24, 25], "label": "Day 24–25", "title": "FDA AI/ML SaMD 与 PCCP 2026 合规框架", "detail": "理解医疗软件变更控制计划（PCCP）、隐私脱敏、幻觉防线与临床人工复核机制。" },
+        { "days": [26, 27], "label": "Day 26–27", "title": "构建 FHIR 临床摘要 MCP Agent", "detail": "参考 HealthChain / HumOS FHIR MCP，基于模拟 FHIR R4 病历实现结构化临床摘要与用药提醒。" },
+        { "days": [28], "label": "Day 28", "title": "周里程碑交付与复盘", "detail": "完成 FHIR Agent 原型演示与安全合规自检表，复盘 AI 医疗落地核心壁垒。" }
+      ]
+    },
+    {
+      "week": 5,
+      "phase": "第三阶段 · AIoT 与运动智能硬件",
+      "track": "hardware",
+      "title": "AIoT 端侧算力选型、量化与 ExecuTorch 部署",
+      "notebooks": ["NB-6", "NB-8"],
+      "milestone": "跑通端侧实时视觉推理流水线 + 输出 AIoT 硬件选型 BOM 与延迟基准报告",
+      "tasks": [
+        { "days": [29, 30], "label": "Day 29–30", "title": "主流 AIoT 硬件平台横向对比", "detail": "对比 ESP32-S3（低功耗 IMU 采集）、Raspberry Pi 5 + Hailo-8（26 TOPS 视觉盒）与 NVIDIA Jetson Orin。" },
+        { "days": [31, 32], "label": "Day 31–32", "title": "模型量化（INT8/FP4）与 ExecuTorch 导出", "detail": "深入 PyTorch ExecuTorch 导出降级流程、TensorRT INT8 加速及 Edge MLOps 模型 OTA 方案。" },
+        { "days": [33, 34], "label": "Day 33–34", "title": "端侧实时推理基准测试", "detail": "跑通 ExecuTorch 官方导出教程与轻量 YOLOv8n / 姿态估计流水线，实测帧率（FPS）与端到端延迟。" },
+        { "days": [35], "label": "Day 35", "title": "周里程碑交付与复盘", "detail": "输出《AIoT 端侧视觉与传感硬件选型 BOM 表与性能基准报告》。" }
+      ]
+    },
+    {
+      "week": 6,
+      "phase": "第三阶段 · AIoT 与运动智能硬件",
+      "track": "hardware",
+      "title": "网球 & 羽毛球运动 AI 硬件拆解与视觉/IMU 原型",
+      "notebooks": ["NB-8", "NB-5"],
+      "milestone": "交付网球/羽毛球视频 AI 追踪与教练复盘 Demo + 球拍 6 轴 IMU 硬件方案",
+      "tasks": [
+        { "days": [36, 37], "label": "Day 36–37", "title": "SwingVision / PongBot / AI鹰眼商业拆解", "detail": "拆解单目手机视觉、球场边缘视觉盒、AI 发球机器人硬件形态、相机快门帧率与商业模式。" },
+        { "days": [38, 39], "label": "Day 38–39", "title": "TrackNetV3-V5 高速球追踪 & BST 羽毛球识别", "detail": "精读高速运动模糊小目标追踪模型 TrackNet 系列、BST 击球动作 Transformer 与 SmartRef 边缘裁判。" },
+        { "days": [40, 41], "label": "Day 40–41", "title": "网球/羽毛球 AI 分析原型 + IMU 传感设计", "detail": "基于开源 tennis-tracking + 姿态估计跑通真实练球视频分析与落点热力图；设计 ESP32-C3 + IMU 球拍尾盖方案。" },
+        { "days": [42], "label": "Day 42", "title": "周里程碑交付与复盘", "detail": "生成可演示的球类视频 AI 追踪分析报告 + 硬件原型架构文档。" }
+      ]
+    },
+    {
+      "week": 7,
+      "phase": "第四阶段 · 综合作品集冲刺",
+      "track": "coding",
+      "title": "王牌项目（Capstone）端到端工程打磨",
+      "notebooks": ["NB-4", "NB-5", "NB-7", "NB-8"],
+      "milestone": "完成 1 个端到端可在线演示的王牌 AI 应用（医疗生物助手 OR 实时语音球场 AI 教练）",
+      "tasks": [
+        { "days": [43, 45], "label": "Day 43–45", "title": "项目架构设计与核心模块开发", "detail": "二选一深挖：① MedGemma/FHIR MCP + Boltz-2 生物研究助手；② TrackNet + Gemini Live API 实时语音球场 AI 教练。" },
+        { "days": [46, 48], "label": "Day 46–48", "title": "交互前端、实时流对接与 Evals 评测", "detail": "接入实时多模态语音/视觉流或结构化查询界面，补齐自动化测试与 Evals 指标面板。" },
+        { "days": [49], "label": "Day 49", "title": "周里程碑交付与压测", "detail": "端到端联调验收，录制 2–3 分钟产品核心亮点演示视频。" }
+      ]
+    },
+    {
+      "week": 8,
+      "phase": "第四阶段 · 作品集与职业跃迁",
+      "track": "coding",
+      "title": "开源封装、技术输出与职业/创业准备",
+      "notebooks": ["NB-1", "NB-2", "NB-4"],
+      "milestone": "发布开源作品集仓库 + NotebookLM 演示 PPT + 完成岗位/创业路线规划",
+      "tasks": [
+        { "days": [50, 53], "label": "Day 50–53", "title": "项目开源文档、架构图与部署上线", "detail": "完善 GitHub README、架构图、Benchmark 数据与一键部署脚本，打造硬核个人名片。" },
+        { "days": [54, 56], "label": "Day 54–56", "title": "深度复盘输出（PPT + 技术文章/视频）", "detail": "用 NotebookLM Studio 生成项目演示 Deck 与复盘长文，发布到技术社区倒逼知识内化。" },
+        { "days": [57, 60], "label": "Day 57–60", "title": "作品集简历优化与技术架构模拟答辩", "detail": "针对 AI 工程师 / AI 医疗产品 / AI 硬件研发方向打磨简历，完成多轮模拟面试与下阶段深耕规划。" }
+      ]
+    }
+  ],
+  "resources": {
+    "youtube": [
+      {
+        "title": "FULL Claude Code Course for Beginners in 2026! (Become a PRO!)",
+        "channel": "AI Master",
+        "tool": "Claude Code",
+        "publishDate": "2026-11-23",
+        "views": 80070,
+        "viewsLabel": "8.0万播放",
+        "verified": true,
+        "summary": "2026 年底最新全流程实战，涵盖 CLAUDE.md、Skills、Subagents 与完整项目交付。",
+        "url": "https://www.youtube.com/watch?v=FaF__CALVzE"
+      },
+      {
+        "title": "VS Code AI Agent Setup 2026: Claude Code, Codex & Antigravity",
+        "channel": "Travis Automates",
+        "tool": "Claude + Codex + Antigravity",
+        "publishDate": "2026-09-25",
+        "views": 20557,
+        "viewsLabel": "2.1万播放",
+        "verified": true,
+        "summary": "三大顶级 Agent 同台配置，讲透项目边界、Git Worktree 与多 Agent 协同工作区。",
+        "url": "https://www.youtube.com/watch?v=-zeUl3-Onl4"
+      },
+      {
+        "title": "Codex - Full Course for Beginners",
+        "channel": "Tech With Tim",
+        "tool": "OpenAI Codex",
+        "publishDate": "2026-07-14",
+        "views": 158782,
+        "viewsLabel": "15.9万播放",
+        "verified": true,
+        "summary": "近 16 万播放完整实战课，系统覆盖 Codex CLI、IDE 集成、AGENTS.md、MCP 与云端后台任务。",
+        "url": "https://www.youtube.com/watch?v=ZXkeWiWB4xg"
+      },
+      {
+        "title": "Automate your entire SDLC with Google Antigravity",
+        "channel": "Google Cloud Tech (官方)",
+        "tool": "Google Antigravity",
+        "publishDate": "2026-07-10",
+        "views": 31048,
+        "viewsLabel": "3.1万播放",
+        "verified": true,
+        "summary": "Google 官方工程演示：用 Antigravity 打通规划、编码、测试与部署全 SDLC 自动化闭环。",
+        "url": "https://www.youtube.com/watch?v=K3YYr6yauAw"
+      },
+      {
+        "title": "Tokenmaxxing: My Claude Code Workflow",
+        "channel": "Milan Jovanović",
+        "tool": "Claude Code 进阶",
+        "publishDate": "2026-06-24",
+        "views": 17930,
+        "viewsLabel": "1.8万播放",
+        "verified": true,
+        "summary": "高阶工程向：如何控 Token 成本、避免上下文腐化（Context Rot）并保持生产级代码质量。",
+        "url": "https://www.youtube.com/watch?v=P3-llNM2ig0"
+      }
+    ],
+    "bilibili": [
+      {
+        "title": "NotebookLM × Antigravity 五大进阶玩法（已转存入库）",
+        "tag": "已转写 · 必看",
+        "bvid": "BV1EDcSzxErw",
+        "summary": "如何用 MCP 打通 NotebookLM 知识大脑与 Antigravity 执行躯干、用 Skills 固化学习与工作流。",
+        "url": "https://www.bilibili.com/video/BV1EDcSzxErw/"
+      },
+      {
+        "title": "B站精选召回 · Claude Code / Vibe Coding / Agent 实战合集 #1",
+        "tag": "2026 实战",
+        "bvid": "BV1jaun65Ekg",
+        "summary": "搜索引擎召回的 2026 AI 编程 Agent 进阶教程直达链接（点击后在 B 站页面确认播放量）。",
+        "url": "https://www.bilibili.com/video/BV1jaun65Ekg/"
+      },
+      {
+        "title": "B站精选召回 · Claude Code / Antigravity / Codex 进阶 #2",
+        "tag": "2026 实战",
+        "bvid": "BV1RPET6tEp2",
+        "summary": "涵盖多 Agent 工作流、规范需求开发与实战配置。",
+        "url": "https://www.bilibili.com/video/BV1RPET6tEp2/"
+      },
+      {
+        "title": "B站精选召回 · 终端 AI Agent 与 Skills 工程实战 #3",
+        "tag": "2026 实战",
+        "bvid": "BV1rBRQBSEwB",
+        "summary": "终端 AI 编程代理与自定义 Skills 配置教程。",
+        "url": "https://www.bilibili.com/video/BV1rBRQBSEwB/"
+      },
+      {
+        "title": "B站精选召回 · Claude Code 记忆管理与 Subagent 并行 #4",
+        "tag": "2026 实战",
+        "bvid": "BV1zSd8BdEwA",
+        "summary": "CLAUDE.md、Plan Mode 与多线程子代理开发实战。",
+        "url": "https://www.bilibili.com/video/BV1zSd8BdEwA/"
+      },
+      {
+        "title": "B站精选召回 · Antigravity 新特性与高阶技巧 #5",
+        "tag": "2026 实战",
+        "bvid": "BV1V9kEB7Erw",
+        "summary": "Antigravity 动态工作流、Agent Skills 与多模型协同技巧。",
+        "url": "https://www.bilibili.com/video/BV1V9kEB7Erw/"
+      },
+      {
+        "title": "一键筛选：Claude Code 进阶 2026（按最多播放排序）",
+        "tag": "高播放筛选入口",
+        "bvid": "SEARCH",
+        "summary": "直达 B 站按最高播放量排序结果，快速锁定最新 1 万+ 爆款实战视频。",
+        "url": "https://search.bilibili.com/video?keyword=Claude+Code+%E8%BF%9B%E9%98%B6+2026&order=click"
+      },
+      {
+        "title": "一键筛选：Antigravity 教程 2026（按最多播放排序）",
+        "tag": "高播放筛选入口",
+        "bvid": "SEARCH",
+        "summary": "直达 B 站按最高播放量排序的 Antigravity 最新高赞实战教程。",
+        "url": "https://search.bilibili.com/video?keyword=Antigravity+%E6%95%99%E7%A8%8B+2026&order=click"
+      },
+      {
+        "title": "一键筛选：OpenAI Codex Agent 2026（按最多播放排序）",
+        "tag": "高播放筛选入口",
+        "bvid": "SEARCH",
+        "summary": "直达 B 站按最高播放量排序的 Codex CLI 与多 Agent 实战视频。",
+        "url": "https://search.bilibili.com/video?keyword=OpenAI+Codex+Agent+2026&order=click"
+      }
+    ],
+    "blogs": [
+      {
+        "title": "Anthropic Engineering Blog",
+        "org": "Anthropic",
+        "tag": "官方工程博客",
+        "summary": "Agent Skills 工程化、Managed Agents、Context Engineering 与内部 8–10x 产能下的源码控制重构。",
+        "url": "https://www.anthropic.com/engineering"
+      },
+      {
+        "title": "Anthropic Research · Redesigning Source Control",
+        "org": "Anthropic",
+        "tag": "架构深潜",
+        "summary": "当 AI Agent 让代码产出近乎无限后，软件工程基础设施如何重构。",
+        "url": "https://www.anthropic.com/research/redesigning-source-control"
+      },
+      {
+        "title": "Google Antigravity Official Changelog & Docs",
+        "org": "Google",
+        "tag": "官方更新日志",
+        "summary": "持续追踪 Gemini 4 Neon/Hydrogen、Custom Subagents、MCP、App v2.42 与 CLI 最新特性。",
+        "url": "https://antigravity.google/docs/changelog/"
+      },
+      {
+        "title": "OpenAI · How Agents Are Transforming Work",
+        "org": "OpenAI",
+        "tag": "官方研究与产品",
+        "summary": "Codex 桌面指挥中心、Subagents GA、Goal Mode 长周期自主任务与跨岗位效率研究。",
+        "url": "https://openai.com/index/how-agents-are-transforming-work/"
+      },
+      {
+        "title": "ChatGPT & Codex Official Release Notes",
+        "org": "OpenAI",
+        "tag": "官方发布日志",
+        "summary": "实时跟进 Codex、ChatGPT Work 与模型迭代最新变更。",
+        "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+      },
+      {
+        "title": "Cursor Research & Engineering Blog",
+        "org": "Cursor",
+        "tag": "官方研发博客",
+        "summary": "Composer 模型、Cloud Agents、Rules 自动生成与长会话 Token 效率深度解析。",
+        "url": "https://cursor.com/blog/topic/research"
+      }
+    ],
+    "x": [
+      {
+        "title": "2026 下半年高赞 AI Agent 工作流实时搜索（≥200 赞）",
+        "handle": "X 高赞直达",
+        "tag": "一键检索",
+        "summary": "过滤 2026-06-19 至今关于 Claude Code / Antigravity / Codex Skills & MCP 的高赞一线帖。",
+        "url": "https://x.com/search?q=(%22Claude%20Code%22%20OR%20%22Antigravity%22%20OR%20%22OpenAI%20Codex%22)%20(workflow%20OR%20skills%20OR%20MCP)%20since%3A2026-06-19%20min_faves%3A200&f=top"
+      },
+      {
+        "title": "Boris Cherny（Claude Code 核心作者）",
+        "handle": "@bcherny",
+        "tag": "核心作者",
+        "summary": "一手分享 Claude Code Hooks、Subagents、Plan Mode 与终端 Agent 最佳实践。",
+        "url": "https://x.com/bcherny"
+      },
+      {
+        "title": "Andrej Karpathy（Context Engineering 风向标）",
+        "handle": "@karpathy",
+        "tag": "行业领袖",
+        "summary": "AI 编程范式演进、Context Engineering 与端到端系统工程洞察。",
+        "url": "https://x.com/karpathy"
+      },
+      {
+        "title": "Anthropic / Claude 官方动态",
+        "handle": "@claudeai",
+        "tag": "官方账号",
+        "summary": "Claude Code、Skills over MCP 与模型能力第一时间发布。",
+        "url": "https://x.com/claudeai"
+      },
+      {
+        "title": "OpenAI Developers 官方动态",
+        "handle": "@OpenAIDevs",
+        "tag": "官方账号",
+        "summary": "Codex、Agents SDK、Realtime API 与开发者工具最新动态。",
+        "url": "https://x.com/OpenAIDevs"
+      },
+      {
+        "title": "Google Developers 官方动态",
+        "handle": "@googledevs",
+        "tag": "官方账号",
+        "summary": "Antigravity、Gemini Live API、ADK 与 MedGemma 等开发者生态更新。",
+        "url": "https://x.com/googledevs"
+      }
+    ],
+    "wechat": [
+      {
+        "title": "Claude Code Skills Hooks 实战 2026",
+        "category": "AI 编程搜一搜",
+        "accounts": "向阳乔木推荐看 · 归藏的AI工具箱 · InfoQ",
+        "tip": "复制关键词在微信搜一搜检索，找到好文章直接把 mp.weixin.qq.com 链接发给 Antigravity 一键入库 NotebookLM。"
+      },
+      {
+        "title": "Google Antigravity 教程 工作流",
+        "category": "AI 编程搜一搜",
+        "accounts": "数字生命卡兹克 · 机器之心 · 新智元",
+        "tip": "聚焦 Antigravity 多子代理编排、MCP 与 NotebookLM 联动实战。"
+      },
+      {
+        "title": "OpenAI Codex CLI 进阶 配置",
+        "category": "AI 编程搜一搜",
+        "accounts": "InfoQ · 腾讯研究院 · 开发者技术社区",
+        "tip": "聚焦 AGENTS.md、GitHub @Codex 闭环与多模型网关配置。"
+      },
+      {
+        "title": "AlphaFold 3 Boltz-2 MedGemma 实践",
+        "category": "AI 医疗生物搜一搜",
+        "accounts": "医药魔方 · 生辉 · 智药局 · 动脉网",
+        "tip": "追踪结构生物学开源模型、临床 FHIR Agent 与医疗 AI 监管动态。"
+      },
+      {
+        "title": "网球 羽毛球 AI 视觉 鹰眼 智能硬件",
+        "category": "AIoT 运动硬件搜一搜",
+        "accounts": "智东西 · 物联网智库 · 硬件笔记本",
+        "tip": "追踪球类运动视觉盒、AI 发球机、球拍 IMU 传感器与端侧芯片方案。"
+      }
+    ]
+  }
+}

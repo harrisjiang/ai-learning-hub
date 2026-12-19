@@ -1,0 +1,19 @@
+{
+  "plan_start_date": "2026-12-20",
+  "plan_end_date": "2027-02-17",
+  "daily_hours": 2,
+  "current_day": 0,
+  "current_week": 1,
+  "completed_days": [],
+  "weekly_milestones": {
+    "week_1": "pending",
+    "week_2": "pending",
+    "week_3": "pending",
+    "week_4": "pending",
+    "week_5": "pending",
+    "week_6": "pending",
+    "week_7": "pending",
+    "week_8": "pending"
+  },
+  "last_daily_brief_date": "2026-12-19"
+}
