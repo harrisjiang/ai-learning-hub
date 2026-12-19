@@ -1,7 +1,7 @@
 {
-  "lastSynced": "2026-12-19T19:45:00+08:00",
+  "lastSynced": "2026-12-19T20:14:20+08:00",
   "totalNotebooks": 8,
-  "totalSources": 425,
+  "totalSources": 458,
   "notebooks": {
     "NB-1": {
       "code": "NB-1",
@@ -1167,7 +1167,7 @@
           "a": "瓶颈转移到了需求规约清晰度（Spec）、自动化测试与 Evals 覆盖率、架构一致性把关，以及 Review 吞吐量。"
         }
       ],
-      "sourceCount": 98,
+      "sourceCount": 111,
       "studioArtifacts": [
         {
           "type": "infographic",
@@ -1181,6 +1181,16 @@
           "domain": "note.com"
         },
         {
+          "title": "AGENTS.md",
+          "url": "https://agents.md/",
+          "domain": "agents.md"
+        },
+        {
+          "title": "AGENTS.md Template: Codex project_doc_max_bytes & 32 KiB Cap - CodeGateway",
+          "url": "https://www.codegateway.dev/en/blog/agents-md-playbook-2026",
+          "domain": "codegateway.dev"
+        },
+        {
           "title": "Agentic AI Engineering in Practice: How AI Engineers and Forward-Deployed Engineers Build with Claude Code, Codex, and Gemini - freeCodeCamp",
           "url": "https://www.freecodecamp.org/news/agentic-ai-engineering-in-practice-how-to-build-with-claude-code-codex-and-gemini/",
           "domain": "freecodecamp.org"
@@ -1191,9 +1201,99 @@
           "domain": "kilo.ai"
         },
         {
+          "title": "Agents Window hooks | SpaceXSI Docs - Grok API documentation",
+          "url": "https://docs.grok.com/build/agents-window/hooks",
+          "domain": "docs.grok.com"
+        },
+        {
+          "title": "Anyone successfully forcing AI agents (Claude Code, Cursor) to follow a central design system? : r/DesignSystems - Reddit",
+          "url": "https://www.reddit.com/r/DesignSystems/comments/1u2z8qq/anyone_successfully_forcing_ai_agents_claude_code/",
+          "domain": "reddit.com"
+        },
+        {
+          "title": "Automate your entire SDLC with Google Antigravity",
+          "url": "https://www.youtube.com/watch?v=K3YYr6yauAw",
+          "domain": "youtube.com"
+        },
+        {
           "title": "Awesome AI Coding Tools, IDEs & Agents - GitHub",
           "url": "https://github.com/youxufkhan/awesome-ai-coding",
           "domain": "github.com"
+        },
+        {
+          "title": "Best AGENTS.md Examples and Templates for AI Coding Agents in 2026 - PrompTessor",
+          "url": "https://promptessor.com/blog/best-agentsmd-examples-for-codex-cursor-and-ai-coding-agents-in-2026",
+          "domain": "promptessor.com"
+        },
+        {
+          "title": "Best practices for coding with agents - Cursor",
+          "url": "https://cursor.com/blog/agent-best-practices",
+          "domain": "cursor.com"
+        },
+        {
+          "title": "Build Software with AI Agents - Cursor",
+          "url": "https://cursor.com/product",
+          "domain": "cursor.com"
+        },
+        {
+          "title": "Changelog | Google Antigravity Docs",
+          "url": "https://antigravity.google/docs/changelog/",
+          "domain": "antigravity.google"
+        },
+        {
+          "title": "Claude Code 2026: MCP, subagents and agentic workflow | Fragments Studio",
+          "url": "https://www.fragments-studio.com/en/blog/post/claude-code-complete-guide-2026",
+          "domain": "fragments-studio.com"
+        },
+        {
+          "title": "Claude Code Agent Teams, Subagents, and MCP: The 2026 Playbook - Developers Digest",
+          "url": "https://www.developersdigest.tech/blog/claude-code-agent-teams-subagents-2026",
+          "domain": "developersdigest.tech"
+        },
+        {
+          "title": "Claude Code Hooks Examples for Security (Codex and Cursor Too) - Skylos",
+          "url": "https://skylos.dev/use-cases/ai-coding-agent-hooks",
+          "domain": "skylos.dev"
+        },
+        {
+          "title": "Claude Code Hooks: 9 Production Hooks That Actually Work - The AI Architects",
+          "url": "https://theaiarchitects.com/blog/claude-code-hooks",
+          "domain": "theaiarchitects.com"
+        },
+        {
+          "title": "Claude Code Hooks: Events, Config and Examples (2026) - Repowise",
+          "url": "https://repowise.dev/blog/mcp/claude-code-hooks",
+          "domain": "repowise.dev"
+        },
+        {
+          "title": "Claude Code subagents: the 2026 production playbook (with examples) - Totalum",
+          "url": "https://www.totalum.app/blog/claude-code-subagents-totalum",
+          "domain": "totalum.app"
+        },
+        {
+          "title": "Claude Code vs. Cursor vs. Codex vs. Antigravity — six months in - The New Stack",
+          "url": "https://thenewstack.io/claude-code-vs-cursor-vs-codex-vs-antigravity-2026/",
+          "domain": "thenewstack.io"
+        },
+        {
+          "title": "Claude Webhook (2026 Guide) - Activepieces",
+          "url": "https://www.activepieces.com/blog/claude-webhook-2026-guide",
+          "domain": "activepieces.com"
+        },
+        {
+          "title": "Codex - Full Course for Beginners",
+          "url": "https://www.youtube.com/watch?v=ZXkeWiWB4xg",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "Codex AGENTS.md: how OpenAI Codex reads it, with examples - Dutify Blog",
+          "url": "https://dutify.ai/blog/codex-agents-md/",
+          "domain": "dutify.ai"
+        },
+        {
+          "title": "Codex Subagents GA: Multi-Agent Autonomous Coding Guide - Digital Applied",
+          "url": "https://www.digitalapplied.com/blog/codex-subagents-ga-multi-agent-autonomous-coding-guide",
+          "domain": "digitalapplied.com"
         },
         {
           "title": "Common architecture patterns - Building effective AI agents - Claude",
@@ -1211,9 +1311,49 @@
           "domain": "latent.space"
         },
         {
+          "title": "Cursor AI Editor: The Complete 2026 Guide · NisAI",
+          "url": "https://nisai.dev/guides/cursor-ai-guide-2026",
+          "domain": "nisai.dev"
+        },
+        {
           "title": "Cursor Glass vs Intent (2026): Which Handles Complex Multi-File Projects Better?",
           "url": "https://www.augmentcode.com/tools/intent-vs-cursor-glass",
           "domain": "augmentcode.com"
+        },
+        {
+          "title": "Cursor Guide (2026): MCP, Agents & Automation - posterly",
+          "url": "https://www.poster.ly/guides/cursor-guide",
+          "domain": "poster.ly"
+        },
+        {
+          "title": "Cursor Hooks to Claude Code Hooks: Event Map and Examples - ASCENDING Blog",
+          "url": "https://blog.ascendingdc.com/blog/cursor-hooks-to-claude-code-hooks/",
+          "domain": "blog.ascendingdc.com"
+        },
+        {
+          "title": "Cursor users! Bring Your AI Agent: I Opened a Public MCP Server and I Want to See What Happens - Reddit",
+          "url": "https://www.reddit.com/r/cursor/comments/1ro9wdl/cursor_users_bring_your_ai_agent_i_opened_a/",
+          "domain": "reddit.com"
+        },
+        {
+          "title": "Cursor – complete guide to AI agent capabilities and configuration - Rafał Sarniak",
+          "url": "https://rafalsarniak.com/en/articles/cursor-complete-guide-to-AI-agent-capabilities-and-configuration/",
+          "domain": "rafalsarniak.com"
+        },
+        {
+          "title": "Cursor: coding agents tutorial (2026) - YouTube",
+          "url": "https://www.youtube.com/watch?v=kF2WQgk1LtY&vl=en",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "Custom instructions with AGENTS.md - ChatGPT Learn",
+          "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+          "domain": "learn.chatgpt.com"
+        },
+        {
+          "title": "Custom subagents | Google Antigravity Docs",
+          "url": "https://antigravity.google/docs/subagents/",
+          "domain": "antigravity.google"
         },
         {
           "title": "Delivery Hero case study | Google Cloud",
@@ -1221,14 +1361,44 @@
           "domain": "cloud.google.com"
         },
         {
+          "title": "Easier agentic building with Antigravity for Workspace users",
+          "url": "https://workspace.google.com/blog/product-announcements/google-antigravity-and-new-ai-discovery-hub-come-to-google-workspace",
+          "domain": "workspace.google.com"
+        },
+        {
           "title": "Effective context engineering for AI agents - Anthropic",
           "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
           "domain": "anthropic.com"
         },
         {
+          "title": "Engineering \\ Anthropic",
+          "url": "https://www.anthropic.com/engineering",
+          "domain": "anthropic.com"
+        },
+        {
+          "title": "Equipping agents for the real world with Agent Skills - Anthropic",
+          "url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills",
+          "domain": "anthropic.com"
+        },
+        {
+          "title": "FULL Claude Code Course for Beginners in 2026! (Become a PRO!)",
+          "url": "https://www.youtube.com/watch?v=FaF__CALVzE",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "GPT-5.6: Frontier intelligence that scales with your ambition | OpenAI",
+          "url": "https://openai.com/index/gpt-5-6/",
+          "domain": "openai.com"
+        },
+        {
           "title": "Gemini Enterprise Training: Architecture & Deployment Guide - IntuitionLabs",
           "url": "https://intuitionlabs.ai/articles/gemini-enterprise-deployment-architecture-guide",
           "domain": "intuitionlabs.ai"
+        },
+        {
+          "title": "Google Antigravity @ I/O 2026",
+          "url": "https://antigravity.google/blog/google-io-2026/",
+          "domain": "antigravity.google"
         },
         {
           "title": "Google Antigravity vs Gemini Code Assist: Agentic Platform vs Enterprise IDE Assistant",
@@ -1246,6 +1416,36 @@
           "domain": "adityarohilla.com"
         },
         {
+          "title": "How agents are transforming work | OpenAI",
+          "url": "https://openai.com/index/how-agents-are-transforming-work/",
+          "domain": "openai.com"
+        },
+        {
+          "title": "How to Configure MCP Tools in Antigravity (Step by Step) 2026 - YouTube",
+          "url": "https://www.youtube.com/watch?v=ovlQc1fnnrU",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "I/O 2026 developer highlights: Antigravity, Gemini API, AI Studio - Google Blog",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-io-2026-developer-highlights/",
+          "domain": "blog.google"
+        },
+        {
+          "title": "Introducing AI Coding Agent Governance: Using Hooks to Bring Visibility to the ADLC",
+          "url": "https://www.endorlabs.com/learn/introducing-agent-governance-using-hooks-to-bring-visibility-to-ai-coding-agents",
+          "domain": "endorlabs.com"
+        },
+        {
+          "title": "Introducing Codex - OpenAI",
+          "url": "https://openai.com/index/introducing-codex/",
+          "domain": "openai.com"
+        },
+        {
+          "title": "Introducing the Agents API - OpenAI",
+          "url": "https://openai.com/index/introducing-the-agents-api/",
+          "domain": "openai.com"
+        },
+        {
           "title": "Introduction to agentic coding | Claude by Anthropic",
           "url": "https://claude.com/resources/articles/introduction-to-agentic-coding",
           "domain": "claude.com"
@@ -1261,14 +1461,44 @@
           "domain": "claude.com"
         },
         {
+          "title": "MCP | Google Antigravity Docs",
+          "url": "https://antigravity.google/docs/mcp/",
+          "domain": "antigravity.google"
+        },
+        {
           "title": "MCP: Model Context Protocol - Claude Code - SFEIR Institute",
           "url": "https://institute.sfeir.com/en/claude-code/claude-code-mcp-model-context-protocol/",
           "domain": "institute.sfeir.com"
         },
         {
+          "title": "MEGATHREAD: Everything Announced at Google I/O 2026 for Google Antigravity (New Tiers, Antigravity 2.0, SDK, & CLI) : r/google_antigravity - Reddit",
+          "url": "https://www.reddit.com/r/google_antigravity/comments/1thx7pm/megathread_everything_announced_at_google_io_2026/",
+          "domain": "reddit.com"
+        },
+        {
+          "title": "OpenAI Agents API: Why the AI Advantage Is the Harness - Metaveo",
+          "url": "https://www.metaveo.ai/blogs/openai-agents-api-next-ai-advantage-is-the-harness",
+          "domain": "metaveo.ai"
+        },
+        {
           "title": "OpenAI Codex vs Claude Code vs Gemini Code Assist in 2026 - Kanopy Labs",
           "url": "https://kanopylabs.com/blog/openai-codex-vs-claude-code-vs-gemini-code-assist",
           "domain": "kanopylabs.com"
+        },
+        {
+          "title": "OpenAI Codex vs Claude Code: Which AI Coding Agent Wins in 2026? - Mem0",
+          "url": "https://mem0.ai/library/coding-agents/openai-codex-vs-claude-code-which-ai-coding-agent-wins-in-2026",
+          "domain": "mem0.ai"
+        },
+        {
+          "title": "OpenAI Codex: Workflows and Best Practices 2026 - Smart WebTech",
+          "url": "https://smart-webtech.com/blog/openai-codex-workflows-and-best-practices/",
+          "domain": "smart-webtech.com"
+        },
+        {
+          "title": "OpenAI's Latest Agentic AI Tools: From GPT-5.6 and Codex to Agents API",
+          "url": "https://builder.aws.com/content/3JM6FoIxTf4vCYfjj3djw1KhAIK/openais-latest-agentic-ai-tools-from-gpt-56-and-codex-to-agents-api",
+          "domain": "builder.aws.com"
         },
         {
           "title": "QA Automation Engineering in 2026: Playwright AI Agents",
@@ -1279,6 +1509,26 @@
           "title": "Real-world gen AI use cases from the world's leading organizations | Google Cloud Blog",
           "url": "https://cloud.google.com/transform/101-real-world-generative-ai-use-cases-from-industry-leaders",
           "domain": "cloud.google.com"
+        },
+        {
+          "title": "Research Posts · Cursor",
+          "url": "https://cursor.com/blog/topic/research",
+          "domain": "cursor.com"
+        },
+        {
+          "title": "Rules generation, improved agent terminal and MCP images - Cursor",
+          "url": "https://cursor.com/changelog/0-49",
+          "domain": "cursor.com"
+        },
+        {
+          "title": "Scaling Managed Agents: Decoupling the brain from the hands - Anthropic",
+          "url": "https://www.anthropic.com/research/managed-agents",
+          "domain": "anthropic.com"
+        },
+        {
+          "title": "Skills vs Sub-Agents in Claude Code: Which Should You Use? - Remy",
+          "url": "https://goremy.ai/blog/articles/skills-vs-sub-agents-when-to-build-agents",
+          "domain": "goremy.ai"
         },
         {
           "title": "Spec-Driven Development With AI Agents - Kevin Welter",
@@ -1306,6 +1556,31 @@
           "domain": "blog.github.com"
         },
         {
+          "title": "Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents",
+          "url": "https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more",
+          "domain": "claude.com"
+        },
+        {
+          "title": "Subagent configuration and orchestration · Issue #11701 · openai/codex - GitHub",
+          "url": "https://github.com/openai/codex/issues/11701",
+          "domain": "github.com"
+        },
+        {
+          "title": "Subagents - ChatGPT Learn",
+          "url": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+          "domain": "learn.chatgpt.com"
+        },
+        {
+          "title": "Subagents · Claude Code 101",
+          "url": "https://academy.claude.com/courses/claude-code-101/subagents",
+          "domain": "academy.claude.com"
+        },
+        {
+          "title": "Subagents, Skills, and Image Generation - Cursor",
+          "url": "https://cursor.com/changelog/2-4",
+          "domain": "cursor.com"
+        },
+        {
           "title": "THE AGENTIC ENTERPRISE HAS ARRIVED: WHAT APRIL 2026 TELLS US ABOUT THE IMPLEMENTATION GAP | Andreas Hamberger",
           "url": "https://thehambergerreport.com/gen-ai-tuesday/blog/the-agentic-enterprise-has-arrived-what-april-2026-tells-us-about-the",
           "domain": "thehambergerreport.com"
@@ -1323,6 +1598,11 @@
         {
           "title": "The Architecture of AI Agent Sandboxing: A Comparative Analysis - DEV Community",
           "url": "https://dev.to/mechcloud_academy/the-architecture-of-ai-agent-sandboxing-a-comparative-analysis-49fo",
+          "domain": "dev.to"
+        },
+        {
+          "title": "The Best Cursor Rules for Every Framework in 2026 (With Examples) - DEV Community",
+          "url": "https://dev.to/deadbyapril/the-best-cursor-rules-for-every-framework-in-2026-20-examples-29ag",
           "domain": "dev.to"
         },
         {
@@ -1349,6 +1629,11 @@
           "title": "Under the hood: Security architecture of GitHub Agentic Workflows",
           "url": "https://blog.github.com/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/",
           "domain": "blog.github.com"
+        },
+        {
+          "title": "VS Code AI Agent Setup 2026: Claude Code, Codex & Antigravity",
+          "url": "https://www.youtube.com/watch?v=-zeUl3-Onl4",
+          "domain": "youtube.com"
         },
         {
           "title": "What Is Anysphere? Cursor AI's Maker, Founded 2022 (2026) - Taskade",
@@ -1386,6 +1671,16 @@
           "domain": "anthropic.com"
         },
         {
+          "title": "https://code.claude.com/docs/en/hooks",
+          "url": "https://code.claude.com/docs/en/hooks",
+          "domain": "code.claude.com"
+        },
+        {
+          "title": "https://code.claude.com/docs/en/mcp",
+          "url": "https://code.claude.com/docs/en/mcp",
+          "domain": "code.claude.com"
+        },
+        {
           "title": "https://medium.com/@Sravani-Kinjarapu/claude-codes-agentic-architecture-a-mental-model-for-ai-sdets-0c7134f9e16f",
           "url": "https://medium.com/@Sravani-Kinjarapu/claude-codes-agentic-architecture-a-mental-model-for-ai-sdets-0c7134f9e16f",
           "domain": "medium.com"
@@ -1406,264 +1701,34 @@
           "domain": "medium.com"
         },
         {
-          "title": "Claude Code 2026: MCP, subagents and agentic workflow | Fragments Studio",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "How agents are transforming work | OpenAI",
-          "url": "https://openai.com/index/how-agents-are-transforming-work/",
-          "domain": "openai.com"
-        },
-        {
-          "title": "Claude Code vs. Cursor vs. Codex vs. Antigravity — six months in - The New Stack",
-          "url": "https://antigravity.google/docs/changelog/",
-          "domain": "antigravity.google"
-        },
-        {
-          "title": "Codex Subagents GA: Multi-Agent Autonomous Coding Guide - Digital Applied",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "MEGATHREAD: Everything Announced at Google I/O 2026 for Google Antigravity (New Tiers, Antigravity 2.0, SDK, & CLI) : r/google_antigravity - Reddit",
-          "url": "https://antigravity.google/docs/changelog/",
-          "domain": "antigravity.google"
-        },
-        {
-          "title": "Skills vs Sub-Agents in Claude Code: Which Should You Use? - Remy",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Claude Code Agent Teams, Subagents, and MCP: The 2026 Playbook - Developers Digest",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Introducing Codex - OpenAI",
-          "url": "https://openai.com/index/introducing-codex/",
-          "domain": "openai.com"
-        },
-        {
-          "title": "Claude Code Hooks Examples for Security (Codex and Cursor Too) - Skylos",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "I/O 2026 developer highlights: Antigravity, Gemini API, AI Studio - Google Blog",
-          "url": "https://antigravity.google/docs/changelog/",
-          "domain": "antigravity.google"
-        },
-        {
-          "title": "Cursor Guide (2026): MCP, Agents & Automation - posterly",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "OpenAI's Latest Agentic AI Tools: From GPT-5.6 and Codex to Agents API",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Cursor – complete guide to AI agent capabilities and configuration - Rafał Sarniak",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "OpenAI Codex vs Claude Code: Which AI Coding Agent Wins in 2026? - Mem0",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Claude Code subagents: the 2026 production playbook (with examples) - Totalum",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Subagents · Claude Code 101",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Introducing the Agents API - OpenAI",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Subagents - ChatGPT Learn",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "GPT-5.6: Frontier intelligence that scales with your ambition | OpenAI",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Google Antigravity @ I/O 2026",
-          "url": "https://antigravity.google/docs/changelog/",
-          "domain": "antigravity.google"
-        },
-        {
-          "title": "Changelog | Google Antigravity Docs",
-          "url": "https://antigravity.google/docs/changelog/",
-          "domain": "antigravity.google"
-        },
-        {
-          "title": "MCP | Google Antigravity Docs",
-          "url": "https://antigravity.google/docs/changelog/",
-          "domain": "antigravity.google"
-        },
-        {
-          "title": "Easier agentic building with Antigravity for Workspace users",
-          "url": "https://antigravity.google/docs/changelog/",
-          "domain": "antigravity.google"
-        },
-        {
-          "title": "Cursor AI Editor: The Complete 2026 Guide · NisAI",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Best practices for coding with agents - Cursor",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Subagents, Skills, and Image Generation - Cursor",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Custom subagents | Google Antigravity Docs",
-          "url": "https://antigravity.google/docs/changelog/",
-          "domain": "antigravity.google"
-        },
-        {
-          "title": "OpenAI Agents API: Why the AI Advantage Is the Harness - Metaveo",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Codex AGENTS.md: how OpenAI Codex reads it, with examples - Dutify Blog",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "AGENTS.md Template: Codex project_doc_max_bytes & 32 KiB Cap - CodeGateway",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Claude Code Hooks: 9 Production Hooks That Actually Work - The AI Architects",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Agents Window hooks | SpaceXSI Docs - Grok API documentation",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Equipping agents for the real world with Agent Skills - Anthropic",
-          "url": "https://www.anthropic.com/engineering",
-          "domain": "anthropic.com"
-        },
-        {
-          "title": "How to Configure MCP Tools in Antigravity (Step by Step) 2026 - YouTube",
-          "url": "https://antigravity.google/docs/changelog/",
-          "domain": "antigravity.google"
-        },
-        {
-          "title": "Scaling Managed Agents: Decoupling the brain from the hands - Anthropic",
-          "url": "https://www.anthropic.com/engineering",
-          "domain": "anthropic.com"
+          "title": "https://www.morphllm.com/agents-md-guide",
+          "url": "https://www.morphllm.com/agents-md-guide",
+          "domain": "morphllm.com"
         },
         {
           "title": "mcp.json Guide for Cursor and Claude Code - AIPM",
-          "url": "",
-          "domain": ""
+          "url": "https://www.aipm-registry.com/guides/mcp-json-guide-cursor-claude",
+          "domain": "aipm-registry.com"
         },
         {
-          "title": "AGENTS.md",
+          "title": "nb4_8agents_mcp.md",
           "url": "",
-          "domain": ""
+          "domain": "NotebookLM 文档来源"
         },
         {
-          "title": "Custom instructions with AGENTS.md - ChatGPT Learn",
+          "title": "nb4_antigravity_wx.md",
           "url": "",
-          "domain": ""
+          "domain": "NotebookLM 文档来源"
         },
         {
-          "title": "Anyone successfully forcing AI agents (Claude Code, Cursor) to follow a central design system? : r/DesignSystems - Reddit",
+          "title": "nb4_fastmcp15m.md",
           "url": "",
-          "domain": ""
+          "domain": "NotebookLM 文档来源"
         },
         {
-          "title": "Cursor Hooks to Claude Code Hooks: Event Map and Examples - ASCENDING Blog",
+          "title": "nb4_superpowers.md",
           "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Claude Webhook (2026 Guide) - Activepieces",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "OpenAI Codex: Workflows and Best Practices 2026 - Smart WebTech",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Introducing AI Coding Agent Governance: Using Hooks to Bring Visibility to the ADLC",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Cursor users! Bring Your AI Agent: I Opened a Public MCP Server and I Want to See What Happens - Reddit",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "The Best Cursor Rules for Every Framework in 2026 (With Examples) - DEV Community",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Rules generation, improved agent terminal and MCP images - Cursor",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Cursor: coding agents tutorial (2026) - YouTube",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Build Software with AI Agents - Cursor",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Subagent configuration and orchestration · Issue #11701 · openai/codex - GitHub",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Best AGENTS.md Examples and Templates for AI Coding Agents in 2026 - PrompTessor",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Claude Code Hooks: Events, Config and Examples (2026) - Repowise",
-          "url": "",
-          "domain": ""
+          "domain": "NotebookLM 文档来源"
         }
       ]
     },
@@ -2362,73 +2427,88 @@
           "a": "传统医疗器械软件一经获批几乎不能随意改动算法；PCCP 允许厂商在审批阶段提前约定模型更新范围、验证指标与监控护栏，从而在合规前提下合法持续迭代 AI 模型。"
         }
       ],
-      "sourceCount": 55,
+      "sourceCount": 65,
       "studioArtifacts": [],
       "sources": [
         {
-          "title": "AlphaFold 3 vs Boltz-2 vs ESMFold: Which Protein Structure Prediction Tool to Use (2026)",
-          "url": "",
-          "domain": ""
+          "title": "A Complete Guide to the FDA's AI/ML Guidance for Medical Devices - Ketryx",
+          "url": "https://www.ketryx.com/blog/a-complete-guide-to-the-fdas-ai-ml-guidance-for-medical-devices",
+          "domain": "ketryx.com"
         },
         {
-          "title": "AlphaFold 3 predicts the structure and interactions of all of life's molecules - Google Blog",
-          "url": "https://blog.google/technology/ai/google-deepmind-isomorphic-alphafold-3-ai-model/",
-          "domain": "blog.google"
-        },
-        {
-          "title": "Rational drug design with AlphaFold 3 - Isomorphic Labs",
-          "url": "https://www.isomorphiclabs.com/articles/rational-drug-design-with-alphafold-3",
-          "domain": "isomorphiclabs.com"
-        },
-        {
-          "title": "Boltz-2 vs AlphaFold3 vs Chai-1: Next-Gen Structure + Affinity Prediction (2026)",
-          "url": "",
-          "domain": ""
+          "title": "ABCFold: easier running and comparison of AlphaFold 3, Boltz-1, and Chai-1 - PMC - NIH",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12287924/",
+          "domain": "pmc.ncbi.nlm.nih.gov"
         },
         {
           "title": "AI drug discovery companies and their open models [2026] | ProteinIQ",
-          "url": "",
-          "domain": ""
+          "url": "https://proteiniq.io/guides/ai-drug-discovery-companies",
+          "domain": "proteiniq.io"
         },
         {
-          "title": "How have AlphaFold 3's predictions been validated? - EMBL-EBI",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "chai1: Free Claude Code Skill, skills-hub.ai",
-          "url": "",
-          "domain": ""
+          "title": "AlphaFold - The Most Useful Thing AI Has Ever Done",
+          "url": "https://www.youtube.com/watch?v=P_fHJIYENdI",
+          "domain": "youtube.com"
         },
         {
           "title": "AlphaFold 3 predicts the structure and interactions of all of life's molecules",
-          "url": "https://blog.google/technology/ai/google-deepmind-isomorphic-alphafold-3-ai-model/",
+          "url": "https://www.isomorphiclabs.com/articles/alphafold-3-predicts-the-structure-and-interactions-of-all-of-lifes-molecules",
+          "domain": "isomorphiclabs.com"
+        },
+        {
+          "title": "AlphaFold 3 predicts the structure and interactions of all of life's molecules - Google Blog",
+          "url": "https://blog.google/innovation-and-ai/products/google-deepmind-isomorphic-alphafold-3-ai-model/",
           "domain": "blog.google"
         },
         {
-          "title": "jwohlwend/boltz: Official repository for the Boltz biomolecular interaction models - GitHub",
-          "url": "https://github.com/jwohlwend/boltz",
-          "domain": "github.com"
-        },
-        {
-          "title": "DNA Language Model: Foundations and Applications of Evo2｜olachinkei - note",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "With Evo 2, AI can model and design the genetic code for all domains of life | EurekAlert!",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "evo-design/evo: Biological foundation modeling from molecular to genome scale - GitHub",
-          "url": "",
-          "domain": ""
+          "title": "AlphaFold 3 vs Boltz-2 vs ESMFold: Which Protein Structure Prediction Tool to Use (2026)",
+          "url": "https://purna.ai/blog/alphafold-vs-boltz-vs-esmfold/",
+          "domain": "purna.ai"
         },
         {
           "title": "ArcInstitute/evo2: Genome modeling and design across all domains of life - GitHub",
-          "url": "https://github.com/ArcInstitute/evo2",
+          "url": "https://github.com/arcinstitute/evo2",
           "domain": "github.com"
+        },
+        {
+          "title": "Boltz-2 vs AlphaFold3 vs Chai-1: Next-Gen Structure + Affinity Prediction (2026)",
+          "url": "https://www.biotech.today/compare/boltz2-vs-alphafold3-vs-chai1-structure-affinity",
+          "domain": "biotech.today"
+        },
+        {
+          "title": "Boltz2_affinity/docs/affinity_finetuning.md at main - GitHub",
+          "url": "https://github.com/molecularinformatics/Boltz2_affinity/blob/main/docs/affinity_finetuning.md",
+          "domain": "github.com"
+        },
+        {
+          "title": "Bringing Health AI to the Edge with MedGemma 2 - Google for Developers Blog",
+          "url": "https://developers.googleblog.com/bringing-health-ai-to-the-edge-with-medgemma-2/",
+          "domain": "developers.googleblog.com"
+        },
+        {
+          "title": "CHAI Documentation",
+          "url": "https://chai.readthedocs.io/_/downloads/en/latest/pdf/",
+          "domain": "chai.readthedocs.io"
+        },
+        {
+          "title": "Chai-1 (DeepWiki) (websites/deepwiki_chaidiscovery_chai-lab) | Context7",
+          "url": "https://context7.com/websites/deepwiki_chaidiscovery_chai-lab",
+          "domain": "context7.com"
+        },
+        {
+          "title": "Chai-1: Multi-Modal Model for Drug Discovery in Biology - Install Locally - YouTube",
+          "url": "https://www.youtube.com/watch?v=7Mr_vVXDg68",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "DNA Language Model: Foundations and Applications of Evo2｜olachinkei - note",
+          "url": "https://note.com/olachin/n/n08e15b12afd2?hl=en",
+          "domain": "note.com"
+        },
+        {
+          "title": "Developing FHIR Applications Using Python - Course Introduction - YouTube",
+          "url": "https://www.youtube.com/watch?v=ok76rpEAhZo",
+          "domain": "youtube.com"
         },
         {
           "title": "Evo 2: DNA Foundation Model - Arc Institute",
@@ -2436,99 +2516,59 @@
           "domain": "arcinstitute.org"
         },
         {
-          "title": "Genome modelling and design across all domains of life with Evo 2 - ResearchGate",
-          "url": "",
-          "domain": ""
-        },
-        {
           "title": "Evo 2: One Year Later | Arc Institute",
-          "url": "",
-          "domain": ""
+          "url": "https://arcinstitute.org/news/evo-2-one-year-later",
+          "domain": "arcinstitute.org"
         },
         {
-          "title": "MedGemma - Google-Health - GitHub",
-          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
-          "domain": "research.google"
+          "title": "Evo2 architecture diagram: how ArcInstitute/evo2 works - GitDiagram",
+          "url": "https://gitdiagram.com/arcinstitute/evo2",
+          "domain": "gitdiagram.com"
         },
         {
-          "title": "MedGemma Technical Report - arXiv",
-          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
-          "domain": "research.google"
-        },
-        {
-          "title": "google/medgemma-4b-it - Hugging Face",
-          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
-          "domain": "research.google"
-        },
-        {
-          "title": "Bringing Health AI to the Edge with MedGemma 2 - Google for Developers Blog",
-          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
-          "domain": "research.google"
-        },
-        {
-          "title": "Modernizing FDA Oversight of Clinical AI: Recommendations for Congress and the FDA",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "A Complete Guide to the FDA's AI/ML Guidance for Medical Devices - Ketryx",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "FDA PCCP: Final AI Guidance and How to Structure One - Complizen",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Marketing Submission Recommendations for a Predetermined Change Control Plan for Artificial Intelligence-Enabled Device Software Functions | FDA",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Regulatory Requirements for Medical Devices with Machine Learning - Johner Institute",
-          "url": "",
-          "domain": ""
+          "title": "Evo2: One Bio-AI Model to Rule Them All - SynBioBeta",
+          "url": "https://www.synbiobeta.com/read/evo2-one-bio-ai-model-to-rule-them-all",
+          "domain": "synbiobeta.com"
         },
         {
           "title": "FDA AI/ML SaMD Guidance: Complete 2026 Compliance Guide - IntuitionLabs",
-          "url": "",
-          "domain": ""
+          "url": "https://intuitionlabs.ai/articles/fda-ai-ml-samd-guidance-compliance",
+          "domain": "intuitionlabs.ai"
+        },
+        {
+          "title": "FDA PCCP: Final AI Guidance and How to Structure One - Complizen",
+          "url": "https://www.complizen.ai/post/fda-predetermined-change-control-plan-pccp-implementation-guide-2025",
+          "domain": "complizen.ai"
         },
         {
           "title": "FDA Releases Generative AI Medical Device Discussion Paper: What's Inside | Innolitics",
-          "url": "",
-          "domain": ""
+          "url": "https://innolitics.com/articles/fda-generative-ai-medical-devices-discussion-paper/",
+          "domain": "innolitics.com"
         },
         {
-          "title": "ABCFold: easier running and comparison of AlphaFold 3, Boltz-1, and Chai-1 - PMC - NIH",
-          "url": "",
-          "domain": ""
+          "title": "FHIR-AI-Hackathon-Kit/Tutorials/5-ai/5.1-agents-and-tools.ipynb at V2 - GitHub",
+          "url": "https://github.com/intersystems-community/FHIR-AI-Hackathon-Kit/blob/V2/Tutorials/5-ai/5.1-agents-and-tools.ipynb",
+          "domain": "github.com"
         },
         {
-          "title": "Boltz2_affinity/docs/affinity_finetuning.md at main - GitHub",
-          "url": "",
-          "domain": ""
+          "title": "FHIR-Former: An open-source framework integrating FHIR healthcare data with large language models for automated clinical predictions and risk assessments. - GitHub",
+          "url": "https://github.com/UMEssen/fhir-former",
+          "domain": "github.com"
         },
         {
-          "title": "chai-lab/README.md at main - GitHub",
-          "url": "",
-          "domain": ""
+          "title": "Genome modelling and design across all domains of life with Evo 2 - ResearchGate",
+          "url": "https://www.researchgate.net/publication/401577941_Genome_modelling_and_design_across_all_domains_of_life_with_Evo_2",
+          "domain": "researchgate.net"
         },
         {
-          "title": "chaidiscovery/chai-1 - Hugging Face",
-          "url": "",
-          "domain": ""
+          "title": "Getting Started - Chai",
+          "url": "https://chai-benchmarks.github.io/gettingstarted/",
+          "domain": "chai-benchmarks.github.io"
         },
         {
-          "title": "Chai-1 (DeepWiki) (websites/deepwiki_chaidiscovery_chai-lab) | Context7",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "thewhyman/humos-agi: HumOS | FHIR Health Agent — AI-powered access to patient demographics, conditions, medications, and lab results via MCP protocol. - GitHub",
-          "url": "",
-          "domain": ""
+          "title": "GitHub - beda-software/fhir-py: FHIR Client for python",
+          "url": "https://github.com/beda-software/fhir-py",
+          "domain": "github.com"
         },
         {
           "title": "GitHub - healthchainai/HealthChain: Python SDK for healthcare AI — typed, validated FHIR tools for agents, real-time EHR connectivity, production deployment",
@@ -2536,109 +2576,184 @@
           "domain": "github.com"
         },
         {
-          "title": "GitHub - beda-software/fhir-py: FHIR Client for python",
-          "url": "",
-          "domain": ""
+          "title": "How AI Cracked the Protein Folding Code and Won a Nobel Prize",
+          "url": "https://www.youtube.com/watch?v=cx7l9ZGFZkw",
+          "domain": "youtube.com"
         },
         {
-          "title": "FHIR-Former: An open-source framework integrating FHIR healthcare data with large language models for automated clinical predictions and risk assessments. - GitHub",
-          "url": "",
-          "domain": ""
+          "title": "How have AlphaFold 3's predictions been validated? - EMBL-EBI",
+          "url": "https://www.ebi.ac.uk/training/online/courses/alphafold/alphafold-3-and-alphafold-server/introducing-alphafold-3/how-have-alphafold-3s-predictions-been-validated/",
+          "domain": "ebi.ac.uk"
         },
         {
-          "title": "Evo2: One Bio-AI Model to Rule Them All - SynBioBeta",
-          "url": "",
-          "domain": ""
+          "title": "How to use Chai-1 for Biological Complex Modeling. - YouTube",
+          "url": "https://www.youtube.com/watch?v=ba9ER-TeTYY",
+          "domain": "youtube.com"
         },
         {
-          "title": "Evo2 architecture diagram: how ArcInstitute/evo2 works - GitDiagram",
-          "url": "https://github.com/ArcInstitute/evo2",
+          "title": "I built a lightweight open-source AI coding agent in Python — aar - Reddit",
+          "url": "https://www.reddit.com/r/coolgithubprojects/comments/1t728pf/i_built_a_lightweight_opensource_ai_coding_agent/",
+          "domain": "reddit.com"
+        },
+        {
+          "title": "Introducing MedGemma 2",
+          "url": "https://www.youtube.com/watch?v=aZBP6Ay8YX4",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "Introducing MedGemma 2: Our most capable open model for health AI developers",
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+          "domain": "research.google"
+        },
+        {
+          "title": "Issues · healthchainai/HealthChain - GitHub",
+          "url": "https://github.com/healthchainai/HealthChain/issues",
+          "domain": "github.com"
+        },
+        {
+          "title": "Marketing Submission Recommendations for a Predetermined Change Control Plan for Artificial Intelligence-Enabled Device Software Functions | FDA",
+          "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/marketing-submission-recommendations-predetermined-change-control-plan-artificial-intelligence",
+          "domain": "fda.gov"
+        },
+        {
+          "title": "MedGemma - Google-Health - GitHub",
+          "url": "https://github.com/google-health/medgemma",
+          "domain": "github.com"
+        },
+        {
+          "title": "MedGemma 1.5 model card | Health AI Developer Foundations",
+          "url": "https://developers.google.com/health-ai-developer-foundations/medgemma/model-card-v1.5",
+          "domain": "developers.google.com"
+        },
+        {
+          "title": "MedGemma Technical Report - arXiv",
+          "url": "https://arxiv.org/html/2507.05201v4",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "MedGemma: Our most capable open models for health AI development - Google Research",
+          "url": "https://research.google/blog/medgemma-our-most-capable-open-models-for-health-ai-development/",
+          "domain": "research.google"
+        },
+        {
+          "title": "Modernizing FDA Oversight of Clinical AI: Recommendations for Congress and the FDA",
+          "url": "https://bipartisanpolicy.org/report/modernizing-fda-oversight-of-clinical-ai-recommendations-for-congress-and-the-fda/",
+          "domain": "bipartisanpolicy.org"
+        },
+        {
+          "title": "Python SMART on FHIR client - GitHub",
+          "url": "https://github.com/smart-on-fhir/client-py",
+          "domain": "github.com"
+        },
+        {
+          "title": "Rational drug design with AlphaFold 3 - Isomorphic Labs",
+          "url": "https://www.isomorphiclabs.com/articles/rational-drug-design-with-alphafold-3",
+          "domain": "isomorphiclabs.com"
+        },
+        {
+          "title": "Regulatory Requirements for Medical Devices with Machine Learning - Johner Institute",
+          "url": "https://blog.johner-institute.com/regulatory-affairs/regulatory-requirements-for-medical-devices-with-machine-learning/",
+          "domain": "blog.johner-institute.com"
+        },
+        {
+          "title": "Super Intelligence-Enabled Medical Devices - FDA",
+          "url": "https://www.fda.gov/medical-devices/digital-health-center-excellence/super-intelligence-enabled-medical-devices",
+          "domain": "fda.gov"
+        },
+        {
+          "title": "With Evo 2, AI can model and design the genetic code for all domains of life | EurekAlert!",
+          "url": "https://www.eurekalert.org/news-releases/1118060",
+          "domain": "eurekalert.org"
+        },
+        {
+          "title": "chai-lab/README.md at main - GitHub",
+          "url": "https://github.com/chaidiscovery/chai-lab/blob/main/README.md",
+          "domain": "github.com"
+        },
+        {
+          "title": "chai1: Free Claude Code Skill, skills-hub.ai",
+          "url": "https://skills-hub.ai/skills/open-science-chai1",
+          "domain": "skills-hub.ai"
+        },
+        {
+          "title": "chai_lab · PyPI",
+          "url": "https://pypi.org/project/chai_lab/",
+          "domain": "pypi.org"
+        },
+        {
+          "title": "chaidiscovery/chai-1 - Hugging Face",
+          "url": "https://huggingface.co/chaidiscovery/chai-1",
+          "domain": "huggingface.co"
+        },
+        {
+          "title": "evo-design/evo: Biological foundation modeling from molecular to genome scale - GitHub",
+          "url": "https://github.com/evo-design/evo/",
           "domain": "github.com"
         },
         {
           "title": "evo2/README.md at main · ArcInstitute/evo2 - GitHub",
-          "url": "https://github.com/ArcInstitute/evo2",
+          "url": "https://github.com/ArcInstitute/evo2/blob/main/README.md",
           "domain": "github.com"
-        },
-        {
-          "title": "Developing FHIR Applications Using Python - Course Introduction - YouTube",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "scienceclaw/skills/chai/SKILL.md at main - GitHub",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "CHAI Documentation",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Getting Started - Chai",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "chai_lab · PyPI",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Chai-1: Multi-Modal Model for Drug Discovery in Biology - Install Locally - YouTube",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "How to use Chai-1 for Biological Complex Modeling. - YouTube",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "MedGemma 1.5 model card | Health AI Developer Foundations",
-          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
-          "domain": "research.google"
-        },
-        {
-          "title": "MedGemma: Our most capable open models for health AI development - Google Research",
-          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
-          "domain": "research.google"
-        },
-        {
-          "title": "Super Intelligence-Enabled Medical Devices - FDA",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "vinogrannia/fhir-patient-snapshot-agent: A Python AI agent that retrieves FHIR R4 patient resources from InterSystems IRIS for Health and generates a clinical summary. - GitHub",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "I built a lightweight open-source AI coding agent in Python — aar - Reddit",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Python SMART on FHIR client - GitHub",
-          "url": "",
-          "domain": ""
         },
         {
           "title": "fhirpack/fhirpack: FHIR Python Analysis Client and Kit (FHIRPACK) is a general purpose FHIR client that simplifies the access, analysis and representation of FHIR and EHR data using PANDAS, an ETL philosophy and a functional syntax. It was initially developed at the IKIM and HDDBS in Germany. Read more at https://zenodo - GitHub",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "FHIR-AI-Hackathon-Kit/Tutorials/5-ai/5.1-agents-and-tools.ipynb at V2 - GitHub",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Issues · healthchainai/HealthChain - GitHub",
-          "url": "https://github.com/healthchainai/HealthChain",
+          "url": "https://github.com/fhirpack/fhirpack",
           "domain": "github.com"
+        },
+        {
+          "title": "google/medgemma-4b-it - Hugging Face",
+          "url": "https://huggingface.co/google/medgemma-4b-it",
+          "domain": "huggingface.co"
+        },
+        {
+          "title": "https://github.com/topics/fhir-resources?l=python&o=desc&s=updated",
+          "url": "https://github.com/topics/fhir-resources?l=python&o=desc&s=updated",
+          "domain": "github.com"
+        },
+        {
+          "title": "https://www.biorxiv.org/content/10.1101/2025.02.18.638918v1",
+          "url": "https://www.biorxiv.org/content/10.1101/2025.02.18.638918v1",
+          "domain": "biorxiv.org"
+        },
+        {
+          "title": "https://www.biorxiv.org/content/10.1101/2025.10.10.681530.full",
+          "url": "https://www.biorxiv.org/content/10.1101/2025.10.10.681530.full",
+          "domain": "biorxiv.org"
+        },
+        {
+          "title": "jwohlwend/boltz: Official repository for the Boltz biomolecular interaction models - GitHub",
+          "url": "https://github.com/jwohlwend/boltz",
+          "domain": "github.com"
+        },
+        {
+          "title": "nb7_geodesic_ai_pharma.md",
+          "url": "",
+          "domain": "NotebookLM 文档来源"
+        },
+        {
+          "title": "nb7_nature_med_gait.md",
+          "url": "",
+          "domain": "NotebookLM 文档来源"
+        },
+        {
+          "title": "scienceclaw/skills/chai/SKILL.md at main - GitHub",
+          "url": "https://github.com/lamm-mit/scienceclaw/blob/main/skills/chai/SKILL.md",
+          "domain": "github.com"
+        },
+        {
+          "title": "thewhyman/humos-agi: HumOS | FHIR Health Agent — AI-powered access to patient demographics, conditions, medications, and lab results via MCP protocol. - GitHub",
+          "url": "https://github.com/thewhyman/humos-agi",
+          "domain": "github.com"
+        },
+        {
+          "title": "vinogrannia/fhir-patient-snapshot-agent: A Python AI agent that retrieves FHIR R4 patient resources from InterSystems IRIS for Health and generates a clinical summary. - GitHub",
+          "url": "https://github.com/vinogrannia/fhir-patient-snapshot-agent",
+          "domain": "github.com"
+        },
+        {
+          "title": "公众号：AlphaFold3开源了！所有人均可下载代码，有望颠覆当前药物研发模式",
+          "url": "",
+          "domain": "NotebookLM 文档来源"
         }
       ]
     },
@@ -2735,228 +2850,278 @@
           "a": "通过对球场标准尺寸四个角点做单应性变换（Homography）建立图像像素到 2D 球场物理坐标的映射，再结合落地瞬间速度方向突变（弹跳点检测）判定落点是否在边线内。"
         }
       ],
-      "sourceCount": 44,
+      "sourceCount": 54,
       "studioArtifacts": [],
       "sources": [
+        {
+          "title": "2026 BC Award Winner : NVIDIA Jetson Thor - Leading the Era of Physical AI",
+          "url": "https://www.youtube.com/watch?v=MWdFVsk_5wA",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "A $0.001 Cloud AI Model Beats My Raspberry Pi Setup",
+          "url": "https://www.youtube.com/watch?v=Q6_ONYlB6a8",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "A Single-Camera Deep Learning Pipeline for Automated Squash Match Analysis and Coaching Decision Support - MDPI",
+          "url": "https://www.mdpi.com/2504-2289/10/11/369/pdf",
+          "domain": "mdpi.com"
+        },
+        {
+          "title": "A comprehensive review of ball detection techniques in sports - PMC - NIH",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12453710/",
+          "domain": "pmc.ncbi.nlm.nih.gov"
+        },
+        {
+          "title": "AI Ball Tracking for Sport Analysis | Mercity Research",
+          "url": "https://www.mercity.ai/blog-post/ball-tracking-for-sport-analysis/",
+          "domain": "mercity.ai"
+        },
+        {
+          "title": "AI Stats for Tennis & Pickleball - SwingVision",
+          "url": "https://swing.vision/r/functionaltennis",
+          "domain": "swing.vision"
+        },
+        {
+          "title": "AI for Sports: Player Tracking, Ball Detection, and Match Intelligence — Built for Real-Time - Brainy Neurals",
+          "url": "https://brainyneurals.com/ai-in-sports/",
+          "domain": "brainyneurals.com"
+        },
+        {
+          "title": "An Analysis of Kalman Filter based Object Tracking Methods for Fast-Moving Tiny Objects",
+          "url": "https://arxiv.org/html/2509.18451",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "An Overview Of Smart Tennis Courts 2020 - Sports Technology Blog",
+          "url": "https://sportstechnologyblog.com/2020/09/07/an-overview-of-smart-tennis-courts-2020/",
+          "domain": "sportstechnologyblog.com"
+        },
+        {
+          "title": "BST: Badminton Stroke-type Transformer for Skeleton-based Action Recognition in Racket Sports - arXiv",
+          "url": "https://arxiv.org/html/2502.21085v4",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "Building SwingVision: An AI-Powered Revolution in Racket Sports - YouTube",
+          "url": "https://www.youtube.com/watch?v=MSwqn305_3E",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "China leverages homegrown AI to challenge Hawk-Eye and cut costs in sports - Chosunbiz",
+          "url": "https://biz.chosun.com/en/en-international/2026/05/23/4NHVUVHZLBFFHIIPTCLQBGPIEM/",
+          "domain": "biz.chosun.com"
+        },
+        {
+          "title": "Computer Vision and Machine Learning for In-Play Tennis Analysis: Framework, Algorithms and Implementation",
+          "url": "https://www.doc.ic.ac.uk/~wjk/publications/vinyes-2018.pdf",
+          "domain": "doc.ic.ac.uk"
+        },
+        {
+          "title": "Computer Vision-Based Real-Time TennisPerformance Analysis System - ResearchGate",
+          "url": "https://www.researchgate.net/publication/404416244_Computer_Vision-Based_Real-Time_TennisPerformance_Analysis_System",
+          "domain": "researchgate.net"
+        },
+        {
+          "title": "Cost-Effective Edge AI: Hailo-8 Powered Raspberry Pi vs. NVIDIA Jetson AGX Orin in Airport Infrastructure Monitoring - MDPI",
+          "url": "https://www.mdpi.com/2079-9292/15/17/3774",
+          "domain": "mdpi.com"
+        },
+        {
+          "title": "Daily Papers - Hugging Face",
+          "url": "https://huggingface.co/papers?q=ball%20tracking",
+          "domain": "huggingface.co"
+        },
+        {
+          "title": "EGHT: a lightweight spatiotemporal fusion and dynamic attention model for real-time badminton detection - ResearchGate",
+          "url": "https://www.researchgate.net/publication/396959744_EGHT_a_lightweight_spatiotemporal_fusion_and_dynamic_attention_model_for_real-time_badminton_detection",
+          "domain": "researchgate.net"
+        },
+        {
+          "title": "Exploratory Proof-of-Concept: Predicting the Outcome of Tennis Serves Using Motion Capture and Deep Learning - MDPI",
+          "url": "https://www.mdpi.com/2504-4990/7/4/118",
+          "domain": "mdpi.com"
+        },
+        {
+          "title": "Google's Gemma2 SLM on NVIDIA Jetson Orin Nano: The Future of Conversational Edge AI",
+          "url": "https://www.youtube.com/watch?v=mgUrthfw3ys",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "Innovating Tennis Technology: The Journey of Swing Vision and its Expansion into Pickleball - YouTube",
+          "url": "https://www.youtube.com/watch?v=aBQNuZl5P5A",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "Jetson AI Lab",
+          "url": "https://www.jetson-ai-lab.com/",
+          "domain": "jetson-ai-lab.com"
+        },
+        {
+          "title": "Markerless pose estimation in badminton: Limited kinematic accuracy but opportunities for consistent pattern detection for in situ performance analysis | PLOS One - Research journals",
+          "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0362967",
+          "domain": "journals.plos.org"
+        },
+        {
+          "title": "Model Export and Lowering — ExecuTorch 1.5 documentation",
+          "url": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html",
+          "domain": "docs.pytorch.org"
+        },
+        {
+          "title": "Muhammad Hammad Bashir — AI Systems Engineer",
+          "url": "https://hammad-portfolio-pearl.vercel.app/",
+          "domain": "hammad-portfolio-pearl.vercel.app"
+        },
+        {
+          "title": "PadelTracker100: A dataset for intelligent player and ball tracking in padel sports - PMC",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12926558/",
+          "domain": "pmc.ncbi.nlm.nih.gov"
+        },
+        {
+          "title": "Partner robot ball machine a glimpse into future of sports training",
+          "url": "https://www.therobotreport.com/partner-robot-ball-machine-a-glimpse-into-future-of-sports-training/",
+          "domain": "therobotreport.com"
+        },
+        {
+          "title": "Pongbot Aura: AI Training for Tennis, Pickleball & Padel",
+          "url": "https://store.pongbotsports.com/blogs/media/pongbot-aura-ai-training-for-tennis-pickleball-padel",
+          "domain": "store.pongbotsports.com"
+        },
+        {
+          "title": "Pongbot Aura: The Rise of AI-Powered Sports Training",
+          "url": "https://store.pongbotsports.com/blogs/media/pongbot-aura-the-rise-of-ai-powered-sports-training",
+          "domain": "store.pongbotsports.com"
+        },
+        {
+          "title": "README.md - ArtLabss/tennis-tracking - GitHub",
+          "url": "https://github.com/ArtLabss/tennis-tracking/blob/main/README.md",
+          "domain": "github.com"
+        },
+        {
+          "title": "README.md · vishnushenoy09/tracknet-v1-tennis at main - Hugging Face",
+          "url": "https://huggingface.co/vishnushenoy09/tracknet-v1-tennis/blob/main/README.md",
+          "domain": "huggingface.co"
+        },
+        {
+          "title": "Raspberry Pi 5 AI Camera YOLOv8n Deployment Guide - Industrial Monitor Direct",
+          "url": "https://industrialmonitordirect.com/blogs/knowledgebase/raspberry-pi-5-ai-camera-yolov8n-deployment-guide",
+          "domain": "industrialmonitordirect.com"
+        },
+        {
+          "title": "Revolutionizing Tennis with Machine Learning and Computer Vision - Guy Leroy",
+          "url": "https://gml16.github.io/projects/Report_LV8_Project.pdf",
+          "domain": "gml16.github.io"
+        },
+        {
+          "title": "Robust Detection and Tracking of Players and Ball in Padel Matches",
+          "url": "https://repositorio-aberto.up.pt/bitstream/10216/165090/2/667304.pdf",
+          "domain": "repositorio-aberto.up.pt"
+        },
+        {
+          "title": "Set Up Your SwingVision Recording",
+          "url": "https://swing.vision/hardware",
+          "domain": "swing.vision"
+        },
+        {
+          "title": "Show me your vibe-coded projects : r/vibecoding - Reddit",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1tbbhg1/show_me_your_vibecoded_projects/",
+          "domain": "reddit.com"
+        },
+        {
+          "title": "Small Objects in the Wild, Part 5: Blur, Sensors, and the Tiling Tax | Savant",
+          "url": "https://savant-ai.io/blog/small-objects-deployment/",
+          "domain": "savant-ai.io"
+        },
+        {
+          "title": "SmartRef: A Low-Cost Embedded Vision-Based Referee System for Real-Time Badminton Officiating Using Edge AI - ijarsct",
+          "url": "https://ijarsct.co.in/Paper41001.pdf",
+          "domain": "ijarsct.co.in"
+        },
+        {
+          "title": "SquashSight: A Single-Camera Deep Learning Pipeline for Automated Squash Match Analysis and Coaching Decision Support - MDPI",
+          "url": "https://www.mdpi.com/2504-2289/10/11/369",
+          "domain": "mdpi.com"
+        },
+        {
+          "title": "Subject Segmentation Edge AI with Raspberry Pi & Hailo-8 Chips",
+          "url": "https://hailo.ai/resources/industries/automotive/raspberry-pi-ai-kit-subject-segmentation/",
+          "domain": "hailo.ai"
+        },
         {
           "title": "Swing Court | AI-Powered Smart Tennis Courts - Swing Vision",
           "url": "https://swing.vision/swing-court",
           "domain": "swing.vision"
         },
         {
-          "title": "China leverages homegrown AI to challenge Hawk-Eye and cut costs in sports - Chosunbiz",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Pongbot Aura: The Rise of AI-Powered Sports Training",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Pongbot Aura: AI Training for Tennis, Pickleball & Padel",
-          "url": "",
-          "domain": ""
-        },
-        {
           "title": "Swing Vision",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Set Up Your SwingVision Recording",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "AI Stats for Tennis & Pickleball - SwingVision",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Building SwingVision: An AI-Powered Revolution in Racket Sports - YouTube",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Innovating Tennis Technology: The Journey of Swing Vision and its Expansion into Pickleball - YouTube",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Small Objects in the Wild, Part 5: Blur, Sensors, and the Tiling Tax | Savant",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Cost-Effective Edge AI: Hailo-8 Powered Raspberry Pi vs. NVIDIA Jetson AGX Orin in Airport Infrastructure Monitoring - MDPI",
-          "url": "https://www.jetson-ai-lab.com/",
-          "domain": "jetson-ai-lab.com"
-        },
-        {
-          "title": "Raspberry Pi 5 AI Camera YOLOv8n Deployment Guide - Industrial Monitor Direct",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Subject Segmentation Edge AI with Raspberry Pi & Hailo-8 Chips",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "AI for Sports: Player Tracking, Ball Detection, and Match Intelligence — Built for Real-Time - Brainy Neurals",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "A comprehensive review of ball detection techniques in sports - PMC - NIH",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "[1907.03698] TrackNet: A Deep Learning Network for Tracking High-speed and Tiny Objects in Sports Applications - ar5iv",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "TrackNetV3 modified version (TensorRT INT8 Optimization) - GitHub",
-          "url": "",
-          "domain": ""
+          "url": "https://swing.vision/",
+          "domain": "swing.vision"
         },
         {
           "title": "TrackNet: A Deep Learning Network for Tracking High-speed and Tiny Objects in Sports Applications | alphaXiv",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "README.md · vishnushenoy09/tracknet-v1-tennis at main - Hugging Face",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "TrackNetV5: Residual-Driven Spatio-Temporal Refinement and Motion Direction Decoupling for Fast Object Tracking - arXiv",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "AI Ball Tracking for Sport Analysis | Mercity Research",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "arXiv_daily/daily_papers/20260114_Wed/video.md at main - GitHub",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Muhammad Hammad Bashir — AI Systems Engineer",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "EGHT: a lightweight spatiotemporal fusion and dynamic attention model for real-time badminton detection - ResearchGate",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "SmartRef: A Low-Cost Embedded Vision-Based Referee System for Real-Time Badminton Officiating Using Edge AI - ijarsct",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Show me your vibe-coded projects : r/vibecoding - Reddit",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "A Single-Camera Deep Learning Pipeline for Automated Squash Match Analysis and Coaching Decision Support - MDPI",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "SquashSight: A Single-Camera Deep Learning Pipeline for Automated Squash Match Analysis and Coaching Decision Support - MDPI",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Computer Vision and Machine Learning for In-Play Tennis Analysis: Framework, Algorithms and Implementation",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Robust Detection and Tracking of Players and Ball in Padel Matches",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Vid2Player: Controllable Video Sprites that Behave and Appear like Professional Tennis Players - arXiv",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Markerless pose estimation in badminton: Limited kinematic accuracy but opportunities for consistent pattern detection for in situ performance analysis | PLOS One - Research journals",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "README.md - ArtLabss/tennis-tracking - GitHub",
-          "url": "https://github.com/ArtLabss/tennis-tracking",
-          "domain": "github.com"
-        },
-        {
-          "title": "Computer Vision-Based Real-Time TennisPerformance Analysis System - ResearchGate",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "An Analysis of Kalman Filter based Object Tracking Methods for Fast-Moving Tiny Objects",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Revolutionizing Tennis with Machine Learning and Computer Vision - Guy Leroy",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "PadelTracker100: A dataset for intelligent player and ball tracking in padel sports - PMC",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "US10748376B2 - Real-time game tracking with a mobile device using artificial intelligence - Google Patents",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "An Overview Of Smart Tennis Courts 2020 - Sports Technology Blog",
-          "url": "",
-          "domain": ""
-        },
-        {
-          "title": "Partner robot ball machine a glimpse into future of sports training",
-          "url": "",
-          "domain": ""
+          "url": "https://www.alphaxiv.org/abs/1907.03698",
+          "domain": "alphaxiv.org"
         },
         {
           "title": "TrackNet: A Deep Learning Network for Tracking High-speed and Tiny Objects in Sports Applications* | Request PDF - ResearchGate",
-          "url": "",
-          "domain": ""
+          "url": "https://www.researchgate.net/publication/337538165_TrackNet_A_Deep_Learning_Network_for_Tracking_High-speed_and_Tiny_Objects_in_Sports_Applications",
+          "domain": "researchgate.net"
         },
         {
-          "title": "Exploratory Proof-of-Concept: Predicting the Outcome of Tennis Serves Using Motion Capture and Deep Learning - MDPI",
-          "url": "",
-          "domain": ""
+          "title": "TrackNetV3 modified version (TensorRT INT8 Optimization) - GitHub",
+          "url": "https://github.com/nickluo/TrackNetV3",
+          "domain": "github.com"
         },
         {
-          "title": "Daily Papers - Hugging Face",
-          "url": "",
-          "domain": ""
+          "title": "TrackNetV5: Residual-Driven Spatio-Temporal Refinement and Motion Direction Decoupling for Fast Object Tracking - arXiv",
+          "url": "https://arxiv.org/html/2512.02789v1",
+          "domain": "arxiv.org"
         },
         {
-          "title": "BST: Badminton Stroke-type Transformer for Skeleton-based Action Recognition in Racket Sports - arXiv",
+          "title": "US10748376B2 - Real-time game tracking with a mobile device using artificial intelligence - Google Patents",
+          "url": "https://patents.google.com/patent/US10748376B2/en",
+          "domain": "patents.google.com"
+        },
+        {
+          "title": "Vid2Player: Controllable Video Sprites that Behave and Appear like Professional Tennis Players - arXiv",
+          "url": "https://arxiv.org/html/2008.04524v2",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "[1907.03698] TrackNet: A Deep Learning Network for Tracking High-speed and Tiny Objects in Sports Applications - ar5iv",
+          "url": "https://ar5iv.labs.arxiv.org/html/1907.03698",
+          "domain": "ar5iv.labs.arxiv.org"
+        },
+        {
+          "title": "arXiv_daily/daily_papers/20260114_Wed/video.md at main - GitHub",
+          "url": "https://github.com/advanced-cs/arXiv_daily/blob/main/daily_papers/20260114_Wed/video.md",
+          "domain": "github.com"
+        },
+        {
+          "title": "https://medium.com/@asigatchov/building-vball-net-a-lightweight-volleyball-ball-tracker-200-fps-on-cpu-20f5724c0c18",
+          "url": "https://medium.com/@asigatchov/building-vball-net-a-lightweight-volleyball-ball-tracker-200-fps-on-cpu-20f5724c0c18",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://www.scribd.com/document/1096457983/edge-ai-on-linux-261009-4",
+          "url": "https://www.scribd.com/document/1096457983/edge-ai-on-linux-261009-4",
+          "domain": "scribd.com"
+        },
+        {
+          "title": "nb8_codex_hardware.md",
           "url": "",
-          "domain": ""
+          "domain": "NotebookLM 文档来源"
+        },
+        {
+          "title": "nb8_motion_planning.md",
+          "url": "",
+          "domain": "NotebookLM 文档来源"
+        },
+        {
+          "title": "nb8_vpp2_wam.md",
+          "url": "",
+          "domain": "NotebookLM 文档来源"
         }
       ]
     }
