@@ -487,32 +487,59 @@ button, input, select, textarea { font-family: inherit; }
   border-radius: 13px;
   background: var(--surface-subtle);
   border: 1px solid var(--border);
-  cursor: pointer;
   transition: border-color 0.2s, background 0.2s;
 }
-.mission-item:hover { border-color: var(--border-strong); }
+.mission-item:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
 .mission-item.done { opacity: 0.68; }
 .mission-item.done .mission-text { text-decoration: line-through; }
 .mission-check {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
   border-radius: 6px;
   border: 1.5px solid var(--border-strong);
+  background: transparent;
+  color: inherit;
   display: grid;
   place-items: center;
   flex-shrink: 0;
   margin-top: 2px;
   font-size: 12px;
+  cursor: pointer;
   transition: all 0.2s;
 }
+.mission-check:hover { border-color: var(--emerald); transform: scale(1.08); }
 .mission-item.done .mission-check { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+.mission-body {
+  flex: 1;
+  display: block;
+  min-width: 0;
+}
+.mission-head-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
 .mission-tag {
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 600;
   color: var(--indigo);
-  display: block;
-  margin-bottom: 2px;
+}
+.item-link-hint {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--indigo);
+  opacity: 0.8;
+  white-space: nowrap;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.mission-body:hover .item-link-hint,
+.task-body:hover .item-link-hint {
+  opacity: 1;
+  transform: translateX(2px);
 }
 .mission-text { font-size: 13.5px; color: var(--text-secondary); }
 
@@ -762,26 +789,42 @@ button, input, select, textarea { font-family: inherit; }
   border-radius: 11px;
   background: var(--surface-subtle);
   border: 1px solid var(--border);
-  cursor: pointer;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
 }
-.task-row:hover { border-color: var(--border-strong); }
-.task-row.done { opacity: 0.65; }
+.task-row:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+.task-row.done { opacity: 0.68; }
 .task-row.done .task-title { text-decoration: line-through; }
 .task-check {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
   border-radius: 5px;
   border: 1.5px solid var(--border-strong);
+  background: transparent;
+  color: inherit;
   display: grid;
   place-items: center;
   flex-shrink: 0;
   margin-top: 2px;
   font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s;
 }
+.task-check:hover { border-color: var(--emerald); transform: scale(1.08); }
 .task-row.done .task-check { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+.task-body {
+  flex: 1;
+  display: block;
+  min-width: 0;
+}
+.task-head-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
 .task-day-tag { font-family: var(--font-mono); font-size: 11px; color: var(--indigo); font-weight: 600; }
-.task-title { font-size: 13.5px; font-weight: 600; display: block; }
+.task-title { font-size: 13.5px; font-weight: 600; display: block; margin-top: 1px; }
 .task-detail { font-size: 12.5px; color: var(--text-secondary); margin: 2px 0 0; }
 
 .milestone-bar {

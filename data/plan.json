@@ -137,10 +137,10 @@
       "notebooks": ["NB-1", "NB-4"],
       "milestone": "用 Spec-Driven Development 交付 1 个带自动测试的工具 + 封装 1 个自定义 SKILL.md",
       "tasks": [
-        { "days": [1, 2], "label": "Day 1–2", "title": "上下文工程、Prompt Caching 与结构化输出", "detail": "精读 Anthropic 上下文工程指南，用 Pydantic + Instructor 跑通 100% 校验通过的 JSON 提取流水线。" },
-        { "days": [3, 4], "label": "Day 3–4", "title": "Antigravity SDLC + Claude Code 全流程实战", "detail": "观看核验 YouTube 课程，配置 CLAUDE.md / AGENTS.md / Rules，演练 Plan Mode 与规范驱动开发（SDD）。" },
-        { "days": [5, 6], "label": "Day 5–6", "title": "多 Agent 协同、Git Worktree 与自动化 Hooks", "detail": "用 Antigravity 做架构规划与并行子代理，用 Claude Code / Codex 做 Worktree 并行改码与提交前 Hooks 质检。" },
-        { "days": [7], "label": "Day 7", "title": "周里程碑交付与复盘", "detail": "先写 SPEC.md 再由 Agent 交付带单测的小工具，将 SOP 沉淀为可复用 SKILL.md。" }
+        { "days": [1, 2], "label": "Day 1–2", "title": "上下文工程、Prompt Caching 与结构化输出", "detail": "精读 Anthropic 上下文工程指南，用 Pydantic + Instructor 跑通 100% 校验通过的 JSON 提取流水线。", "link": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd", "linkLabel": "打开 NB-1 上下文工程" },
+        { "days": [3, 4], "label": "Day 3–4", "title": "Antigravity SDLC + Claude Code 全流程实战", "detail": "观看核验 YouTube 课程，配置 CLAUDE.md / AGENTS.md / Rules，演练 Plan Mode 与规范驱动开发（SDD）。", "link": "https://www.youtube.com/watch?v=FaF__CALVzE", "linkLabel": "YouTube: Claude Code 2026 完整实战" },
+        { "days": [5, 6], "label": "Day 5–6", "title": "多 Agent 协同、Git Worktree 与自动化 Hooks", "detail": "用 Antigravity 做架构规划与并行子代理，用 Claude Code / Codex 做 Worktree 并行改码与提交前 Hooks 质检。", "link": "https://www.youtube.com/watch?v=-zeUl3-Onl4", "linkLabel": "YouTube: 三大 Agent 协同配置" },
+        { "days": [7], "label": "Day 7", "title": "周里程碑交付与复盘", "detail": "先写 SPEC.md 再由 Agent 交付带单测的小工具，将 SOP 沉淀为可复用 SKILL.md。", "link": "https://notebook.google.com/notebook/17fcb19e-a781-4572-aeb9-3e0b9aafebef", "linkLabel": "打开 NB-4 AI原生软件工程" }
       ]
     },
     {
@@ -151,10 +151,10 @@
       "notebooks": ["NB-2", "NB-3"],
       "milestone": "交付带自定义 FastMCP Server + 自动化 Evals 评测脚本的 Agent 模板仓库",
       "tasks": [
-        { "days": [8, 9], "label": "Day 8–9", "title": "FastMCP 开发自定义 Python MCP Server", "detail": "吃透 MCP Tools / Resources / Prompts 协议规范，亲手编写并挂载 1 个本地业务 MCP 服务。" },
-        { "days": [10, 11], "label": "Day 10–11", "title": "多智能体编排框架实战", "detail": "实操 LangGraph Supervisor / Google ADK / OpenAI Agents SDK 至少 1 套多 Agent 路由与协作 Demo。" },
-        { "days": [12, 13], "label": "Day 12–13", "title": "生产 RAG、ACL 权限与 OpenTelemetry 追踪", "detail": "厘清混合检索 vs 长上下文边界，用 Ragas 与 OTel GenAI 搭建最小评测集与调用追踪。" },
-        { "days": [14], "label": "Day 14", "title": "周里程碑交付与复盘", "detail": "封装可复用的 Agent + MCP + Evals 工程脚手架，供医疗与硬件项目直接复用。" }
+        { "days": [8, 9], "label": "Day 8–9", "title": "FastMCP 开发自定义 Python MCP Server", "detail": "吃透 MCP Tools / Resources / Prompts 协议规范，亲手编写并挂载 1 个本地业务 MCP 服务。", "link": "https://github.com/PrefectHQ/fastmcp", "linkLabel": "GitHub: FastMCP 官方仓库" },
+        { "days": [10, 11], "label": "Day 10–11", "title": "多智能体编排框架实战", "detail": "实操 LangGraph Supervisor / Google ADK / OpenAI Agents SDK 至少 1 套多 Agent 路由与协作 Demo。", "link": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709", "linkLabel": "打开 NB-2 智能体与MCP" },
+        { "days": [12, 13], "label": "Day 12–13", "title": "生产 RAG、ACL 权限与 OpenTelemetry 追踪", "detail": "厘清混合检索 vs 长上下文边界，用 Ragas 与 OTel GenAI 搭建最小评测集与调用追踪。", "link": "https://notebook.google.com/notebook/d3cee6b8-d043-4218-9ede-518e282d2280", "linkLabel": "打开 NB-3 RAG与Evals" },
+        { "days": [14], "label": "Day 14", "title": "周里程碑交付与复盘", "detail": "封装可复用的 Agent + MCP + Evals 工程脚手架，供医疗与硬件项目直接复用。", "link": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709", "linkLabel": "打开 NB-2 智能体与MCP" }
       ]
     },
     {
@@ -165,10 +165,10 @@
       "notebooks": ["NB-7"],
       "milestone": "跑通 Chai-1 / Boltz-2 复合物预测 Demo + 输出开源生物模型工程选型笔记",
       "tasks": [
-        { "days": [15, 16], "label": "Day 15–16", "title": "AlphaFold 3 vs Boltz-2 vs Chai-1 架构精读", "detail": "掌握扩散共折叠（Diffusion Co-folding）、蛋白-配体结合亲和力预测及 AlphaFold Kinome 新进展。" },
-        { "days": [17, 18], "label": "Day 17–18", "title": "Evo 2 基因组基础模型与蛋白设计", "detail": "研读 Arc Institute Evo 2 架构与长序列 DNA 建模原理，理解生物基础模型的应用边界。" },
-        { "days": [19, 20], "label": "Day 19–20", "title": "开源分子模型推理实战", "detail": "用 AI 编程辅助部署 Chai-1 或 Boltz 开源推理环境（Colab/云 GPU），完成 1 组 3D 结构预测可视化。" },
-        { "days": [21], "label": "Day 21", "title": "周里程碑交付与复盘", "detail": "沉淀《主流开源生物基础模型工程选型与实测笔记》至 NB-7。" }
+        { "days": [15, 16], "label": "Day 15–16", "title": "AlphaFold 3 vs Boltz-2 vs Chai-1 架构精读", "detail": "掌握扩散共折叠（Diffusion Co-folding）、蛋白-配体结合亲和力预测及 AlphaFold Kinome 新进展。", "link": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1", "linkLabel": "打开 NB-7 AI医疗与生物研发" },
+        { "days": [17, 18], "label": "Day 17–18", "title": "Evo 2 基因组基础模型与蛋白设计", "detail": "研读 Arc Institute Evo 2 架构与长序列 DNA 建模原理，理解生物基础模型的应用边界。", "link": "https://github.com/ArcInstitute/evo2", "linkLabel": "GitHub: ArcInstitute/evo2" },
+        { "days": [19, 20], "label": "Day 19–20", "title": "开源分子模型推理实战", "detail": "用 AI 编程辅助部署 Chai-1 或 Boltz 开源推理环境（Colab/云 GPU），完成 1 组 3D 结构预测可视化。", "link": "https://github.com/jwohlwend/boltz", "linkLabel": "GitHub: Boltz 官方仓库" },
+        { "days": [21], "label": "Day 21", "title": "周里程碑交付与复盘", "detail": "沉淀《主流开源生物基础模型工程选型与实测笔记》至 NB-7。", "link": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1", "linkLabel": "打开 NB-7 保存笔记" }
       ]
     },
     {
@@ -179,10 +179,10 @@
       "notebooks": ["NB-7", "NB-3"],
       "milestone": "交付可运行的 FHIR R4 临床摘要 MCP Agent 原型（模拟数据）+ FDA 合规清单",
       "tasks": [
-        { "days": [22, 23], "label": "Day 22–23", "title": "MedGemma / MedGemma 2 端侧与临床能力评测", "detail": "研读 MedGemma 2（26B MoE + 离线 E4B）技术报告，体验医学多模态理解与原生临床工具调用。" },
-        { "days": [24, 25], "label": "Day 24–25", "title": "FDA AI/ML SaMD 与 PCCP 2026 合规框架", "detail": "理解医疗软件变更控制计划（PCCP）、隐私脱敏、幻觉防线与临床人工复核机制。" },
-        { "days": [26, 27], "label": "Day 26–27", "title": "构建 FHIR 临床摘要 MCP Agent", "detail": "参考 HealthChain / HumOS FHIR MCP，基于模拟 FHIR R4 病历实现结构化临床摘要与用药提醒。" },
-        { "days": [28], "label": "Day 28", "title": "周里程碑交付与复盘", "detail": "完成 FHIR Agent 原型演示与安全合规自检表，复盘 AI 医疗落地核心壁垒。" }
+        { "days": [22, 23], "label": "Day 22–23", "title": "MedGemma / MedGemma 2 端侧与临床能力评测", "detail": "研读 MedGemma 2（26B MoE + 离线 E4B）技术报告，体验医学多模态理解与原生临床工具调用。", "link": "https://huggingface.co/google/medgemma-4b-it", "linkLabel": "HuggingFace: Google MedGemma" },
+        { "days": [24, 25], "label": "Day 24–25", "title": "FDA AI/ML SaMD 与 PCCP 2026 合规框架", "detail": "理解医疗软件变更控制计划（PCCP）、隐私脱敏、幻觉防线与临床人工复核机制。", "link": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1", "linkLabel": "打开 NB-7 FDA 合规资料" },
+        { "days": [26, 27], "label": "Day 26–27", "title": "构建 FHIR 临床摘要 MCP Agent", "detail": "参考 HealthChain / HumOS FHIR MCP，基于模拟 FHIR R4 病历实现结构化临床摘要与用药提醒。", "link": "https://github.com/healthchainai/HealthChain", "linkLabel": "GitHub: HealthChain FHIR SDK" },
+        { "days": [28], "label": "Day 28", "title": "周里程碑交付与复盘", "detail": "完成 FHIR Agent 原型演示与安全合规自检表，复盘 AI 医疗落地核心壁垒。", "link": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1", "linkLabel": "打开 NB-7 临床案例" }
       ]
     },
     {
@@ -193,10 +193,10 @@
       "notebooks": ["NB-6", "NB-8"],
       "milestone": "跑通端侧实时视觉推理流水线 + 输出 AIoT 硬件选型 BOM 与延迟基准报告",
       "tasks": [
-        { "days": [29, 30], "label": "Day 29–30", "title": "主流 AIoT 硬件平台横向对比", "detail": "对比 ESP32-S3（低功耗 IMU 采集）、Raspberry Pi 5 + Hailo-8（26 TOPS 视觉盒）与 NVIDIA Jetson Orin。" },
-        { "days": [31, 32], "label": "Day 31–32", "title": "模型量化（INT8/FP4）与 ExecuTorch 导出", "detail": "深入 PyTorch ExecuTorch 导出降级流程、TensorRT INT8 加速及 Edge MLOps 模型 OTA 方案。" },
-        { "days": [33, 34], "label": "Day 33–34", "title": "端侧实时推理基准测试", "detail": "跑通 ExecuTorch 官方导出教程与轻量 YOLOv8n / 姿态估计流水线，实测帧率（FPS）与端到端延迟。" },
-        { "days": [35], "label": "Day 35", "title": "周里程碑交付与复盘", "detail": "输出《AIoT 端侧视觉与传感硬件选型 BOM 表与性能基准报告》。" }
+        { "days": [29, 30], "label": "Day 29–30", "title": "主流 AIoT 硬件平台横向对比", "detail": "对比 ESP32-S3（低功耗 IMU 采集）、Raspberry Pi 5 + Hailo-8（26 TOPS 视觉盒）与 NVIDIA Jetson Orin。", "link": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b", "linkLabel": "打开 NB-8 AIoT 硬件对比" },
+        { "days": [31, 32], "label": "Day 31–32", "title": "模型量化（INT8/FP4）与 ExecuTorch 导出", "detail": "深入 PyTorch ExecuTorch 导出降级流程、TensorRT INT8 加速及 Edge MLOps 模型 OTA 方案。", "link": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html", "linkLabel": "PyTorch ExecuTorch 导出文档" },
+        { "days": [33, 34], "label": "Day 33–34", "title": "端侧实时推理基准测试", "detail": "跑通 ExecuTorch 官方导出教程与轻量 YOLOv8n / 姿态估计流水线，实测帧率（FPS）与端到端延迟。", "link": "https://github.com/pytorch/executorch", "linkLabel": "GitHub: pytorch/executorch" },
+        { "days": [35], "label": "Day 35", "title": "周里程碑交付与复盘", "detail": "输出《AIoT 端侧视觉与传感硬件选型 BOM 表与性能基准报告》。", "link": "https://notebook.google.com/notebook/0aa7207c-7396-4edf-9913-96fc884e3e3c", "linkLabel": "打开 NB-6 端侧与具身智能" }
       ]
     },
     {
@@ -207,10 +207,10 @@
       "notebooks": ["NB-8", "NB-5"],
       "milestone": "交付网球/羽毛球视频 AI 追踪与教练复盘 Demo + 球拍 6 轴 IMU 硬件方案",
       "tasks": [
-        { "days": [36, 37], "label": "Day 36–37", "title": "SwingVision / PongBot / AI鹰眼商业拆解", "detail": "拆解单目手机视觉、球场边缘视觉盒、AI 发球机器人硬件形态、相机快门帧率与商业模式。" },
-        { "days": [38, 39], "label": "Day 38–39", "title": "TrackNetV3-V5 高速球追踪 & BST 羽毛球识别", "detail": "精读高速运动模糊小目标追踪模型 TrackNet 系列、BST 击球动作 Transformer 与 SmartRef 边缘裁判。" },
-        { "days": [40, 41], "label": "Day 40–41", "title": "网球/羽毛球 AI 分析原型 + IMU 传感设计", "detail": "基于开源 tennis-tracking + 姿态估计跑通真实练球视频分析与落点热力图；设计 ESP32-C3 + IMU 球拍尾盖方案。" },
-        { "days": [42], "label": "Day 42", "title": "周里程碑交付与复盘", "detail": "生成可演示的球类视频 AI 追踪分析报告 + 硬件原型架构文档。" }
+        { "days": [36, 37], "label": "Day 36–37", "title": "SwingVision / PongBot / AI鹰眼商业拆解", "detail": "拆解单目手机视觉、球场边缘视觉盒、AI 发球机器人硬件形态、相机快门帧率与商业模式。", "link": "https://swing.vision/swing-court", "linkLabel": "SwingVision Swing Court 官网" },
+        { "days": [38, 39], "label": "Day 38–39", "title": "TrackNetV3-V5 高速球追踪 & BST 羽毛球识别", "detail": "精读高速运动模糊小目标追踪模型 TrackNet 系列、BST 击球动作 Transformer 与 SmartRef 边缘裁判。", "link": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b", "linkLabel": "打开 NB-8 TrackNet & BST 资料" },
+        { "days": [40, 41], "label": "Day 40–41", "title": "网球/羽毛球 AI 分析原型 + IMU 传感设计", "detail": "基于开源 tennis-tracking + 姿态估计跑通真实练球视频分析与落点热力图；设计 ESP32-C3 + IMU 球拍尾盖方案。", "link": "https://github.com/ArtLabss/tennis-tracking", "linkLabel": "GitHub: ArtLabss/tennis-tracking" },
+        { "days": [42], "label": "Day 42", "title": "周里程碑交付与复盘", "detail": "生成可演示的球类视频 AI 追踪分析报告 + 硬件原型架构文档。", "link": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b", "linkLabel": "打开 NB-8 运动硬件库" }
       ]
     },
     {
@@ -221,9 +221,9 @@
       "notebooks": ["NB-4", "NB-5", "NB-7", "NB-8"],
       "milestone": "完成 1 个端到端可在线演示的王牌 AI 应用（医疗生物助手 OR 实时语音球场 AI 教练）",
       "tasks": [
-        { "days": [43, 45], "label": "Day 43–45", "title": "项目架构设计与核心模块开发", "detail": "二选一深挖：① MedGemma/FHIR MCP + Boltz-2 生物研究助手；② TrackNet + Gemini Live API 实时语音球场 AI 教练。" },
-        { "days": [46, 48], "label": "Day 46–48", "title": "交互前端、实时流对接与 Evals 评测", "detail": "接入实时多模态语音/视觉流或结构化查询界面，补齐自动化测试与 Evals 指标面板。" },
-        { "days": [49], "label": "Day 49", "title": "周里程碑交付与压测", "detail": "端到端联调验收，录制 2–3 分钟产品核心亮点演示视频。" }
+        { "days": [43, 45], "label": "Day 43–45", "title": "项目架构设计与核心模块开发", "detail": "二选一深挖：① MedGemma/FHIR MCP + Boltz-2 生物研究助手；② TrackNet + Gemini Live API 实时语音球场 AI 教练。", "link": "https://notebook.google.com/notebook/bb2441a3-e556-488d-b78e-8cf10d209638", "linkLabel": "打开 NB-5 实时多模态 Live API" },
+        { "days": [46, 48], "label": "Day 46–48", "title": "交互前端、实时流对接与 Evals 评测", "detail": "接入实时多模态语音/视觉流或结构化查询界面，补齐自动化测试与 Evals 指标面板。", "link": "https://github.com/google-gemini/gemini-live-api-examples", "linkLabel": "GitHub: Gemini Live API 示例" },
+        { "days": [49], "label": "Day 49", "title": "周里程碑交付与压测", "detail": "端到端联调验收，录制 2–3 分钟产品核心亮点演示视频。", "link": "https://notebook.google.com/notebook/d3cee6b8-d043-4218-9ede-518e282d2280", "linkLabel": "打开 NB-3 评测指标库" }
       ]
     },
     {
@@ -234,9 +234,9 @@
       "notebooks": ["NB-1", "NB-2", "NB-4"],
       "milestone": "发布开源作品集仓库 + NotebookLM 演示 PPT + 完成岗位/创业路线规划",
       "tasks": [
-        { "days": [50, 53], "label": "Day 50–53", "title": "项目开源文档、架构图与部署上线", "detail": "完善 GitHub README、架构图、Benchmark 数据与一键部署脚本，打造硬核个人名片。" },
-        { "days": [54, 56], "label": "Day 54–56", "title": "深度复盘输出（PPT + 技术文章/视频）", "detail": "用 NotebookLM Studio 生成项目演示 Deck 与复盘长文，发布到技术社区倒逼知识内化。" },
-        { "days": [57, 60], "label": "Day 57–60", "title": "作品集简历优化与技术架构模拟答辩", "detail": "针对 AI 工程师 / AI 医疗产品 / AI 硬件研发方向打磨简历，完成多轮模拟面试与下阶段深耕规划。" }
+        { "days": [50, 53], "label": "Day 50–53", "title": "项目开源文档、架构图与部署上线", "detail": "完善 GitHub README、架构图、Benchmark 数据与一键部署脚本，打造硬核个人名片。", "link": "https://www.anthropic.com/engineering", "linkLabel": "Anthropic 官方工程博客" },
+        { "days": [54, 56], "label": "Day 54–56", "title": "深度复盘输出（PPT + 技术文章/视频）", "detail": "用 NotebookLM Studio 生成项目演示 Deck 与复盘长文，发布到技术社区倒逼知识内化。", "link": "https://www.bilibili.com/video/BV1EDcSzxErw/", "linkLabel": "B站: NotebookLM×Antigravity 玩法" },
+        { "days": [57, 60], "label": "Day 57–60", "title": "作品集简历优化与技术架构模拟答辩", "detail": "针对 AI 工程师 / AI 医疗产品 / AI 硬件研发方向打磨简历，完成多轮模拟面试与下阶段深耕规划。", "link": "https://antigravity.google/docs/changelog/", "linkLabel": "Google Antigravity 官方更新" }
       ]
     }
   ],

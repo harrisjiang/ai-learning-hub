@@ -312,31 +312,40 @@ function renderDailyBrief() {
   $('#daily-badge').textContent = entry.badge || `Day ${entry.dayNumber}`;
   $('#daily-headline').textContent = entry.headline;
 
+  const nbMap = Object.fromEntries(state.plan.notebooks.map((n) => [n.code, n]));
+  const focusNb = nbMap[entry.focusNotebook] || state.plan.notebooks[0];
+  const mLinks = entry.missionLinks || {};
   const blocks = [
-    { key: 'input40', label: '0:00 – 0:40 · 40分钟输入精读', text: entry.mission.input40 },
-    { key: 'practice60', label: '0:40 – 1:40 · 60分钟动手实战', text: entry.mission.practice60 },
-    { key: 'review20', label: '1:40 – 2:00 · 20分钟复盘沉淀', text: entry.mission.review20 },
+    { key: 'input40', label: '0:00 – 0:40 · 40分钟输入精读', text: entry.mission.input40, url: mLinks.input40?.url || focusNb.url, linkLabel: mLinks.input40?.label || `打开 ${focusNb.code}` },
+    { key: 'practice60', label: '0:40 – 1:40 · 60分钟动手实战', text: entry.mission.practice60, url: mLinks.practice60?.url || focusNb.url, linkLabel: mLinks.practice60?.label || `打开 ${focusNb.code}` },
+    { key: 'review20', label: '1:40 – 2:00 · 20分钟复盘沉淀', text: entry.mission.review20, url: mLinks.review20?.url || focusNb.url, linkLabel: mLinks.review20?.label || `打开 ${focusNb.code}` },
   ];
   const dayMissions = state.missionsDone[entry.date] || {};
   $('#mission-blocks').innerHTML = blocks
     .map((b) => {
       const done = Boolean(dayMissions[b.key]);
       return `
-        <div class="mission-item ${done ? 'done' : ''}" data-mkey="${b.key}">
-          <span class="mission-check">${done ? '✓' : ''}</span>
-          <div>
-            <span class="mission-tag">${b.label}</span>
+        <div class="mission-item ${done ? 'done' : ''}">
+          <button type="button" class="mission-check" data-mkey="${b.key}" aria-label="标记完成：${b.label}" title="点击复选框标记完成">${done ? '✓' : ''}</button>
+          <a class="mission-body" href="${b.url}" target="_blank" rel="noopener noreferrer">
+            <div class="mission-head-line">
+              <span class="mission-tag">${b.label}</span>
+              <span class="item-link-hint">${b.linkLabel} ↗</span>
+            </div>
             <div class="mission-text">${b.text}</div>
-          </div>
+          </a>
         </div>`;
     })
     .join('');
 
-  $$('#mission-blocks .mission-item').forEach((el) => {
-    el.addEventListener('click', () => {
-      const k = el.dataset.mkey;
+  $$('#mission-blocks .mission-check').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const k = btn.dataset.mkey;
       state.missionsDone[entry.date] = state.missionsDone[entry.date] || {};
-      state.missionsDone[entry.date][k] = !state.missionsDone[entry.date][k];
+      const next = !state.missionsDone[entry.date][k];
+      state.missionsDone[entry.date][k] = next;
+      if (next) showToast('✅ 已完成本阶段任务');
       saveLocalState();
       renderDailyBrief();
     });
@@ -399,14 +408,20 @@ function renderRoadmap() {
         .map((t, idx) => {
           const days = expandTaskDays(t.days);
           const allDone = days.every((d) => state.completedDays.has(d));
+          const fallbackNb = nbMap[w.notebooks[0]];
+          const taskUrl = t.link || fallbackNb?.url || '#notebooks';
+          const linkLabel = t.linkLabel || (fallbackNb ? `打开 ${fallbackNb.code}` : '查看资料');
           return `
-            <div class="task-row ${allDone ? 'done' : ''}" data-week="${w.week}" data-tidx="${idx}">
-              <span class="task-check">${allDone ? '✓' : ''}</span>
-              <div>
-                <span class="task-day-tag">${t.label}</span>
+            <div class="task-row ${allDone ? 'done' : ''}">
+              <button type="button" class="task-check" data-week="${w.week}" data-tidx="${idx}" aria-label="标记完成：${t.title}" title="点击复选框标记完成">${allDone ? '✓' : ''}</button>
+              <a class="task-body" href="${taskUrl}" target="_blank" rel="noopener noreferrer">
+                <div class="task-head-line">
+                  <span class="task-day-tag">${t.label}</span>
+                  <span class="item-link-hint">${linkLabel} ↗</span>
+                </div>
                 <span class="task-title">${t.title}</span>
                 <p class="task-detail">${t.detail}</p>
-              </div>
+              </a>
             </div>`;
         })
         .join('');
@@ -437,10 +452,11 @@ function renderRoadmap() {
     })
     .join('');
 
-  grid.querySelectorAll('.task-row').forEach((row) => {
-    row.addEventListener('click', () => {
-      const w = state.plan.weeks.find((wk) => wk.week === Number(row.dataset.week));
-      const days = expandTaskDays(w.tasks[Number(row.dataset.tidx)].days);
+  grid.querySelectorAll('.task-check').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const w = state.plan.weeks.find((wk) => wk.week === Number(btn.dataset.week));
+      const days = expandTaskDays(w.tasks[Number(btn.dataset.tidx)].days);
       const allDone = days.every((d) => state.completedDays.has(d));
       days.forEach((d) => {
         if (allDone) state.completedDays.delete(d);
@@ -448,7 +464,9 @@ function renderRoadmap() {
       });
       if (!allDone) {
         fireConfetti();
-        showToast(`✅ 已完成 ${w.tasks[Number(row.dataset.tidx)].label} 任务组！`);
+        showToast(`✅ 已完成 ${w.tasks[Number(btn.dataset.tidx)].label} 任务组！`);
+      } else {
+        showToast(`↩ 已取消 ${w.tasks[Number(btn.dataset.tidx)].label} 完成状态`);
       }
       saveLocalState();
       renderProgressUI();

@@ -13,6 +13,11 @@
         "practice60": "用 Python + Pydantic + Instructor 写一个 ≤50 行脚本，对 5 条不同格式文本实现 100% 校验通过的结构化 JSON 提取，打印 Token 与 Prompt Caching 命中数据。",
         "review20": "整理 3 条上下文工程核心原则与踩坑记录，保存为 NotebookLM Note 并在本页打卡 Day 1。"
       },
+      "missionLinks": {
+        "input40": { "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents", "label": "阅读 Anthropic 原文" },
+        "practice60": { "url": "https://python.useinstructor.com/concepts/reask_validation/", "label": "Instructor Pydantic 文档" },
+        "review20": { "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd", "label": "打开 NB-1 保存笔记" }
+      },
       "news": [
         {
           "track": "coding",
