@@ -20,11 +20,13 @@ const state = {
   plan: null,
   dailyData: null,
   kbDocs: null,
+  stageArticles: null,
   selectedBriefDate: null,
   kbReader: {
     open: false,
     code: 'NB-1',
     tab: 'guide',
+    articleId: null,
     sourceSearch: '',
     largeText: false,
   },
@@ -312,17 +314,165 @@ async function fetchJSON(path, bust = false) {
 }
 
 async function loadAllData(bust = false) {
-  const [plan, daily, kbDocs] = await Promise.all([
+  const [plan, daily, kbDocs, stageArticles] = await Promise.all([
     fetchJSON('./data/plan.json', bust),
     fetchJSON('./data/daily-updates.json', bust),
     fetchJSON('./data/kb-docs.json', bust).catch(() => null),
+    fetchJSON('./data/stage-articles.json', bust).catch(() => null),
   ]);
   state.plan = plan;
   state.dailyData = daily;
   state.kbDocs = kbDocs;
+  state.stageArticles = stageArticles;
   if (!state.selectedBriefDate && daily.entries?.length) {
     state.selectedBriefDate = daily.latestDate || daily.entries[0].date;
   }
+}
+
+function normalizeUrlKey(url) {
+  return String(url || '')
+    .trim()
+    .replace(/#.*$/, '')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+}
+
+function findStageArticleByUrl(url) {
+  const key = normalizeUrlKey(url);
+  if (!key || !state.stageArticles?.articles?.length) return null;
+  return state.stageArticles.articles.find((a) => normalizeUrlKey(a.url) === key) || null;
+}
+
+function renderMarkdownToHtml(md) {
+  const src = String(md || '').replace(/\r\n/g, '\n');
+  const codeBlocks = [];
+  const withPlaceholders = src.replace(/```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = codeBlocks.length;
+    codeBlocks.push({ lang: lang || 'code', code: code.replace(/\n$/, '') });
+    return `\n@@CODEBLOCK_${idx}@@\n`;
+  });
+
+  const renderInline = (text) => {
+    let s = escapeHtml(text);
+    // Images: ![alt](url)
+    s = s.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy" referrerpolicy="no-referrer" />');
+    // Links: [text](url)
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    // Inline code
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    // Bold & italic
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+    return s;
+  };
+
+  const lines = withPlaceholders.split('\n');
+  const out = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    const cbMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/);
+    if (cbMatch) {
+      const cb = codeBlocks[Number(cbMatch[1])];
+      out.push(
+        `<div class="kb-code-wrap"><div class="kb-code-head"><span>${escapeHtml(cb.lang)}</span><button type="button" class="btn-ghost-sm kb-copy-code" data-code="${encodeURIComponent(cb.code)}">复制代码</button></div><pre class="kb-code-pre"><code>${escapeHtml(cb.code)}</code></pre></div>`
+      );
+      i++;
+      continue;
+    }
+
+    if (/^---+$|^\*\*\*+$/.test(trimmed)) {
+      out.push('<hr />');
+      i++;
+      continue;
+    }
+
+    const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    if (hMatch) {
+      const lvl = hMatch[1].length;
+      out.push(`<h${lvl}>${renderInline(hMatch[2])}</h${lvl}>`);
+      i++;
+      continue;
+    }
+
+    if (trimmed.startsWith('>')) {
+      const bq = [];
+      while (i < lines.length && lines[i].trim().startsWith('>')) {
+        bq.push(lines[i].trim().replace(/^>\s?/, ''));
+        i++;
+      }
+      out.push(`<blockquote>${bq.map((l) => renderInline(l)).join('<br />')}</blockquote>`);
+      continue;
+    }
+
+    // Markdown table
+    if (trimmed.includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
+      const parseRow = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const headers = parseRow(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
+        rows.push(parseRow(lines[i]));
+        i++;
+      }
+      out.push(
+        `<div class="kb-table-wrap"><table class="kb-table"><thead><tr>${headers
+          .map((h) => `<th>${renderInline(h)}</th>`)
+          .join('')}</tr></thead><tbody>${rows
+          .map((r) => `<tr>${r.map((c) => `<td>${renderInline(c)}</td>`).join('')}</tr>`)
+          .join('')}</tbody></table></div>`
+      );
+      continue;
+    }
+
+    // Unordered list
+    if (/^[-*+]\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^\s*[-*+]\s+/, ''));
+        i++;
+      }
+      out.push(`<ul>${items.map((it) => `<li>${renderInline(it)}</li>`).join('')}</ul>`);
+      continue;
+    }
+
+    // Ordered list
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^\s*\d+\.\s+/, ''));
+        i++;
+      }
+      out.push(`<ol>${items.map((it) => `<li>${renderInline(it)}</li>`).join('')}</ol>`);
+      continue;
+    }
+
+    // Paragraph
+    const para = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^@@CODEBLOCK_\d+@@$/.test(lines[i].trim()) &&
+      !/^#{1,4}\s+/.test(lines[i].trim()) &&
+      !/^[-*+]\s+/.test(lines[i].trim()) &&
+      !/^\d+\.\s+/.test(lines[i].trim()) &&
+      !lines[i].trim().startsWith('>')
+    ) {
+      para.push(lines[i].trim());
+      i++;
+    }
+    out.push(`<p>${renderInline(para.join(' '))}</p>`);
+  }
+
+  return out.join('\n');
 }
 
 function resolveNotebookCodeFromUrl(url) {
@@ -951,11 +1101,12 @@ function renderNotebooks() {
   });
 }
 
-function openKbReader(code, tab = 'guide') {
+function openKbReader(code, tab = 'guide', articleId = null) {
   if (!state.plan?.notebooks) return;
   const exists = state.plan.notebooks.some((n) => n.code === code);
   state.kbReader.code = exists ? code : state.plan.notebooks[0].code;
   state.kbReader.tab = tab;
+  state.kbReader.articleId = articleId;
   state.kbReader.sourceSearch = '';
   state.kbReader.open = true;
   const modal = $('#kb-reader-modal');
@@ -974,29 +1125,44 @@ function renderKbReader() {
   const code = state.kbReader.code;
   const nb = state.plan.notebooks.find((n) => n.code === code) || state.plan.notebooks[0];
   const doc = state.kbDocs?.notebooks?.[code];
+  const allStageArts = state.stageArticles?.articles || [];
+  const nbArts = allStageArts.filter((a) => a.nbCode === code);
 
   $('#kb-meta-row').innerHTML = `
     ${renderTrackBadge(nb.track)}
     <span class="nb-code">${nb.code}</span>
     <span class="nb-count">${doc?.sourceCount || nb.sources} 篇权威来源</span>
     ${doc?.readingMinutes ? `<span class="nb-count">约 ${doc.readingMinutes} 分钟精读</span>` : ''}
+    ${nbArts.length ? `<span class="kb-source-inpage-badge">📄 已同步 ${nbArts.length} 篇原文</span>` : ''}
   `;
   $('#kb-reader-title').textContent = nb.title;
   $('#kb-ext-link').href = nb.url;
   $('#kb-sources-badge').textContent = doc?.sourceCount || nb.sources;
+  $('#kb-articles-badge').textContent = nbArts.length;
 
-  // Switcher pills
+  // Left Persistent Sidebar: 8 Notebooks Navigation
   $('#kb-switcher').innerHTML = state.plan.notebooks
-    .map(
-      (n) => `
-      <button type="button" class="kb-switch-pill ${n.code === code ? 'active' : ''}" data-nb="${n.code}">
-        <i class="track-pill-dot ${n.track || 'coding'}"></i>${n.code}
-      </button>`
-    )
+    .map((n) => {
+      const cnt = allStageArts.filter((a) => a.nbCode === n.code).length;
+      const shortName = n.title.replace(/^\d+\.\s*/, '');
+      return `
+        <button type="button" class="kb-nav-item ${n.code === code ? 'active' : ''}" data-nb="${n.code}">
+          <span class="kb-nav-left">
+            <i class="track-pill-dot ${n.track || 'coding'}"></i>
+            <span class="kb-nav-text">
+              <span class="kb-nav-code">${n.code}</span>
+              <span class="kb-nav-name" title="${escapeHtml(shortName)}">${escapeHtml(shortName)}</span>
+            </span>
+          </span>
+          ${cnt ? `<span class="kb-nav-badge">${cnt}原文</span>` : ''}
+        </button>`;
+    })
     .join('');
-  $$('#kb-switcher .kb-switch-pill').forEach((btn) => {
+
+  $$('#kb-switcher .kb-nav-item').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.kbReader.code = btn.dataset.nb;
+      state.kbReader.articleId = null;
       state.kbReader.sourceSearch = '';
       renderKbReader();
       $('#kb-reader-body').scrollTop = 0;
@@ -1009,10 +1175,25 @@ function renderKbReader() {
   });
 
   const body = $('#kb-reader-body');
+  const sideSub = $('#kb-sidebar-sub');
   if (!doc) {
+    sideSub.innerHTML = '';
     body.innerHTML = `<div class="detail-empty">精读数据尚未加载，请刷新页面或点击右上角前往 NotebookLM 查看。</div>`;
     return;
   }
+
+  const bindCodeCopy = () => {
+    body.querySelectorAll('.kb-copy-code').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(decodeURIComponent(btn.dataset.code));
+          showToast('📋 代码已复制到剪贴板');
+        } catch {
+          showToast('请手动选中复制');
+        }
+      });
+    });
+  };
 
   if (state.kbReader.tab === 'guide') {
     const tocItems = [
@@ -1022,6 +1203,20 @@ function renderKbReader() {
       { id: 'kb-sec-lab', label: '60分钟动手实战' },
       { id: 'kb-sec-quiz', label: '主动回忆自测' },
     ];
+
+    sideSub.innerHTML = `
+      <div class="kb-toc" aria-label="本篇目录">
+        <span class="kb-toc-label">本篇目录</span>
+        ${tocItems.map((it) => `<a href="#${it.id}" data-toc-target="${it.id}">${escapeHtml(it.label)}</a>`).join('')}
+      </div>`;
+
+    sideSub.querySelectorAll('[data-toc-target]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = body.querySelector(`#${a.dataset.tocTarget}`);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
 
     const sectionsHtml = doc.sections
       .map((sec) => {
@@ -1083,13 +1278,17 @@ function renderKbReader() {
         </section>`
       : '';
 
+    const quickArtsHtml = nbArts.length
+      ? `<div class="kb-stage-banner">
+          <span><strong>📄 本阶段已同步 ${nbArts.length} 篇核心原文</strong>：支持直接站内阅读英文/中文完整原文，无需跳转。</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="kb-jump-articles-btn">站内阅读原文 →</button>
+        </div>`
+      : '';
+
     body.innerHTML = `
       <div class="kb-guide-layout">
-        <aside class="kb-toc" aria-label="本篇目录">
-          <span class="kb-toc-label">本篇目录</span>
-          ${tocItems.map((it) => `<a href="#${it.id}" data-toc-target="${it.id}">${escapeHtml(it.label)}</a>`).join('')}
-        </aside>
         <article class="kb-prose">
+          ${quickArtsHtml}
           <div class="kb-tldr" id="kb-sec-tldr" data-track="${nb.track || 'coding'}">
             <div class="kb-tldr-head">CORE MENTAL MODEL · 一句话精华</div>
             <p>${escapeHtml(doc.tldr)}</p>
@@ -1111,28 +1310,18 @@ function renderKbReader() {
         </article>
       </div>`;
 
-    // Smooth TOC scrolling inside drawer
-    body.querySelectorAll('[data-toc-target]').forEach((a) => {
-      a.addEventListener('click', (e) => {
-        e.preventDefault();
-        const target = body.querySelector(`#${a.dataset.tocTarget}`);
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
+    bindCodeCopy();
 
-    // Copy code buttons
-    body.querySelectorAll('.kb-copy-code').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(decodeURIComponent(btn.dataset.code));
-          showToast('📋 代码已复制到剪贴板');
-        } catch {
-          showToast('请手动选中复制');
-        }
+    const jumpArtsBtn = body.querySelector('#kb-jump-articles-btn');
+    if (jumpArtsBtn) {
+      jumpArtsBtn.addEventListener('click', () => {
+        state.kbReader.tab = 'articles';
+        state.kbReader.articleId = nbArts[0]?.id || null;
+        renderKbReader();
+        body.scrollTop = 0;
       });
-    });
+    }
 
-    // Log study duration button
     const logBtn = body.querySelector('#kb-log-study-btn');
     if (logBtn) {
       logBtn.addEventListener('click', async () => {
@@ -1158,15 +1347,163 @@ function renderKbReader() {
         showToast(`✅ 已记入今日学习 +${chosenMins}m`);
       });
     }
+  } else if (state.kbReader.tab === 'articles') {
+    const stageMeta = state.stageArticles;
+    sideSub.innerHTML = allStageArts.length
+      ? `<div class="kb-toc" aria-label="本阶段已同步原文">
+          <span class="kb-toc-label">本阶段已同步原文 (${allStageArts.length})</span>
+          ${allStageArts
+            .map(
+              (a) =>
+                `<a href="#" data-jump-art="${a.id}" data-jump-nb="${a.nbCode}" style="${a.id === state.kbReader.articleId ? 'background:var(--bg-card-hover);color:var(--text);font-weight:600' : ''}">${a.nbCode} · ${escapeHtml(a.title.slice(0, 22))}${a.title.length > 22 ? '…' : ''}</a>`
+            )
+            .join('')}
+        </div>`
+      : '';
+
+    sideSub.querySelectorAll('[data-jump-art]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        state.kbReader.code = a.dataset.jumpNb;
+        state.kbReader.articleId = a.dataset.jumpArt;
+        renderKbReader();
+        body.scrollTop = 0;
+      });
+    });
+
+    const stageBanner = stageMeta
+      ? `<div class="kb-stage-banner">
+          <span><strong>当前按阶段同步：${escapeHtml(stageMeta.stageName)}</strong>（第 ${stageMeta.stageWeeks.join('–')} 周 · 共 ${allStageArts.length} 篇核心原文）</span>
+          <span class="mono-muted">按学习进度分阶段拉取，保持站点轻快</span>
+        </div>`
+      : '';
+
+    if (!nbArts.length) {
+      const upcoming = stageMeta?.upcomingStages?.find((s) => s.notebooks.includes(code));
+      body.innerHTML = `
+        <div class="kb-guide-layout">
+          ${stageBanner}
+          <div class="kb-upcoming-card">
+            <h3>📦 ${nb.code} 属于后续阶段（${escapeHtml(upcoming?.name || '后续进阶阶段')}）</h3>
+            <p>为避免一次性塞入过多原文拖慢网页，系统按 8 周路线<strong>只同步当前阶段的旗舰原文</strong>。等你推进到该阶段时，随时对我说「同步第 ${upcoming?.stage || 2} 阶段原文」，或由 Daily AI Learning Coach 自动切换拉取即可。</p>
+            <p>当前你可以先阅读本知识库的 <strong>📖 精读讲义</strong>，或在 <strong>📚 全部来源</strong> 中按需打开任意原文献；也可以直接点击下方已同步的本阶段核心原文：</p>
+            <div class="kb-article-picker" style="margin-bottom:0">
+              ${allStageArts
+                .map(
+                  (a) => `
+                  <button type="button" class="kb-art-pill" data-open-stage-art="${a.id}" data-open-stage-nb="${a.nbCode}">
+                    <span class="kb-art-pill-meta"><span>${a.nbCode} · ${escapeHtml(a.source)}</span><span>约 ${a.readingMinutes}m</span></span>
+                    <span class="kb-art-pill-title">${escapeHtml(a.title)}</span>
+                  </button>`
+                )
+                .join('')}
+            </div>
+          </div>
+        </div>`;
+
+      body.querySelectorAll('[data-open-stage-art]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.kbReader.code = btn.dataset.openStageNb;
+          state.kbReader.articleId = btn.dataset.openStageArt;
+          renderKbReader();
+          body.scrollTop = 0;
+        });
+      });
+      return;
+    }
+
+    const activeArt = nbArts.find((a) => a.id === state.kbReader.articleId) || nbArts[0];
+    state.kbReader.articleId = activeArt.id;
+
+    const pickerHtml =
+      nbArts.length > 1
+        ? `<div class="kb-article-picker">
+            ${nbArts
+              .map(
+                (a) => `
+                <button type="button" class="kb-art-pill ${a.id === activeArt.id ? 'active' : ''}" data-pick-art="${a.id}">
+                  <span class="kb-art-pill-meta"><span>${escapeHtml(a.source)} · Week ${a.week}</span><span>约 ${a.readingMinutes}m</span></span>
+                  <span class="kb-art-pill-title">${escapeHtml(a.title)}</span>
+                </button>`
+              )
+              .join('')}
+          </div>`
+        : '';
+
+    body.innerHTML = `
+      <div class="kb-guide-layout">
+        ${stageBanner}
+        ${pickerHtml}
+        <div class="kb-article-header">
+          <div>
+            <h3>${escapeHtml(activeArt.title)}</h3>
+            <div class="kb-meta-row" style="margin-bottom:0">
+              ${renderTrackBadge(activeArt.track, true)}
+              <span class="nb-count">${escapeHtml(activeArt.source)}</span>
+              <span class="nb-count">约 ${activeArt.readingMinutes} 分钟 · ${activeArt.wordCount} 词</span>
+            </div>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="${activeArt.url}" target="_blank" rel="noopener noreferrer" data-ext-nb="1">查看原网页 ↗</a>
+        </div>
+        <article class="kb-md-article">${renderMarkdownToHtml(activeArt.markdown)}</article>
+        <div class="kb-checkin-bar" style="margin-top:30px">
+          <div>
+            <strong>精读完这篇原文了吗？</strong>
+            <div class="mono-muted">点击记录实际精读时长，直接计入今日打卡圆盘与完成清单。</div>
+          </div>
+          <button type="button" class="btn btn-success btn-sm" id="kb-log-art-btn">✓ 记入今日原文精读</button>
+        </div>
+      </div>`;
+
+    bindCodeCopy();
+
+    body.querySelectorAll('[data-pick-art]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.kbReader.articleId = btn.dataset.pickArt;
+        renderKbReader();
+        body.scrollTop = 0;
+      });
+    });
+
+    const logArtBtn = body.querySelector('#kb-log-art-btn');
+    if (logArtBtn) {
+      logArtBtn.addEventListener('click', async () => {
+        const chosenMins = await askStudyDuration(`原文精读：${activeArt.title}`, Math.max(10, Math.round(activeArt.readingMinutes / 10) * 10 || 20));
+        if (chosenMins == null) return;
+        const today = getLocalDateStr();
+        recordCompletedItem(
+          {
+            id: `kb-art::${activeArt.id}::${today}`,
+            type: 'kb',
+            track: activeArt.track || nb.track || 'coding',
+            title: `原文精读：${activeArt.title}`,
+            url: activeArt.url,
+            minutes: chosenMins,
+            completedAt: new Date().toISOString(),
+          },
+          today
+        );
+        fireConfetti();
+        renderProgressUI();
+        renderCalendar();
+        renderDayDetail();
+        showToast(`✅ 已记入今日学习 +${chosenMins}m`);
+      });
+    }
   } else if (state.kbReader.tab === 'sources') {
+    sideSub.innerHTML = `<div class="kb-toc"><span class="kb-toc-label">来源说明</span><p class="mono-muted" style="padding:0 8px;margin:0;line-height:1.6">标有「📖 站内读原文」的本阶段文献可直接点击在当前窗口阅读完整原文。</p></div>`;
+
     const renderSourcesList = () => {
       const q = state.kbReader.sourceSearch.trim().toLowerCase();
       const filtered = q
         ? doc.sources.filter((s) => `${s.title} ${s.domain}`.toLowerCase().includes(q))
         : doc.sources;
       const directCount = doc.sources.filter((s) => s.url).length;
+      const inPageCount = doc.sources.filter((s) => Boolean(findStageArticleByUrl(s.url))).length;
       const statsEl = body.querySelector('#kb-sources-stats');
-      if (statsEl) statsEl.textContent = `显示 ${filtered.length} / ${doc.sources.length} 篇（其中 ${directCount} 篇直达原文）`;
+      if (statsEl) {
+        statsEl.textContent = `显示 ${filtered.length} / ${doc.sources.length} 篇（${directCount} 篇直链${inPageCount ? ` · ${inPageCount} 篇支持站内原文` : ''}）`;
+      }
       const listEl = body.querySelector('#kb-sources-list');
       if (!filtered.length) {
         listEl.innerHTML = `<div class="detail-empty">未找到包含 “${escapeHtml(state.kbReader.sourceSearch)}” 的来源。</div>`;
@@ -1174,10 +1511,22 @@ function renderKbReader() {
       }
       listEl.innerHTML = filtered
         .map((s, idx) => {
+          const matchedArt = findStageArticleByUrl(s.url);
+          if (matchedArt) {
+            return `
+              <button type="button" class="kb-source-row" data-read-inpage="${matchedArt.id}" data-read-nb="${matchedArt.nbCode}" style="width:100%;text-align:left;cursor:pointer">
+                <span class="kb-source-idx">${String(idx + 1).padStart(2, '0')}</span>
+                <div class="kb-source-main">
+                  <span class="kb-source-title">${escapeHtml(s.title)}</span>
+                  <span class="kb-source-domain">${escapeHtml(s.domain)} · 约 ${matchedArt.readingMinutes} 分钟</span>
+                </div>
+                <span class="kb-source-inpage-badge">📖 站内读原文</span>
+              </button>`;
+          }
           const href = s.url || `https://www.google.com/search?q=${encodeURIComponent(s.title)}`;
           const actionText = s.url ? '直达原文 ↗' : '检索原文 ↗';
           return `
-            <a class="kb-source-row" href="${href}" target="_blank" rel="noopener noreferrer">
+            <a class="kb-source-row" href="${href}" target="_blank" rel="noopener noreferrer" data-ext-nb="1">
               <span class="kb-source-idx">${String(idx + 1).padStart(2, '0')}</span>
               <div class="kb-source-main">
                 <span class="kb-source-title">${escapeHtml(s.title)}</span>
@@ -1187,17 +1536,29 @@ function renderKbReader() {
             </a>`;
         })
         .join('');
+
+      listEl.querySelectorAll('[data-read-inpage]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.kbReader.code = btn.dataset.readNb;
+          state.kbReader.tab = 'articles';
+          state.kbReader.articleId = btn.dataset.readInpage;
+          renderKbReader();
+          body.scrollTop = 0;
+        });
+      });
     };
 
     body.innerHTML = `
-      <div class="kb-sources-toolbar">
-        <div class="search-box" style="flex:1;min-width:240px">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="text" id="kb-source-search-input" value="${escapeHtml(state.kbReader.sourceSearch)}" placeholder="在 ${nb.code} 的 ${doc.sources.length} 篇权威来源中按关键词检索..." />
+      <div class="kb-guide-layout">
+        <div class="kb-sources-toolbar">
+          <div class="search-box" style="flex:1;min-width:240px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="kb-source-search-input" value="${escapeHtml(state.kbReader.sourceSearch)}" placeholder="在 ${nb.code} 的 ${doc.sources.length} 篇权威来源中按关键词检索..." />
+          </div>
+          <span class="mono-muted" id="kb-sources-stats"></span>
         </div>
-        <span class="mono-muted" id="kb-sources-stats"></span>
-      </div>
-      <div class="kb-sources-list" id="kb-sources-list"></div>`;
+        <div class="kb-sources-list" id="kb-sources-list"></div>
+      </div>`;
 
     renderSourcesList();
     body.querySelector('#kb-source-search-input').addEventListener('input', (e) => {
@@ -1205,6 +1566,7 @@ function renderKbReader() {
       renderSourcesList();
     });
   } else {
+    sideSub.innerHTML = `<div class="kb-toc"><span class="kb-toc-label">个人笔记提示</span><p class="mono-muted" style="padding:0 8px;margin:0;line-height:1.6">每个知识库拥有独立笔记空间，输入即自动保存到本地，并随 JSON 备份一起导出。</p></div>`;
     const artifactsHtml = doc.studioArtifacts?.length
       ? `<div class="kb-artifact-chips">${doc.studioArtifacts
           .map(
@@ -1215,29 +1577,30 @@ function renderKbReader() {
       : '<div class="mono-muted" style="margin-top:8px">本知识库暂无 Studio 信息图产物，可直接参考下方核心架构图谱。</div>';
 
     body.innerHTML = `
-      <div class="kb-map-grid">
-        <div class="kb-infographic-box">
-          <div class="kb-notes-head">
-            <strong>🗺️ 知识架构图谱 &amp; NotebookLM Studio 产物</strong>
-            <a class="item-link-hint" href="${nb.url}" target="_blank" rel="noopener noreferrer">在 NotebookLM 查看 Studio ↗</a>
+      <div class="kb-guide-layout">
+        <div class="kb-map-grid">
+          <div class="kb-infographic-box">
+            <div class="kb-notes-head">
+              <strong>🗺️ 知识架构图谱 &amp; NotebookLM Studio 产物</strong>
+              <a class="item-link-hint" href="${nb.url}" target="_blank" rel="noopener noreferrer" data-ext-nb="1">在 NotebookLM 查看 Studio ↗</a>
+            </div>
+            ${artifactsHtml}
+            <div id="kb-infographic-slot"></div>
+            <div class="kb-arch-card" style="margin-top:14px;margin-bottom:0">
+              <div class="kb-arch-head"><span>站内高清架构速览</span><span>${nb.code}</span></div>
+              <pre class="kb-arch-pre">${escapeHtml(doc.architectureDiagram)}</pre>
+            </div>
           </div>
-          ${artifactsHtml}
-          <div id="kb-infographic-slot"></div>
-          <div class="kb-arch-card" style="margin-top:14px;margin-bottom:0">
-            <div class="kb-arch-head"><span>站内高清架构速览</span><span>${nb.code}</span></div>
-            <pre class="kb-arch-pre">${escapeHtml(doc.architectureDiagram)}</pre>
+          <div class="kb-notes-box">
+            <div class="kb-notes-head">
+              <strong>✍️ 我的 ${nb.code} 专属精读笔记</strong>
+              <span class="mono-muted" id="kb-note-save-state">本地自动保存 · 支持导出 JSON</span>
+            </div>
+            <textarea id="kb-personal-note" class="note-textarea" rows="8" placeholder="在这里记下你精读 ${nb.code} 时的思考、实操踩坑、命令备忘或想追问 NotebookLM 的问题...">${escapeHtml(state.kbNotes[code] || '')}</textarea>
           </div>
-        </div>
-        <div class="kb-notes-box">
-          <div class="kb-notes-head">
-            <strong>✍️ 我的 ${nb.code} 专属精读笔记</strong>
-            <span class="mono-muted" id="kb-note-save-state">本地自动保存 · 支持导出 JSON</span>
-          </div>
-          <textarea id="kb-personal-note" class="note-textarea" rows="8" placeholder="在这里记下你精读 ${nb.code} 时的思考、实操踩坑、命令备忘或想追问 NotebookLM 的问题...">${escapeHtml(state.kbNotes[code] || '')}</textarea>
         </div>
       </div>`;
 
-    // Probe optional local infographic PNG gracefully
     if (doc.infographicPath) {
       const img = new Image();
       img.alt = `${nb.code} 信息图`;
@@ -1284,11 +1647,18 @@ function initKbReader() {
     if (e.key === 'Escape' && state.kbReader.open) closeKbReader();
   });
 
-  // Intercept any in-page link pointing to one of our 8 NotebookLM notebooks (except explicit external links)
+  // Intercept NotebookLM links AND synced Stage full-text original article links (except explicit external links)
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
-    if (!a || a.dataset.extNb || a.id === 'kb-ext-link' || a.closest('.kb-infographic-box')) return;
-    const code = resolveNotebookCodeFromUrl(a.getAttribute('href'));
+    if (!a || a.dataset.extNb || a.id === 'kb-ext-link' || a.closest('.kb-md-article')) return;
+    const href = a.getAttribute('href');
+    const matchedArt = findStageArticleByUrl(href);
+    if (matchedArt) {
+      e.preventDefault();
+      openKbReader(matchedArt.nbCode, 'articles', matchedArt.id);
+      return;
+    }
+    const code = resolveNotebookCodeFromUrl(href);
     if (code) {
       e.preventDefault();
       openKbReader(code, 'guide');
