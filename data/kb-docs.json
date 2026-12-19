@@ -1,0 +1,2964 @@
+{
+  "lastSynced": "2026-12-19T19:45:00+08:00",
+  "totalNotebooks": 8,
+  "totalSources": 425,
+  "notebooks": {
+    "NB-1": {
+      "code": "NB-1",
+      "track": "coding",
+      "readingMinutes": 25,
+      "infographicPath": "assets/infographics/nb-1.png",
+      "tldr": "2026 年的 AI 工程核心不再是“写一条神级 Prompt”，而是把有限的上下文窗口当作稀缺工作内存来治理：用静态前缀最大化 Prompt Caching 降本提速，用结构化 Schema 把输出可靠性从 95% 拉到 100%，用显式 Checkpointer 与摘要压缩防止长对话上下文腐化（Context Rot）。",
+      "architectureDiagram": "[Static Prefix · 命中 Prompt Cache (↓90% 成本 / ↓80% TTFT)]\n  ├── System Role & 硬约束规则 (CLAUDE.md / Rules)\n  ├── Few-Shot 黄金样例 & Tool Definitions\n  └── 只读核心参考文档 (Stable Context)\n                │\n                ▼\n[Dynamic Working Memory · 按需注入 + 压缩治理]\n  ├── 短期对话历史 (Sliding Window + 阶段性 Summary)\n  ├── 长期记忆检索 (LangGraph Store / SQLite Checkpointer)\n  └── 当前任务输入 & 外部工具返回 (裁剪冗余噪声)\n                │\n                ▼\n[Reliable Output Layer · 100% 校验闭环]\n  └── Pydantic Schema + Instructor / Constrained Decoding ─► 验证失败自动 Re-ask 修复",
+      "sections": [
+        {
+          "id": "s1",
+          "title": "一、为什么从 Prompt Engineering 全面进化为 Context Engineering",
+          "summary": "Anthropic 官方工程文章指出：模型注意力是有限资源，无关 Token 越多，指令遵循与推理精度下降越快（Context Rot）。",
+          "bullets": [
+            "高信噪比原则（Minimal High-Signal Context）：只塞入当前一步决策真正需要的最小信息集，而不是把整个代码库/长文档一股脑粘贴进去。",
+            "Just-in-Time 渐进式披露：先给索引、目录或文件摘要，让 Agent 通过工具按需读取正文（这也是 Agent Skills / SKILL.md 成为 2026 标准的核心原因）。",
+            "隔离与压缩（Compaction）：多步任务每完成一个里程碑，把冗长工具日志压缩成 5–10 行结构化状态摘要再进入下一阶段。"
+          ],
+          "pitfall": "常见误区：以为“1M/2M 上下文窗口”意味着不用做裁剪。实测表明长上下文中后段召回率与复杂约束遵守率显著下滑，且延迟与成本线性飙升。"
+        },
+        {
+          "id": "s2",
+          "title": "二、Prompt / Context Caching：立竿见影降本 70%–90%",
+          "summary": "Anthropic、OpenAI 与 Gemini 均已把前缀缓存做成生产刚需，核心规则是“静态内容永远置顶，动态变量永远置底”。",
+          "table": {
+            "headers": [
+              "平台",
+              "核心机制",
+              "最佳实践要点"
+            ],
+            "rows": [
+              [
+                "Anthropic Claude",
+                "显式 cache_control 断点（5m / 1h TTL）",
+                "把 System Prompt、工具定义与大段只读文档放在最前并打断点"
+              ],
+              [
+                "OpenAI Responses API",
+                "自动前缀匹配缓存（≥1024 tokens）",
+                "切忌把时间戳、随机 Request ID 放在 System Prompt 头部破坏命中"
+              ],
+              [
+                "Google Gemini",
+                "Implicit + Explicit Context Caching",
+                "跨多轮高频复用的大型代码库/视频/PDF 用 Explicit Cache 锁定 TTL"
+              ]
+            ]
+          },
+          "pitfall": "避坑：只要前缀里改了哪怕 1 个字符（例如在 System Prompt 第一行写入当前秒级时间），整段缓存立即 100% 失效！"
+        },
+        {
+          "id": "s3",
+          "title": "三、把结构化输出从 95% 拉到 100% 可靠",
+          "summary": "工程系统最怕“偶发 JSON 解析失败”。生产环境必须组合约束解码（Constrained Decoding）与业务语义校验重试。",
+          "bullets": [
+            "层 1 · 语法保底：使用 API 原生 Structured Outputs / JSON Schema 约束解码，保证语法 100% 合法不漏字段。",
+            "层 2 · 语义校验：用 Pydantic `@field_validator` / `@model_validator` 校验业务规则（如日期范围、枚举合法性、引用必须来自原文）。",
+            "层 3 · 自动修复：结合 `Instructor` 将 Pydantic ValidationError 原文回喂给模型自动 Re-ask（通常 1 次重试即可达到 99.9%+）。"
+          ],
+          "code": "from pydantic import BaseModel, Field, field_validator\nimport instructor\n\nclass PaperExtract(BaseModel):\n    title: str\n    key_metric: float = Field(gt=0, description=\"核心基准提升数值\")\n    evidence_quote: str = Field(min_length=12, description=\"原文支撑句\")\n\n    @field_validator(\"evidence_quote\")\n    @classmethod\n    def must_not_be_generic(cls, v: str) -> str:\n        if \"略\" in v or \"未知\" in v:\n            raise ValueError(\"必须摘录真实原文句子\")\n        return v"
+        },
+        {
+          "id": "s4",
+          "title": "四、长短期记忆与 Checkpointer 状态持久化",
+          "summary": "参照 LangGraph 官方记忆模型，将 Agent 记忆拆为线程内短期状态（Thread State）与跨会话长期记忆（Store）。",
+          "bullets": [
+            "短期记忆（Checkpointer）：每步执行自动落盘到 SQLite / Postgres，支持断点续跑、时间旅行调试（Time-Travel）与人工审批中断恢复（Human-in-the-loop）。",
+            "长期记忆（Semantic / Episodic / Procedural）：把用户偏好、历史踩坑经验与成功范例按命名空间持久化，仅在相关任务时语义召回。"
+          ]
+        }
+      ],
+      "handsOnLab": {
+        "title": "60 分钟实战：打造 100% 可靠的结构化提取 + 缓存监控脚本",
+        "goal": "用 Python + Pydantic + Instructor 跑通 5 条脏格式真实文本提取，并对比开启/破坏 Prompt Caching 前后的 Token 成本与耗时。",
+        "steps": [
+          "初始化 uv / venv 环境并安装 `pydantic`、`instructor` 及对应模型 SDK。",
+          "把固定的角色指令与 2000+ Token 领域词典放到 System Message 顶部（禁止放动态时间戳）。",
+          "定义带 `@field_validator` 的 Pydantic Schema，故意喂入 1 条缺字段脏文本观察 Instructor 自动 Re-ask 修正过程。",
+          "打印每次调用的 `cached_tokens` / `prompt_tokens` / 端到端延迟，验证第 2–5 次请求缓存命中率 > 80%。"
+        ],
+        "expectedOutput": "5/5 条文本 100% 通过 Pydantic 严格校验；控制台清晰输出缓存命中 Token 占比与延迟降幅。"
+      },
+      "selfCheck": [
+        {
+          "q": "为什么在 System Prompt 第一行写入“当前时间：2026-12-19 19:30:05”会严重损害线上成本？",
+          "a": "因为 Prompt Caching 依赖前缀精确匹配。头部一旦包含动态秒级时间戳，每次请求的缓存前缀都会变化，导致后续数千甚至上万 Token 全部无法命中缓存。动态信息应放在最后一条 User Message 末尾。"
+        },
+        {
+          "q": "已经开启了 API 原生 JSON Schema Structured Outputs，为什么生产环境仍需要 Pydantic + Instructor？",
+          "a": "原生 Structured Outputs 只能保证 JSON 语法和字段类型合法，无法保证业务语义正确（例如总价必须等于单价×数量、引用必须真实存在于输入文本中）。Pydantic 自定义校验 + Re-ask 补齐了语义防线。"
+        },
+        {
+          "q": "当 Agent 多轮调用工具导致上下文突破 50K Token 时，最稳妥的治理动作是什么？",
+          "a": "在阶段边界做显式 Compaction（把原始冗长工具输出提炼为结构化关键事实与产物路径），并把原始大日志落盘到文件或外部存储，仅保留引用指针。"
+        }
+      ],
+      "sourceCount": 66,
+      "studioArtifacts": [
+        {
+          "type": "slide_deck",
+          "title": "The 2026 AI Engineering Playbook"
+        },
+        {
+          "type": "infographic",
+          "title": "上下文工程与AI工作流图谱"
+        },
+        {
+          "type": "slide_deck",
+          "title": "Production AI Blueprint"
+        }
+      ],
+      "sources": [
+        {
+          "title": "3 Python Implementations to Bring LLM JSON Output from \"95% Success\" to 100% — Pydantic+Instructor, Constrained Decoding, and Step-by-Step Repair [2026-05] - note",
+          "url": "https://note.com/mindorbit_bot_ai/n/n83d28eb09796?hl=en",
+          "domain": "note.com"
+        },
+        {
+          "title": "A Guide for Effective Context Engineering for AI Agents - MarkTechPost",
+          "url": "https://www.marktechpost.com/2025/10/20/a-guide-for-effective-context-engineering-for-ai-agents/",
+          "domain": "marktechpost.com"
+        },
+        {
+          "title": "AI Cost Reduction Use Cases: Where AI Cuts the Most | metacto",
+          "url": "https://www.metacto.com/blogs/ai-cost-reduction-use-cases",
+          "domain": "metacto.com"
+        },
+        {
+          "title": "Agent memory in LangGraph: short-term (SQLite checkpointer, trimming, summaries, time travel) vs long-term (per-user semantic store: facts, episodes, self-updated instructions). Runs 100% locally on ollama. · GitHub",
+          "url": "https://github.com/MartinCastroAlvarez/langgraph-short-long-term-memory",
+          "domain": "github.com"
+        },
+        {
+          "title": "Build Hour: Prompt Caching - YouTube",
+          "url": "https://www.youtube.com/watch?v=tECAkJAI_Vk",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "Build a Speaker-Aware Meeting Intelligence Pipeline with Audio Diarization - OpenAI Developers",
+          "url": "https://developers.openai.com/cookbook/examples/audio/speaker_aware_meeting_intelligence/speaker_aware_meeting_intelligence",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "Build an Instructor Email Agent | Nylas CLI",
+          "url": "https://cli.nylas.com/guides/instructor-email-agent",
+          "domain": "cli.nylas.com"
+        },
+        {
+          "title": "Chapter 7: Context Engineering | AI Agent Architecture - Wayland Zhang",
+          "url": "https://waylandz.com/ai-agent-book-en/chapter-07-context-engineering/",
+          "domain": "waylandz.com"
+        },
+        {
+          "title": "Comparing Python Libraries for Structured LLM Extraction | McGinnis, Will",
+          "url": "https://mcginniscommawill.com/posts/2025-11-27-structured-extraction-with-llms/",
+          "domain": "mcginniscommawill.com"
+        },
+        {
+          "title": "Context Engineering (Agent Memory) for AI Agents Starts with Retrieval - LangChain",
+          "url": "https://www.langchain.com/blog/context-engineering-starts-with-retrieval",
+          "domain": "langchain.com"
+        },
+        {
+          "title": "Context Engineering - LangChain",
+          "url": "https://www.langchain.com/blog/context-engineering-for-agents",
+          "domain": "langchain.com"
+        },
+        {
+          "title": "Context Engineering Guide",
+          "url": "https://www.promptingguide.ai/guides/context-engineering-guide",
+          "domain": "promptingguide.ai"
+        },
+        {
+          "title": "Context Engineering for AI Agents and Where Memory Lives | Aerospike",
+          "url": "https://aerospike.com/blog/context-engineering-ai-agents/",
+          "domain": "aerospike.com"
+        },
+        {
+          "title": "Context Engineering — The Definitive Guide | Flexilytics",
+          "url": "https://www.flexilytics.ai/context-engineering",
+          "domain": "flexilytics.ai"
+        },
+        {
+          "title": "Context Engineering: How Deep Agents Remember - LangChain",
+          "url": "https://www.langchain.com/blog/context-engineering-deep-agents-remember",
+          "domain": "langchain.com"
+        },
+        {
+          "title": "Context Engineering: The 2026 Guide to Reliable AI Agents",
+          "url": "https://kairntech.com/blog/articles/context-engineering-guide-to-reliable-ai-agents/",
+          "domain": "kairntech.com"
+        },
+        {
+          "title": "Context Engineering: What It Is + How to Do It (2026) - Taskade",
+          "url": "https://www.taskade.com/blog/context-engineering",
+          "domain": "taskade.com"
+        },
+        {
+          "title": "Context caching - Gemini API - Google AI Studio",
+          "url": "https://ai.google.dev/gemini-api/docs/caching",
+          "domain": "ai.google.dev"
+        },
+        {
+          "title": "Context caching - Gemini API | Google AI Studio",
+          "url": "https://ai.google.dev/gemini-api/docs/generate-content/caching?hl=tr",
+          "domain": "ai.google.dev"
+        },
+        {
+          "title": "Context management with LangGraph · Lattice",
+          "url": "https://www.interviewtech.in/post/langgraph-context-management",
+          "domain": "interviewtech.in"
+        },
+        {
+          "title": "Create a model response | OpenAI API Reference",
+          "url": "https://developers.openai.com/api/reference/resources/responses/methods/create/",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "Effective context engineering for AI agents - Anthropic",
+          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+          "domain": "anthropic.com"
+        },
+        {
+          "title": "Enhancing AI Validations with Pydantic's Framework - Python - Instructor",
+          "url": "https://python.useinstructor.com/concepts/reask_validation/",
+          "domain": "python.useinstructor.com"
+        },
+        {
+          "title": "Evals API Use-case - Structured Outputs Evaluation - OpenAI Developers",
+          "url": "https://developers.openai.com/cookbook/examples/evaluation/use-cases/structured-outputs-evaluation",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "Gemini 1.5 Pro Context Window: 2M Limits, Latency, and Workspace RAG - Fastio",
+          "url": "https://fast.io/resources/gemini-1-5-pro-context-window/",
+          "domain": "fast.io"
+        },
+        {
+          "title": "Gemini Helium: Pricing, Benchmarks & Guide - Ritwik Joshi",
+          "url": "https://ritwikjoshi.com/blog/gemini-helium-benchmarks-pricing-builder-guide",
+          "domain": "ritwikjoshi.com"
+        },
+        {
+          "title": "Generate structured output from LLMs with Dottxt Outlines in AWS | Artificial Intelligence",
+          "url": "https://aws.amazon.com/blogs/machine-learning/generate-structured-output-from-llms-with-dottxt-outlines-in-aws/",
+          "domain": "aws.amazon.com"
+        },
+        {
+          "title": "Getting Started with OpenAI Models on Amazon Bedrock",
+          "url": "https://developers.openai.com/cookbook/examples/partners/aws/openai_models_with_amazon_bedrock",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "Getting the Most out of GPT-5.4 for Vision and Document Understanding",
+          "url": "https://developers.openai.com/cookbook/examples/multimodal/document_and_multimodal_understanding_tips",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "How to effectively prompt for Structured Output - OpenAI Developer Community",
+          "url": "https://community.openai.com/t/how-to-effectively-prompt-for-structured-output/1355135",
+          "domain": "community.openai.com"
+        },
+        {
+          "title": "Introduction to Structured Outputs - OpenAI Developers",
+          "url": "https://developers.openai.com/cookbook/examples/structured_outputs_intro",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "LLM Context Window Management and Long-Context Strategies 2026 | Zylos Research",
+          "url": "https://zylos.ai/research/2026-01-19-llm-context-management/",
+          "domain": "zylos.ai"
+        },
+        {
+          "title": "LangGraph Checkpointing: Building Fault-Tolerant and Persistent AI Workflows",
+          "url": "https://www.skakarh.com/blog/langgraph-checkpointing",
+          "domain": "skakarh.com"
+        },
+        {
+          "title": "LangGraph Memory: The Complete Practical Guide to Managing What Your Agent Remembers | Towards AI",
+          "url": "https://towardsai.com/p/machine-learning/langgraph-memory-the-complete-practical-guide-to-managing-what-your-agent-remembers",
+          "domain": "towardsai.com"
+        },
+        {
+          "title": "Leveraging model distillation to fine-tune a model - OpenAI Developers",
+          "url": "https://developers.openai.com/cookbook/examples/leveraging_model_distillation_to_fine-tune_a_model",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "Mastering the Gemini 3 API: Architecting Next-Gen Multimodal AI Applications",
+          "url": "https://dev.to/jubinsoni/mastering-the-gemini-3-api-architecting-next-gen-multimodal-ai-applications-5c2",
+          "domain": "dev.to"
+        },
+        {
+          "title": "Migrate to the Responses API - OpenAI Developers",
+          "url": "https://developers.openai.com/api/docs/guides/migrate-to-responses",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "Optimizing token usage in long-context window models (Gemini",
+          "url": "https://emasterlabs.com/optimizing-token-usage-in-long-context-models",
+          "domain": "emasterlabs.com"
+        },
+        {
+          "title": "Prompt Caching 201 - OpenAI Developers",
+          "url": "https://developers.openai.com/cookbook/examples/prompt_caching_201",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "Prompt Caching: A Practical Guide for Claude, OpenAI, Gemini",
+          "url": "https://themobilereality.com/blog/ai/prompt-caching/",
+          "domain": "themobilereality.com"
+        },
+        {
+          "title": "Prompt caching | OpenAI API",
+          "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "Prompt engineering | OpenAI API",
+          "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "Prompt generation | OpenAI API",
+          "url": "https://developers.openai.com/api/docs/guides/prompt-generation",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "Pydantic is STILL all you need - AI Engineer",
+          "url": "https://ai.engineer/talks/pZ4DIH2BVqg-pydantic-is-still-all-you-need",
+          "domain": "ai.engineer"
+        },
+        {
+          "title": "Run Local AI with Instructor | All Specs | Inference Engines - Made By Agents",
+          "url": "https://www.madebyagents.com/inference-engines/instructor",
+          "domain": "madebyagents.com"
+        },
+        {
+          "title": "Structured Output Reliability in Production LLM Systems - TianPan.co",
+          "url": "https://tianpan.co/blog/2026/04/10/structured-output-reliability-llm-production",
+          "domain": "tianpan.co"
+        },
+        {
+          "title": "Structured Outputs: Reliable JSON from LLMs (2026 Guide",
+          "url": "https://www.taskade.com/wiki/ai/structured-outputs",
+          "domain": "taskade.com"
+        },
+        {
+          "title": "Structured model outputs | OpenAI API",
+          "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "Structured output - Learn AI - Miraheze",
+          "url": "https://ai.miraheze.org/wiki/Structured_output",
+          "domain": "ai.miraheze.org"
+        },
+        {
+          "title": "Validation retries - Python - Instructor",
+          "url": "https://python.useinstructor.com/learning/validation/retry_mechanisms/",
+          "domain": "python.useinstructor.com"
+        },
+        {
+          "title": "What Fits in an AI Context Window and What It Costs - Mental Momentum Research",
+          "url": "https://research.mental-momentum.ai/r/what-fits-ai-context-window-what-it-bvf9rm",
+          "domain": "research.mental-momentum.ai"
+        },
+        {
+          "title": "What Is Context Engineering? A Guide With Examples - DataCamp",
+          "url": "https://www.datacamp.com/blog/context-engineering",
+          "domain": "datacamp.com"
+        },
+        {
+          "title": "https://aistudio.google.com/docs/caching",
+          "url": "https://aistudio.google.com/docs/caching",
+          "domain": "aistudio.google.com"
+        },
+        {
+          "title": "https://docs.langchain.com/oss/python/langchain/short-term-memory",
+          "url": "https://docs.langchain.com/oss/python/langchain/short-term-memory",
+          "domain": "docs.langchain.com"
+        },
+        {
+          "title": "https://docs.langchain.com/oss/python/langgraph/persistence",
+          "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+          "domain": "docs.langchain.com"
+        },
+        {
+          "title": "https://eugina.substack.com/p/gen-ai-for-business-109",
+          "url": "https://eugina.substack.com/p/gen-ai-for-business-109",
+          "domain": "eugina.substack.com"
+        },
+        {
+          "title": "https://medium.com/@arturgrygorian3/solving-math-problems-with-llms-ec92c2a13797",
+          "url": "https://medium.com/@arturgrygorian3/solving-math-problems-with-llms-ec92c2a13797",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://medium.com/@dikshantgajera/context-engineering-a-complete-practical-guide-with-example-4f9204f6ea9d",
+          "url": "https://medium.com/@dikshantgajera/context-engineering-a-complete-practical-guide-with-example-4f9204f6ea9d",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://medium.com/@krthiak/model-context-protocol-ff744fdfc777",
+          "url": "https://medium.com/@krthiak/model-context-protocol-ff744fdfc777",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://medium.com/@silverskytechnology/when-should-you-use-openai-prompt-caching-best-practices-trade-offs-and-real-world-patterns-3ac7ae6353b5",
+          "url": "https://medium.com/@silverskytechnology/when-should-you-use-openai-prompt-caching-best-practices-trade-offs-and-real-world-patterns-3ac7ae6353b5",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://medium.com/@skomarovsky/gemini-3-has-evolved-your-workflow-must-follow-b8538023dd91",
+          "url": "https://medium.com/@skomarovsky/gemini-3-has-evolved-your-workflow-must-follow-b8538023dd91",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://medium.com/google-cloud/practical-guide-using-gemini-context-caching-with-large-codebases-08d46d946c3d",
+          "url": "https://medium.com/google-cloud/practical-guide-using-gemini-context-caching-with-large-codebases-08d46d946c3d",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://modelcontextprotocol.io/specification/2025-06-18/architecture",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/architecture",
+          "domain": "modelcontextprotocol.io"
+        },
+        {
+          "title": "https://modelcontextprotocol.io/specification/2026-07-28",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28",
+          "domain": "modelcontextprotocol.io"
+        },
+        {
+          "title": "instructor - PyPI",
+          "url": "https://pypi.org/project/instructor/0.4.7/",
+          "domain": "pypi.org"
+        },
+        {
+          "title": "instructor/instructor/v2/core/response.py at main - GitHub",
+          "url": "https://github.com/567-labs/instructor/blob/main/instructor/v2/core/response.py",
+          "domain": "github.com"
+        }
+      ]
+    },
+    "NB-2": {
+      "code": "NB-2",
+      "track": "coding",
+      "readingMinutes": 25,
+      "infographicPath": "assets/infographics/nb-2.png",
+      "tldr": "构建生产级 Agent 的铁律是“先用确定性工作流（Workflow），必要时才上自主 Agent”；通过 MCP（Model Context Protocol）统一工具底座，用 Progressive Disclosure + Code Execution 解决工具膨胀导致的 Token 爆炸问题。",
+      "architectureDiagram": "                ┌──────────────────────────────┐\n                │   Orchestrator / Supervisor  │  (任务拆解 · 路由 · 验收)\n                └──────┬──────────┬──────────┬─┘\n                       ▼          ▼          ▼\n               [Research Agent] [Code Agent] [Eval Agent]  (隔离上下文)\n                       └──────────┬──────────┘\n                                  ▼  JSON-RPC 2.0\n            ┌───────────────────────────────────────────┐\n            │        MCP Protocol Layer (USB-C 标准)     │\n            │  Tools (动作) · Resources (只读) · Prompts │\n            └──────┬──────────────┬──────────────┬──────┘\n                   ▼              ▼              ▼\n              [FastMCP DB]  [GitHub/Docs]  [本地脚本/沙箱]",
+      "sections": [
+        {
+          "id": "s1",
+          "title": "一、Workflow vs. Agent：5 种经典编排模式选型",
+          "summary": "OpenAI 与 Anthropic 官方指南高度一致：能用固定链路解决的问题不要让模型自由瞎逛，按复杂度逐级升级架构。",
+          "table": {
+            "headers": [
+              "架构模式",
+              "适用场景",
+              "典型风险与对策"
+            ],
+            "rows": [
+              [
+                "Prompt Chaining（串行链）",
+                "步骤固定、可插入确定性校验的流水线",
+                "风险低，优先首选"
+              ],
+              [
+                "Routing（路由分发）",
+                "多类工单/意图分流到不同专精模型或提示词",
+                "需监控边界误分类率"
+              ],
+              [
+                "Parallelization（并行扇出）",
+                "多文件审查、多视角调研、批量独立子任务",
+                "注意限流与结果去重聚合"
+              ],
+              [
+                "Orchestrator-Workers（主从编排）",
+                "子任务数量与结构需运行期动态决定",
+                "必须给子代理清晰 Done 标准"
+              ],
+              [
+                "Evaluator-Optimizer（评审迭代）",
+                "有明确 Rubric 评分标准的生成与重构任务",
+                "强制设置最大循环次数上限"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "s2",
+          "title": "二、2026 主流 Agent 框架横向选型",
+          "summary": "LangGraph、Google ADK、OpenAI Agents SDK 与 FastMCP 各有清晰生态位，避免过度封装。",
+          "bullets": [
+            "LangGraph：最成熟的有状态图编排引擎，适合复杂分支、循环、人工审批暂停（Interrupt）与持久化生产工作流。",
+            "Google ADK（Agent Development Kit）：原生多智能体、流式多模态（Gemini Live）与企业可观测性支持极佳，模块化清晰。",
+            "OpenAI Agents SDK：极其轻量直观（Agent + Handoffs + Guardrails + Tracing），适合快速搭建中小规模生产 Agent。",
+            "原生 SDK 直连：如果只是单 Agent + 3–5 个工具，直接调用原生 SDK 往往比引入重框架更易调试。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "三、MCP 协议核心机制与“代码执行优化”",
+          "summary": "MCP 成为 AI 世界的 USB-C，但直接把 50 个 MCP Server 的几百个 Tool Schema 全塞进上下文会瞬间吃爆 Token。",
+          "bullets": [
+            "三大原语：Tools（模型可触发的有副作用操作）、Resources（URI 寻址的只读上下文数据）、Prompts（可复用模板）。",
+            "传输方式：本地开发首选 `stdio`（零端口冲突）；团队共享/云端服务使用 `Streamable HTTP` + OAuth 2.1 鉴权。",
+            "Anthropic《Code Execution with MCP》进阶范式：与其让模型循环调 20 次小工具把中间大数据来回传进上下文，不如把 MCP 工具暴露为沙箱里的可调用函数，让 Agent 写一小段 Python/TS 脚本在沙箱内过滤聚合后，只返回精简结果！Token 消耗最高可降 95%+。"
+          ],
+          "code": "from fastmcp import FastMCP\n\nmcp = FastMCP(\"ai-study-helper\")\n\n@mcp.tool()\ndef search_notes(keyword: str, limit: int = 5) -> list[dict]:\n    \"\"\"按关键词检索本地学习笔记，返回精简标题与摘要。\"\"\"\n    # 永远在工具侧做截断与分页，绝不返回原始 MB 级全文\n    return [{\"title\": \"Context Caching 实践\", \"snippet\": \"静态前缀置顶...\"}][:limit]\n\nif __name__ == \"__main__\":\n    mcp.run()",
+          "pitfall": "避坑：MCP Tool 返回值严禁直接倾倒整张数据库表或 10 万字 HTML，必须在工具内部完成筛选、截断并给出清晰的错误提示（告诉 Agent 下一步该传什么参数）。"
+        }
+      ],
+      "handsOnLab": {
+        "title": "60 分钟实战：用 FastMCP 编写并挂载你的第一个业务 MCP Server",
+        "goal": "用 Python `fastmcp` 在 30 行代码内写出包含 2 个 Tool + 1 个 Resource 的本地 MCP Server，并接入 Antigravity / Claude Code 实测调用。",
+        "steps": [
+          "执行 `uv pip install fastmcp`，新建 `study_mcp.py`。",
+          "实现 `list_daily_logs()`（读取 `daily-log/` 目录）与 `append_insight(topic, note)` 两个工具，务必写清楚 docstring 与参数类型注解。",
+          "用 `fastmcp dev study_mcp.py` 打开 Inspector 逐一测试入参与返回体大小。",
+          "将 Server 配置进本地 MCP 客户端，验证 Agent 能自主发现并调用你的自定义工具。"
+        ],
+        "expectedOutput": "MCP Inspector 与 Agent 客户端均可稳定调用你的自定义 Tool，返回精简 JSON 且无 Schema 报错。"
+      },
+      "selfCheck": [
+        {
+          "q": "为什么挂载过多 MCP Server 会导致 Agent 变笨且变贵？怎么解决？",
+          "a": "每个 MCP Tool 的 JSON Schema 都会占用上下文窗口并分散模型注意力。解法包括：精简只保留高频工具、按需延迟加载（Lazy/Progressive Discovery）、以及用沙箱 Code Execution 替代高频细粒度工具调用。"
+        },
+        {
+          "q": "Supervisor 多智能体架构相比单 Agent 最大的工程价值是什么？",
+          "a": "核心价值是“上下文隔离”：调研代理读取 20 篇网页产生的 40K Token 噪音留在子代理内部，只向主调度代理返回 500 字结构化结论，避免污染主规划上下文。"
+        },
+        {
+          "q": "MCP 中 Tool 和 Resource 的设计边界是什么？",
+          "a": "Tool 由模型主动决定调用、通常带有计算或外部副作用（写库、发请求）；Resource 是由 URI 标识的只读数据源（如配置文件、日志快照），可由宿主应用按需直接注入上下文。"
+        }
+      ],
+      "sourceCount": 42,
+      "studioArtifacts": [
+        {
+          "type": "slide_deck",
+          "title": "2026 AI智能体生产架构蓝图"
+        },
+        {
+          "type": "infographic",
+          "title": "AI 智能体工程指南"
+        }
+      ],
+      "sources": [
+        {
+          "title": "A Practical Guide to Building AI Agents - OpenAI",
+          "url": "https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/",
+          "domain": "openai.com"
+        },
+        {
+          "title": "Agent Development Kit: Making it easy to build multi-agent applications",
+          "url": "https://developers.googleblog.com/en/agent-development-kit-easy-to-build-multi-agent-applications/",
+          "domain": "developers.googleblog.com"
+        },
+        {
+          "title": "Agents - Agent Development Kit (ADK)",
+          "url": "https://adk.dev/agents/",
+          "domain": "adk.dev"
+        },
+        {
+          "title": "Anthropic Publishes Model Context Protocol Specification for LLM App Integration - InfoQ",
+          "url": "https://www.infoq.com/news/2024/12/anthropic-model-context-protocol/",
+          "domain": "infoq.com"
+        },
+        {
+          "title": "Anthropic's Model Context Protocol (MCP): The Complete Guide - Fabrício Carraro",
+          "url": "https://fabriciocarraro.com.br/posts/anthropic-model-context-protocol-mcp-complete-guide/",
+          "domain": "fabriciocarraro.com.br"
+        },
+        {
+          "title": "Best Multi-Agent Frameworks in 2026: LangGraph, CrewAI, OpenAI SDK and Google ADK",
+          "url": "https://gurusup.com/blog/best-multi-agent-frameworks-2026",
+          "domain": "gurusup.com"
+        },
+        {
+          "title": "Building AI Agents That Actually Work: A Practical Guide for 2026 - BitPixel Coders",
+          "url": "https://bitpixelcoders.com/blog/building-ai-agents-that-actually-work-a-practical-guide-for-2026",
+          "domain": "bitpixelcoders.com"
+        },
+        {
+          "title": "Building and deploying a Python MCP server with FastMCP and CircleCI",
+          "url": "https://circleci.com/blog/building-and-deploying-a-python-mcp-server-with-fastmcp/",
+          "domain": "circleci.com"
+        },
+        {
+          "title": "Code execution with MCP for efficient agents - Anthropic",
+          "url": "https://www.anthropic.com/research/code-execution-with-mcp",
+          "domain": "anthropic.com"
+        },
+        {
+          "title": "Graph-based agent workflows - Agent Development Kit (ADK)",
+          "url": "https://adk.dev/graphs/",
+          "domain": "adk.dev"
+        },
+        {
+          "title": "How To Continuously Improve Your LangGraph Multi-Agent System: A Tutorial | Splunk",
+          "url": "https://www.splunk.com/en_us/blog/artificial-intelligence/improve-multi-agent-systems.html",
+          "domain": "splunk.com"
+        },
+        {
+          "title": "How should a LangGraph supervisor route multiple agents within the same chat session? : r/LangChain - Reddit",
+          "url": "https://www.reddit.com/r/LangChain/comments/1vrfpra/how_should_a_langgraph_supervisor_route_multiple/",
+          "domain": "reddit.com"
+        },
+        {
+          "title": "How to use resources and prompts with FastMcp (python)? - Stack Overflow",
+          "url": "https://stackoverflow.com/questions/79597761/how-to-use-resources-and-prompts-with-fastmcp-python",
+          "domain": "stackoverflow.com"
+        },
+        {
+          "title": "Introducing the Model Context Protocol - Anthropic",
+          "url": "https://www.anthropic.com/news/model-context-protocol",
+          "domain": "anthropic.com"
+        },
+        {
+          "title": "LangGraph Multi-Agent Supervisor - LangChain Reference",
+          "url": "https://reference.langchain.com/python/langgraph-supervisor",
+          "domain": "reference.langchain.com"
+        },
+        {
+          "title": "LangGraph Supervisor Pattern: Build, Run and Test a Multi-Agent Graph - skakarh.com",
+          "url": "https://www.skakarh.com/blog/langgraph-supervisor-pattern",
+          "domain": "skakarh.com"
+        },
+        {
+          "title": "MCP for Enterprise: How Model Context Protocol Enables Governed Agentic AI",
+          "url": "https://aisquared.ai/blog/mcp-for-enterprise/",
+          "domain": "aisquared.ai"
+        },
+        {
+          "title": "Model Context Protocol & JSON-RPC: How MCP Actually Works - Latenode Blog",
+          "url": "https://latenode.com/blog/model-context-protocol-json-rpc",
+          "domain": "latenode.com"
+        },
+        {
+          "title": "Model Context Protocol - Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Model_Context_Protocol",
+          "domain": "en.wikipedia.org"
+        },
+        {
+          "title": "Multi-Agent Systems with LangGraph: Orchestration Patterns That Scale - pankaj pramanik.",
+          "url": "https://pankajpramanik.com/blog/multi-agent-systems-langgraph-patterns",
+          "domain": "pankajpramanik.com"
+        },
+        {
+          "title": "New tools for building agents | OpenAI",
+          "url": "https://openai.com/index/new-tools-for-building-agents/",
+          "domain": "openai.com"
+        },
+        {
+          "title": "OpenAI Agents SDK - GitHub Pages",
+          "url": "https://openai.github.io/openai-agents-python/",
+          "domain": "openai.github.io"
+        },
+        {
+          "title": "OpenAI Agents SDK Architecture: Building Multi-Agent Systems (2026)",
+          "url": "https://architecturediagram.ai/blog/openai-agents-sdk-architecture",
+          "domain": "architecturediagram.ai"
+        },
+        {
+          "title": "Practical Guide to MCP (Model Context Protocol) in Python - DEV Community",
+          "url": "https://dev.to/m_sea_bass/practical-guide-to-mcp-model-context-protocol-in-python-ijd",
+          "domain": "dev.to"
+        },
+        {
+          "title": "PrefectHQ/fastmcp: The fast, Pythonic way to build MCP servers and clients. - GitHub",
+          "url": "https://github.com/PrefectHQ/fastmcp",
+          "domain": "github.com"
+        },
+        {
+          "title": "Python + MCP: Building MCP servers with FastMCP - YouTube",
+          "url": "https://www.youtube.com/watch?v=_mUuhOwv9PY",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "StateGraph vs createSupervisor for Multi-agent application - LangChain Forum",
+          "url": "https://forum.langchain.com/t/stategraph-vs-createsupervisor-for-multi-agent-application/1096",
+          "domain": "forum.langchain.com"
+        },
+        {
+          "title": "The best AI agent frameworks in 2026 - LangChain",
+          "url": "https://www.langchain.com/resources/ai-agent-frameworks",
+          "domain": "langchain.com"
+        },
+        {
+          "title": "The next evolution of the Agents SDK - OpenAI",
+          "url": "https://openai.com/index/the-next-evolution-of-the-agents-sdk/",
+          "domain": "openai.com"
+        },
+        {
+          "title": "Top AI Agent Frameworks in 2026: A Production-Ready Comparison - Towards AI",
+          "url": "https://pub.towardsai.net/top-ai-agent-frameworks-in-2026-a-production-ready-comparison-7ba5e39ad56d",
+          "domain": "pub.towardsai.net"
+        },
+        {
+          "title": "Workflow patterns - Agent Development Kit (ADK)",
+          "url": "https://adk.dev/workflows/patterns/",
+          "domain": "adk.dev"
+        },
+        {
+          "title": "https://docs.langchain.com/oss/python/langchain/multi-agent/subagents-personal-assistant",
+          "url": "https://docs.langchain.com/oss/python/langchain/multi-agent/subagents-personal-assistant",
+          "domain": "docs.langchain.com"
+        },
+        {
+          "title": "https://gofastmcp.com/docs/getting-started/quickstart",
+          "url": "https://gofastmcp.com/docs/getting-started/quickstart",
+          "domain": "gofastmcp.com"
+        },
+        {
+          "title": "https://gofastmcp.com/docs/servers/resources",
+          "url": "https://gofastmcp.com/docs/servers/resources",
+          "domain": "gofastmcp.com"
+        },
+        {
+          "title": "https://gofastmcp.com/docs/servers/tools",
+          "url": "https://gofastmcp.com/docs/servers/tools",
+          "domain": "gofastmcp.com"
+        },
+        {
+          "title": "https://gofastmcp.com/docs/tutorials/create-mcp-server",
+          "url": "https://gofastmcp.com/docs/tutorials/create-mcp-server",
+          "domain": "gofastmcp.com"
+        },
+        {
+          "title": "https://medium.com/@ale.garavaglia/building-an-mcp-server-with-fastmcp-a-hands-on-demo-98208c5370df",
+          "url": "https://medium.com/@ale.garavaglia/building-an-mcp-server-with-fastmcp-a-hands-on-demo-98208c5370df",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://medium.com/@aserdargun/model-context-protocol-mcp-e453b47cf254",
+          "url": "https://medium.com/@aserdargun/model-context-protocol-mcp-e453b47cf254",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://medium.com/@diwakarkumar_18755/building-supervisor-architecture-with-langgraph-0719c44f2718",
+          "url": "https://medium.com/@diwakarkumar_18755/building-supervisor-architecture-with-langgraph-0719c44f2718",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture",
+          "url": "https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture",
+          "domain": "modelcontextprotocol.io"
+        },
+        {
+          "title": "https://modelcontextprotocol.io/specification/2025-11-25",
+          "url": "https://modelcontextprotocol.io/specification/2025-11-25",
+          "domain": "modelcontextprotocol.io"
+        },
+        {
+          "title": "https://modelcontextprotocol.io/specification/2026-07-28",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28",
+          "domain": "modelcontextprotocol.io"
+        }
+      ]
+    },
+    "NB-3": {
+      "code": "NB-3",
+      "track": "coding",
+      "readingMinutes": 25,
+      "infographicPath": "assets/infographics/nb-3.png",
+      "tldr": "企业级 RAG 的分水岭不在“接入向量库”，而在三件事：混合检索+重排（召回准）、检索前文档级 ACL 鉴权（不越权泄密）、以及 Ragas + OpenTelemetry GenAI 持续评测追踪（上线后可量化迭代）。",
+      "architectureDiagram": "[用户提问 + 身份上下文 (user_id / tenant_id / roles)]\n                       │\n                       ▼  Query Rewriting & ACL Filter Injection (检索前强过滤!)\n        ┌──────────────┴──────────────┐\n        ▼                             ▼\n  [Dense Vector 语义检索]      [BM25 关键词精确检索]\n        └──────────────┬──────────────┘\n                       ▼  RRF 融合 + Cross-Encoder Rerank (Top 50 ─► Top 5)\n                       ▼\n        [LLM 生成带引用来源回答 + Groundedness 校验]\n                       │\n                       ▼\n  [OpenTelemetry GenAI Trace (延迟/Token/召回分) ─► Ragas 离线+在线 Evals]",
+      "sections": [
+        {
+          "id": "s1",
+          "title": "一、2026 灵魂拷问：什么时候用 RAG，什么时候直接用 Long Context？",
+          "summary": "结合 30 份长 PDF / 171 题实测基准与多篇 2025–2026 arXiv 研究，两者已不再是对立关系，而是清晰互补。",
+          "table": {
+            "headers": [
+              "维度",
+              "直接长上下文 + Caching",
+              "生产级 Hybrid RAG"
+            ],
+            "rows": [
+              [
+                "知识库规模",
+                "≤ 100K–300K Tokens（几十份核心文档）",
+                "百万级至亿级文档、实时高频更新知识库"
+              ],
+              [
+                "权限隔离",
+                "单用户 / 同权限组共享文档集",
+                "复杂多租户 + 文档级动态 ACL 权限"
+              ],
+              [
+                "成本特征",
+                "首轮贵、高缓存命中时单次问答极低",
+                "检索成本极低，只给 LLM 喂 Top-K 片段"
+              ],
+              [
+                "最佳组合",
+                "Agentic RAG：先精准检索召回候选文档，再把完整关键章节送入长上下文做深度综合推理",
+                ""
+              ]
+            ]
+          }
+        },
+        {
+          "id": "s2",
+          "title": "二、超越朴素向量检索：Hybrid Search + Rerank + 结构化切片",
+          "summary": "纯向量检索对型号编号、人名、函数名、报错码（如 `HTTP 412`、`MedGemma E4B`）表现极差，线上必须上混合检索。",
+          "bullets": [
+            "切片策略（Chunking）：按 Markdown 标题层级 / 语义边界切分，并采用“父子文档（Parent-Child）”或 Contextual Retrieval——检索用小块保精准，喂给模型带父级上下文保完整。",
+            "双路召回 + RRF 融合：Dense Embedding 抓语义近义词，BM25 抓精确专有名词，用 Reciprocal Rank Fusion 合并候选 Top 50。",
+            "Reranking 重排：用轻量 Cross-Encoder 重排模型把 Top 50 精选为 Top 5–8，通常能直接带来 15%–30% 的回答准确率跃升。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "三、企业级生死线：文档级 ACL 与多租户权限防泄露",
+          "summary": "Oracle 工程博客与安全综述反复警告：绝不能把所有文档检索出来后，让 Prompt 去“叮嘱模型不要透露机密”。",
+          "bullets": [
+            "Pre-filtering（检索前硬过滤）：把 `tenant_id` 与用户所属 `acl_groups` 作为向量库/ES 的强制元数据过滤条件，未授权切片在数据库层根本不会被召回。",
+            "权限同步与溯源（Provenance）：源文件权限变更必须近实时同步到索引元数据；每句回答强制附带 `doc_id + chunk_id` 溯源锚点。"
+          ],
+          "pitfall": "高危反模式：Post-filtering（先取 Top 5 再过滤掉无权限文档），不仅可能返回 0 条结果导致漏答，还存在侧信道泄露风险。"
+        },
+        {
+          "id": "s4",
+          "title": "四、AI 评测（Evals）与 OpenTelemetry GenAI 全链路追踪",
+          "summary": "没有 Evals 的调优就是“凭感觉玄学改 Prompt”。先把 30–50 道真实业务黄金题建起来，每次改动自动跑分。",
+          "bullets": [
+            "Ragas 四大核心指标：Context Precision（召回信噪比）、Context Recall（是否漏关键证据）、Faithfulness（忠实度/抗幻觉）、Answer Relevancy（切题度）。",
+            "OpenTelemetry GenAI 语义规范（v1.45+）：统一记录 `gen_ai.usage.input_tokens`、检索耗时、Rerank 分数、工具调用链路与错误栈，无缝对接 MLflow / Langfuse / Grafana。"
+          ]
+        }
+      ],
+      "handsOnLab": {
+        "title": "60 分钟实战：搭建 20 题最小 RAG Evals 评测集 + OTel 追踪",
+        "goal": "为你的一组真实文档（如本学习计划或医疗/硬件资料）建立自动化评测流水线，量化对比纯向量 vs. 混合检索+重排效果。",
+        "steps": [
+          "准备 20 个真实问题 + 标准参考答案（含 5 个包含专有名词/型号编号的精确查找题，和 3 个“库里没有答案、应拒答”的陷阱题）。",
+          "用 Ragas 或轻量 LLM-as-a-Judge 脚本跑通 Faithfulness 与 Recall 自动打分。",
+          "对比纯向量检索与 BM25+Vector 混合检索在 20 题上的得分与平均延迟。",
+          "接入 OpenTelemetry Console/OTLP Exporter，导出单次请求的完整 Span 耗时火焰图。"
+        ],
+        "expectedOutput": "得到一份包含 20 题量化得分的对比表格，明确看到混合检索在专有名词题上的 Recall 提升，且 3 道陷阱题拒答率 100%。"
+      },
+      "selfCheck": [
+        {
+          "q": "为什么 RAG 回答出现幻觉时，首要排查的往往不是换更贵的大模型，而是检索层？",
+          "a": "拆解 Ragas 指标会发现大多数错误源自 Context Recall 不足（关键段落根本没召回）或 Context Precision 太低（噪声淹没证据）。检索没喂对证据，再强的模型也只能靠猜。"
+        },
+        {
+          "q": "为什么必须做 Pre-filtering 而不能靠 System Prompt 限制跨权限信息泄露？",
+          "a": "大模型天生易受间接提示注入（Indirect Prompt Injection）攻击，只要未授权文本进入了上下文窗口就存在泄露风险；必须在数据库查询层按身份凭证硬过滤。"
+        },
+        {
+          "q": "在文档库只有 15 篇 PDF（总计 8 万 Token）的场景下，该建复杂向量库还是用 Long Context Caching？",
+          "a": "优先使用 Long Context + Explicit Prompt Caching：省去切片丢失跨段逻辑的风险，开发复杂度低得多，且缓存命中后成本与延迟都非常有竞争力。"
+        }
+      ],
+      "sourceCount": 39,
+      "studioArtifacts": [
+        {
+          "type": "infographic",
+          "title": "2026企业级RAG全景指南"
+        }
+      ],
+      "sources": [
+        {
+          "title": "A Systematic Review of Key Retrieval-Augmented Generation (RAG) Systems:Progress, Gaps, and Future Directions - arXiv",
+          "url": "https://arxiv.org/html/2507.18910v1",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "Agentic RAG vs Long-Context LLMs: A 171-Question Benchmark on 30 Long PDFs",
+          "url": "https://www.surfsense.com/blog/agentic-rag-vs-long-context-llms-benchmark",
+          "domain": "surfsense.com"
+        },
+        {
+          "title": "Agri-Query: A Case Study on RAG vs. Long-Context LLMs for Cross-Lingual Technical Question Answering - arXiv",
+          "url": "https://arxiv.org/html/2508.18093v2",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "Answer Relevance - Ragas",
+          "url": "https://docs.ragas.io/en/v0.1.21/concepts/metrics/answer_relevance.html",
+          "domain": "docs.ragas.io"
+        },
+        {
+          "title": "BIT.UA at CLEF 2026 - arXiv",
+          "url": "https://arxiv.org/html/2609.04999v1",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "Best Enterprise RAG Platforms for 2026: A Buyer's Guide - Onyx AI",
+          "url": "https://onyx.app/insights/enterprise-rag-platforms-2026",
+          "domain": "onyx.app"
+        },
+        {
+          "title": "Beyond Document Retrieval: Architectural Challenges When LLM Agents Query Structured Enterprise Data - arXiv",
+          "url": "https://arxiv.org/html/2608.19235v1",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "Deep dive on OTel GenAI semantic conventions for agents, plus runnable Python/TS recipes",
+          "url": "https://www.reddit.com/r/LLMDevs/comments/1vb5k7s/deep_dive_on_otel_genai_semantic_conventions_for/",
+          "domain": "reddit.com"
+        },
+        {
+          "title": "Document-Level Security in RAG: Why ACL Filtering Fails at Scale - Fast.io",
+          "url": "https://fast.io/resources/document-level-security-rag/",
+          "domain": "fast.io"
+        },
+        {
+          "title": "Enterprise RAG Architecture: Production Guide (2026) - Performalytic",
+          "url": "https://performalytic.com/blog/enterprise-rag-architecture/",
+          "domain": "performalytic.com"
+        },
+        {
+          "title": "Enterprise RAG Security: Implementing Document-Level ACLs - Vertex Frontier",
+          "url": "https://vertexfrontier.com/enterprise-rag-security-architecture-acls/",
+          "domain": "vertexfrontier.com"
+        },
+        {
+          "title": "Enterprise RAG in 2026: Beyond Vector Search - BabyBots",
+          "url": "https://www.babybots.ai/blog/enterprise-rag-architecture-2026",
+          "domain": "babybots.ai"
+        },
+        {
+          "title": "Enterprise RAG in 2026: Challenges, Architecture, and Best Practices | Atolio",
+          "url": "https://www.atolio.com/blog/enterprise-rag-guide",
+          "domain": "atolio.com"
+        },
+        {
+          "title": "Gen AI | OpenTelemetry",
+          "url": "https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/",
+          "domain": "opentelemetry.io"
+        },
+        {
+          "title": "How OpenTelemetry Traces LLM Calls, Agent Reasoning, and MCP Tools | Greptime",
+          "url": "https://greptime.com/blogs/2026-05-09-opentelemetry-genai-semantic-conventions",
+          "domain": "greptime.com"
+        },
+        {
+          "title": "How to Architect an Enterprise Retrieval-Augmented Generation (RAG) System - Splunk",
+          "url": "https://www.splunk.com/en_us/blog/artificial-intelligence/enterprise-rag-system.html",
+          "domain": "splunk.com"
+        },
+        {
+          "title": "Inside the LLM Call: GenAI Observability with OpenTelemetry",
+          "url": "https://opentelemetry.io/blog/2026/genai-observability/",
+          "domain": "opentelemetry.io"
+        },
+        {
+          "title": "LLM Context in 2026: Long Context vs RAG Decision Guide - NiteAgent — AI Agents & Automation",
+          "url": "https://niteagent.com/blog/llm-context-2026-rag-vs-long-context/",
+          "domain": "niteagent.com"
+        },
+        {
+          "title": "Long Context vs RAG: When Each Actually Wins in 2026 · 72Technologies",
+          "url": "https://www.72technologies.com/blog/long-context-vs-rag-economics",
+          "domain": "72technologies.com"
+        },
+        {
+          "title": "Long-Context AI vs. RAG for Document Analysis Compared - IntuitionLabs",
+          "url": "https://intuitionlabs.ai/articles/long-context-ai-vs-retrieval-rag",
+          "domain": "intuitionlabs.ai"
+        },
+        {
+          "title": "Moved: Generative AI semantic conventions - OpenTelemetry",
+          "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+          "domain": "opentelemetry.io"
+        },
+        {
+          "title": "OTel GenAI Semantics: What they are and why they matter - Dynatrace",
+          "url": "https://www.dynatrace.com/news/blog/opentelemetry-genai-semantic-conventions/",
+          "domain": "dynatrace.com"
+        },
+        {
+          "title": "OpenTelemetry GenAI Semantic Conventions Explained - Dash0",
+          "url": "https://www.dash0.com/knowledge/opentelemetry-genai-semantic-conventions-explained",
+          "domain": "dash0.com"
+        },
+        {
+          "title": "OpenTelemetry GenAI Semantic Conventions | MLflow AI Platform",
+          "url": "https://mlflow.org/docs/latest/genai/tracing/opentelemetry/genai-semconv/",
+          "domain": "mlflow.org"
+        },
+        {
+          "title": "OpenTelemetry semantic conventions 1.45.0",
+          "url": "https://opentelemetry.io/docs/specs/semconv/",
+          "domain": "opentelemetry.io"
+        },
+        {
+          "title": "Permission-Aware RAG: Enforcing Document ACLs at Retrieval Time - DEV Community",
+          "url": "https://dev.to/venkathub/permission-aware-rag-enforcing-document-acls-at-retrieval-time-54a7",
+          "domain": "dev.to"
+        },
+        {
+          "title": "Permissions, Security, and Compliance in RAG Pipelines - Unified.to",
+          "url": "https://unified.to/blog/permissions_security_and_compliance_in_rag_pipelines",
+          "domain": "unified.to"
+        },
+        {
+          "title": "Production RAG: Patterns, Pitfalls, and What Actually Works (2026) - AITraining2U",
+          "url": "https://www.aitraining2u.com/blog/production-rag-patterns-2026.html",
+          "domain": "aitraining2u.com"
+        },
+        {
+          "title": "Protection Is Not One Event: A Survey of RAG Protection Research by Measured Endpoint",
+          "url": "https://arxiv.org/html/2610.30193v1",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "RAG Evaluation: Metrics, Tools, and the Context Gap (2026) - Atlan",
+          "url": "https://atlan.com/know/how-to-evaluate-rag-systems-explained/",
+          "domain": "atlan.com"
+        },
+        {
+          "title": "RAG vs. Long Context 2026: What the Data Really Says - saaro",
+          "url": "https://blog.saaro.net/en/rag-vs-long-context-2026-was-die-daten-wirklich-sagen",
+          "domain": "blog.saaro.net"
+        },
+        {
+          "title": "RAG vs. Long Context in 2026: When Retrieval Still Wins | daily.dev",
+          "url": "https://daily.dev/posts/rag-vs-long-context-in-2026-when-retrieval-still-wins-ns3byqn4i",
+          "domain": "daily.dev"
+        },
+        {
+          "title": "Secure Enterprise RAG: ACLs, Tenant Filters, Provenance, and Oracle Deep Data Security",
+          "url": "https://blogs.oracle.com/developers/secure-enterprise-rag-acls-tenant-filters-provenance-and-oracle-deep-data-security",
+          "domain": "blogs.oracle.com"
+        },
+        {
+          "title": "Sentence Filtering for Adaptive Retrieval-Augmented Generation in Multi-Hop Question Answering - arXiv",
+          "url": "https://arxiv.org/html/2612.25581v1",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "The Enterprise RAG Architecture Playbook: Patterns for Production - Practical Logix",
+          "url": "https://www.practicallogix.com/the-enterprise-rag-architecture-playbook-patterns-for-production/",
+          "domain": "practicallogix.com"
+        },
+        {
+          "title": "The Token Tax of Epistemic Accuracy: Comparing RAG and Long-Context Architectures for Document-Grounded Generative AI Applications - arXiv",
+          "url": "https://arxiv.org/html/2606.20898",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "https://medium.com/@arunsarathi/building-an-enterprise-rag-pipeline-end-to-end-lessons-learned-93b4454fb4d7",
+          "url": "https://medium.com/@arunsarathi/building-an-enterprise-rag-pipeline-end-to-end-lessons-learned-93b4454fb4d7",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://medium.com/@yazeed-kamel/designing-authorization-for-enterprise-rag-beyond-allowed-roles-dfcb1a1ac527",
+          "url": "https://medium.com/@yazeed-kamel/designing-authorization-for-enterprise-rag-beyond-allowed-roles-dfcb1a1ac527",
+          "domain": "medium.com"
+        },
+        {
+          "title": "traceAI/docs/OTEL_GENAI_SEMANTIC_CONVENTIONS.md at main - GitHub",
+          "url": "https://github.com/future-agi/traceAI/blob/main/docs/OTEL_GENAI_SEMANTIC_CONVENTIONS.md",
+          "domain": "github.com"
+        }
+      ]
+    },
+    "NB-4": {
+      "code": "NB-4",
+      "track": "coding",
+      "readingMinutes": 25,
+      "infographicPath": "assets/infographics/nb-4.png",
+      "tldr": "2026 年顶级工程师已从“手写每行代码”转型为“规范设计师 + 多 Agent 指挥官”：核心飞轮是 Spec-Driven Development（先写 SPEC.md 再编码）+ SKILL.md 资产沉淀 + Git Worktree 多 Agent 并行 + Hooks/CI 确定性防线。",
+      "architectureDiagram": "[Step 1 · Spec & Plan]  先写清晰 SPEC.md / 验收标准 (Plan Mode / Grill-me)\n           │\n           ▼\n[Step 2 · Multi-Agent Execution]  按任务粒度分工协同\n  ├── Antigravity : 顶层架构调研 · 多子代理并行 · 浏览器实测验收\n  ├── Claude Code : Git Worktree 深度重构 · 30+ 生命周期 Hooks\n  └── OpenAI Codex: 云端异步沙箱修 Bug · GitHub PR 批处理\n           │\n           ▼\n[Step 3 · Deterministic Guardrails]  不靠口头叮嘱，靠硬门禁\n  └── Pre-commit Hooks (Lint / TypeCheck / Unit Test / Playwright E2E)\n           │\n           ▼\n[Step 4 · Compound Learning]  把踩坑与 SOP 沉淀进 CLAUDE.md / SKILL.md",
+      "sections": [
+        {
+          "id": "s1",
+          "title": "一、规范驱动开发（Spec-Driven Development, SDD）",
+          "summary": "“Vibe Coding”适合 10 分钟原型，但做可维护工程必须用 SDD：把模糊意图前置固化为版本化规约文档。",
+          "bullets": [
+            "写代码前先对齐 4 件套：目标边界（做什么/不做什么）、数据契约（Schema/API）、边界异常与验收标准（怎么证明做对了）。",
+            "人审 Spec 远比人审 2000 行 Diff 高效：在 Plan 阶段改错成本是编码后的 1/20。",
+            "小步原子提交：让 Agent 按 Task 清单逐个实现并跑通测试，每完成 1 步就验证并 Commit，避免雪崩式巨型 Diff。"
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "二、2026 四大 AI 编程主力工具协同定位",
+          "summary": "不要陷入工具宗教战，一线高效团队普遍采用“2 个主力互补”的组合拳。",
+          "table": {
+            "headers": [
+              "工具",
+              "核心长板（2026 下半年）",
+              "最适合派发的任务"
+            ],
+            "rows": [
+              [
+                "Google Antigravity",
+                "全局规划、Web 调研、多子代理/Swarm、MCP 生态、内置浏览器验收",
+                "跨技术栈调研、端到端全栈搭建、自动化定时任务"
+              ],
+              [
+                "Claude Code",
+                "超强复杂代码库重构、CLAUDE.md、Skills、Hooks、Worktree 并行",
+                "深度架构重构、核心模块 TDD 开发、终端自动化"
+              ],
+              [
+                "OpenAI Codex",
+                "云端沙箱异步长任务、GitHub Issue/PR 原生闭环、Goal Mode",
+                "后台批量修 Bug、写补丁单测、无人值守长任务"
+              ],
+              [
+                "Cursor",
+                "极致低延迟 Tab 补全、行内 Diff 精细微调、Composer",
+                "高频交互式手写微调、逐行精修 UI 细节"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "s3",
+          "title": "三、CLAUDE.md / Rules / Skills / Hooks / Subagents 何时用哪个？",
+          "summary": "把这 5 种定制机制用对地方，能同时避免上下文臃肿和反复犯错。",
+          "bullets": [
+            "CLAUDE.md / Rules（全局常驻，保持精简 ≤ 150 行）：只写全仓库通用的构建命令、目录规范、绝对禁令。",
+            "SKILL.md（按需渐进加载）：封装特定场景 SOP（如发版流程、前端设计规范、NotebookLM 建库），触发时才加载正文，零常驻 Token 开销。",
+            "Hooks（确定性代码门禁）：凡是“必须 100% 执行”的事（格式化、敏感密钥扫描、提交前跑 `node --check`/pytest），写成 Hook 脚本而非靠 Prompt 提醒！",
+            "Subagents + Git Worktree（隔离并发）：调研/代码审查/独立模块开发放到子代理与独立 Worktree，防止互相踩踏文件与污染主上下文。"
+          ],
+          "pitfall": "避坑：把几千行历史踩坑全堆进 `CLAUDE.md`，会让模型每次对话一开局就注意力过载；应拆分到独立 `SKILL.md` 按需触发。"
+        },
+        {
+          "id": "s4",
+          "title": "四、安全沙箱与代码产出 10x 后的源码治理",
+          "summary": "Anthropic 内部工程团队实测产能放大 8–10x 后，瓶颈迅速转移到“代码审查、测试置信度与沙箱隔离”。",
+          "bullets": [
+            "最小权限沙箱：默认无外网/只读工作区外路径，高危命令（删除、推送、部署）显式审批。",
+            "AI 审 AI + 确定性 E2E：用独立 Review Subagent 对照 `SPEC.md` 挑刺，并用 Playwright 自动点测关键用户路径，拒绝“只看代码觉得应该能跑”。"
+          ]
+        }
+      ],
+      "handsOnLab": {
+        "title": "60 分钟实战：用 SDD + Git Worktree 并行交付并封装 1 个 SKILL.md",
+        "goal": "完整演练一次生产级 Agentic Coding 闭环：先写 SPEC -> 开 2 个 Worktree 并行 -> Hook 自动质检 -> 沉淀 Skill。",
+        "steps": [
+          "为你的个人小工具写一份 30 行 `SPEC.md`（含输入输出示例与 3 条边界测试用例）。",
+          "用 `git worktree add ../wt-feature-a -b feat/a` 开出独立工作树，验证双 Agent 并行开发互不冲突。",
+          "配置一个提交前校验脚本（Lint + 单元测试），验证故意写错代码时会被确定性拦截。",
+          "把你最顺手的 1 套个人工程规范整理为标准 `SKILL.md` 供跨项目复用。"
+        ],
+        "expectedOutput": "仓库通过全部单测提交合并，同时产出 1 个结构清晰、可按需触发的个人 `SKILL.md`。"
+      },
+      "selfCheck": [
+        {
+          "q": "为什么说“Hooks 比 Prompt 约束更可靠”？举一个具体例子。",
+          "a": "Prompt 是概率性软约束，长会话后可能被遗忘；Hook 是确定性脚本门禁。例如在编辑文件后自动执行 Prettier/pytest 或拦截 `.env` 密钥泄露，100% 强制生效。"
+        },
+        {
+          "q": "什么时候应该把指令写成 `SKILL.md`，而不是直接放进 `CLAUDE.md`？",
+          "a": "仅在特定任务才需要的详细流程、脚本模板或参考规范（如数据库迁移、发布上线、专题调研）应封装为 `SKILL.md`，借助渐进式披露按需加载，保持常驻上下文轻量。"
+        },
+        {
+          "q": "当 AI 让写代码速度快了 5 倍后，软件工程真正的新瓶颈是什么？",
+          "a": "瓶颈转移到了需求规约清晰度（Spec）、自动化测试与 Evals 覆盖率、架构一致性把关，以及 Review 吞吐量。"
+        }
+      ],
+      "sourceCount": 98,
+      "studioArtifacts": [
+        {
+          "type": "infographic",
+          "title": "AI原生软件工程全景指南"
+        }
+      ],
+      "sources": [
+        {
+          "title": "A Thorough Guide to Cursor (AI Code Editor): Features, Functions, and Evaluation Among Engineers｜Ran | Polyscape Inc. - note",
+          "url": "https://note.com/ranxxx/n/n85bc253cf504?hl=en",
+          "domain": "note.com"
+        },
+        {
+          "title": "Agentic AI Engineering in Practice: How AI Engineers and Forward-Deployed Engineers Build with Claude Code, Codex, and Gemini - freeCodeCamp",
+          "url": "https://www.freecodecamp.org/news/agentic-ai-engineering-in-practice-how-to-build-with-claude-code-codex-and-gemini/",
+          "domain": "freecodecamp.org"
+        },
+        {
+          "title": "Agentic Coding Workflows: A Practical Guide for 2026 | Kilo",
+          "url": "https://kilo.ai/articles/agentic-coding-workflows",
+          "domain": "kilo.ai"
+        },
+        {
+          "title": "Awesome AI Coding Tools, IDEs & Agents - GitHub",
+          "url": "https://github.com/youxufkhan/awesome-ai-coding",
+          "domain": "github.com"
+        },
+        {
+          "title": "Common architecture patterns - Building effective AI agents - Claude",
+          "url": "https://claude.com/resources/guides/building-effective-ai-agents/common-architecture-patterns",
+          "domain": "claude.com"
+        },
+        {
+          "title": "Composer LLM from Vibe Coding Platform Cursor 2.0: Cool or Overhyped? - Belitsoft",
+          "url": "https://belitsoft.com/news/composer-llm-cursor-ai-20251029",
+          "domain": "belitsoft.com"
+        },
+        {
+          "title": "Cursor - Latent Space",
+          "url": "https://latent.space/wiki/cursor/",
+          "domain": "latent.space"
+        },
+        {
+          "title": "Cursor Glass vs Intent (2026): Which Handles Complex Multi-File Projects Better?",
+          "url": "https://www.augmentcode.com/tools/intent-vs-cursor-glass",
+          "domain": "augmentcode.com"
+        },
+        {
+          "title": "Delivery Hero case study | Google Cloud",
+          "url": "https://cloud.google.com/customers/deliveryhero",
+          "domain": "cloud.google.com"
+        },
+        {
+          "title": "Effective context engineering for AI agents - Anthropic",
+          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+          "domain": "anthropic.com"
+        },
+        {
+          "title": "Gemini Enterprise Training: Architecture & Deployment Guide - IntuitionLabs",
+          "url": "https://intuitionlabs.ai/articles/gemini-enterprise-deployment-architecture-guide",
+          "domain": "intuitionlabs.ai"
+        },
+        {
+          "title": "Google Antigravity vs Gemini Code Assist: Agentic Platform vs Enterprise IDE Assistant",
+          "url": "https://www.augmentcode.com/tools/google-antigravity-vs-gemini-code-assist",
+          "domain": "augmentcode.com"
+        },
+        {
+          "title": "Highlights - Agentic Software Engineering (ASE)",
+          "url": "https://ase.tools/highlights/",
+          "domain": "ase.tools"
+        },
+        {
+          "title": "How Cursor Works Internally? - Aditya Rohilla",
+          "url": "https://adityarohilla.com/2025/05/08/how-cursor-works-internally/",
+          "domain": "adityarohilla.com"
+        },
+        {
+          "title": "Introduction to agentic coding | Claude by Anthropic",
+          "url": "https://claude.com/resources/articles/introduction-to-agentic-coding",
+          "domain": "claude.com"
+        },
+        {
+          "title": "Jules: Google's Async Coding Agent Is Changing How We Think About AI and Software Development - DEV Community",
+          "url": "https://dev.to/jubinsoni/jules-googles-async-coding-agent-is-changing-how-we-think-about-ai-and-software-development-3j0d",
+          "domain": "dev.to"
+        },
+        {
+          "title": "MCP servers can now ship skills, run tasks, and more with Claude",
+          "url": "https://claude.com/resources/articles/skills-over-mcp-tasks-and-more",
+          "domain": "claude.com"
+        },
+        {
+          "title": "MCP: Model Context Protocol - Claude Code - SFEIR Institute",
+          "url": "https://institute.sfeir.com/en/claude-code/claude-code-mcp-model-context-protocol/",
+          "domain": "institute.sfeir.com"
+        },
+        {
+          "title": "OpenAI Codex vs Claude Code vs Gemini Code Assist in 2026 - Kanopy Labs",
+          "url": "https://kanopylabs.com/blog/openai-codex-vs-claude-code-vs-gemini-code-assist",
+          "domain": "kanopylabs.com"
+        },
+        {
+          "title": "QA Automation Engineering in 2026: Playwright AI Agents",
+          "url": "https://www.refontelearning.com/blog/qa-automation-engineering-playwright-ai-test-agents",
+          "domain": "refontelearning.com"
+        },
+        {
+          "title": "Real-world gen AI use cases from the world's leading organizations | Google Cloud Blog",
+          "url": "https://cloud.google.com/transform/101-real-world-generative-ai-use-cases-from-industry-leaders",
+          "domain": "cloud.google.com"
+        },
+        {
+          "title": "Spec-Driven Development With AI Agents - Kevin Welter",
+          "url": "https://kevinwelter.com/en/blog/spec-driven-development",
+          "domain": "kevinwelter.com"
+        },
+        {
+          "title": "Spec-Driven Development in 2026: Complete Guide | Levelop",
+          "url": "https://levelop.dev/blog/spec-driven-development-complete-guide-2026",
+          "domain": "levelop.dev"
+        },
+        {
+          "title": "Spec-Driven Development with AI Coding Agents: From Ambiguous Prompts to Predictable, High-Quality Results - Reddit",
+          "url": "https://www.reddit.com/r/AgentContext_dev/comments/1url9zr/specdriven_development_with_ai_coding_agents_from/",
+          "domain": "reddit.com"
+        },
+        {
+          "title": "Spec-Driven Development: The 2026 AI Agent Playbook - Fora Soft",
+          "url": "https://www.forasoft.com/blog/article/spec-driven-agentic-engineering",
+          "domain": "forasoft.com"
+        },
+        {
+          "title": "Spec-driven development with AI: Get started with a new open source toolkit",
+          "url": "https://blog.github.com/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/",
+          "domain": "blog.github.com"
+        },
+        {
+          "title": "THE AGENTIC ENTERPRISE HAS ARRIVED: WHAT APRIL 2026 TELLS US ABOUT THE IMPLEMENTATION GAP | Andreas Hamberger",
+          "url": "https://thehambergerreport.com/gen-ai-tuesday/blog/the-agentic-enterprise-has-arrived-what-april-2026-tells-us-about-the",
+          "domain": "thehambergerreport.com"
+        },
+        {
+          "title": "Ten best practices for agentic AI development with Claude - UST",
+          "url": "https://www.ust.com/en/insights/ten-best-practices-for-agentic-ai-development-with-claude",
+          "domain": "ust.com"
+        },
+        {
+          "title": "The Agentic Spectrum: A Deep Dive into Google's Developer Ecosystem - Kartaca",
+          "url": "https://kartaca.com/en/the-agentic-spectrum-a-deep-dive-into-googles-developer-ecosystem/",
+          "domain": "kartaca.com"
+        },
+        {
+          "title": "The Architecture of AI Agent Sandboxing: A Comparative Analysis - DEV Community",
+          "url": "https://dev.to/mechcloud_academy/the-architecture-of-ai-agent-sandboxing-a-comparative-analysis-49fo",
+          "domain": "dev.to"
+        },
+        {
+          "title": "The Model Context Protocol (MCP) - YouTube",
+          "url": "https://www.youtube.com/watch?v=CQywdSdi5iA",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "The Paradigm Shift from Reactive to Proactive AI in Software Development: A Comparative Analysis of AI IDEs | AWS Builder Center",
+          "url": "https://builder.aws.com/content/386zJgxgFkuvQd8PXCb4EquagRo/the-paradigm-shift-from-reactive-to-proactive-ai-in-software-development-a-comparative-analysis-of-ai-ides",
+          "domain": "builder.aws.com"
+        },
+        {
+          "title": "The evolution of agentic surfaces: building with Claude Managed Agents",
+          "url": "https://claude.com/resources/articles/building-with-claude-managed-agents",
+          "domain": "claude.com"
+        },
+        {
+          "title": "Top 12 AI Code Review Agents for Engineering Velocity and Quality",
+          "url": "https://aiagentstore.ai/agentic-ai-and-workflow-automation/en/top-12-ai-code-review-agents-for-engineering-velocity-and-quality",
+          "domain": "aiagentstore.ai"
+        },
+        {
+          "title": "Under the hood: Security architecture of GitHub Agentic Workflows",
+          "url": "https://blog.github.com/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/",
+          "domain": "blog.github.com"
+        },
+        {
+          "title": "What Is Anysphere? Cursor AI's Maker, Founded 2022 (2026) - Taskade",
+          "url": "https://www.taskade.com/blog/anysphere-cursor-history",
+          "domain": "taskade.com"
+        },
+        {
+          "title": "What Is Cursor AI? Features and How Does It Work? - Simplilearn.com",
+          "url": "https://www.simplilearn.com/what-is-cursor-ai-article",
+          "domain": "simplilearn.com"
+        },
+        {
+          "title": "What Is Cursor's Composer Model? How a Coding Tool Became a Frontier AI Lab",
+          "url": "https://www.mindstudio.ai/blog/cursor-composer-model-frontier-ai-lab",
+          "domain": "mindstudio.ai"
+        },
+        {
+          "title": "What Is Spec-Driven Development? Tools and Evidence (2026)",
+          "url": "https://www.taskade.com/blog/spec-driven-development",
+          "domain": "taskade.com"
+        },
+        {
+          "title": "What is spec-driven development? The complete guide (2026) - ProductOS",
+          "url": "https://productos.dev/blog/spec-driven-development",
+          "domain": "productos.dev"
+        },
+        {
+          "title": "Windsurf vs Cursor in 2026: Which AI IDE Should You Pick? - AiPromptsX",
+          "url": "https://aipromptsx.com/blog/windsurf-vs-cursor-2026",
+          "domain": "aipromptsx.com"
+        },
+        {
+          "title": "Writing effective tools for AI agents - Anthropic",
+          "url": "https://www.anthropic.com/research/writing-tools-for-agents",
+          "domain": "anthropic.com"
+        },
+        {
+          "title": "https://medium.com/@Sravani-Kinjarapu/claude-codes-agentic-architecture-a-mental-model-for-ai-sdets-0c7134f9e16f",
+          "url": "https://medium.com/@Sravani-Kinjarapu/claude-codes-agentic-architecture-a-mental-model-for-ai-sdets-0c7134f9e16f",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://medium.com/@rishabh96b/gemini-cli-and-gemini-code-assist-comprehensive-sdlc-use-cases-and-implementation-guide-d3570249554d",
+          "url": "https://medium.com/@rishabh96b/gemini-cli-and-gemini-code-assist-comprehensive-sdlc-use-cases-and-implementation-guide-d3570249554d",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://medium.com/@sharmaevelynn/advanced-ai-assisted-coding-workflows-for-2026-5d03be400aad",
+          "url": "https://medium.com/@sharmaevelynn/advanced-ai-assisted-coding-workflows-for-2026-5d03be400aad",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://medium.com/data-science-collective/how-cursor-actually-works-c0702d5d91a9",
+          "url": "https://medium.com/data-science-collective/how-cursor-actually-works-c0702d5d91a9",
+          "domain": "medium.com"
+        },
+        {
+          "title": "Claude Code 2026: MCP, subagents and agentic workflow | Fragments Studio",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "How agents are transforming work | OpenAI",
+          "url": "https://openai.com/index/how-agents-are-transforming-work/",
+          "domain": "openai.com"
+        },
+        {
+          "title": "Claude Code vs. Cursor vs. Codex vs. Antigravity — six months in - The New Stack",
+          "url": "https://antigravity.google/docs/changelog/",
+          "domain": "antigravity.google"
+        },
+        {
+          "title": "Codex Subagents GA: Multi-Agent Autonomous Coding Guide - Digital Applied",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "MEGATHREAD: Everything Announced at Google I/O 2026 for Google Antigravity (New Tiers, Antigravity 2.0, SDK, & CLI) : r/google_antigravity - Reddit",
+          "url": "https://antigravity.google/docs/changelog/",
+          "domain": "antigravity.google"
+        },
+        {
+          "title": "Skills vs Sub-Agents in Claude Code: Which Should You Use? - Remy",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Claude Code Agent Teams, Subagents, and MCP: The 2026 Playbook - Developers Digest",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Introducing Codex - OpenAI",
+          "url": "https://openai.com/index/introducing-codex/",
+          "domain": "openai.com"
+        },
+        {
+          "title": "Claude Code Hooks Examples for Security (Codex and Cursor Too) - Skylos",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "I/O 2026 developer highlights: Antigravity, Gemini API, AI Studio - Google Blog",
+          "url": "https://antigravity.google/docs/changelog/",
+          "domain": "antigravity.google"
+        },
+        {
+          "title": "Cursor Guide (2026): MCP, Agents & Automation - posterly",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "OpenAI's Latest Agentic AI Tools: From GPT-5.6 and Codex to Agents API",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Cursor – complete guide to AI agent capabilities and configuration - Rafał Sarniak",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "OpenAI Codex vs Claude Code: Which AI Coding Agent Wins in 2026? - Mem0",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Claude Code subagents: the 2026 production playbook (with examples) - Totalum",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Subagents · Claude Code 101",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Introducing the Agents API - OpenAI",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Subagents - ChatGPT Learn",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "GPT-5.6: Frontier intelligence that scales with your ambition | OpenAI",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Google Antigravity @ I/O 2026",
+          "url": "https://antigravity.google/docs/changelog/",
+          "domain": "antigravity.google"
+        },
+        {
+          "title": "Changelog | Google Antigravity Docs",
+          "url": "https://antigravity.google/docs/changelog/",
+          "domain": "antigravity.google"
+        },
+        {
+          "title": "MCP | Google Antigravity Docs",
+          "url": "https://antigravity.google/docs/changelog/",
+          "domain": "antigravity.google"
+        },
+        {
+          "title": "Easier agentic building with Antigravity for Workspace users",
+          "url": "https://antigravity.google/docs/changelog/",
+          "domain": "antigravity.google"
+        },
+        {
+          "title": "Cursor AI Editor: The Complete 2026 Guide · NisAI",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Best practices for coding with agents - Cursor",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Subagents, Skills, and Image Generation - Cursor",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Custom subagents | Google Antigravity Docs",
+          "url": "https://antigravity.google/docs/changelog/",
+          "domain": "antigravity.google"
+        },
+        {
+          "title": "OpenAI Agents API: Why the AI Advantage Is the Harness - Metaveo",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Codex AGENTS.md: how OpenAI Codex reads it, with examples - Dutify Blog",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "AGENTS.md Template: Codex project_doc_max_bytes & 32 KiB Cap - CodeGateway",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Claude Code Hooks: 9 Production Hooks That Actually Work - The AI Architects",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Agents Window hooks | SpaceXSI Docs - Grok API documentation",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Equipping agents for the real world with Agent Skills - Anthropic",
+          "url": "https://www.anthropic.com/engineering",
+          "domain": "anthropic.com"
+        },
+        {
+          "title": "How to Configure MCP Tools in Antigravity (Step by Step) 2026 - YouTube",
+          "url": "https://antigravity.google/docs/changelog/",
+          "domain": "antigravity.google"
+        },
+        {
+          "title": "Scaling Managed Agents: Decoupling the brain from the hands - Anthropic",
+          "url": "https://www.anthropic.com/engineering",
+          "domain": "anthropic.com"
+        },
+        {
+          "title": "mcp.json Guide for Cursor and Claude Code - AIPM",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "AGENTS.md",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Custom instructions with AGENTS.md - ChatGPT Learn",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Anyone successfully forcing AI agents (Claude Code, Cursor) to follow a central design system? : r/DesignSystems - Reddit",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Cursor Hooks to Claude Code Hooks: Event Map and Examples - ASCENDING Blog",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Claude Webhook (2026 Guide) - Activepieces",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "OpenAI Codex: Workflows and Best Practices 2026 - Smart WebTech",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Introducing AI Coding Agent Governance: Using Hooks to Bring Visibility to the ADLC",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Cursor users! Bring Your AI Agent: I Opened a Public MCP Server and I Want to See What Happens - Reddit",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "The Best Cursor Rules for Every Framework in 2026 (With Examples) - DEV Community",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Rules generation, improved agent terminal and MCP images - Cursor",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Cursor: coding agents tutorial (2026) - YouTube",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Build Software with AI Agents - Cursor",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Subagent configuration and orchestration · Issue #11701 · openai/codex - GitHub",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Best AGENTS.md Examples and Templates for AI Coding Agents in 2026 - PrompTessor",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Claude Code Hooks: Events, Config and Examples (2026) - Repowise",
+          "url": "",
+          "domain": ""
+        }
+      ]
+    },
+    "NB-5": {
+      "code": "NB-5",
+      "track": "hardware",
+      "readingMinutes": 22,
+      "infographicPath": "assets/infographics/nb-5.png",
+      "tldr": "实时多模态 AI 彻底告别了“ASR → LLM → TTS”三段拼接的 2 秒卡顿，进入原生端到端音视频流（≤300ms 延迟 + 随时自然打断）时代——这正是打造“实时语音球场 AI 教练”和物理交互硬件的核心底座。",
+      "architectureDiagram": "[设备端 · 手机 / 树莓派 / 眼镜]  16kHz PCM16 麦克风 + 1fps~24fps 视频帧\n               │   ▲\n   WebRTC (移动端/浏览器抗弱网)  或  WebSocket (服务端直连)\n               ▼   │\n┌──────────────────────────────────────────────────────────────┐\n│     Gemini Live API / OpenAI Realtime API / LiveKit Agents   │\n│  • 原生语音/视觉理解 + 情感语调合成 (24kHz PCM)               │\n│  • VAD 语音活动检测 & Barge-in 毫秒级打断清空播放队列         │\n│  • 异步 Function Calling (不阻塞语音流查数据/控硬件)          │\n└──────────────────────────────────────────────────────────────┘\n               │\n               ▼  未来前沿演进\n  [交互式世界模型 · DeepMind Genie 2 / Genie 4 (24fps 实时物理仿真)]",
+      "sections": [
+        {
+          "id": "s1",
+          "title": "一、WebRTC vs. WebSocket：传输层怎么选？",
+          "summary": "90% 的实时语音硬件卡顿和回声问题出在传输协议与音频管道选型，而不是模型本身。",
+          "table": {
+            "headers": [
+              "协议",
+              "核心优势",
+              "典型适用场景"
+            ],
+            "rows": [
+              [
+                "WebRTC（推荐终端直连）",
+                "UDP 低延迟、内置丢包抗抖动与回声消除（AEC）",
+                "浏览器、手机 App、球场弱网实时语音视频教练"
+              ],
+              [
+                "WebSocket（推荐后端中转）",
+                "协议简单、便于鉴权与服务端工具编排",
+                "服务端到模型直连、局域网可控硬件、LiveKit 后端"
+              ]
+            ]
+          },
+          "pitfall": "避坑：前端直连模型 API 绝不能暴露永久 API Key，必须先由轻量后端签发短时效 Ephemeral Token（临时令牌）！"
+        },
+        {
+          "id": "s2",
+          "title": "二、Gemini Live API vs. OpenAI Realtime API 关键工程细节",
+          "summary": "两者均支持原生多模态双向流，但在视频流理解、音频采样率与定价上各有侧重。",
+          "bullets": [
+            "Gemini Live API：原生支持“音频 + 连续视频帧（Proactive Video）”双向流，极适合边看练球画面边实时语音纠错，且提供海量自然音色与异步函数调用。",
+            "OpenAI Realtime API：极佳的对话自然度与 Server VAD 控制，支持 WebRTC 直接接入，生态工具链成熟。",
+            "音频格式避坑：牢记输入（常为 16kHz / 24kHz PCM16 Little-Endian 单声道）与输出采样率差异，以及检测到用户插话（Barge-in）时必须立刻清空本地音频播放缓冲队列。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "三、LiveKit Agents：开源实时语音/视觉硬件框架首选",
+          "summary": "与其从零手撸 WebRTC 信令、NAT 穿透、房间管理与断线重连，生产级项目直接用 `livekit/agents` 省去 80% 脏活。",
+          "bullets": [
+            "统一抽象了客户端 WebRTC 媒体轨道与服务端 Python/Node Agent 进程，轻松插拔 Gemini Live / OpenAI Realtime 或自定义本地视觉模型。",
+            "可在同一媒体房间里并行挂载“TrackNet 视觉追踪 Worker”和“Gemini 实时语音教练 Worker”，实现视觉结果毫秒级驱动语音提醒。"
+          ]
+        },
+        {
+          "id": "s4",
+          "title": "四、交互式世界模型（DeepMind Genie 系列 / Oasis）",
+          "summary": "世界模型学习物理环境动态规律，能根据动作实时生成连贯 3D 交互视频流。",
+          "bullets": [
+            "从 Genie 2 到 Genie 4：支持文字或单张图片初始化物理场景，通过键盘/控制动作实时交互演进（24fps 视频 + 立体声）。",
+            "产业意义：为具身智能机器人和运动训练提供近乎无限、零硬件损耗的仿真训练环境（Sim-to-Real）。"
+          ]
+        }
+      ],
+      "handsOnLab": {
+        "title": "60 分钟实战：跑通一个支持随时打断的实时语音+视觉多模态教练 Demo",
+        "goal": "基于 `gemini-live-api-examples` 或 `livekit/agents`，实现摄像头画面 + 麦克风语音双向实时对话，并挂载 1 个异步统计工具。",
+        "steps": [
+          "克隆 `google-gemini/gemini-live-api-examples` 或初始化 LiveKit Python Agent 模板。",
+          "开启 1fps 摄像头抽帧 + 16kHz PCM 麦克风流，对着镜头做挥拍动作测试 AI 实时语音反馈延迟。",
+          "在 AI 说话中途开口插话，验证 VAD 触发 Barge-in 并立刻截断当前播报。",
+          "注册 1 个异步 Function Call（如 `log_stroke_feedback(stroke_type, tip)`）将教练建议自动写入 JSON 日志。"
+        ],
+        "expectedOutput": "端到端语音回复延迟 < 800ms，支持自然打断与边看画面边点评，并自动落盘结构化复盘记录。"
+      },
+      "selfCheck": [
+        {
+          "q": "为什么在球场户外 4G/5G 弱网环境下，终端实时语音教练首选 WebRTC 而不是 WebSocket？",
+          "a": "WebSocket 基于 TCP，丢包会引发队头阻塞导致语音积压延迟飙升；WebRTC 基于 UDP 且内置拥塞控制、丢包补偿和回声消除（AEC），更适合实时流媒体。"
+        },
+        {
+          "q": "实时语音 Agent 如果不做 Barge-in（打断）清空播放缓冲，用户体验会出现什么问题？",
+          "a": "用户插话后模型虽然已经开始生成新回答，但客户端扬声器仍在继续念完上一轮积压的几秒音频，造成严重的“自说自话”割裂感。"
+        },
+        {
+          "q": "为什么异步 Function Calling 对实时语音+硬件场景至关重要？",
+          "a": "如果工具调用阻塞了主音频流，设备会陷入长达 2–5 秒的死寂；异步调用允许 Agent 先自然口头回应（“好的，我帮你查一下刚才的发球速度”），后台拿到结果后再无缝播报。"
+        }
+      ],
+      "sourceCount": 45,
+      "studioArtifacts": [
+        {
+          "type": "infographic",
+          "title": "实时多模态AI全栈架构指南"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Build a real-time voice AI agent with Gemini Live API - YouTube",
+          "url": "https://www.youtube.com/watch?v=pFc-HcUgFgY",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "Build your first AI voice agent in Python: complete tutorial | LiveKit",
+          "url": "https://livekit.com/blog/build-your-first-ai-voice-agent-python",
+          "domain": "livekit.com"
+        },
+        {
+          "title": "Coverage - Decart AI Lab",
+          "url": "https://decart.ai/newsroom/coverage",
+          "domain": "decart.ai"
+        },
+        {
+          "title": "DeepMind's Genie 2 can generate interactive worlds that look like video games",
+          "url": "https://techcrunch.com/2024/12/04/deepminds-genie-2-can-generate-interactive-worlds-that-look-like-video-games/",
+          "domain": "techcrunch.com"
+        },
+        {
+          "title": "Developer notes on the Realtime API",
+          "url": "https://developers.openai.com/blog/realtime-api",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "GPT Live vs Gemini Live: price, latency & benchmarks 2026 - aifixly",
+          "url": "https://aifixly.com/guides/gpt-live-vs-gemini-live",
+          "domain": "aifixly.com"
+        },
+        {
+          "title": "Gemini Live API Web Console - Context7",
+          "url": "https://context7.com/google-gemini/live-api-web-console",
+          "domain": "context7.com"
+        },
+        {
+          "title": "Gemini Live API available on Vertex AI | Google Cloud Blog",
+          "url": "https://cloud.google.com/blog/products/ai-machine-learning/gemini-live-api-available-on-vertex-ai",
+          "domain": "cloud.google.com"
+        },
+        {
+          "title": "Gemini Live API examples - GitHub",
+          "url": "https://github.com/google-gemini/gemini-live-api-examples",
+          "domain": "github.com"
+        },
+        {
+          "title": "Gemini Live API overview | Gemini platform - Google Cloud Documentation",
+          "url": "https://docs.cloud.google.com/gemini/platform/models/live-api",
+          "domain": "docs.cloud.google.com"
+        },
+        {
+          "title": "Gemini Live API reference | Gemini platform - Google Cloud Documentation",
+          "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/live-api",
+          "domain": "docs.cloud.google.com"
+        },
+        {
+          "title": "Gemini Live vs OpenAI Realtime for Phone Agents (2026) - RapidXAI",
+          "url": "https://www.rapidxai.com/guides/gemini-live-vs-openai-realtime/",
+          "domain": "rapidxai.com"
+        },
+        {
+          "title": "Genie 2 Brings Interactive 3D Worlds to Life - DeepLearning.AI",
+          "url": "https://www.deeplearning.ai/the-batch/genie-2-brings-interactive-3d-worlds-to-life",
+          "domain": "deeplearning.ai"
+        },
+        {
+          "title": "Genie 2 Explained: How Google DeepMind's World Model Creates Interactive Worlds",
+          "url": "https://www.health.gov.za/blog/genie-2-explained-how-google-deepminds-world-model-creates-interactive-2.html",
+          "domain": "health.gov.za"
+        },
+        {
+          "title": "Genie 2: A large-scale foundation world model - Google DeepMind",
+          "url": "https://deepmind.google/blog/genie-2-a-large-scale-foundation-world-model/",
+          "domain": "deepmind.google"
+        },
+        {
+          "title": "Genie 2: A large-scale foundation world model | Hacker News",
+          "url": "https://news.ycombinator.com/item?id=42317903",
+          "domain": "news.ycombinator.com"
+        },
+        {
+          "title": "Genie: Generative Interactive Environments - arXiv",
+          "url": "https://arxiv.org/html/2402.15391v1",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "Get started with Gemini Live API using WebSockets - Google Cloud Documentation",
+          "url": "https://docs.cloud.google.com/gemini/platform/models/live-api/get-started-websocket",
+          "domain": "docs.cloud.google.com"
+        },
+        {
+          "title": "Get started with the Gemini Live API using Firebase AI Logic - Google",
+          "url": "https://firebase.google.com/docs/ai-logic/live-api",
+          "domain": "firebase.google.com"
+        },
+        {
+          "title": "Getting Started With the Gemini Live API - DataCamp",
+          "url": "https://www.datacamp.com/tutorial/gemini-live-api",
+          "domain": "datacamp.com"
+        },
+        {
+          "title": "Getting Started with Gemini Live API using WebSocket - Google Colab",
+          "url": "https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/multimodal-live-api/intro_multimodal_live_api.ipynb",
+          "domain": "colab.research.google.com"
+        },
+        {
+          "title": "Getting started with the Realtime API - OpenAI Developers",
+          "url": "https://developers.openai.com/api/docs/guides/realtime",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "How to Build a Real-Time Voice AI Agent with the Gemini Live API - DEV Community",
+          "url": "https://dev.to/googleai/how-to-build-a-real-time-voice-ai-agent-with-the-gemini-live-api-1dhe",
+          "domain": "dev.to"
+        },
+        {
+          "title": "How to use Gemini Live API Native Audio in Vertex AI | Google Cloud Blog",
+          "url": "https://cloud.google.com/blog/topics/developers-practitioners/how-to-use-gemini-live-api-native-audio-in-vertex-ai",
+          "domain": "cloud.google.com"
+        },
+        {
+          "title": "Oasis 2.0",
+          "url": "https://oasis2.decart.ai/",
+          "domain": "oasis2.decart.ai"
+        },
+        {
+          "title": "PCM16 encoding for the OpenAI Realtime API — a practical guide | Zafir's Blog",
+          "url": "https://blog.zfir.dev/posts/pcm16-encoding-for-the-openai-realtime-api-a-practical-guide-fbc89692036a",
+          "domain": "blog.zfir.dev"
+        },
+        {
+          "title": "Playing audio in JS sent from realtime API - OpenAI Developer Community",
+          "url": "https://community.openai.com/t/playing-audio-in-js-sent-from-realtime-api/970917",
+          "domain": "community.openai.com"
+        },
+        {
+          "title": "Project Genie: Experimenting with infinite, interactive worlds - Google Blog",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/project-genie/",
+          "domain": "blog.google"
+        },
+        {
+          "title": "Realtime conversations | OpenAI API",
+          "url": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "Server-side controls | OpenAI API",
+          "url": "https://developers.openai.com/api/docs/guides/voice-server-controls",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "The Morning After: Google DeepMind's Genie 2 can generate interactive 3D worlds",
+          "url": "https://www.engadget.com/general/the-morning-after-intels-ceo-just-suddenly-retired-120401039.html",
+          "domain": "engadget.com"
+        },
+        {
+          "title": "The Unofficial Guide to OpenAI's (Beta) Realtime WebRTC API - webrtcHacks",
+          "url": "https://webrtchacks.com/the-unofficial-guide-to-openai-realtime-webrtc-api/",
+          "domain": "webrtchacks.com"
+        },
+        {
+          "title": "Use the GPT Realtime API via WebSockets - Azure - Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/realtime-audio-websockets",
+          "domain": "learn.microsoft.com"
+        },
+        {
+          "title": "Vertex AI Gemini Live API Developer Guide｜npaka - note",
+          "url": "https://note.com/npaka/n/n79f32f5d6901?hl=en",
+          "domain": "note.com"
+        },
+        {
+          "title": "WebRTC | OpenAI API",
+          "url": "https://developers.openai.com/api/docs/guides/voice-webrtc",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "WebSocket Mode | OpenAI API",
+          "url": "https://developers.openai.com/api/docs/guides/websocket-mode",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "WebSockets | OpenAI API",
+          "url": "https://developers.openai.com/api/docs/guides/voice-websockets",
+          "domain": "developers.openai.com"
+        },
+        {
+          "title": "https://aistudio.google.com/api-reference/live",
+          "url": "https://aistudio.google.com/api-reference/live",
+          "domain": "aistudio.google.com"
+        },
+        {
+          "title": "https://aistudio.google.com/docs/live-api",
+          "url": "https://aistudio.google.com/docs/live-api",
+          "domain": "aistudio.google.com"
+        },
+        {
+          "title": "https://aistudio.google.com/docs/live-api/get-started-websocket",
+          "url": "https://aistudio.google.com/docs/live-api/get-started-websocket",
+          "domain": "aistudio.google.com"
+        },
+        {
+          "title": "https://medium.com/@jamesbordane57/openai-realtime-api-over-webrtc-how-it-works-when-you-need-turn-2a3abcdda451",
+          "url": "https://medium.com/@jamesbordane57/openai-realtime-api-over-webrtc-how-it-works-when-you-need-turn-2a3abcdda451",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://medium.com/@types24digital/deepminds-genie-2-revolutionizing-interactive-3d-world-generation-3dba75b4d86b",
+          "url": "https://medium.com/@types24digital/deepminds-genie-2-revolutionizing-interactive-3d-world-generation-3dba75b4d86b",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://medium.com/google-cloud/building-a-real-time-audio-translator-with-gemini-live-api-03fb881b1774",
+          "url": "https://medium.com/google-cloud/building-a-real-time-audio-translator-with-gemini-live-api-03fb881b1774",
+          "domain": "medium.com"
+        },
+        {
+          "title": "https://www.kra.go.ke/blog/genie-2-explained-how-google-deepminds-world-model-creates-interactive-2.html",
+          "url": "https://www.kra.go.ke/blog/genie-2-explained-how-google-deepminds-world-model-creates-interactive-2.html",
+          "domain": "kra.go.ke"
+        },
+        {
+          "title": "livekit/agents: A framework for building realtime voice AI agents 🎙️ - GitHub",
+          "url": "https://github.com/livekit/agents",
+          "domain": "github.com"
+        }
+      ]
+    },
+    "NB-6": {
+      "code": "NB-6",
+      "track": "hardware",
+      "readingMinutes": 25,
+      "infographicPath": "assets/infographics/nb-6.png",
+      "tldr": "让大模型真正走出屏幕进入物理世界，靠三根支柱：具身 VLA（视觉-语言-动作）策略模型负责泛化控制，INT8/FP4/1-bit 量化压榨算力边界，PyTorch ExecuTorch + Edge MLOps 打通从训练到 MCU/树莓派/Jetson/ROS 2 的工业化部署闭环。",
+      "architectureDiagram": "[云端训练 · PyTorch 模型 / VLA 策略 (π0.5 / OpenVLA / GR00T / YOLOv8)]\n                                │\n                                ▼  量化压缩 (INT8 / FP4 / SpinQuant / 1-bit)\n                                ▼  torch.export() ─► ExecuTorch Lowering (.pte)\n         ┌──────────────────────┼──────────────────────┐\n         ▼                      ▼                      ▼\n  [MCU / ESP32-S3]     [RPi 5 + Hailo-8/10H]   [NVIDIA Jetson Orin/Thor]\n  • 唤醒词 / IMU 动作   • 26–40 TOPS 视觉盒子    • 67–2070 TOPS / TensorRT\n  • 毫瓦级低功耗        • 30fps+ 目标/姿态追踪   • 本地 VLA + ROS 2 闭环\n                                │\n                                ▼\n              [Edge MLOps · 灰度 OTA · 端侧漂移监控 · 遥测回流]",
+      "sections": [
+        {
+          "id": "s1",
+          "title": "一、具身智能 VLA 模型全景对比（2026）",
+          "summary": "VLA（Vision-Language-Action）把多模态感知与连续机器人关节动作统一到同一端到端模型中，开源生态已高度成熟。",
+          "table": {
+            "headers": [
+              "代表模型",
+              "核心特点",
+              "定位与门槛"
+            ],
+            "rows": [
+              [
+                "Physical Intelligence π0 / π0.5",
+                "Flow Matching 连续动作流，跨场景开放世界泛化极强",
+                "具身通用策略风向标"
+              ],
+              [
+                "NVIDIA Isaac GR00T",
+                "双系统架构（慢思考 VLM + 快反射动作头），深度绑定 Jetson Thor",
+                "人形/工业机器人生态首选"
+              ],
+              [
+                "OpenVLA / SmolVLA / LeRobot",
+                "完全开源、轻量可微调、社区硬件套件丰富（千元级桌面臂可跑）",
+                "个人开发者入门与原型实战首选"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "s2",
+          "title": "二、模型量化前沿：INT8 → FP4 → 1-bit",
+          "summary": "边缘设备的头号瓶颈往往不是算力（TOPS），而是内存带宽与显存容量——量化直接把权重搬运体积压缩 4x–16x。",
+          "bullets": [
+            "INT8 PTQ/QAT（工业主力）：几乎零掉点，TensorRT、Hailo、XNNPACK 全硬件原生加速，视觉检测/姿态模型默认必选。",
+            "FP4 / NVFP4（Blackwell / Jetson Thor 新一代标配）：通过块级缩放与 SpinQuant 旋转抑制离群值，4-bit 下保持极高生成与推理精度。",
+            "BitVLA / ActQuant（前沿极限压缩）：针对机器人控制任务做“动作敏感度引导量化”，探索 1-bit / Sub-4-bit 端侧超低延迟控制。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "三、PyTorch ExecuTorch 统一端侧部署流水线",
+          "summary": "过去端侧部署要在 ONNX / TFLite / NCNN / CoreML 之间反复踩坑转模型；ExecuTorch 正成为 PyTorch 原生跨端部署统一标准。",
+          "bullets": [
+            "核心流程：`torch.export()` 捕获静态计算图 → `to_edge_transform_and_lower()` 下沉给硬件委托后端（XNNPACK / CoreML / Vulkan / Arm Ethos-U / Qualcomm）→ 产出零 Python 依赖的 `.pte` 轻量产物。",
+            "极小运行时体积（可压到几十 KB 级），同一套流程可覆盖手机、树莓派、微控制器乃至 ROS 2 机器人节点。"
+          ],
+          "code": "import torch\nfrom executorch.exir import to_edge_transform_and_lower\nfrom executorch.backends.xnnpack.partition.xnnpack_partitioner import XnnpackPartitioner\n\nexported = torch.export.export(model.eval(), (sample_input,))\nedge_prog = to_edge_transform_and_lower(\n    exported, partitioner=[XnnpackPartitioner()]\n)\nwith open(\"model_edge.pte\", \"wb\") as f:\n    f.write(edge_prog.to_executorch().buffer)"
+        },
+        {
+          "id": "s4",
+          "title": "四、Edge MLOps：硬件发出去之后才是开始",
+          "summary": "跑通桌面 Demo 只占 20%，真实 AIoT 产品成败在于量产后的模型 OTA 与数据飞轮。",
+          "bullets": [
+            "双分区安全 OTA：模型文件与固件支持原子切换与异常自动回滚，绝不允许一次错误推送把现场设备变砖。",
+            "端侧难例回传（Hard-Example Mining）：只在设备置信度低或用户纠正时上传少量脱敏帧回云端微调，把带宽成本压到最低。"
+          ]
+        }
+      ],
+      "handsOnLab": {
+        "title": "60 分钟实战：用 ExecuTorch 导出轻量视觉模型并做延迟基准测试",
+        "goal": "把一个 PyTorch 视觉分类/检测模型导出为 `.pte`，实测原始 FP32 vs. XNNPACK 量化后的推理延迟与内存占用。",
+        "steps": [
+          "安装 `executorch`（或打开 PyTorch ExecuTorch 官方 Colab 导出示例）。",
+          "加载 `MobileNetV3` 或 `YOLOv8n`，执行 `torch.export` + `XnnpackPartitioner` 生成 `.pte` 文件。",
+          "连续推理 100 帧，记录 P50 / P95 延迟（ms）、FPS 与模型体积变化。",
+          "整理一份涵盖 ESP32-S3 / RPi 5 + Hailo-8 / Jetson Orin Nano 的 BOM 成本与算力对比表。"
+        ],
+        "expectedOutput": "成功生成可离线运行的 `.pte` 文件，产出实测 FPS/延迟数据及 3 档硬件 BOM 选型结论。"
+      },
+      "selfCheck": [
+        {
+          "q": "为什么在边缘端部署大模型时，INT4/FP4 量化的提速效果有时甚至超过预期？",
+          "a": "自回归解码阶段受限于内存带宽（Memory-Bound）而非计算单元；权重从 FP16 压到 4-bit 后，每次生成 Token 需要从 RAM 搬运的数据量直接减少 4 倍。"
+        },
+        {
+          "q": "ExecuTorch 中的 Hardware Delegate（硬件委托，如 XNNPACK / CoreML）起什么作用？",
+          "a": "它把计算图中硬件加速支持的算子子图整体下沉编译给专用 CPU SIMD / NPU / GPU 后端执行，未支持的少数算子平滑回退到便携算子库，兼顾极致性能与兼容性。"
+        },
+        {
+          "q": "设计消费级 AIoT 硬件的模型更新机制时，最不能省掉哪一项安全设计？",
+          "a": "签名校验 + A/B 双分区回滚机制：确保模型包未被篡改，且一旦新模型启动崩溃或看门狗超时，设备能自动切回上一可用版本。"
+        }
+      ],
+      "sourceCount": 36,
+      "studioArtifacts": [
+        {
+          "type": "infographic",
+          "title": "具身智能 VLA 部署指南"
+        }
+      ],
+      "sources": [
+        {
+          "title": "2026 VLA Model Comparison: OpenVLA, π0, GR00T, SmolVLA - Voxel51",
+          "url": "https://voxel51.com/blog/vla-models-compared",
+          "domain": "voxel51.com"
+        },
+        {
+          "title": "A Comprehensive Evaluation on Quantization Techniques for Large Language Models",
+          "url": "https://arxiv.org/html/2507.17417",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "ActQuant: Sub-4-bit Action-Guided Quantization for Vision-Language-Action Models - arXiv",
+          "url": "https://arxiv.org/html/2605.24011v1",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "BitVLA: 1-bit Vision-Language-Action Models for Robotics Manipulation - arXiv",
+          "url": "https://arxiv.org/html/2506.07530v2",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "BitVLA: 1-bit Vision-Language-Action Models for Robotics Manipulation - arXiv",
+          "url": "https://arxiv.org/html/2506.07530v1",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "Deploy PyTorch models on microcontrollers with ExecuTorch - Arm Developer",
+          "url": "https://developer.arm.com/embedded-and-microcontrollers/pytorch-executorch-edge-ai",
+          "domain": "developer.arm.com"
+        },
+        {
+          "title": "Deploying PyTorch Models on Edge Devices | ExecuTorch & On-Device Inference | Uplatz",
+          "url": "https://www.youtube.com/watch?v=HHWVNtgYgsA",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "Deploying Robot Policies Across Many Targets with ExecuTorch - Anthony Shoumikhin & Jacob Szwejbka - YouTube",
+          "url": "https://www.youtube.com/watch?v=7TY7yBE1qQo",
+          "domain": "youtube.com"
+        },
+        {
+          "title": "Deploying Small Language Models on Edge and On-Device Hardware",
+          "url": "https://runelab.ai/en/course/deploying-small-language-models-on-edge-and-on-device-hardware",
+          "domain": "runelab.ai"
+        },
+        {
+          "title": "EaqVLA: Encoding-aligned Quantization for Vision-Language-Action Models - arXiv",
+          "url": "https://arxiv.org/html/2505.21567v1",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "ExecuTorch - On-Device AI Inference Powered by PyTorch",
+          "url": "https://executorch.ai/",
+          "domain": "executorch.ai"
+        },
+        {
+          "title": "Exporting AI models on Android with XNNPACK and ExecuTorch - Software Mansion",
+          "url": "https://swmansion.com/blog/exporting-ai-models-on-android-with-xnnpack-and-executorch-3e70cff51c59/",
+          "domain": "swmansion.com"
+        },
+        {
+          "title": "Exporting to ExecuTorch - PyTorch documentation",
+          "url": "https://docs.pytorch.org/executorch/0.5/export-overview.html",
+          "domain": "docs.pytorch.org"
+        },
+        {
+          "title": "Foundation Models for Robotics | VLAs, RT-2, OpenVLA, π0, LeRobot, ROS 2, Isaac Lab - RoboCloud Hub",
+          "url": "https://robocloud-dashboard.vercel.app/robotics-concepts/foundation-models",
+          "domain": "robocloud-dashboard.vercel.app"
+        },
+        {
+          "title": "From PyTorch to the Edge: Getting Started with ExecuTorch and Edge Impulse",
+          "url": "https://www.edgeimpulse.com/blog/from-pytorch-to-the-edge-getting-started-with-executorch-and-edge-impulse/",
+          "domain": "edgeimpulse.com"
+        },
+        {
+          "title": "GitHub - pytorch/executorch: On-device AI across mobile, embedded and edge for PyTorch",
+          "url": "https://github.com/pytorch/executorch",
+          "domain": "github.com"
+        },
+        {
+          "title": "MLOps for edge AI: Preparing AI models for deployment at the edge - Red Hat",
+          "url": "https://www.redhat.com/en/blog/mlops-edge-ai-preparing-ai-models-deployment-edge",
+          "domain": "redhat.com"
+        },
+        {
+          "title": "Model Export and Lowering — ExecuTorch 1.5 documentation",
+          "url": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html",
+          "domain": "docs.pytorch.org"
+        },
+        {
+          "title": "Physical AI Market Accelerates as Intelligent Machines Move From Digital Reasoning to Real-World Action",
+          "url": "https://www.globemarketresearch.com/press-release/physical-ai-market-news",
+          "domain": "globemarketresearch.com"
+        },
+        {
+          "title": "Physical Intelligence π0 vs OpenVLA: Best VLA for Robot Learning",
+          "url": "https://www.roboticscenter.ai/compare/physical-intelligence-pi0-vs-openvla",
+          "domain": "roboticscenter.ai"
+        },
+        {
+          "title": "ScaleSweep: Accurate NVFP4 Post-Training Quantization of LLMs via Block Scale Initialization - arXiv",
+          "url": "https://arxiv.org/html/2606.07618v1",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "The Best Open-Source Robotics Stack for Research Labs (2026 Edition)",
+          "url": "https://www.roboticscenter.ai/blog/open-source-robotics-stack-2026",
+          "domain": "roboticscenter.ai"
+        },
+        {
+          "title": "VLA Models for Robots: RT-2 vs OpenVLA vs π0, Compared | RoboCloud Hub",
+          "url": "https://robocloud-dashboard.vercel.app/learn/blog/vla-models-robotics-2025",
+          "domain": "robocloud-dashboard.vercel.app"
+        },
+        {
+          "title": "Vision-Language-Action (VLA) Models: Concepts, Progress, Applications and Challenges",
+          "url": "https://arxiv.org/html/2505.04769v2",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "[2405.16406] SpinQuant: LLM quantization with learned rotations - arXiv",
+          "url": "https://arxiv.org/abs/2405.16406",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "[2504.16054] $π_{0.5}$: a Vision-Language-Action Model with Open-World Generalization - arXiv",
+          "url": "https://arxiv.org/abs/2504.16054",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "[2505.19115] FP4 All the Way: Fully Quantized Training of LLMs - arXiv",
+          "url": "https://arxiv.org/abs/2505.19115",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "[2511.14759] $π^{*}_{0.6}$: a VLA That Learns From Experience - arXiv",
+          "url": "https://arxiv.org/abs/2511.14759",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "[2609.36654] Replay the Curvature: Accurate and Scalable NVFP4 Quantization for Large Language Model Inference - arXiv",
+          "url": "https://arxiv.org/abs/2609.36654",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "[Proposal][Physical AI] Cloud–Edge AI robotics: LeRobot/VLA, LLM agents and reproducible inference benchmarks · Issue #54 · MSKazemi/robo-resilience-lab - GitHub",
+          "url": "https://github.com/MSKazemi/robo-resilience-lab/issues/54",
+          "domain": "github.com"
+        },
+        {
+          "title": "[RFC] ExecuTorch for ROS 2: a rosdep package, an inference node and a ros2_control controller · Issue #24819 - GitHub",
+          "url": "https://github.com/pytorch/executorch/issues/24819",
+          "domain": "github.com"
+        },
+        {
+          "title": "arXiv:2611.06710v1 [cs.RO] 04 Nov 2026",
+          "url": "https://arxiv.org/html/2611.06710v1",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "export-to-executorch-tutorial.ipynb - Google Colab",
+          "url": "https://colab.research.google.com/github/pytorch/executorch/blob/gh-pages/main/_downloads/9887af963cc4d7816b4ec1a2e9659fdd/export-to-executorch-tutorial.ipynb",
+          "domain": "colab.research.google.com"
+        },
+        {
+          "title": "π 0.5 : a Vision-Language-Action Model with Open-World Generalization - arXiv",
+          "url": "https://arxiv.org/html/2504.16054v1",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "π0.5: a Vision-Language-Action Model with Open-World Generalization - arXiv",
+          "url": "https://arxiv.org/pdf/2504.16054?",
+          "domain": "arxiv.org"
+        },
+        {
+          "title": "𝜋_0: A Vision-Language-Action Flow Model for General Robot Control - arXiv",
+          "url": "https://arxiv.org/html/2410.24164v1",
+          "domain": "arxiv.org"
+        }
+      ]
+    },
+    "NB-7": {
+      "code": "NB-7",
+      "track": "bio",
+      "readingMinutes": 28,
+      "infographicPath": "assets/infographics/nb-7.png",
+      "tldr": "2026 年 AI 医疗与生物研发已分成两条清晰主线：上游“AI for Biology”从静态结构预测（AlphaFold 3 / Boltz-2 / Chai-1）全面迈向“结构+结合亲和力+基因组生成（Evo 2）+ 干湿实验闭环”；下游“临床 AI”的核心门槛不是模型分数，而是 FHIR 数据互操作、端侧隐私（MedGemma 2 E4B）与 FDA PCCP 合规。",
+      "architectureDiagram": "┌──────────────────────────────┐     ┌──────────────────────────────┐\n│  赛道 A1 · 生物研发 / AI制药  │     │   赛道 A2 · 临床与数字医疗    │\n├──────────────────────────────┤     ├──────────────────────────────┤\n│ • 结构与互作: AlphaFold 3    │     │ • 开源医学基座: MedGemma 2   │\n│   / Boltz-2 / Chai-1 (开源)  │     │   (26B MoE + 离线端侧 E4B)   │\n│ • 基因组基座: Evo 2 (9.3T nt)│     │ • 医院数据协议: FHIR R4 MCP  │\n│ • 核心护城河: Lab-in-the-Loop│     │   (HealthChain / HumOS)      │\n│   设计 ─► 湿实验 ─► 强化学习  │     │ • 监管防线: FDA SaMD + PCCP  │\n└──────────────┬───────────────┘     └──────────────┬───────────────┘\n               └───────────────┬────────────────────┘\n                               ▼\n          [工程落地切入点: 用 AI 编程打造垂直科研/临床 MCP Agent]",
+      "sections": [
+        {
+          "id": "s1",
+          "title": "一、分子结构与药物设计：AlphaFold 3 vs. Boltz-2 vs. Chai-1",
+          "summary": "全原子扩散共折叠（Diffusion Co-folding）把预测范围从单一蛋白质扩展到了蛋白-小分子配体-DNA-RNA 完整复合物。",
+          "table": {
+            "headers": [
+              "模型",
+              "开源与商用许可",
+              "核心工程亮点（2026）"
+            ],
+            "rows": [
+              [
+                "AlphaFold 3 & Kinome",
+                "学术开源权重（非商用限制）",
+                "精度标杆；2026-12 发布 AlphaFold Kinome 新增 1.5 亿条激酶互作预测"
+              ],
+              [
+                "MIT Boltz-2",
+                "完全 MIT 开源（可商用！）",
+                "同时预测 3D 复合物结构 + 小分子结合亲和力（逼近传统物理 FEP 精度但快千倍）"
+              ],
+              [
+                "Chai-1 / Chai-2",
+                "开源推理权重 + 平台化生态",
+                "支持无 MSA 单序列预测与从头抗体/微蛋白生成高命中率"
+              ]
+            ]
+          },
+          "pitfall": "产业现实（罗氏/晚点深度访谈共识）：单点模型越来越开源普惠，AI 制药真正的护城河不是买模型，而是“Lab-in-the-Loop”高通量湿实验数据生成与迭代闭环速度。"
+        },
+        {
+          "id": "s2",
+          "title": "二、基因组基础模型：Arc Institute Evo 2",
+          "summary": "在跨越细菌、古菌、真核生物（含人类）的 9.3 万亿核苷酸上训练，支持长达 1M bp 上下文窗口的 StripedHyena 2 架构。",
+          "bullets": [
+            "零样本突变效应预测：无需专门微调即可精准判断 BRCA1 等基因点突变（包括非编码区剪接位点）是否致病。",
+            "从头序列生成与可控设计：支持指定表观遗传或功能目标生成全新基因调控元件，代码与权重完全开源（`ArcInstitute/evo2`）。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "三、临床 AI 与 MedGemma 2 + FHIR MCP 工程架构",
+          "summary": "医院数据高度敏感且孤岛林立，“开源可私有化/端侧部署模型 + FHIR R4 标准接口”是 2026 最务实的临床落地路径。",
+          "bullets": [
+            "Google MedGemma 2（2026-12 发布）：基于 Gemma 4，包含云端 26B MoE 与可完全离线跑在手机/笔记本上的 E4B 端侧版本；原生强化了医学影像（X光/CT/病理）、临床评分计算、规范引用与 FHIR 工具调用。",
+            "FHIR R4 × MCP：通过 `HealthChain`、`HumOS FHIR MCP` 等开源中间件，让临床 Agent 用标准只读工具安全读取患者脱敏病历（Patient / Observation / MedicationRequest），自动生成交班摘要与用药冲突提醒。"
+          ]
+        },
+        {
+          "id": "s4",
+          "title": "四、医疗 AI 商业化最大壁垒：FDA SaMD 与 PCCP 2026 合规",
+          "summary": "临床落地绝不能用消费级 App 思维做，早期架构设计就必须内嵌合规基因。",
+          "bullets": [
+            "SaMD（医疗器械软件）分级：明确产品是“行政/文档辅助（非器械，上线快）”还是“临床诊断决策支持（需 FDA 510(k)/De Novo 审批）”。",
+            "PCCP（预定变更控制计划）：允许 AI 模型在预先批准的评测协议与漂移边界内持续迭代更新，而无需每次微调重新走全套审批。",
+            "三大工程红线：PHI 隐私脱敏审计日志、100% 原文溯源抗幻觉、高风险临床动作强制 Human-in-the-Loop 医生签发确认。"
+          ]
+        }
+      ],
+      "handsOnLab": {
+        "title": "60 分钟实战：二选一跑通 Boltz 复合物预测 或 FHIR 临床摘要 MCP Agent",
+        "goal": "亲手把开源生物/医疗底座与你第 1–2 周学到的 AI Agent 工程能力串成可运行原型。",
+        "steps": [
+          "路径 A（生物研发）：在 Colab/GPU 环境安装 `boltz`，准备 1 组 YAML（目标蛋白 + 小分子 SMILES），跑通结构+亲和力预测并用 Mol* 可视化 3D 结合口袋。",
+          "路径 B（临床 AI）：用 Python + FastMCP + 模拟 FHIR R4 JSON 病历，编写 `get_patient_labs` / `check_med_interactions` 两个工具，让 Agent 生成带原文引用的临床交班摘要。",
+          "为输出补上 5 条自动化合规校验规则（例如：禁止编造不存在的化验值、必须标注数据时间戳）。"
+        ],
+        "expectedOutput": "产出 3D 分子复合物可视化截图，或跑通带溯源引用与防幻觉校验的模拟 FHIR 临床 Agent Demo。"
+      },
+      "selfCheck": [
+        {
+          "q": "在商业药物研发项目中，为什么很多团队优先选用 MIT Boltz-2 而不是直接商用 AlphaFold 3？",
+          "a": "AlphaFold 3 开源权重带有严格的非商用学术许可限制，而 Boltz-2 采用完全宽松的 MIT 开源协议，且原生整合了蛋白-配体结合亲和力预测能力。"
+        },
+        {
+          "q": "为什么 MedGemma 2 推出离线端侧 E4B 版本对医疗 AI 落地意义重大？",
+          "a": "基层诊所、院内私有网、救护车与个人可穿戴场景普遍面临严格隐私法规与断网约束，E4B 让多模态医学理解与临床辅助推理可以零数据出境地在本地设备完成。"
+        },
+        {
+          "q": "FDA PCCP（预定变更控制计划）解决了医疗 AI 产品的什么核心痛点？",
+          "a": "传统医疗器械软件一经获批几乎不能随意改动算法；PCCP 允许厂商在审批阶段提前约定模型更新范围、验证指标与监控护栏，从而在合规前提下合法持续迭代 AI 模型。"
+        }
+      ],
+      "sourceCount": 55,
+      "studioArtifacts": [],
+      "sources": [
+        {
+          "title": "AlphaFold 3 vs Boltz-2 vs ESMFold: Which Protein Structure Prediction Tool to Use (2026)",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "AlphaFold 3 predicts the structure and interactions of all of life's molecules - Google Blog",
+          "url": "https://blog.google/technology/ai/google-deepmind-isomorphic-alphafold-3-ai-model/",
+          "domain": "blog.google"
+        },
+        {
+          "title": "Rational drug design with AlphaFold 3 - Isomorphic Labs",
+          "url": "https://www.isomorphiclabs.com/articles/rational-drug-design-with-alphafold-3",
+          "domain": "isomorphiclabs.com"
+        },
+        {
+          "title": "Boltz-2 vs AlphaFold3 vs Chai-1: Next-Gen Structure + Affinity Prediction (2026)",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "AI drug discovery companies and their open models [2026] | ProteinIQ",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "How have AlphaFold 3's predictions been validated? - EMBL-EBI",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "chai1: Free Claude Code Skill, skills-hub.ai",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "AlphaFold 3 predicts the structure and interactions of all of life's molecules",
+          "url": "https://blog.google/technology/ai/google-deepmind-isomorphic-alphafold-3-ai-model/",
+          "domain": "blog.google"
+        },
+        {
+          "title": "jwohlwend/boltz: Official repository for the Boltz biomolecular interaction models - GitHub",
+          "url": "https://github.com/jwohlwend/boltz",
+          "domain": "github.com"
+        },
+        {
+          "title": "DNA Language Model: Foundations and Applications of Evo2｜olachinkei - note",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "With Evo 2, AI can model and design the genetic code for all domains of life | EurekAlert!",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "evo-design/evo: Biological foundation modeling from molecular to genome scale - GitHub",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "ArcInstitute/evo2: Genome modeling and design across all domains of life - GitHub",
+          "url": "https://github.com/ArcInstitute/evo2",
+          "domain": "github.com"
+        },
+        {
+          "title": "Evo 2: DNA Foundation Model - Arc Institute",
+          "url": "https://arcinstitute.org/tools/evo",
+          "domain": "arcinstitute.org"
+        },
+        {
+          "title": "Genome modelling and design across all domains of life with Evo 2 - ResearchGate",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Evo 2: One Year Later | Arc Institute",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "MedGemma - Google-Health - GitHub",
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+          "domain": "research.google"
+        },
+        {
+          "title": "MedGemma Technical Report - arXiv",
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+          "domain": "research.google"
+        },
+        {
+          "title": "google/medgemma-4b-it - Hugging Face",
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+          "domain": "research.google"
+        },
+        {
+          "title": "Bringing Health AI to the Edge with MedGemma 2 - Google for Developers Blog",
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+          "domain": "research.google"
+        },
+        {
+          "title": "Modernizing FDA Oversight of Clinical AI: Recommendations for Congress and the FDA",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "A Complete Guide to the FDA's AI/ML Guidance for Medical Devices - Ketryx",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "FDA PCCP: Final AI Guidance and How to Structure One - Complizen",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Marketing Submission Recommendations for a Predetermined Change Control Plan for Artificial Intelligence-Enabled Device Software Functions | FDA",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Regulatory Requirements for Medical Devices with Machine Learning - Johner Institute",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "FDA AI/ML SaMD Guidance: Complete 2026 Compliance Guide - IntuitionLabs",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "FDA Releases Generative AI Medical Device Discussion Paper: What's Inside | Innolitics",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "ABCFold: easier running and comparison of AlphaFold 3, Boltz-1, and Chai-1 - PMC - NIH",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Boltz2_affinity/docs/affinity_finetuning.md at main - GitHub",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "chai-lab/README.md at main - GitHub",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "chaidiscovery/chai-1 - Hugging Face",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Chai-1 (DeepWiki) (websites/deepwiki_chaidiscovery_chai-lab) | Context7",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "thewhyman/humos-agi: HumOS | FHIR Health Agent — AI-powered access to patient demographics, conditions, medications, and lab results via MCP protocol. - GitHub",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "GitHub - healthchainai/HealthChain: Python SDK for healthcare AI — typed, validated FHIR tools for agents, real-time EHR connectivity, production deployment",
+          "url": "https://github.com/healthchainai/HealthChain",
+          "domain": "github.com"
+        },
+        {
+          "title": "GitHub - beda-software/fhir-py: FHIR Client for python",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "FHIR-Former: An open-source framework integrating FHIR healthcare data with large language models for automated clinical predictions and risk assessments. - GitHub",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Evo2: One Bio-AI Model to Rule Them All - SynBioBeta",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Evo2 architecture diagram: how ArcInstitute/evo2 works - GitDiagram",
+          "url": "https://github.com/ArcInstitute/evo2",
+          "domain": "github.com"
+        },
+        {
+          "title": "evo2/README.md at main · ArcInstitute/evo2 - GitHub",
+          "url": "https://github.com/ArcInstitute/evo2",
+          "domain": "github.com"
+        },
+        {
+          "title": "Developing FHIR Applications Using Python - Course Introduction - YouTube",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "scienceclaw/skills/chai/SKILL.md at main - GitHub",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "CHAI Documentation",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Getting Started - Chai",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "chai_lab · PyPI",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Chai-1: Multi-Modal Model for Drug Discovery in Biology - Install Locally - YouTube",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "How to use Chai-1 for Biological Complex Modeling. - YouTube",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "MedGemma 1.5 model card | Health AI Developer Foundations",
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+          "domain": "research.google"
+        },
+        {
+          "title": "MedGemma: Our most capable open models for health AI development - Google Research",
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+          "domain": "research.google"
+        },
+        {
+          "title": "Super Intelligence-Enabled Medical Devices - FDA",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "vinogrannia/fhir-patient-snapshot-agent: A Python AI agent that retrieves FHIR R4 patient resources from InterSystems IRIS for Health and generates a clinical summary. - GitHub",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "I built a lightweight open-source AI coding agent in Python — aar - Reddit",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Python SMART on FHIR client - GitHub",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "fhirpack/fhirpack: FHIR Python Analysis Client and Kit (FHIRPACK) is a general purpose FHIR client that simplifies the access, analysis and representation of FHIR and EHR data using PANDAS, an ETL philosophy and a functional syntax. It was initially developed at the IKIM and HDDBS in Germany. Read more at https://zenodo - GitHub",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "FHIR-AI-Hackathon-Kit/Tutorials/5-ai/5.1-agents-and-tools.ipynb at V2 - GitHub",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Issues · healthchainai/HealthChain - GitHub",
+          "url": "https://github.com/healthchainai/HealthChain",
+          "domain": "github.com"
+        }
+      ]
+    },
+    "NB-8": {
+      "code": "NB-8",
+      "track": "hardware",
+      "readingMinutes": 26,
+      "infographicPath": "assets/infographics/nb-8.png",
+      "tldr": "打造网球/羽毛球运动 AI 硬件的核心工程公式是：高速低模糊采集（全局快门/高帧率）+ 轻量小目标追踪（TrackNetV3–V5 INT8）+ 球拍 6 轴 IMU 传感融合（ESP32）+ 端侧实时推理（RPi 5+Hailo / Jetson）+ 语音/可视化教练闭环。",
+      "architectureDiagram": "   [球场视觉端 · 手机 / RPi 5 + Hailo-8/10H]      [球拍传感端 · ESP32-C3 + 6轴 IMU]\n     • 60~120fps / 高速快门 (防运动模糊)              • 500Hz 采集加速度 + 陀螺仪\n     • 球场透视标定 (Homography 2D─►3D)              • 击球冲击波峰检测 + 挥拍速度\n                    │                                            │ BLE / Wi-Fi\n                    ▼                                            ▼\n   ┌─────────────────────────────────────────────────────────────────────────┐\n   │                 运动 AI 核心算法流水线 (端侧 INT8 / TensorRT)             │\n   │  1. 高速小球追踪: TrackNetV3 / V5 (连续3帧堆叠解决运动模糊与遮挡)        │\n   │  2. 姿态与击球分类: YOLOv8-Pose + BST (Badminton Stroke Transformer)    │\n   │  3. 落点与出界判定: 物理抛物线拟合 + 边线 Homography 投影 (低成本鹰眼)  │\n   └──────────────────────────────────┬──────────────────────────────────────┘\n                                      ▼\n       [输出层: 落点热力图 · 击球技术报告 · Gemini Live 实时语音 AI 教练]",
+      "sections": [
+        {
+          "id": "s1",
+          "title": "一、主流 AIoT 硬件三档选型与球场适配",
+          "summary": "别一上来就堆最贵芯片，按“传感节点 / 单场视觉盒 / 多机位专业站”精准匹配算力、功耗与 BOM 成本。",
+          "table": {
+            "headers": [
+              "硬件平台",
+              "算力与典型 BOM",
+              "运动 / AIoT 最佳分工"
+            ],
+            "rows": [
+              [
+                "ESP32-C3 / ESP32-S3",
+                "超低功耗 MCU · ¥15–¥80",
+                "球拍尾盖 6 轴 IMU 采集、离线语音唤醒（小智 AI / ESP-Hi）、BLE 传感节点"
+              ],
+              [
+                "Raspberry Pi 5 + Hailo AI HAT+",
+                "26–40 TOPS NPU · ~¥900–¥1500",
+                "高性价比单球场固定视觉盒（60fps YOLOv8n + 姿态估计 + 离线边缘分析）"
+              ],
+              [
+                "NVIDIA Jetson Orin Nano / Thor",
+                "67–2070 TOPS GPU · ¥1800+",
+                "多摄像头同步 AI 鹰眼、TrackNet TensorRT 实时多路推理、AI 发球机器人主控"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "s2",
+          "title": "二、商业标杆拆解：SwingVision、PongBot Aura 与低成本 AI 鹰眼",
+          "summary": "硬件创业最忌闭门造车，这 3 类产品代表了球类 AI 硬件最跑通的商业形态。",
+          "bullets": [
+            "SwingVision / Swing Court（单目手机 + 球场固定支架）：用单部 iPhone 算力（CoreML/ANE）就能做自动剪辑死球、球速/旋转估算与自动判界，极大降低用户买专用硬件的门槛，靠订阅制实现极佳商业闭环。",
+            "PongBot Aura（AI 发球训练机器人）：把视觉感知（球员站位与回球落点）与机电执行（动态调整发球速度、旋转与落点）闭环结合，变身自适应陪练对手。",
+            "低成本国产 AI 鹰眼 & SmartRef：传统职业鹰眼需 10 台工业相机耗资数百万；新一代方案用 2–4 台高帧率消费级相机 + 边缘视觉盒把单片球场成本压到万元以内，覆盖业余赛事与俱乐部。"
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "三、核心视觉难点：为什么普通 YOLO 追不到羽毛球和网球？",
+          "summary": "羽毛球杀球瞬时速度超 300–400 km/h，单帧画面中往往只有几个像素且被拉成一条半透明残影（Motion Blur）。",
+          "bullets": [
+            "TrackNet 系列核心思想（TrackNet → V3 → V5）：不再单帧框检测，而是把连续 3–8 帧视频堆叠作为输入，输出高分辨率高斯热力图（Heatmap），直接从帧间运动轨迹里“看穿”高速模糊与网带遮挡！",
+            "Tiling Tax 与快门策略：如果用高分辨率大图切块检测会引发严重延迟（Tiling Tax）；硬件端务必锁定短曝光快门（≤ 1/1000s）减少拖影，软件端用 TensorRT INT8 加速 TrackNetV3 达到实时帧率。",
+            "动作与战术理解（BST Transformer）：将球路坐标 + 球员骨骼关键点序列喂入轻量 Transformer，即可精准识别正反手、高远球、吊球、杀球、网前小球等技术动作并统计失误归因。"
+          ],
+          "pitfall": "硬件大坑：室内羽毛球馆常见 50Hz/60Hz 灯光频闪 + 白色羽毛球与白色墙面/灯光融为一体！选型时必须实测室内暗光高快门噪点，并做好背景建模与轨迹卡尔曼滤波平滑。"
+        },
+        {
+          "id": "s4",
+          "title": "四、视觉 + 6 轴 IMU 球拍尾盖传感融合（差异化硬件原型）",
+          "summary": "纯视觉难以精确测出甜区击球瞬时加速度与手腕内旋角速度，一颗不到 ¥40 的球拍尾盖 IMU 模块正好完美互补。",
+          "bullets": [
+            "参考 BOM：ESP32-C3 SuperMini（极轻体积）+ BMI270/MPU6050（±16g / ±2000°/s，高量程防杀球饱和！）+ 60mAh 锂电池，整重控制在 5–8g 以内不影响球拍平衡点。",
+            "端侧触发：MCU 本地做 500Hz 环形缓冲，仅在检测到击球冲击峰值（> 8g）时截取前后 200ms 波形，经 BLE 传给手机/边缘盒与视觉时间戳对齐，自动算出挥拍速度、拍面角度与甜区命中率。"
+          ]
+        }
+      ],
+      "handsOnLab": {
+        "title": "60 分钟实战：跑通真实网球/羽毛球视频球路追踪 + AI 教练复盘原型",
+        "goal": "拿一段 30 秒真实练球视频，用开源 `tennis-tracking` / TrackNet + YOLOv8-Pose 输出球路轨迹视频、落点热力图与结构化教练建议。",
+        "steps": [
+          "克隆 `ArtLabss/tennis-tracking`（或轻量 TrackNetV3 推理仓库），准备好 1 段固定机位 30 秒网球/羽毛球视频。",
+          "运行球场关键点标定（Homography）与球路追踪，导出带轨迹尾迹的可视化视频与 `(frame, x, y)` 坐标 CSV。",
+          "叠加 YOLOv8n-pose 提取击球瞬间手腕/肩/髋关节角度，统计各落点区域分布。",
+          "把统计 JSON 喂给大模型，自动生成一份 300 字《本场练球技术复盘与下一场训练处方》。"
+        ],
+        "expectedOutput": "得到带球路轨迹标注的 MP4 视频、2D 球场落点热力图，以及 1 份自动生成的个性化 AI 教练复盘报告。"
+      },
+      "selfCheck": [
+        {
+          "q": "为什么直接用标准 YOLOv8 单帧检测高速羽毛球/网球经常漏检，而 TrackNet 效果好得多？",
+          "a": "高速小球尺寸极小且伴随严重运动模糊，单帧几乎失去外观特征；TrackNet 通过堆叠连续多帧利用时序运动线索回归高斯热力图，抗模糊与抗遮挡能力大幅提升。"
+        },
+        {
+          "q": "设计羽毛球/网球拍尾盖 IMU 硬件时，选加速度计和陀螺仪最容易踩的参数坑是什么？",
+          "a": "量程与采样率不足！大力杀球瞬间拍头加速度极易超过 ±8g、角速度超 1000°/s；应选择支持 ≥ ±16g、±2000°/s 且采样率 ≥ 400–500Hz 的传感器，同时严格控重在 8g 内。"
+        },
+        {
+          "q": "单目固定机位球场视觉盒子怎么知道球有没有出界？",
+          "a": "通过对球场标准尺寸四个角点做单应性变换（Homography）建立图像像素到 2D 球场物理坐标的映射，再结合落地瞬间速度方向突变（弹跳点检测）判定落点是否在边线内。"
+        }
+      ],
+      "sourceCount": 44,
+      "studioArtifacts": [],
+      "sources": [
+        {
+          "title": "Swing Court | AI-Powered Smart Tennis Courts - Swing Vision",
+          "url": "https://swing.vision/swing-court",
+          "domain": "swing.vision"
+        },
+        {
+          "title": "China leverages homegrown AI to challenge Hawk-Eye and cut costs in sports - Chosunbiz",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Pongbot Aura: The Rise of AI-Powered Sports Training",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Pongbot Aura: AI Training for Tennis, Pickleball & Padel",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Swing Vision",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Set Up Your SwingVision Recording",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "AI Stats for Tennis & Pickleball - SwingVision",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Building SwingVision: An AI-Powered Revolution in Racket Sports - YouTube",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Innovating Tennis Technology: The Journey of Swing Vision and its Expansion into Pickleball - YouTube",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Small Objects in the Wild, Part 5: Blur, Sensors, and the Tiling Tax | Savant",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Cost-Effective Edge AI: Hailo-8 Powered Raspberry Pi vs. NVIDIA Jetson AGX Orin in Airport Infrastructure Monitoring - MDPI",
+          "url": "https://www.jetson-ai-lab.com/",
+          "domain": "jetson-ai-lab.com"
+        },
+        {
+          "title": "Raspberry Pi 5 AI Camera YOLOv8n Deployment Guide - Industrial Monitor Direct",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Subject Segmentation Edge AI with Raspberry Pi & Hailo-8 Chips",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "AI for Sports: Player Tracking, Ball Detection, and Match Intelligence — Built for Real-Time - Brainy Neurals",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "A comprehensive review of ball detection techniques in sports - PMC - NIH",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "[1907.03698] TrackNet: A Deep Learning Network for Tracking High-speed and Tiny Objects in Sports Applications - ar5iv",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "TrackNetV3 modified version (TensorRT INT8 Optimization) - GitHub",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "TrackNet: A Deep Learning Network for Tracking High-speed and Tiny Objects in Sports Applications | alphaXiv",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "README.md · vishnushenoy09/tracknet-v1-tennis at main - Hugging Face",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "TrackNetV5: Residual-Driven Spatio-Temporal Refinement and Motion Direction Decoupling for Fast Object Tracking - arXiv",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "AI Ball Tracking for Sport Analysis | Mercity Research",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "arXiv_daily/daily_papers/20260114_Wed/video.md at main - GitHub",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Muhammad Hammad Bashir — AI Systems Engineer",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "EGHT: a lightweight spatiotemporal fusion and dynamic attention model for real-time badminton detection - ResearchGate",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "SmartRef: A Low-Cost Embedded Vision-Based Referee System for Real-Time Badminton Officiating Using Edge AI - ijarsct",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Show me your vibe-coded projects : r/vibecoding - Reddit",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "A Single-Camera Deep Learning Pipeline for Automated Squash Match Analysis and Coaching Decision Support - MDPI",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "SquashSight: A Single-Camera Deep Learning Pipeline for Automated Squash Match Analysis and Coaching Decision Support - MDPI",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Computer Vision and Machine Learning for In-Play Tennis Analysis: Framework, Algorithms and Implementation",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Robust Detection and Tracking of Players and Ball in Padel Matches",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Vid2Player: Controllable Video Sprites that Behave and Appear like Professional Tennis Players - arXiv",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Markerless pose estimation in badminton: Limited kinematic accuracy but opportunities for consistent pattern detection for in situ performance analysis | PLOS One - Research journals",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "README.md - ArtLabss/tennis-tracking - GitHub",
+          "url": "https://github.com/ArtLabss/tennis-tracking",
+          "domain": "github.com"
+        },
+        {
+          "title": "Computer Vision-Based Real-Time TennisPerformance Analysis System - ResearchGate",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "An Analysis of Kalman Filter based Object Tracking Methods for Fast-Moving Tiny Objects",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Revolutionizing Tennis with Machine Learning and Computer Vision - Guy Leroy",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "PadelTracker100: A dataset for intelligent player and ball tracking in padel sports - PMC",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "US10748376B2 - Real-time game tracking with a mobile device using artificial intelligence - Google Patents",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "An Overview Of Smart Tennis Courts 2020 - Sports Technology Blog",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Partner robot ball machine a glimpse into future of sports training",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "TrackNet: A Deep Learning Network for Tracking High-speed and Tiny Objects in Sports Applications* | Request PDF - ResearchGate",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Exploratory Proof-of-Concept: Predicting the Outcome of Tennis Serves Using Motion Capture and Deep Learning - MDPI",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "Daily Papers - Hugging Face",
+          "url": "",
+          "domain": ""
+        },
+        {
+          "title": "BST: Badminton Stroke-type Transformer for Skeleton-based Action Recognition in Racket Sports - arXiv",
+          "url": "",
+          "domain": ""
+        }
+      ]
+    }
+  }
+}

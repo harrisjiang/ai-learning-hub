@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261219h" />
+  <link rel="stylesheet" href="./styles.css?v=20261219i" />
 </head>
 <body>
   <!-- Ambient Background -->
@@ -325,7 +325,7 @@
           <span class="eyebrow">NOTEBOOKLM KNOWLEDGE BASE</span>
           <h2 class="section-title">NotebookLM「AI学习」8 大专属知识库</h2>
         </div>
-        <span class="mono-muted">全部 425 份 Deep Research 权威来源 · 点击直接跳转</span>
+        <span class="mono-muted">全部 425 份权威来源 · 点击卡片直接站内精读（大纲 / 来源检索 / 个人笔记）</span>
       </div>
 
       <div id="notebooks-grid" class="notebooks-grid"></div>
@@ -448,9 +448,35 @@
     </div>
   </div>
 
+  <!-- In-Page Knowledge Base Reader Drawer -->
+  <div id="kb-reader-modal" class="kb-backdrop hidden" role="dialog" aria-modal="true" aria-label="站内知识库精读阅读器">
+    <div class="kb-sheet" id="kb-sheet">
+      <header class="kb-header">
+        <div class="kb-header-top">
+          <div class="kb-title-group">
+            <div class="kb-meta-row" id="kb-meta-row"></div>
+            <h2 class="kb-title" id="kb-reader-title">知识库精读</h2>
+          </div>
+          <div class="kb-header-actions">
+            <button type="button" id="kb-font-toggle" class="btn-ghost-sm" title="切换舒适大字排版">A+</button>
+            <a id="kb-ext-link" class="btn btn-secondary btn-sm" href="#" target="_blank" rel="noopener noreferrer">在 NotebookLM 追问 ↗</a>
+            <button type="button" id="kb-close-btn" class="icon-btn" aria-label="关闭阅读器">✕</button>
+          </div>
+        </div>
+        <div class="kb-switcher" id="kb-switcher" aria-label="切换知识库"></div>
+        <div class="kb-tabs" id="kb-tabs" role="tablist">
+          <button type="button" class="kb-tab active" data-tab="guide" role="tab">📖 精读讲义</button>
+          <button type="button" class="kb-tab" data-tab="sources" role="tab">📚 全部来源 <span id="kb-sources-badge">0</span></button>
+          <button type="button" class="kb-tab" data-tab="map" role="tab">🗺️ 架构图谱 &amp; 我的笔记</button>
+        </div>
+      </header>
+      <div class="kb-body" id="kb-reader-body"></div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./app.js?v=20261219h"></script>
+  <script type="module" src="./app.js?v=20261219i"></script>
 </body>
 </html>
