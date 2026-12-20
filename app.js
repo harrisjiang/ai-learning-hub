@@ -1594,6 +1594,11 @@ function renderDailyBrief() {
   const focusNb = nbMap[entry.focusNotebook] || state.plan.notebooks[0];
   const defaultTrack = entry.focusTrack || focusNb.track || 'coding';
   const mLinks = entry.missionLinks || {};
+  const normalizeMissionLinks = (cfg) => {
+    if (Array.isArray(cfg?.links) && cfg.links.length) return cfg.links;
+    return [{ url: cfg?.url || focusNb.url, label: cfg?.label || `打开 ${focusNb.code}` }];
+  };
+
   const blocks = [
     {
       key: 'input40',
@@ -1603,6 +1608,7 @@ function renderDailyBrief() {
       text: entry.mission.input40,
       url: mLinks.input40?.url || focusNb.url,
       linkLabel: mLinks.input40?.label || `打开 ${focusNb.code}`,
+      links: normalizeMissionLinks(mLinks.input40),
     },
     {
       key: 'practice60',
@@ -1612,6 +1618,7 @@ function renderDailyBrief() {
       text: entry.mission.practice60,
       url: mLinks.practice60?.url || focusNb.url,
       linkLabel: mLinks.practice60?.label || `打开 ${focusNb.code}`,
+      links: normalizeMissionLinks(mLinks.practice60),
     },
     {
       key: 'review20',
@@ -1621,6 +1628,7 @@ function renderDailyBrief() {
       text: entry.mission.review20,
       url: mLinks.review20?.url || focusNb.url,
       linkLabel: mLinks.review20?.label || `打开 ${focusNb.code}`,
+      links: normalizeMissionLinks(mLinks.review20),
     },
   ];
 
@@ -1628,19 +1636,53 @@ function renderDailyBrief() {
   $('#mission-blocks').innerHTML = blocks
     .map((b) => {
       const done = Boolean(dayMissions[b.key]);
+      const hasMulti = b.links.length > 1;
+      if (!hasMulti) {
+        return `
+          <div class="mission-item ${done ? 'done' : ''}">
+            <button type="button" class="mission-check" data-mkey="${b.key}" aria-label="标记完成：${b.label}" title="点击复选框标记完成">${done ? '✓' : ''}</button>
+            <a class="mission-body" href="${b.url}" target="_blank" rel="noopener noreferrer">
+              <div class="mission-head-line">
+                <span class="mission-head-left">${renderTrackBadge(b.track, true)}<span class="mission-tag">${b.label}</span></span>
+                <span class="item-link-hint">${b.linkLabel} ↗</span>
+              </div>
+              <div class="mission-text">${b.text}</div>
+            </a>
+          </div>`;
+      }
+      const chipsHtml = b.links
+        .map((lk) => {
+          if (lk.nbCode) {
+            const tab = lk.sourceId ? 'articles' : 'guide';
+            return `<button type="button" class="mission-link-chip" data-open-kb-code="${escapeHtml(lk.nbCode)}" data-open-kb-tab="${tab}" data-open-kb-src="${escapeHtml(lk.sourceId || '')}" title="站内直达精读">${escapeHtml(lk.label)}</button>`;
+          }
+          return `<a class="mission-link-chip" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} ↗</a>`;
+        })
+        .join('');
       return `
         <div class="mission-item ${done ? 'done' : ''}">
           <button type="button" class="mission-check" data-mkey="${b.key}" aria-label="标记完成：${b.label}" title="点击复选框标记完成">${done ? '✓' : ''}</button>
-          <a class="mission-body" href="${b.url}" target="_blank" rel="noopener noreferrer">
+          <div class="mission-body">
             <div class="mission-head-line">
               <span class="mission-head-left">${renderTrackBadge(b.track, true)}<span class="mission-tag">${b.label}</span></span>
-              <span class="item-link-hint">${b.linkLabel} ↗</span>
+              <span class="item-link-hint">${b.links.length} 份直达资料</span>
             </div>
             <div class="mission-text">${b.text}</div>
-          </a>
+            <div class="mission-links-row">${chipsHtml}</div>
+          </div>
         </div>`;
     })
     .join('');
+
+  $$('#mission-blocks [data-open-kb-code]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const nbCode = btn.dataset.openKbCode;
+      const tab = btn.dataset.openKbTab || 'guide';
+      const srcId = btn.dataset.openKbSrc || null;
+      openKbReader(nbCode, tab, srcId);
+    });
+  });
 
   $$('#mission-blocks .mission-check').forEach((btn) => {
     btn.addEventListener('click', async (e) => {

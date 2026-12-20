@@ -550,6 +550,33 @@ button, input, select, textarea { font-family: inherit; }
   display: block;
   min-width: 0;
 }
+.mission-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+.mission-link-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(129, 140, 248, 0.32);
+  background: rgba(129, 140, 248, 0.1);
+  color: var(--indigo);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.16s ease;
+}
+.mission-link-chip:hover {
+  background: rgba(129, 140, 248, 0.2);
+  border-color: var(--indigo);
+  color: var(--text);
+  transform: translateY(-1px);
+}
 .mission-head-line {
   display: flex;
   align-items: center;

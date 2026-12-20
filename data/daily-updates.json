@@ -15,8 +15,55 @@
         "review20": "整理 3 条核心工程原则与第 1/2 次请求缓存命中对比日志，保存为 NotebookLM Note 并在本页打卡 Day 1。"
       },
       "missionLinks": {
-        "input40": { "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents", "label": "阅读 Anthropic 原文", "track": "coding" },
-        "practice60": { "url": "https://python.useinstructor.com/concepts/reask_validation/", "label": "Instructor Pydantic 文档", "track": "coding" },
+        "input40": {
+          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+          "label": "阅读 Anthropic 原文",
+          "track": "coding",
+          "links": [
+            {
+              "label": "📖 Anthropic: Context Engineering 原文",
+              "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+              "nbCode": "NB-1",
+              "sourceId": "5677c0b4-57ed-4a8b-b69d-4c615ea80ae2"
+            },
+            {
+              "label": "⚡ Gemini API: Prompt Caching 规则",
+              "url": "https://ai.google.dev/gemini-api/docs/caching",
+              "nbCode": "NB-1",
+              "sourceId": "e456ac6f-8b78-4643-ae76-18dfa73dfb39"
+            },
+            {
+              "label": "⚡ OpenAI: Prompt Caching 指南",
+              "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+              "nbCode": "NB-1",
+              "sourceId": "bbd31c21-c1c3-4b58-8a7c-55fe982e92ab"
+            },
+            {
+              "label": "📚 打开 NB-1 精读讲义",
+              "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
+              "nbCode": "NB-1"
+            }
+          ]
+        },
+        "practice60": {
+          "url": "https://python.useinstructor.com/concepts/reask_validation/",
+          "label": "Instructor Pydantic 文档",
+          "track": "coding",
+          "links": [
+            {
+              "label": "🛠️ Instructor Pydantic Re-ask 文档",
+              "url": "https://python.useinstructor.com/concepts/reask_validation/",
+              "nbCode": "NB-1",
+              "sourceId": "e7bcb816-f197-4728-9a94-58a75e48ac4a"
+            },
+            {
+              "label": "📄 Python 100% JSON 输出三套实现对比",
+              "url": "https://note.com/mindorbit_bot_ai/n/n83d28eb09796?hl=en",
+              "nbCode": "NB-1",
+              "sourceId": "19847398-f6b8-4873-8668-7bab5f9df2c1"
+            }
+          ]
+        },
         "review20": { "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd", "label": "打开 NB-1 保存笔记", "track": "coding" }
       },
       "news": [
@@ -82,8 +129,55 @@
         "review20": "整理 3 条上下文工程核心原则与踩坑记录，保存为 NotebookLM Note 并在本页打卡记录今日学习。"
       },
       "missionLinks": {
-        "input40": { "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents", "label": "阅读 Anthropic 原文", "track": "coding" },
-        "practice60": { "url": "https://python.useinstructor.com/concepts/reask_validation/", "label": "Instructor Pydantic 文档", "track": "coding" },
+        "input40": {
+          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+          "label": "阅读 Anthropic 原文",
+          "track": "coding",
+          "links": [
+            {
+              "label": "📖 Anthropic: Context Engineering 原文",
+              "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+              "nbCode": "NB-1",
+              "sourceId": "5677c0b4-57ed-4a8b-b69d-4c615ea80ae2"
+            },
+            {
+              "label": "⚡ Gemini API: Prompt Caching 规则",
+              "url": "https://ai.google.dev/gemini-api/docs/caching",
+              "nbCode": "NB-1",
+              "sourceId": "e456ac6f-8b78-4643-ae76-18dfa73dfb39"
+            },
+            {
+              "label": "⚡ OpenAI: Prompt Caching 指南",
+              "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+              "nbCode": "NB-1",
+              "sourceId": "bbd31c21-c1c3-4b58-8a7c-55fe982e92ab"
+            },
+            {
+              "label": "📚 打开 NB-1 精读讲义",
+              "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
+              "nbCode": "NB-1"
+            }
+          ]
+        },
+        "practice60": {
+          "url": "https://python.useinstructor.com/concepts/reask_validation/",
+          "label": "Instructor Pydantic 文档",
+          "track": "coding",
+          "links": [
+            {
+              "label": "🛠️ Instructor Pydantic Re-ask 文档",
+              "url": "https://python.useinstructor.com/concepts/reask_validation/",
+              "nbCode": "NB-1",
+              "sourceId": "e7bcb816-f197-4728-9a94-58a75e48ac4a"
+            },
+            {
+              "label": "📄 Python 100% JSON 输出三套实现对比",
+              "url": "https://note.com/mindorbit_bot_ai/n/n83d28eb09796?hl=en",
+              "nbCode": "NB-1",
+              "sourceId": "19847398-f6b8-4873-8668-7bab5f9df2c1"
+            }
+          ]
+        },
         "review20": { "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd", "label": "打开 NB-1 保存笔记", "track": "coding" }
       },
       "news": [
