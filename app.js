@@ -26,6 +26,7 @@ const state = {
   kbIndex: null,
   kbCache: {}, // { 'NB-1': perNotebookDoc }
   kbSourcesCache: {}, // { 'NB-1': perNotebookSourcesPayload }
+  kbZhCache: {}, // { 'NB-1': perNotebookZhAnalysisAndTranslationPayload | null }
   kbDocs: null,
   stageArticles: null,
   selectedBriefDate: null,
@@ -34,6 +35,8 @@ const state = {
     code: 'NB-1',
     tab: 'guide',
     articleId: null,
+    articleLangMode: 'zh', // 'zh' | 'en' | 'bilingual'
+    analysisCollapsed: false,
     sourceSearch: '',
     sourceKindFilter: 'all', // 'all' | 'youtube' | 'doc'
     sideSearch: '',
@@ -1048,6 +1051,7 @@ async function loadAllData(bust = false) {
   if (bust) {
     state.kbCache = {};
     state.kbSourcesCache = {};
+    state.kbZhCache = {};
   }
   if (!state.selectedBriefDate && daily.entries?.length) {
     state.selectedBriefDate = daily.latestDate || daily.entries[0].date;
@@ -1081,6 +1085,26 @@ async function ensureKbSourcesLoaded(code) {
   } catch {
     state.kbSourcesCache[code] = { code, contents: {} };
     return state.kbSourcesCache[code];
+  }
+}
+
+async function ensureKbZhLoaded(code) {
+  if (!code) return null;
+  if (Object.prototype.hasOwnProperty.call(state.kbZhCache, code)) {
+    return state.kbZhCache[code];
+  }
+  const idxMeta = state.kbIndex?.notebooks?.[code];
+  if (idxMeta && !idxMeta.zhCount) {
+    state.kbZhCache[code] = null;
+    return null;
+  }
+  try {
+    const payload = await fetchJSON(`./data/kb/${code.toLowerCase()}-zh.json`, false);
+    state.kbZhCache[code] = payload;
+    return payload;
+  } catch {
+    state.kbZhCache[code] = null;
+    return null;
   }
 }
 
@@ -2145,12 +2169,14 @@ async function renderKbReader() {
   const totalCountInit = idxMeta?.sourceCount ?? nb.sources;
   const ftCountInit = idxMeta?.fullTextCount ?? 0;
   const ytCountInit = idxMeta?.youtubeCount ?? 0;
+  const zhCountInit = idxMeta?.zhCount ?? 0;
   $('#kb-meta-row').innerHTML = `
     ${renderTrackBadge(nb.track)}
     <span class="nb-code">${nb.code}</span>
     <span class="nb-count">${totalCountInit} 篇有效来源</span>
     ${idxMeta?.readingMinutes ? `<span class="nb-count">约 ${idxMeta.readingMinutes} 分钟精读</span>` : ''}
     ${ftCountInit ? `<span class="kb-source-inpage-badge">📄 已同步 ${ftCountInit} 篇原文${ytCountInit ? ` · 🎬 ${ytCountInit} 视频` : ''}</span>` : ''}
+    ${zhCountInit ? `<span class="kb-source-inpage-badge zh">🇨🇳 含 ${zhCountInit} 篇中文分析+译文</span>` : ''}
   `;
   $('#kb-sources-badge').textContent = totalCountInit;
   $('#kb-articles-badge').textContent = ftCountInit || totalCountInit;
@@ -2382,28 +2408,43 @@ async function renderKbReader() {
       return;
     }
 
-    // Lazy-load per-notebook full-text sources file
+    // Lazy-load per-notebook full-text sources + Chinese analysis/translation pack in parallel
     let srcPayload = state.kbSourcesCache[code];
-    if (!srcPayload) {
-      body.innerHTML = `<div class="kb-loading-state">⏳ 正在按需懒加载 ${nb.code} 全库原文与视频字幕（加载后本地内存缓存，秒速切换）...</div>`;
-      srcPayload = await ensureKbSourcesLoaded(code);
+    let zhPayload = Object.prototype.hasOwnProperty.call(state.kbZhCache, code)
+      ? state.kbZhCache[code]
+      : undefined;
+    if (!srcPayload || zhPayload === undefined) {
+      body.innerHTML = `<div class="kb-loading-state">⏳ 正在按需懒加载 ${nb.code} 全库原文${idxMeta?.zhCount ? '与中文精读包' : ''}（加载后内存缓存，秒速切换）...</div>`;
+      [srcPayload, zhPayload] = await Promise.all([
+        srcPayload ? Promise.resolve(srcPayload) : ensureKbSourcesLoaded(code),
+        zhPayload !== undefined ? Promise.resolve(zhPayload) : ensureKbZhLoaded(code),
+      ]);
       if (!state.kbReader.open || state.kbReader.code !== code || state.kbReader.tab !== 'articles') return;
     }
 
     const activeMeta = fullTextSources.find((s) => s.id === state.kbReader.articleId) || fullTextSources[0];
     state.kbReader.articleId = activeMeta.id;
     const activeContent = srcPayload?.contents?.[activeMeta.id];
+    const zhItemsMap = zhPayload?.items || {};
+    const zhEntry = zhItemsMap[activeMeta.id] || null;
+    const zhAvailableCount = Object.keys(zhItemsMap).length;
 
     const renderSideSources = () => {
       const sq = state.kbReader.sideSearch.trim().toLowerCase();
       const filteredSide = sq
-        ? fullTextSources.filter((s) => `${s.title} ${s.domain}`.toLowerCase().includes(sq))
+        ? fullTextSources.filter((s) => {
+            const zt = zhItemsMap[s.id]?.zhTitle || '';
+            return `${s.title} ${zt} ${s.domain}`.toLowerCase().includes(sq);
+          })
         : fullTextSources;
       const listHtml = filteredSide
         .map((s) => {
           const icon = s.kind === 'youtube' ? '🎬 ' : '';
           const isCur = s.id === state.kbReader.articleId;
-          return `<a href="#" data-jump-src="${s.id}" style="${isCur ? 'background:var(--bg-card-hover);color:var(--text);font-weight:600' : ''}" title="${escapeHtml(s.title)}">${icon}${escapeHtml(s.title.slice(0, 26))}${s.title.length > 26 ? '…' : ''}</a>`;
+          const zItem = zhItemsMap[s.id];
+          const displayTitle = zItem?.zhTitle || s.title;
+          const zhTag = zItem ? '<span class="kb-side-zh-tag" title="含中文实战分析与中文版原文">中</span>' : '';
+          return `<a href="#" data-jump-src="${s.id}" class="kb-side-src-link ${isCur ? 'active' : ''}" title="${escapeHtml(displayTitle)}${zItem ? `\n${s.title}` : ''}"><span>${icon}${escapeHtml(displayTitle.slice(0, 22))}${displayTitle.length > 22 ? '…' : ''}</span>${zhTag}</a>`;
         })
         .join('');
       const wrap = sideSub.querySelector('#kb-side-src-list');
@@ -2421,7 +2462,7 @@ async function renderKbReader() {
     sideSub.innerHTML = `
       <div class="kb-toc" aria-label="${nb.code} 已同步全文">
         <span class="kb-toc-label">${nb.code} 全库原文 (${fullTextSources.length})</span>
-        <input type="text" id="kb-side-src-search" class="kb-side-search" value="${escapeHtml(state.kbReader.sideSearch)}" placeholder="筛选本库原文/视频..." />
+        <input type="text" id="kb-side-src-search" class="kb-side-search" value="${escapeHtml(state.kbReader.sideSearch)}" placeholder="按中英文标题筛选..." />
         <div id="kb-side-src-list" style="display:flex;flex-direction:column;gap:2px"></div>
       </div>`;
     renderSideSources();
@@ -2442,19 +2483,95 @@ async function renderKbReader() {
       : '';
 
     const rawText = activeContent?.text || '暂无已同步正文内容，请点击右上角查看原网页。';
+    const hasZh = Boolean(zhEntry && zhEntry.zhContent);
+    const activeLangMode = hasZh ? state.kbReader.articleLangMode || 'zh' : 'en';
+
+    const analysisHtml = zhEntry?.analysis
+      ? `<section class="kb-analysis-card ${state.kbReader.analysisCollapsed ? 'collapsed' : ''}" id="kb-analysis-card">
+          <div class="kb-analysis-head">
+            <div class="kb-analysis-title-wrap">
+              <span class="kb-analysis-pill">🧭 中文实战分析</span>
+              <span class="kb-analysis-sub">核心观点 · 关键技术要点 · 动手实操指南</span>
+            </div>
+            <button type="button" class="btn-ghost-sm" id="kb-toggle-analysis-btn">${state.kbReader.analysisCollapsed ? '展开分析 ▾' : '收起 ▴'}</button>
+          </div>
+          <div class="kb-analysis-body">
+            <div class="kb-analysis-tldr">
+              <span class="kb-analysis-kicker">核心主旨 · TL;DR</span>
+              <p>${escapeHtml(zhEntry.analysis.tldr)}</p>
+            </div>
+            <div class="kb-analysis-grid">
+              <div class="kb-analysis-col">
+                <h4>📌 关键技术要点</h4>
+                <ul>${(zhEntry.analysis.keyPoints || []).map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}</ul>
+              </div>
+              <div class="kb-analysis-col practice">
+                <h4>🛠️ 动手实践操作</h4>
+                <ol>${(zhEntry.analysis.practiceSteps || []).map((st) => `<li>${escapeHtml(st)}</li>`).join('')}</ol>
+              </div>
+            </div>
+            ${zhEntry.analysis.pitfalls ? `<div class="kb-analysis-pitfall"><strong>⚠️ 工程避坑与适用边界：</strong>${escapeHtml(zhEntry.analysis.pitfalls)}</div>` : ''}
+          </div>
+        </section>`
+      : `<div class="kb-zh-pending-banner">📚 <strong>${nb.code}</strong> 的「中文实战分析 + 中文版原文」将在进入对应学习阶段时按本批量生成；当前可先阅读英文原文${isYt ? '与视频字幕' : ''}（<strong>NB-1</strong> 全部 58 篇中文精读已就绪）。</div>`;
+
+    const langToolbarHtml = hasZh
+      ? `<div class="kb-lang-toolbar">
+          <div class="kb-lang-seg" role="tablist" aria-label="原文语言视图切换">
+            <button type="button" class="kb-lang-btn ${activeLangMode === 'zh' ? 'active' : ''}" data-lang-mode="zh" role="tab" aria-selected="${activeLangMode === 'zh'}">🇨🇳 中文版</button>
+            <button type="button" class="kb-lang-btn ${activeLangMode === 'en' ? 'active' : ''}" data-lang-mode="en" role="tab" aria-selected="${activeLangMode === 'en'}">🇺🇸 英文原文</button>
+            <button type="button" class="kb-lang-btn ${activeLangMode === 'bilingual' ? 'active' : ''}" data-lang-mode="bilingual" role="tab" aria-selected="${activeLangMode === 'bilingual'}">⚖️ 双语对照</button>
+          </div>
+          <span class="kb-lang-meta">
+            ${
+              activeLangMode === 'zh'
+                ? `中文精译 · 约 ${(zhEntry.zhCharCount || zhEntry.zhContent.length).toLocaleString()} 字`
+                : activeLangMode === 'en'
+                  ? `英文原文 · 约 ${(activeContent?.charCount || activeMeta.charCount || 0).toLocaleString()} 字`
+                  : '左右分栏对照阅读 · 完整保留代码块与表格'
+            }
+          </span>
+        </div>`
+      : '';
+
+    let articleBodyHtml = '';
+    if (hasZh && activeLangMode === 'zh') {
+      articleBodyHtml = `<article class="kb-md-article">${renderMarkdownToHtml(zhEntry.zhContent)}</article>`;
+    } else if (hasZh && activeLangMode === 'bilingual') {
+      articleBodyHtml = `
+        <div class="kb-bilingual-grid">
+          <div class="kb-bilingual-col">
+            <div class="kb-bilingual-col-head">🇨🇳 中文版原文</div>
+            <article class="kb-md-article">${renderMarkdownToHtml(zhEntry.zhContent)}</article>
+          </div>
+          <div class="kb-bilingual-col">
+            <div class="kb-bilingual-col-head">🇺🇸 英文原文</div>
+            <article class="kb-md-article">${renderMarkdownToHtml(rawText)}</article>
+          </div>
+        </div>`;
+    } else {
+      articleBodyHtml = `<article class="kb-md-article">${renderMarkdownToHtml(rawText)}</article>`;
+    }
+
     const extBtnHtml = activeMeta.url
       ? `<a class="btn btn-secondary btn-sm" href="${activeMeta.url}" target="_blank" rel="noopener noreferrer" data-ext-nb="1">${isYt ? '在 YouTube 打开 ↗' : '查看原网页 ↗'}</a>`
       : '';
 
+    const primaryTitle = zhEntry?.zhTitle || activeMeta.title;
+    const origSubTitle = zhEntry?.zhTitle
+      ? `<div class="kb-article-orig-title">${escapeHtml(activeMeta.title)}</div>`
+      : '';
+
     body.innerHTML = `
-      <div class="kb-guide-layout">
+      <div class="kb-guide-layout ${hasZh && activeLangMode === 'bilingual' ? 'bilingual-wide' : ''}">
         <div class="kb-stage-banner">
-          <span><strong>📦 ${nb.code} 分文件懒加载原文库</strong>：已收录 <strong>${fullTextSources.length}</strong> 篇有效全文${ytSources.length ? `（含 <strong>${ytSources.length}</strong> 个 YouTube 视频与字幕）` : ''}，每日仅增量同步新增源。</span>
+          <span><strong>📦 ${nb.code} 分文件懒加载原文库</strong>：已收录 <strong>${fullTextSources.length}</strong> 篇有效全文${ytSources.length ? `（含 <strong>${ytSources.length}</strong> 个视频）` : ''}${zhAvailableCount ? ` · 🇨🇳 <strong>${zhAvailableCount}</strong> 篇含中文实战分析与译文` : ''}。</span>
           <button type="button" class="btn-ghost-sm" id="kb-back-sources-btn">← 返回来源目录</button>
         </div>
         <div class="kb-article-header">
           <div>
-            <h3>${isYt ? '🎬 ' : ''}${escapeHtml(activeMeta.title)}</h3>
+            <h3>${isYt ? '🎬 ' : ''}${escapeHtml(primaryTitle)}</h3>
+            ${origSubTitle}
             <div class="kb-meta-row" style="margin-bottom:0">
               ${renderTrackBadge(nb.track, true)}
               <span class="nb-count">${escapeHtml(activeMeta.domain || 'NotebookLM 来源')}</span>
@@ -2464,7 +2581,9 @@ async function renderKbReader() {
           ${extBtnHtml}
         </div>
         ${ytEmbedHtml}
-        <article class="kb-md-article">${renderMarkdownToHtml(rawText)}</article>
+        ${analysisHtml}
+        ${langToolbarHtml}
+        ${articleBodyHtml}
         <div class="kb-checkin-bar" style="margin-top:30px">
           <div>
             <strong>${isYt ? '看完并精读完这个视频了吗？' : '精读完这篇原文了吗？'}</strong>
@@ -2475,6 +2594,23 @@ async function renderKbReader() {
       </div>`;
 
     bindCodeCopy();
+
+    body.querySelector('#kb-toggle-analysis-btn')?.addEventListener('click', () => {
+      state.kbReader.analysisCollapsed = !state.kbReader.analysisCollapsed;
+      const card = body.querySelector('#kb-analysis-card');
+      const btn = body.querySelector('#kb-toggle-analysis-btn');
+      if (card) card.classList.toggle('collapsed', state.kbReader.analysisCollapsed);
+      if (btn) btn.textContent = state.kbReader.analysisCollapsed ? '展开分析 ▾' : '收起 ▴';
+    });
+
+    body.querySelectorAll('[data-lang-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.langMode;
+        if (nextMode === state.kbReader.articleLangMode) return;
+        state.kbReader.articleLangMode = nextMode;
+        renderKbReader();
+      });
+    });
 
     body.querySelector('#kb-back-sources-btn')?.addEventListener('click', () => {
       state.kbReader.tab = 'sources';

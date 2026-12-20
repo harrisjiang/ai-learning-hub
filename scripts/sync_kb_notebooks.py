@@ -251,6 +251,14 @@ def main():
             json.dumps(src_payload, ensure_ascii=False), encoding="utf-8"
         )
 
+        zh_file = KB_DIR / f"{code.lower()}-zh.json"
+        zh_count = 0
+        if zh_file.exists():
+            try:
+                zh_count = len(json.loads(zh_file.read_text(encoding="utf-8")).get("items", {}))
+            except Exception:
+                zh_count = 0
+
         index_notebooks[code] = {
             "code": code,
             "id": nb_id,
@@ -258,16 +266,23 @@ def main():
             "sourceCount": len(new_sources_meta),
             "fullTextCount": ft_count,
             "youtubeCount": yt_count,
+            "zhCount": zh_count,
             "readingMinutes": nb_doc["readingMinutes"],
             "infographicPath": nb_doc["infographicPath"],
             "lastSynced": today,
         }
         nb_meta["sources"] = len(new_sources_meta)
-        print(f"  -> Saved {code.lower()}.json & {code.lower()}-sources.json ({ft_count}/{len(new_sources_meta)} full-text, {yt_count} YouTube, {src_file.stat().st_size/1024:.0f} KB)", flush=True)
+        print(f"  -> Saved {code.lower()}.json & {code.lower()}-sources.json ({ft_count}/{len(new_sources_meta)} full-text, {yt_count} YouTube, {zh_count} ZH, {src_file.stat().st_size/1024:.0f} KB)", flush=True)
+
+    for c_key, c_meta in index_notebooks.items():
+        if "zhCount" not in c_meta:
+            zf = KB_DIR / f"{c_key.lower()}-zh.json"
+            c_meta["zhCount"] = len(json.loads(zf.read_text(encoding="utf-8")).get("items", {})) if zf.exists() else 0
 
     total_sources = sum(v.get("sourceCount", 0) for v in index_notebooks.values())
     total_ft = sum(v.get("fullTextCount", 0) for v in index_notebooks.values())
     total_yt = sum(v.get("youtubeCount", 0) for v in index_notebooks.values())
+    total_zh = sum(v.get("zhCount", 0) for v in index_notebooks.values())
 
     index_payload = {
         "lastSynced": today,
@@ -275,6 +290,7 @@ def main():
         "totalSources": total_sources,
         "totalFullTextSources": total_ft,
         "totalYoutubeSources": total_yt,
+        "totalZhSources": total_zh,
         "notebooks": index_notebooks,
     }
     index_path.write_text(json.dumps(index_payload, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -14,7 +14,8 @@
       "youtubeCount": 1,
       "readingMinutes": 25,
       "infographicPath": "assets/infographics/nb-1.png",
-      "lastSynced": "2026-12-20"
+      "lastSynced": "2026-12-20",
+      "zhCount": 58
     },
     "NB-2": {
       "code": "NB-2",
@@ -25,7 +26,8 @@
       "youtubeCount": 1,
       "readingMinutes": 25,
       "infographicPath": "assets/infographics/nb-2.png",
-      "lastSynced": "2026-12-20"
+      "lastSynced": "2026-12-20",
+      "zhCount": 0
     },
     "NB-3": {
       "code": "NB-3",
@@ -36,7 +38,8 @@
       "youtubeCount": 0,
       "readingMinutes": 25,
       "infographicPath": "assets/infographics/nb-3.png",
-      "lastSynced": "2026-12-20"
+      "lastSynced": "2026-12-20",
+      "zhCount": 0
     },
     "NB-4": {
       "code": "NB-4",
@@ -47,7 +50,8 @@
       "youtubeCount": 7,
       "readingMinutes": 25,
       "infographicPath": "assets/infographics/nb-4.png",
-      "lastSynced": "2026-12-20"
+      "lastSynced": "2026-12-20",
+      "zhCount": 0
     },
     "NB-5": {
       "code": "NB-5",
@@ -58,7 +62,8 @@
       "youtubeCount": 1,
       "readingMinutes": 22,
       "infographicPath": "assets/infographics/nb-5.png",
-      "lastSynced": "2026-12-20"
+      "lastSynced": "2026-12-20",
+      "zhCount": 0
     },
     "NB-6": {
       "code": "NB-6",
@@ -69,7 +74,8 @@
       "youtubeCount": 2,
       "readingMinutes": 25,
       "infographicPath": "assets/infographics/nb-6.png",
-      "lastSynced": "2026-12-20"
+      "lastSynced": "2026-12-20",
+      "zhCount": 0
     },
     "NB-7": {
       "code": "NB-7",
@@ -80,7 +86,8 @@
       "youtubeCount": 6,
       "readingMinutes": 28,
       "infographicPath": "assets/infographics/nb-7.png",
-      "lastSynced": "2026-12-20"
+      "lastSynced": "2026-12-20",
+      "zhCount": 0
     },
     "NB-8": {
       "code": "NB-8",
@@ -91,7 +98,9 @@
       "youtubeCount": 5,
       "readingMinutes": 26,
       "infographicPath": "assets/infographics/nb-8.png",
-      "lastSynced": "2026-12-20"
+      "lastSynced": "2026-12-20",
+      "zhCount": 0
     }
-  }
+  },
+  "totalZhSources": 58
 }
