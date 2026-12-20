@@ -1,7 +1,74 @@
 {
-  "lastUpdated": "2026-12-19T16:50:00+08:00",
-  "latestDate": "2026-12-19",
+  "lastUpdated": "2026-12-20T08:30:00+08:00",
+  "latestDate": "2026-12-20",
   "entries": [
+    {
+      "date": "2026-12-20",
+      "dayNumber": 1,
+      "badge": "Day 1 · 正式启航 · 周日刷新",
+      "headline": "上下文工程与 Prompt Caching 实战启动 · NB-4 周日新增 9 份来源",
+      "focusNotebook": "NB-1",
+      "focusTrack": "coding",
+      "mission": {
+        "input40": "打开 NB-1《上下文工程与AI原生工作流》，精读 Anthropic《Effective context engineering for AI agents》并掌握四维调度（Write/Select/Compress/Isolate）与缓存前缀顺序规则。",
+        "practice60": "编写单文件 Python 脚本实现“缓存友好的结构化政策抽取 Pipeline”：静态手册 >4,096 tokens 前置 + Pydantic 业务验证器 + Instructor max_retries=2 + 结论写入 agent_notes.md，观测 cached_tokens 命中率。",
+        "review20": "整理 3 条核心工程原则与第 1/2 次请求缓存命中对比日志，保存为 NotebookLM Note 并在本页打卡 Day 1。"
+      },
+      "missionLinks": {
+        "input40": { "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents", "label": "阅读 Anthropic 原文", "track": "coding" },
+        "practice60": { "url": "https://python.useinstructor.com/concepts/reask_validation/", "label": "Instructor Pydantic 文档", "track": "coding" },
+        "review20": { "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd", "label": "打开 NB-1 保存笔记", "track": "coding" }
+      },
+      "news": [
+        {
+          "track": "coding",
+          "tag": "OpenAI Codex",
+          "title": "ChatGPT 与 Codex 统一工作线程，支持 GPT-6.3 Astra",
+          "summary": "标准对话与工作环境合并为统一线程并可动态切换高推理/浏览器模式；Codex CLI 与桌面端现支持 GPT-6.3 Astra 与 Composer 预测补全。",
+          "url": "https://learn.chatgpt.com/docs/changelog"
+        },
+        {
+          "track": "coding",
+          "tag": "Google Antigravity",
+          "title": "Antigravity App v2.42.0 与 CLI 多模态 ACP 更新",
+          "summary": "默认接入 Gemini 4 Neon/Hydrogen 编排架构（4 档思考深度），CLI `agy acp` 新增音视频/PDF 多模态提示词、单进程 HTTP MCP Server 与对话分支。",
+          "url": "https://antigravity.google/docs/changelog/"
+        },
+        {
+          "track": "bio",
+          "tag": "MedGemma 2",
+          "title": "Google Research 发布 MedGemma 2（E4B 端侧 + 26B MoE）",
+          "summary": "基于 Gemma 4 架构，支持离线端侧部署与原生 FHIR/SQL 临床工具调用及沙箱计算，助力隐私合规的本地健康 AI 应用开发。",
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/"
+        },
+        {
+          "track": "bio",
+          "tag": "开源共折叠",
+          "title": "Boltz-2 / Chai-1 / Protenix / OpenFold3 形成开源协同生态",
+          "summary": "MIT 开源 Boltz-2（整合结合亲和力预测）、Chai-1 与 Apache 2.0 的 Protenix/OpenFold3 成熟，科研与药企可做多模型集成虚拟筛选。",
+          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1"
+        },
+        {
+          "track": "hardware",
+          "tag": "ESP32 硬件创新",
+          "title": "乐鑫发布 ESP32-S31（Linux 6.18）与 ESP ZeroCode AI",
+          "summary": "带 MMU 的 RISC-V 芯片 ESP32-S31 可直接运行 Linux 6.18 与 CPython；同步推出浏览器端零配置 ESP ZeroCode AI 与 ESP32-P4 ESP-BIST 安全方案。",
+          "url": "https://developer.espressif.com/blog/2026/12/linux-on-esp32-s31/"
+        },
+        {
+          "track": "hardware",
+          "tag": "边缘视觉 · 运动硬件",
+          "title": "PyTorch ExecuTorch + Jetson Thor 加速端侧实时球路追踪",
+          "summary": "量化导出框架 ExecuTorch 与 Hailo-8/Jetson Thor 等端侧算力协同，推动网球/羽毛球场地视觉追踪与姿态识别进一步低延迟本地化。",
+          "url": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html"
+        }
+      ],
+      "studyTips": [
+        "规避“中间丢失（Lost in the Middle）”：长文档中部检索精度下降 15–30 个百分点，关键约束务必放在提示词最开头与最末尾。",
+        "静态前置、动态后置：把 thinking_level、工具定义、系统指令与 >4,096 tokens 参考文档固定顶部，改动头部配置会导致 100% 缓存失效。",
+        "Schema 只保证格式 100% 合规（约束解码每 token 仅增 10–50μs），业务语义正确性仍需用 Pydantic 验证器 + Instructor 自动 Re-ask 兜底。"
+      ]
+    },
     {
       "date": "2026-12-19",
       "dayNumber": 0,

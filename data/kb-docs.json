@@ -1,7 +1,7 @@
 {
-  "lastSynced": "2026-12-19",
+  "lastSynced": "2026-12-20",
   "totalNotebooks": 8,
-  "totalSources": 470,
+  "totalSources": 483,
   "notebooks": {
     "NB-1": {
       "code": "NB-1",
@@ -1167,7 +1167,7 @@
           "a": "瓶颈转移到了需求规约清晰度（Spec）、自动化测试与 Evals 覆盖率、架构一致性把关，以及 Review 吞吐量。"
         }
       ],
-      "sourceCount": 114,
+      "sourceCount": 124,
       "studioArtifacts": [
         {
           "type": "infographic",
@@ -1744,6 +1744,56 @@
           "title": "Improved token efficiency for longer agent runs · Cursor",
           "url": "https://cursor.com/blog/improved-token-efficiency",
           "domain": "cursor.com"
+        },
+        {
+          "title": "ChatGPT & Codex changelog",
+          "url": "https://learn.chatgpt.com/docs/changelog",
+          "domain": "learn.chatgpt.com"
+        },
+        {
+          "title": "Google Antigravity 2.0 Guide: Every New Update, Manager Mode & UI Change Explained (2026)",
+          "url": "https://byharshal.com/blog/google-antigravity-2-0-updates-manager-mode-ui-guide",
+          "domain": "byharshal.com"
+        },
+        {
+          "title": "What's New in Cursor: December 2026 Updates | Havoptic",
+          "url": "https://www.havoptic.com/whats-new/cursor",
+          "domain": "havoptic.com"
+        },
+        {
+          "title": "Claude Code Explained (2026): MCP, Skills, Subagents, Hooks & Plugins | alexop.dev",
+          "url": "https://alexop.dev/posts/understanding-claude-code-full-stack/",
+          "domain": "alexop.dev"
+        },
+        {
+          "title": "Top Agent Harnesses: Claude Code vs Codex - AIMultiple",
+          "url": "https://aimultiple.com/agent-harness",
+          "domain": "aimultiple.com"
+        },
+        {
+          "title": "Getting Started with Google Antigravity - Codelabs",
+          "url": "https://codelabs.developers.google.com/getting-started-google-antigravity",
+          "domain": "codelabs.developers.google.com"
+        },
+        {
+          "title": "Agents Window subagents | SpaceXSI Docs",
+          "url": "https://docs.grok.com/build/agents-window/subagents",
+          "domain": "docs.grok.com"
+        },
+        {
+          "title": "Claude Code Hooks 101: Turning Your AI Coding Assistant Into an Automated Teammate",
+          "url": "https://dev.to/shrsv/claude-code-hooks-101-turning-your-ai-coding-assistant-into-an-automated-teammate-4lee",
+          "domain": "dev.to"
+        },
+        {
+          "title": "9 Best AI Coding Agents in 2026, Ranked | Context Studios",
+          "url": "https://www.contextstudios.ai/guides/best-ai-coding-agents-2026",
+          "domain": "contextstudios.ai"
+        },
+        {
+          "title": "可规模化的 Verifier 是 RSI 的核心：使用形式化验证与 Critic Model 驾驭 Agent Swarm（阿里技术）",
+          "url": "https://mp.weixin.qq.com/s/Xr9XOivxSeLlcl_PMh_F7g",
+          "domain": "mp.weixin.qq.com"
         }
       ]
     },
@@ -2913,7 +2963,7 @@
           "a": "通过对球场标准尺寸四个角点做单应性变换（Homography）建立图像像素到 2D 球场物理坐标的映射，再结合落地瞬间速度方向突变（弹跳点检测）判定落点是否在边线内。"
         }
       ],
-      "sourceCount": 61,
+      "sourceCount": 64,
       "studioArtifacts": [],
       "sources": [
         {
@@ -3220,6 +3270,21 @@
           "title": "SCINTIX P4: An ESP32-P4 Compute Module for Raspberry Pi CM4/CM5 Carriers · Developer Portal",
           "url": "https://developer.espressif.com/blog/2026/10/scintix-p4-esp32-p4-compute-module/",
           "domain": "developer.espressif.com"
+        },
+        {
+          "title": "AI时代下，入门机器人该从哪里开始？（Zane Hub）",
+          "url": "https://mp.weixin.qq.com/s/IIoEpZyycHEHpXt9R0eF6w",
+          "domain": "mp.weixin.qq.com"
+        },
+        {
+          "title": "为什么现在很多机器人企业都选择RK3588？（Zane Hub）",
+          "url": "https://mp.weixin.qq.com/s/cCFIrz1i9fReKeXJtYHrJg",
+          "domain": "mp.weixin.qq.com"
+        },
+        {
+          "title": "从会用电脑到会用机器人：Robot-Use Agent 三个月演进全梳理（具身释界）",
+          "url": "https://mp.weixin.qq.com/s/NZB2uNrYIwHdxBNGV6sErg",
+          "domain": "mp.weixin.qq.com"
         }
       ]
     }

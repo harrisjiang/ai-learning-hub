@@ -59,6 +59,8 @@ const state = {
   resourceTrackFilter: 'all',
   resourceStatusFilter: 'all',
   resourceSearch: '',
+  resourcePage: 1,
+  resourcePageSize: 9,
   timer: {
     totalSeconds: 40 * 60,
     remainingSeconds: 40 * 60,
@@ -1771,6 +1773,7 @@ function renderRoadmap() {
     });
   });
 
+  renderResourcesPagination(visible.length, totalPages, startIdx, endIdx);
   attachSpotlightListeners();
 }
 
@@ -2512,6 +2515,90 @@ async function toggleResourceDone(item) {
   renderResources();
 }
 
+function parseResourceSortDate(label) {
+  const str = String(label || '').trim();
+  const full = str.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (full) return Number(`${full[1]}${full[2]}${full[3]}`);
+  const ym = str.match(/(\d{4})-(\d{2})/);
+  if (ym) return Number(`${ym[1]}${ym[2]}00`);
+  const y = str.match(/(\d{4})/);
+  if (y) return Number(`${y[1]}0000`);
+  return 0;
+}
+
+function buildPaginationPages(current, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) pages.push('…');
+  for (let p = start; p <= end; p++) pages.push(p);
+  if (end < total - 1) pages.push('…');
+  pages.push(total);
+  return pages;
+}
+
+function renderResourcesPagination(totalItems, totalPages, startIdx, endIdx) {
+  const nav = $('#resources-pagination');
+  if (!nav) return;
+  if (totalItems <= 0) {
+    nav.classList.add('hidden');
+    nav.innerHTML = '';
+    return;
+  }
+  nav.classList.remove('hidden');
+  const current = state.resourcePage;
+  const pageTokens = buildPaginationPages(current, totalPages);
+
+  const pageButtonsHtml =
+    totalPages > 1
+      ? `<div class="res-page-controls">
+          <button type="button" class="res-page-btn" data-res-page="${current - 1}" ${current <= 1 ? 'disabled' : ''}>← 上一页</button>
+          ${pageTokens
+            .map((tok) =>
+              tok === '…'
+                ? `<span class="res-page-ellipsis">…</span>`
+                : `<button type="button" class="res-page-btn ${tok === current ? 'active' : ''}" data-res-page="${tok}" aria-current="${tok === current ? 'page' : 'false'}">${tok}</button>`
+            )
+            .join('')}
+          <button type="button" class="res-page-btn" data-res-page="${current + 1}" ${current >= totalPages ? 'disabled' : ''}>下一页 →</button>
+        </div>`
+      : '';
+
+  const sizeButtonsHtml = [9, 18, 30]
+    .map(
+      (sz) =>
+        `<button type="button" class="res-size-btn ${state.resourcePageSize === sz ? 'active' : ''}" data-res-size="${sz}">${sz}/页</button>`
+    )
+    .join('');
+
+  nav.innerHTML = `
+    <span class="res-page-info">显示 <strong>${startIdx + 1}–${endIdx}</strong> / 共 <strong>${totalItems}</strong> 条 · 第 <strong>${current}</strong> / ${totalPages} 页</span>
+    ${pageButtonsHtml}
+    <div class="res-page-size" aria-label="每页显示条数">${sizeButtonsHtml}</div>
+  `;
+
+  nav.querySelectorAll('[data-res-page]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = Number(btn.dataset.resPage);
+      if (!Number.isFinite(target) || target < 1 || target > totalPages || target === state.resourcePage) return;
+      state.resourcePage = target;
+      renderResources();
+      $('#resources')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  nav.querySelectorAll('[data-res-size]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sz = Number(btn.dataset.resSize);
+      if (!sz || sz === state.resourcePageSize) return;
+      state.resourcePageSize = sz;
+      state.resourcePage = 1;
+      renderResources();
+    });
+  });
+}
+
 function renderResources() {
   const q = state.resourceSearch.trim().toLowerCase();
   const pf = state.platformFilter;
@@ -2525,7 +2612,7 @@ function renderResources() {
   const platformScoped = pf === 'all' ? allItems : allItems.filter((it) => it.platform === pf);
   const searchedBeforeTrack = q ? platformScoped.filter((it) => it.searchBlob.includes(q)) : platformScoped;
 
-  // Live 4:3:3 track breakdown counts for current platform & search
+  // Live track breakdown counts for current platform & search
   $('#res-track-all').textContent = searchedBeforeTrack.length;
   $('#res-track-coding').textContent = searchedBeforeTrack.filter((it) => it.track === 'coding').length;
   $('#res-track-bio').textContent = searchedBeforeTrack.filter((it) => it.track === 'bio').length;
@@ -2544,12 +2631,16 @@ function renderResources() {
   $('#res-progress-text').textContent = `${doneCount}/${totalCount} · ${pct}%`;
   $('#res-progress-bar').style.width = `${pct}%`;
 
-  const visible = searched.filter((it) => {
-    const isDone = Boolean(state.completedResources[it.id]);
-    if (sf === 'done') return isDone;
-    if (sf === 'todo') return !isDone;
-    return true;
-  });
+  const visible = searched
+    .filter((it) => {
+      const isDone = Boolean(state.completedResources[it.id]);
+      if (sf === 'done') return isDone;
+      if (sf === 'todo') return !isDone;
+      return true;
+    })
+    .map((it, idx) => ({ it, idx, sortDate: parseResourceSortDate(it.dateLabel) }))
+    .sort((a, b) => (b.sortDate !== a.sortDate ? b.sortDate - a.sortDate : a.idx - b.idx))
+    .map((x) => x.it);
 
   if (!visible.length) {
     const emptyMsg =
@@ -2559,10 +2650,19 @@ function renderResources() {
         ? '🎉 太棒了！当前筛选下的全部资源均已学习完成！'
         : `未找到匹配 “${state.resourceSearch}” 的资源，请更换关键词。`;
     $('#resources-grid').innerHTML = `<div class="glass" style="padding:28px;grid-column:1/-1;text-align:center;color:var(--text-secondary)">${emptyMsg}</div>`;
+    renderResourcesPagination(0, 1, 0, 0);
     return;
   }
 
-  $('#resources-grid').innerHTML = visible
+  const pageSize = state.resourcePageSize || 9;
+  const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
+  if (state.resourcePage > totalPages) state.resourcePage = totalPages;
+  if (state.resourcePage < 1) state.resourcePage = 1;
+  const startIdx = (state.resourcePage - 1) * pageSize;
+  const endIdx = Math.min(visible.length, startIdx + pageSize);
+  const pageItems = visible.slice(startIdx, endIdx);
+
+  $('#resources-grid').innerHTML = pageItems
     .map((it) => {
       const rec = state.completedResources[it.id];
       const isDone = Boolean(rec);
@@ -2613,6 +2713,7 @@ function renderResources() {
     });
   });
 
+  renderResourcesPagination(visible.length, totalPages, startIdx, endIdx);
   attachSpotlightListeners();
 }
 
@@ -2971,6 +3072,7 @@ function bindEvents() {
       $$('#platform-tabs .platform-tab').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.platformFilter = btn.dataset.platform;
+      state.resourcePage = 1;
       renderResources();
     });
   });
@@ -2980,6 +3082,7 @@ function bindEvents() {
       $$('#resource-track-filters .status-seg').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.resourceTrackFilter = btn.dataset.track;
+      state.resourcePage = 1;
       renderResources();
     });
   });
@@ -2989,12 +3092,14 @@ function bindEvents() {
       $$('#resource-status-filters .status-seg').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.resourceStatusFilter = btn.dataset.status;
+      state.resourcePage = 1;
       renderResources();
     });
   });
 
   $('#resource-search').addEventListener('input', (e) => {
     state.resourceSearch = e.target.value;
+    state.resourcePage = 1;
     renderResources();
   });
 

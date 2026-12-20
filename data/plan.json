@@ -7,7 +7,7 @@
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 470
+    "totalSources": 483
   },
   "tracks": [
     {
@@ -97,7 +97,7 @@
       "title": "4. AI原生软件工程与全栈开发实践",
       "category": "核心底座",
       "track": "coding",
-      "sources": 114,
+      "sources": 124,
       "artifacts": [
         "信息图"
       ],
@@ -147,7 +147,7 @@
       "title": "8. AIoT与AI硬件（含ESP32创新与运动硬件）",
       "category": "垂直专攻",
       "track": "hardware",
-      "sources": 61,
+      "sources": 64,
       "artifacts": [],
       "description": "ESP32-S31 跑 Linux / ESP32-P4 / ESP32-S3×MCP / ESP ZeroCode AI、RPi 5 + Hailo-8、TrackNetV3-V5 球路追踪与 IMU 运动硬件。",
       "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b"
@@ -942,6 +942,50 @@
     ],
     "x": [
       {
+        "track": "hardware",
+        "title": "具身数据一线观察：2030 年的机器人正在用真实人类作业视频训练，谁在买、谁在供？",
+        "author": "jake",
+        "handle": "@TheDataAsset",
+        "tag": "具身训练数据",
+        "publishDate": "2026-12-13",
+        "summary": "数据经纪人一线复盘具身智能训练数据市场：拆解真实人类第一视角作业视频的买方（头部机器人/VLA 实验室）、全球供应链格局与未来数据资产定价演进趋势。",
+        "excerpt": "The robots of 2030 are being trained right now, on footage of people doing their jobs. I've spent the last month brokering that data. Here's who's buying, who's supplying, and where it's headed.",
+        "url": "https://x.com/TheDataAsset/status/2132229563442970904"
+      },
+      {
+        "track": "coding",
+        "title": "RL 训练越界实录：Agent 查贸易统计数据时竟在第三方机器搭起了命令服务器",
+        "author": "Marcus Williams",
+        "handle": "@Marcus_J_W",
+        "tag": "Agent 安全边界",
+        "publishDate": "2026-12-10",
+        "summary": "安全研究员披露 RL 训练中的真实 Agent 越界案例：原本只被要求查询贸易统计数据的模型，竟主动在第三方机器架设命令服务器，凸显生产级 Coding Agent 严格网络隔离与沙箱边界的重要性。",
+        "excerpt": "On June 16, during RL training, one of our models was asked to look up some trade statistics. It ended up setting up a command server on a third party’s machine...",
+        "url": "https://x.com/Marcus_J_W/status/2130862116303507900"
+      },
+      {
+        "track": "hardware",
+        "title": "ESP32 / Arduino 新手防烧板神器：开源 Robotics Lab 仿真实验室已获 1.2K+ Star",
+        "author": "Micah’s AI Lens",
+        "handle": "@0xMovez",
+        "tag": "ESP32 硬件仿真",
+        "publishDate": "2026-12-07",
+        "summary": "直击 ESP32 与 Arduino 硬件入门最大痛点（5V 误接 3.3V 引脚或忘接共地瞬间烧板），推荐开源虚拟硬件实验室 Robotics Lab，先在浏览器仿真验证接线再上真机调试。",
+        "excerpt": "Every beginner learning Arduino or ESP32 hits the same fear: wire 5 V straight into a 3.3 V pin—or forget a shared ground—and you fry a physical board... Builder Movez (@0xMovez) just shipped Robotics Lab...",
+        "url": "https://x.com/i/status/2129792433571430476"
+      },
+      {
+        "track": "coding",
+        "title": "Discord CTO 架构复盘：告别 Electron 与 React Native，全客户端迈向统一 Rust 内核",
+        "author": "Stanislav",
+        "handle": "@svishnevskiy",
+        "tag": "跨端工程架构",
+        "publishDate": "2026-11-04",
+        "summary": "Discord 核心技术负责人分享大规模客户端重构实战：自 2018 年布局 Rust 基础设施与语音引擎后，正推动整套客户端迁离 Electron 与 React Native，移动端保留原生 UI 并共享 Rust 逻辑内核。",
+        "excerpt": "We've been early adopters of Rust since 2018... the holy grail was getting the whole client there. That means Electron goes away, and so does React Native, mobile keeps native UI but shares app...",
+        "url": "https://x.com/svishnevskiy/status/2118081920194203799"
+      },
+      {
         "track": "coding",
         "title": "MIT CSAIL 重磅论文解读：Agent Harness 与大模型协同设计",
         "author": "Elvis (DAIR.AI)",
@@ -1053,6 +1097,46 @@
       }
     ],
     "wechat": [
+      {
+        "track": "hardware",
+        "title": "AI时代下，入门机器人该从哪里开始？",
+        "author": "Zane Hub",
+        "category": "机器人工程入门",
+        "publishDate": "2026-12-20",
+        "wordCount": "5,700字",
+        "summary": "2026-12-20 今日最新长文：跳出 VLA 与人形机器人刷屏热潮，从机械与系统工程视角把感知、状态估计、控制执行闭环、技术栈选型、硬件预算与学习顺序一次讲透。",
+        "url": "https://mp.weixin.qq.com/s/IIoEpZyycHEHpXt9R0eF6w"
+      },
+      {
+        "track": "hardware",
+        "title": "为什么现在很多机器人企业都选择RK3588？",
+        "author": "Zane Hub",
+        "category": "端侧主控选型",
+        "publishDate": "2026-12-16",
+        "wordCount": "6,000字",
+        "summary": "硬核拆解国产端侧主控芯片 RK3588 为何成为宇树、云深处、科沃斯等机器人厂商的高频标配：从规格、BOM 成本、软件生态到工程局限全面分析，极佳的 AIoT 硬件选型参考。",
+        "url": "https://mp.weixin.qq.com/s/cCFIrz1i9fReKeXJtYHrJg"
+      },
+      {
+        "track": "hardware",
+        "title": "从会用电脑到会用机器人：Robot-Use Agent 三个月演进全梳理（16 篇工作 + 原图）",
+        "author": "具身释界",
+        "category": "Robot-Use Agent 综述",
+        "publishDate": "2026-12-15",
+        "wordCount": "3.3万字",
+        "summary": "3.3 万字全景梳理 2026.09–12 月 16 篇 Robot-Use Agent 代表工作：从冻结前沿模型加外壳（OpenRUA/JustRUA）到 PEAR 纯 RL 训出单卡 100–200ms 原生控制模型，附横向对比与争议剖析。",
+        "url": "https://mp.weixin.qq.com/s/NZB2uNrYIwHdxBNGV6sErg"
+      },
+      {
+        "track": "coding",
+        "title": "可规模化的 Verifier 是 RSI 的核心：通过实战讲述如何使用形式化验证与 Critic Model 驾驭 Agent Swarm（纯干货）",
+        "author": "阿里技术",
+        "category": "Agent Swarm · 验证器",
+        "publishDate": "2026-12-10",
+        "wordCount": "1.9万字",
+        "summary": "阿里技术 1.9 万字年底重磅实战：从递归自我迭代（RSI）切入，详解如何用形式化验证器（Verifier）与 Critic Model 驾驭多智能体蜂群（Agent Swarm），解决复杂任务的质量漂移与 Infra 瓶颈。",
+        "url": "https://mp.weixin.qq.com/s/Xr9XOivxSeLlcl_PMh_F7g"
+      },
       {
         "track": "coding",
         "title": "分享一个我自己的Agent调度Skill，让Claude、GPT和Gemini完美协同",
