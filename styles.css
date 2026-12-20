@@ -1389,8 +1389,21 @@ a.detail-item:hover {
   cursor: pointer;
   transition: all 0.2s;
 }
-.res-check:hover { border-color: var(--emerald); transform: scale(1.08); }
+.res-check:hover:not(:disabled) { border-color: var(--emerald); transform: scale(1.08); }
 .res-card.done .res-check { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+.res-card.done .res-check.locked,
+.res-check:disabled {
+  background: var(--surface-subtle);
+  border-color: var(--border);
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: not-allowed;
+  transform: none;
+  opacity: 0.78;
+}
+.res-done-time.locked {
+  color: var(--text-muted);
+}
 .res-body {
   flex: 1;
   min-width: 0;

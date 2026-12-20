@@ -2780,17 +2780,58 @@ function buildAllResources() {
   return all;
 }
 
+const RESOURCE_DONE_RETENTION_DAYS = 7;
+
+function diffCalendarDays(fromDateStr, toDateStr) {
+  if (!fromDateStr || !toDateStr) return 0;
+  const [fy, fm, fd] = String(fromDateStr).split('-').map(Number);
+  const [ty, tm, td] = String(toDateStr).split('-').map(Number);
+  if (!fy || !ty) return 0;
+  return Math.floor((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86400000);
+}
+
+function getResourceCompletionState(resId, todayStr = getLocalDateStr()) {
+  const rec = state.completedResources[resId];
+  if (!rec) {
+    return {
+      isDone: false,
+      rec: null,
+      doneDate: null,
+      daysElapsed: 0,
+      isLocked: false,
+      isArchived: false,
+      daysLeft: RESOURCE_DONE_RETENTION_DAYS,
+    };
+  }
+  const doneDate = rec.date || (rec.completedAt ? getLocalDateStr(new Date(rec.completedAt)) : todayStr);
+  const daysElapsed = Math.max(0, diffCalendarDays(doneDate, todayStr));
+  return {
+    isDone: true,
+    rec,
+    doneDate,
+    daysElapsed,
+    isLocked: daysElapsed > 0,
+    isArchived: daysElapsed >= RESOURCE_DONE_RETENTION_DAYS,
+    daysLeft: Math.max(0, RESOURCE_DONE_RETENTION_DAYS - daysElapsed),
+  };
+}
+
 async function toggleResourceDone(item) {
   const itemId = `resource::${item.id}`;
+  const today = getLocalDateStr();
   if (state.completedResources[item.id]) {
-    const oldDate = state.completedResources[item.id].date || null;
+    const cs = getResourceCompletionState(item.id, today);
+    if (cs.isLocked) {
+      showToast(`🔒 该资源完成于 ${cs.doneDate}，仅完成当天可修改状态`);
+      return;
+    }
+    const oldDate = cs.doneDate || null;
     delete state.completedResources[item.id];
     removeCompletedItem(itemId, oldDate);
     showToast(`↩ 已移回未完成：${item.title.slice(0, 18)}`);
   } else {
     const chosenMins = await askStudyDuration(item.title, item.minutes);
     if (chosenMins == null) return;
-    const today = getLocalDateStr();
     const now = new Date().toISOString();
     state.completedResources[item.id] = { date: today, minutes: chosenMins, completedAt: now };
     recordCompletedItem(
@@ -2904,15 +2945,28 @@ function renderResources() {
   const pf = state.platformFilter;
   const tf = state.resourceTrackFilter;
   const sf = state.resourceStatusFilter;
+  const today = getLocalDateStr();
   const notice = $('#resource-notice');
   if (notice) notice.classList.add('hidden');
 
   const allItems = buildAllResources();
   const allMap = Object.fromEntries(allItems.map((i) => [i.id, i]));
-  const platformScoped = pf === 'all' ? allItems : allItems.filter((it) => it.platform === pf);
+  const platformScopedAll = pf === 'all' ? allItems : allItems.filter((it) => it.platform === pf);
+
+  // Exclude resources completed 7+ days ago from the active display list (preserved in Calendar History)
+  let archivedCount = 0;
+  const platformScoped = platformScopedAll.filter((it) => {
+    const cs = getResourceCompletionState(it.id, today);
+    if (cs.isArchived) {
+      archivedCount++;
+      return false;
+    }
+    return true;
+  });
+
   const searchedBeforeTrack = q ? platformScoped.filter((it) => it.searchBlob.includes(q)) : platformScoped;
 
-  // Live track breakdown counts for current platform & search
+  // Live track breakdown counts for current platform & search (active display list)
   $('#res-track-all').textContent = searchedBeforeTrack.length;
   $('#res-track-coding').textContent = searchedBeforeTrack.filter((it) => it.track === 'coding').length;
   $('#res-track-bio').textContent = searchedBeforeTrack.filter((it) => it.track === 'bio').length;
@@ -2928,7 +2982,9 @@ function renderResources() {
   $('#res-count-all').textContent = totalCount;
   $('#res-count-todo').textContent = todoCount;
   $('#res-count-done').textContent = doneCount;
-  $('#res-progress-text').textContent = `${doneCount}/${totalCount} · ${pct}%`;
+  $('#res-progress-text').textContent = archivedCount
+    ? `${doneCount}/${totalCount} · ${pct}%（已归档${archivedCount}）`
+    : `${doneCount}/${totalCount} · ${pct}%`;
   $('#res-progress-bar').style.width = `${pct}%`;
 
   const visible = searched
@@ -2945,7 +3001,9 @@ function renderResources() {
   if (!visible.length) {
     const emptyMsg =
       sf === 'done'
-        ? '当前筛选下还没有标记已完成的资源，点击资源卡片左侧复选框即可记录！'
+        ? archivedCount
+          ? `近 7 日内暂无已完成资源（另有 ${archivedCount} 条超过 7 天的已完成项已自动归档隐藏，可在历史日历查看）。`
+          : '当前筛选下还没有标记已完成的资源，点击资源卡片左侧复选框即可记录！'
         : sf === 'todo'
         ? '🎉 太棒了！当前筛选下的全部资源均已学习完成！'
         : `未找到匹配 “${state.resourceSearch}” 的资源，请更换关键词。`;
@@ -2964,11 +3022,20 @@ function renderResources() {
 
   $('#resources-grid').innerHTML = pageItems
     .map((it) => {
-      const rec = state.completedResources[it.id];
-      const isDone = Boolean(rec);
+      const cs = getResourceCompletionState(it.id, today);
+      const isDone = cs.isDone;
+      const isLocked = cs.isLocked;
+      const rec = cs.rec;
       const doneStamp = isDone
-        ? `<span class="res-done-time">✓ 完成于 ${formatShortTime(rec.completedAt)}${rec.minutes ? ` · ${rec.minutes}m` : ''}</span>`
+        ? isLocked
+          ? `<span class="res-done-time locked">🔒 已锁定 · 完成于 ${cs.doneDate}${rec.minutes ? ` · ${rec.minutes}m` : ''} · ${cs.daysLeft}天后隐藏</span>`
+          : `<span class="res-done-time">✓ 完成于 ${formatShortTime(rec.completedAt)}${rec.minutes ? ` · ${rec.minutes}m` : ''} · 今日可修改</span>`
         : '';
+      const checkTitle = isLocked
+        ? `完成于 ${cs.doneDate}（仅完成当天可修改，${cs.daysLeft} 天后自动从列表隐藏）`
+        : isDone
+        ? '点击取消今日完成状态'
+        : '点击复选框标记已完成';
       const bodyInner = `
         <div class="res-badges">${it.badgesHtml}</div>
         <h3 class="res-title">${it.title}</h3>
@@ -2986,8 +3053,8 @@ function renderResources() {
         ? `<a class="res-body" href="${it.url}" target="_blank" rel="noopener noreferrer"${extAttr}>${bodyInner}</a>`
         : `<div class="res-body">${bodyInner}</div>`;
       return `
-        <article class="res-card glass spotlight ${isDone ? 'done' : ''}" data-track="${it.track}">
-          <button type="button" class="res-check" data-resid="${encodeURIComponent(it.id)}" aria-label="标记完成：${it.title}" title="点击复选框标记已完成/未完成">${isDone ? '✓' : ''}</button>
+        <article class="res-card glass spotlight ${isDone ? 'done' : ''} ${isLocked ? 'locked' : ''}" data-track="${it.track}">
+          <button type="button" class="res-check ${isLocked ? 'locked' : ''}" data-resid="${encodeURIComponent(it.id)}" ${isLocked ? 'disabled aria-disabled="true"' : ''} aria-label="标记完成：${it.title}" title="${escapeHtml(checkTitle)}">${isLocked ? '🔒' : isDone ? '✓' : ''}</button>
           ${bodyTag}
         </article>`;
     })
