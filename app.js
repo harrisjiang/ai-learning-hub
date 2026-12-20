@@ -1814,7 +1814,6 @@ function renderRoadmap() {
     });
   });
 
-  renderResourcesPagination(visible.length, totalPages, startIdx, endIdx);
   attachSpotlightListeners();
 }
 
