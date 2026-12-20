@@ -163,19 +163,32 @@ function getDayMinutes(dateStr) {
 }
 
 function recordCompletedItem(item, dateStr = getLocalDateStr()) {
+  // Enforce global uniqueness for mission / task / resource so duplicates can never accumulate
+  if (item.type === 'mission' || item.type === 'task' || item.type === 'resource') {
+    const missionSlot = item.type === 'mission' ? String(item.id || '').split('::')[2] : null;
+    Object.entries(state.dailyRecords).forEach(([d, r]) => {
+      if (!r?.items) return;
+      r.items = r.items.filter((x) => {
+        if (x.id === item.id) return false;
+        if (missionSlot && d === dateStr && x.type === 'mission' && String(x.id || '').split('::')[2] === missionSlot) {
+          return false;
+        }
+        return true;
+      });
+    });
+  }
   const rec = ensureDayRecord(dateStr);
-  const idx = rec.items.findIndex((x) => x.id === item.id);
   const entry = {
     id: item.id,
     type: item.type, // 'mission' | 'task' | 'resource' | 'timer' | 'kb'
     track: item.track || null,
     title: item.title,
     url: item.url || null,
+    ...(Array.isArray(item.links) && item.links.length ? { links: item.links } : {}),
     minutes: Number(item.minutes) || 0,
     completedAt: item.completedAt || new Date().toISOString(),
   };
-  if (idx >= 0) rec.items[idx] = entry;
-  else rec.items.unshift(entry);
+  rec.items.unshift(entry);
   if (state.deletedItems[item.id]) delete state.deletedItems[item.id];
   saveLocalState();
 }
@@ -1338,11 +1351,20 @@ function buildDetailRingHTML(minutes) {
     </div>`;
 }
 
+function getMissionLinksFor(dateStr, mKey) {
+  const entry = state.dailyData?.entries?.find((e) => e.date === dateStr);
+  const cfg = entry?.missionLinks?.[mKey];
+  if (!cfg) return null;
+  if (Array.isArray(cfg.links) && cfg.links.length) return cfg.links;
+  return cfg.url ? [{ label: cfg.label || '查看资料', url: cfg.url }] : null;
+}
+
 function syncCompletedResourcesToDailyRecords() {
   if (!state.plan?.resources) return;
   const allMap = Object.fromEntries(buildAllResources().map((i) => [i.id, i]));
   let changed = false;
 
+  // 1. Ensure every checked resource has a daily record
   Object.entries(state.completedResources).forEach(([resId, meta]) => {
     const resItem = allMap[resId];
     if (!resItem) return;
@@ -1359,13 +1381,130 @@ function syncCompletedResourcesToDailyRecords() {
       rec.items.unshift({
         id: itemId,
         type: 'resource',
+        track: resItem.track || null,
         title: resItem.title,
         url: resItem.url,
-        minutes: resItem.minutes,
+        minutes: meta?.minutes || resItem.minutes,
         completedAt: meta?.completedAt || new Date().toISOString(),
       });
       changed = true;
     }
+  });
+
+  // 2. Strict 1:1 reconciliation & deduplication between checkbox states and dailyRecords
+  const seenGlobalIds = new Set();
+  const sortedDates = Object.keys(state.dailyRecords).sort().reverse();
+  const liveBriefDates = new Set((state.dailyData?.entries || []).map((e) => e.date));
+
+  sortedDates.forEach((d) => {
+    const rec = state.dailyRecords[d];
+    if (!rec || !Array.isArray(rec.items)) return;
+
+    // Sort newest first inside the day so dedupe keeps the latest completion
+    const ordered = [...rec.items].sort((a, b) =>
+      String(b.completedAt || '').localeCompare(String(a.completedAt || ''))
+    );
+    const seenMissionSlotsOnDay = new Set();
+    const cleaned = [];
+
+    ordered.forEach((it) => {
+      if (!it?.id) {
+        changed = true;
+        return;
+      }
+
+      // (a) Roadmap task must match state.completedTasks 1:1
+      if (it.type === 'task' && it.id.startsWith('task::')) {
+        const taskKey = it.id.slice(6);
+        if (!state.completedTasks[taskKey] || seenGlobalIds.has(it.id)) {
+          changed = true;
+          return;
+        }
+        seenGlobalIds.add(it.id);
+        cleaned.push(it);
+        return;
+      }
+
+      // (b) Curated resource must match state.completedResources 1:1
+      if (it.type === 'resource' && it.id.startsWith('resource::')) {
+        const resId = it.id.slice(10);
+        if (!state.completedResources[resId] || seenGlobalIds.has(it.id)) {
+          changed = true;
+          return;
+        }
+        seenGlobalIds.add(it.id);
+        cleaned.push(it);
+        return;
+      }
+
+      // (c) Daily mission must match state.missionsDone 1:1 and never duplicate a slot on the same day
+      if (it.type === 'mission' && it.id.startsWith('mission::')) {
+        const parts = it.id.split('::');
+        const mDate = parts[1];
+        const mKey = parts[2];
+        const isChecked = Boolean(state.missionsDone?.[mDate]?.[mKey]);
+        if (!isChecked) {
+          changed = true;
+          return;
+        }
+        // If a pre-update mission from an older brief date (mDate !== d) is sitting in day d's record
+        // while day d now has its own brief, drop the stale ghost so record & checkbox status match 1:1
+        if (mDate && mDate !== d && liveBriefDates.has(d)) {
+          changed = true;
+          state.deletedItems[it.id] = new Date().toISOString();
+          if (state.missionsDone?.[mDate]?.[mKey]) {
+            const existsOnOwnDay = (state.dailyRecords[mDate]?.items || []).some((x) => x.id === it.id);
+            if (!existsOnOwnDay) {
+              state.missionsDone[mDate][mKey] = false;
+            }
+          }
+          return;
+        }
+        if (seenGlobalIds.has(it.id) || (mKey && seenMissionSlotsOnDay.has(mKey))) {
+          changed = true;
+          return;
+        }
+        seenGlobalIds.add(it.id);
+        if (mKey) seenMissionSlotsOnDay.add(mKey);
+
+        // Auto-enrich multi-link chips from current dailyData so older check-ins also display all links
+        const latestLinks = getMissionLinksFor(mDate, mKey);
+        if (latestLinks && latestLinks.length > 1 && (!Array.isArray(it.links) || it.links.length !== latestLinks.length)) {
+          it = { ...it, links: latestLinks };
+          changed = true;
+        }
+        cleaned.push(it);
+        return;
+      }
+
+      // (d) Other item types (timer, kb): dedupe by exact id within the same day
+      const dayKey = `${d}::${it.id}`;
+      if (seenGlobalIds.has(dayKey)) {
+        changed = true;
+        return;
+      }
+      seenGlobalIds.add(dayKey);
+      cleaned.push(it);
+    });
+
+    if (cleaned.length !== rec.items.length) changed = true;
+    rec.items = cleaned;
+  });
+
+  // 3. Reverse check: if missionsDone[mDate][mKey] is true but no matching item exists in dailyRecords, uncheck it to stay 1:1
+  Object.entries(state.missionsDone).forEach(([mDate, map]) => {
+    if (!map || typeof map !== 'object') return;
+    Object.entries(map).forEach(([mKey, val]) => {
+      if (!val) return;
+      const expectedId = `mission::${mDate}::${mKey}`;
+      const exists = Object.values(state.dailyRecords).some((r) =>
+        (r?.items || []).some((x) => x.id === expectedId)
+      );
+      if (!exists) {
+        state.missionsDone[mDate][mKey] = false;
+        changed = true;
+      }
+    });
   });
 
   if (changed) saveLocalState();
@@ -1545,10 +1684,40 @@ function renderDayDetail() {
       .map((item) => {
         const badge = typeLabelMap[item.type] || { text: '学习', cls: '' };
         const trackBadgeHtml = item.track ? renderTrackBadge(item.track, true) : '';
+        let multiLinks = Array.isArray(item.links) && item.links.length > 1 ? item.links : null;
+        if (!multiLinks && item.type === 'mission' && String(item.id || '').startsWith('mission::')) {
+          const [, mDate, mKey] = item.id.split('::');
+          const resolved = getMissionLinksFor(mDate, mKey);
+          if (resolved && resolved.length > 1) multiLinks = resolved;
+        }
+
+        if (multiLinks) {
+          const chipsHtml = multiLinks
+            .map((lk) => {
+              if (lk.nbCode) {
+                const tab = lk.sourceId ? 'articles' : 'guide';
+                return `<button type="button" class="mission-link-chip compact" data-open-kb-code="${escapeHtml(lk.nbCode)}" data-open-kb-tab="${tab}" data-open-kb-src="${escapeHtml(lk.sourceId || '')}" title="站内直达精读">${escapeHtml(lk.label)}</button>`;
+              }
+              return `<a class="mission-link-chip compact" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} ↗</a>`;
+            })
+            .join('');
+          return `
+            <div class="detail-item has-links">
+              <div class="detail-item-top">
+                <div class="detail-item-main">
+                  <span class="detail-item-type ${badge.cls}">${badge.text}</span>${trackBadgeHtml}
+                  <span class="detail-item-title">${escapeHtml(item.title)}</span>
+                  <span class="detail-item-meta">${formatClockHHMM(item.completedAt)} · +${item.minutes}m</span>
+                </div>
+              </div>
+              <div class="detail-item-links">${chipsHtml}</div>
+            </div>`;
+        }
+
         const inner = `
           <div class="detail-item-main">
             <span class="detail-item-type ${badge.cls}">${badge.text}</span>${trackBadgeHtml}
-            <span class="detail-item-title">${item.title}</span>
+            <span class="detail-item-title">${escapeHtml(item.title)}</span>
             <span class="detail-item-meta">${formatClockHHMM(item.completedAt)} · +${item.minutes}m</span>
           </div>
           ${item.url ? '<span class="detail-item-arrow">打开 ↗</span>' : ''}
@@ -1558,6 +1727,13 @@ function renderDayDetail() {
           : `<div class="detail-item">${inner}</div>`;
       })
       .join('');
+
+    listEl.querySelectorAll('[data-open-kb-code]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openKbReader(btn.dataset.openKbCode, btn.dataset.openKbTab || 'guide', btn.dataset.openKbSrc || null);
+      });
+    });
   }
 
   const summaryInput = $('#detail-summary-input');
@@ -1696,21 +1872,33 @@ function renderDailyBrief() {
       if (alreadyDone) {
         state.missionsDone[entry.date][k] = false;
         removeCompletedItem(itemId);
+        // Also clear any same-slot mission record on entry.date to keep status & log strictly 1:1
+        const recDay = state.dailyRecords[entry.date];
+        if (recDay?.items) {
+          recDay.items = recDay.items.filter(
+            (x) => !(x.type === 'mission' && String(x.id || '').split('::')[2] === k)
+          );
+        }
         showToast('↩ 已取消该阶段任务并移出当日记录');
       } else {
         const chosenMins = await askStudyDuration(`${blk.label}：${blk.text}`, blk.mins);
         if (chosenMins == null) return;
+        state.missionsDone[entry.date] = state.missionsDone[entry.date] || {};
         state.missionsDone[entry.date][k] = true;
-        recordCompletedItem({
-          id: itemId,
-          type: 'mission',
-          track: blk.track,
-          title: `${blk.label}：${blk.text.slice(0, 36)}`,
-          url: blk.url,
-          minutes: chosenMins,
-        });
+        recordCompletedItem(
+          {
+            id: itemId,
+            type: 'mission',
+            track: blk.track,
+            title: `${blk.label}：${blk.text.slice(0, 36)}`,
+            url: blk.url,
+            links: blk.links,
+            minutes: chosenMins,
+          },
+          entry.date
+        );
         fireConfetti();
-        showToast(`✅ 已记入今日学习 +${chosenMins}m`);
+        showToast(`✅ 已记入 ${entry.date} 学习 +${chosenMins}m`);
       }
       saveLocalState();
       renderDailyBrief();

@@ -577,6 +577,26 @@ button, input, select, textarea { font-family: inherit; }
   color: var(--text);
   transform: translateY(-1px);
 }
+.mission-link-chip.compact {
+  padding: 3px 8px;
+  font-size: 11.2px;
+}
+.detail-item.has-links {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.detail-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.detail-item-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .mission-head-line {
   display: flex;
   align-items: center;
