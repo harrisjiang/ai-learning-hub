@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261220h" />
+  <link rel="stylesheet" href="./styles.css?v=20261220i" />
 </head>
 <body>
   <!-- Ambient Background -->
@@ -550,9 +550,23 @@
     </div>
   </div>
 
+  <!-- Hands-On Practice Playbook Modal -->
+  <div id="playbook-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="分步动手实战手册">
+    <div class="playbook-box glass">
+      <div class="playbook-head">
+        <div>
+          <div class="playbook-badges" id="playbook-badges"></div>
+          <h3 class="playbook-title" id="playbook-title">分步动手实战手册</h3>
+        </div>
+        <button type="button" id="playbook-close-btn" class="icon-btn" aria-label="关闭实战手册">✕</button>
+      </div>
+      <div class="playbook-body" id="playbook-body"></div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./app.js?v=20261220h"></script>
+  <script type="module" src="./app.js?v=20261220i"></script>
 </body>
 </html>

@@ -3020,6 +3020,275 @@ a.detail-item:hover {
   gap: 8px;
 }
 
+/* Hands-On Practice Playbook Modal */
+.playbook-trigger-chip {
+  background: rgba(52, 211, 153, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.42) !important;
+  color: var(--emerald) !important;
+}
+.playbook-trigger-chip:hover {
+  background: rgba(52, 211, 153, 0.24) !important;
+  border-color: var(--emerald) !important;
+}
+.playbook-box {
+  width: min(920px, calc(100% - 28px));
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  animation: popIn 0.18s ease-out;
+}
+.playbook-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+.playbook-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pb-badge-date {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--indigo);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.14);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+}
+.pb-badge-free {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--emerald);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.playbook-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.playbook-body {
+  padding: 20px 24px 26px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.pb-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pb-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pb-sec-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.pb-goal-box {
+  padding: 15px 17px;
+  border-radius: 14px;
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  background: linear-gradient(145deg, rgba(99, 102, 241, 0.08), rgba(52, 211, 153, 0.04));
+}
+.pb-goal-box p {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 1.65;
+  color: var(--text);
+}
+.pb-arch-pre {
+  margin-top: 10px !important;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 11.8px !important;
+}
+.pb-cmd-block {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(8, 11, 22, 0.72);
+  overflow: hidden;
+}
+[data-theme="light"] .pb-cmd-block { background: #111827; color: #e5e7eb; }
+.pb-cmd-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.pb-steps-list {
+  display: grid;
+  gap: 10px;
+}
+.pb-step-card {
+  padding: 14px 15px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  transition: border-color 0.16s, opacity 0.16s;
+}
+.pb-step-card.done {
+  border-color: rgba(52, 211, 153, 0.35);
+  opacity: 0.78;
+}
+.pb-step-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.pb-step-check {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.16s;
+}
+.pb-step-check:hover { border-color: var(--emerald); color: var(--emerald); }
+.pb-step-card.done .pb-step-check {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: #fff;
+}
+.pb-step-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.pb-step-main h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.pb-step-card.done .pb-step-main h4 { text-decoration: line-through; color: var(--text-secondary); }
+.pb-step-main p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.pb-inline-cmd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+.pb-inline-cmd code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--indigo);
+  overflow-x: auto;
+}
+.pb-expect-box {
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  background: rgba(52, 211, 153, 0.06);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.pb-expect-box strong { color: var(--emerald); }
+.pb-code-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pb-code-tabs {
+  align-self: flex-start;
+  flex-wrap: wrap;
+}
+.pb-faq-list {
+  display: grid;
+  gap: 8px;
+}
+.pb-faq-item {
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  padding: 10px 14px;
+}
+.pb-faq-item summary {
+  cursor: pointer;
+  font-size: 13.2px;
+  font-weight: 600;
+  color: var(--text);
+}
+.pb-faq-item p {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 12.8px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.pb-upgrade-box {
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid rgba(129, 140, 248, 0.28);
+  background: rgba(99, 102, 241, 0.07);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.pb-upgrade-box strong { color: var(--indigo); display: block; margin-bottom: 4px; }
+.pb-upgrade-box p { margin: 0; }
+.pb-done-pill {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--emerald);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.pb-done-pill.locked {
+  color: var(--text-muted);
+  background: var(--surface-subtle);
+  border-color: var(--border);
+}
+
 /* Toast */
 .toast {
   position: fixed;

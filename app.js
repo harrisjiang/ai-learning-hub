@@ -8,6 +8,7 @@ const KB_NOTES_META_KEY = 'ai_mastery_hub_kb_notes_meta_v1';
 const DELETED_ITEMS_KEY = 'ai_mastery_hub_deleted_items_v1';
 const ACTIVE_USER_KEY = 'ai_mastery_hub_active_user_v1';
 const USERS_REGISTRY_KEY = 'ai_mastery_hub_users_v1';
+const PLAYBOOK_STEPS_KEY = 'ai_mastery_hub_playbook_steps_v1';
 const THEME_KEY = 'ai_mastery_hub_theme_v1';
 const DAILY_GOAL_MINUTES = 120;
 
@@ -41,6 +42,11 @@ const state = {
     sourceKindFilter: 'all', // 'all' | 'youtube' | 'doc'
     sideSearch: '',
     largeText: false,
+  },
+  playbook: {
+    open: false,
+    date: null,
+    codeTab: 'starter', // 'starter' | 'solution' | 'output'
   },
   kbNotes: {}, // { 'NB-1': '...' }
   kbNotesMeta: {}, // { 'NB-1': isoTimestamp }
@@ -1850,7 +1856,8 @@ function renderDailyBrief() {
     blocks
       .map((b) => {
         const done = Boolean(dayMissions[b.key]);
-        const hasMulti = b.links.length > 1;
+        const hasPlaybook = b.key === 'practice60' && Boolean(entry.practicePlaybook);
+        const hasMulti = b.links.length > 1 || hasPlaybook;
         const itemCls = `mission-item ${done ? 'done' : ''} ${isPastBrief ? 'locked' : ''}`;
         const checkCls = `mission-check ${isPastBrief ? 'locked' : ''}`;
         const checkIcon = done ? '✓' : isPastBrief ? '🔒' : '';
@@ -1874,22 +1881,27 @@ function renderDailyBrief() {
               </a>
             </div>`;
         }
-        const chipsHtml = b.links
-          .map((lk) => {
-            if (lk.nbCode) {
-              const tab = lk.sourceId ? 'articles' : 'guide';
-              return `<button type="button" class="mission-link-chip" data-open-kb-code="${escapeHtml(lk.nbCode)}" data-open-kb-tab="${tab}" data-open-kb-src="${escapeHtml(lk.sourceId || '')}" title="站内直达精读">${escapeHtml(lk.label)}</button>`;
-            }
-            return `<a class="mission-link-chip" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} ↗</a>`;
-          })
-          .join('');
+        const playbookChipHtml = hasPlaybook
+          ? `<button type="button" class="mission-link-chip playbook-trigger-chip" data-open-playbook="${escapeHtml(entry.date)}" title="打开零 API Key 保姆级分步实战手册">🛠️ 分步实战手册（零 API Key 可跑）</button>`
+          : '';
+        const chipsHtml =
+          playbookChipHtml +
+          b.links
+            .map((lk) => {
+              if (lk.nbCode) {
+                const tab = lk.sourceId ? 'articles' : 'guide';
+                return `<button type="button" class="mission-link-chip" data-open-kb-code="${escapeHtml(lk.nbCode)}" data-open-kb-tab="${tab}" data-open-kb-src="${escapeHtml(lk.sourceId || '')}" title="站内直达精读">${escapeHtml(lk.label)}</button>`;
+              }
+              return `<a class="mission-link-chip" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} ↗</a>`;
+            })
+            .join('');
         return `
           <div class="${itemCls}">
             <button type="button" class="${checkCls}" data-mkey="${b.key}" aria-label="${checkTitle}：${b.label}" title="${checkTitle}" ${disabledAttr}>${checkIcon}</button>
             <div class="mission-body">
               <div class="mission-head-line">
                 <span class="mission-head-left">${renderTrackBadge(b.track, true)}<span class="mission-tag">${b.label}</span></span>
-                <span class="item-link-hint">${b.links.length} 份直达资料</span>
+                <span class="item-link-hint">${hasPlaybook ? '含分步实操手册 · ' : ''}${b.links.length} 份参考资料</span>
               </div>
               <div class="mission-text">${b.text}</div>
               <div class="mission-links-row">${chipsHtml}</div>
@@ -1897,6 +1909,13 @@ function renderDailyBrief() {
           </div>`;
       })
       .join('');
+
+  $$('#mission-blocks [data-open-playbook]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openPracticePlaybook(btn.dataset.openPlaybook);
+    });
+  });
 
   $$('#mission-blocks [data-open-kb-code]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
@@ -3655,6 +3674,276 @@ function bindEvents() {
   });
 }
 
+/* ---------- Hands-On Practice Playbook Modal ---------- */
+function loadPlaybookStepsMap() {
+  try {
+    return JSON.parse(localStorage.getItem(PLAYBOOK_STEPS_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+function savePlaybookStepsMap(map) {
+  try {
+    localStorage.setItem(PLAYBOOK_STEPS_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function openPracticePlaybook(dateStr) {
+  const entry = state.dailyData?.entries?.find((e) => e.date === dateStr);
+  if (!entry?.practicePlaybook) {
+    showToast('该日期暂未配置分步实战手册');
+    return;
+  }
+  state.playbook.open = true;
+  state.playbook.date = dateStr;
+  state.playbook.codeTab = 'starter';
+  renderPracticePlaybook();
+  $('#playbook-modal')?.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePracticePlaybook() {
+  state.playbook.open = false;
+  $('#playbook-modal')?.classList.add('hidden');
+  if (!state.kbReader.open) document.body.style.overflow = '';
+}
+
+function renderPracticePlaybook() {
+  const entry = state.dailyData?.entries?.find((e) => e.date === state.playbook.date);
+  const pb = entry?.practicePlaybook;
+  if (!pb) return;
+
+  const isPast = isPastDailyBriefDate(entry.date);
+  const isDone = Boolean(state.missionsDone?.[entry.date]?.practice60);
+  const stepsState = loadPlaybookStepsMap()[entry.date] || {};
+  const steps = Array.isArray(pb.steps) ? pb.steps : [];
+  const doneStepCount = steps.filter((s) => Boolean(stepsState[String(s.step)])).length;
+
+  $('#playbook-badges').innerHTML = `
+    <span class="pb-badge-date">${escapeHtml(entry.date)} · ${escapeHtml(entry.badge || '实战任务')}</span>
+    ${pb.modeBadge ? `<span class="pb-badge-free">${escapeHtml(pb.modeBadge)}</span>` : ''}
+    ${pb.estimatedMinutes ? `<span class="nb-count">预计 ${pb.estimatedMinutes} 分钟</span>` : ''}
+  `;
+  $('#playbook-title').textContent = pb.title || '60 分钟分步实战手册';
+
+  const prereqHtml = (pb.prerequisites || [])
+    .map(
+      (p) => `
+      <div class="pb-cmd-block">
+        <div class="pb-cmd-label">
+          <span>${escapeHtml(p.label)}</span>
+          <button type="button" class="btn-ghost-sm pb-copy-btn" data-copy="${encodeURIComponent(p.cmd)}">📋 复制命令</button>
+        </div>
+        <pre class="kb-code-pre"><code>${escapeHtml(p.cmd)}</code></pre>
+      </div>`
+    )
+    .join('');
+
+  const stepsHtml = steps
+    .map((st) => {
+      const checked = Boolean(stepsState[String(st.step)]);
+      return `
+        <div class="pb-step-card ${checked ? 'done' : ''}">
+          <div class="pb-step-top">
+            <button type="button" class="pb-step-check" data-pb-step="${st.step}" aria-label="标记步骤 ${st.step} 完成">${checked ? '✓' : st.step}</button>
+            <div class="pb-step-main">
+              <h4>${escapeHtml(st.title)}</h4>
+              <p>${escapeHtml(st.explain)}</p>
+              ${
+                st.cmd
+                  ? `<div class="pb-inline-cmd">
+                      <code>${escapeHtml(st.cmd)}</code>
+                      <button type="button" class="btn-ghost-sm pb-copy-btn" data-copy="${encodeURIComponent(st.cmd)}">复制</button>
+                    </div>`
+                  : ''
+              }
+              ${
+                st.expectedOutput
+                  ? `<div class="pb-expect-box"><strong>✅ 验收标准：</strong>${escapeHtml(st.expectedOutput)}</div>`
+                  : ''
+              }
+            </div>
+          </div>
+        </div>`;
+    })
+    .join('');
+
+  const codeTab = state.playbook.codeTab || 'starter';
+  const activeCode =
+    codeTab === 'solution'
+      ? pb.solutionCode || ''
+      : codeTab === 'output'
+        ? pb.expectedConsoleOutput || ''
+        : pb.starterCode || '';
+  const activeFilename =
+    codeTab === 'solution'
+      ? (pb.starterFilename || 'practice.py').replace(/\.py$/, '_solution.py')
+      : pb.starterFilename || 'practice.py';
+
+  const faqHtml = (pb.troubleshooting || [])
+    .map(
+      (f) => `
+      <details class="pb-faq-item">
+        <summary>❓ ${escapeHtml(f.issue)}</summary>
+        <p>${escapeHtml(f.fix)}</p>
+      </details>`
+    )
+    .join('');
+
+  const checkinActionHtml = isDone
+    ? `<span class="pb-done-pill">✅ 已完成并计入 ${escapeHtml(entry.date)} 打卡</span>`
+    : isPast
+      ? `<span class="pb-done-pill locked">🔒 历史日期仅支持查阅练习</span>`
+      : `<button type="button" class="btn btn-success btn-sm" id="pb-complete-mission-btn">✓ 跑通了！记入今日实战打卡</button>`;
+
+  const body = $('#playbook-body');
+  body.innerHTML = `
+    <div class="pb-section pb-goal-box">
+      <span class="kb-analysis-kicker">PLAIN-LANGUAGE GOAL · 白话任务拆解</span>
+      <p>${escapeHtml(pb.goalPlain || '')}</p>
+      ${pb.architectureFlow ? `<pre class="kb-arch-pre pb-arch-pre">${escapeHtml(pb.architectureFlow)}</pre>` : ''}
+    </div>
+
+    ${
+      prereqHtml
+        ? `<div class="pb-section">
+            <h4 class="pb-sec-title">⚙️ 第 0 步：0 门槛环境准备（无需付费 API Key）</h4>
+            ${prereqHtml}
+          </div>`
+        : ''
+    }
+
+    <div class="pb-section">
+      <div class="pb-sec-head">
+        <h4 class="pb-sec-title">🪜 分步操作清单（点击圆圈逐项打勾）</h4>
+        <span class="mono-muted">步骤进度：${doneStepCount} / ${steps.length}</span>
+      </div>
+      <div class="pb-steps-list">${stepsHtml}</div>
+    </div>
+
+    <div class="pb-section">
+      <div class="pb-sec-head">
+        <h4 class="pb-sec-title">💻 开箱即用代码工作区（可直接下载运行）</h4>
+        <div class="pb-code-actions">
+          <button type="button" class="btn-ghost-sm pb-copy-btn" data-copy="${encodeURIComponent(activeCode)}">📋 复制当前内容</button>
+          ${
+            codeTab !== 'output'
+              ? `<button type="button" class="btn btn-secondary btn-sm" id="pb-download-code-btn">⬇️ 下载 ${escapeHtml(activeFilename)}</button>`
+              : ''
+          }
+        </div>
+      </div>
+      <div class="kb-lang-seg pb-code-tabs" role="tablist">
+        <button type="button" class="kb-lang-btn ${codeTab === 'starter' ? 'active' : ''}" data-pb-tab="starter">📝 起步模板 Starter（含 TODO）</button>
+        <button type="button" class="kb-lang-btn ${codeTab === 'solution' ? 'active' : ''}" data-pb-tab="solution">✅ 完整参考答案 Solution</button>
+        <button type="button" class="kb-lang-btn ${codeTab === 'output' ? 'active' : ''}" data-pb-tab="output">🖥️ 预期终端输出</button>
+      </div>
+      <div class="kb-code-wrap" style="margin-top:10px">
+        <div class="kb-code-head">
+          <span>${codeTab === 'output' ? 'Terminal Output' : escapeHtml(activeFilename)}</span>
+          <span>${codeTab === 'starter' ? '先跑通再补齐 TODO 1–3' : codeTab === 'solution' ? '可一键下载直接验证' : '看到类似日志即过关'}</span>
+        </div>
+        <pre class="kb-code-pre"><code>${escapeHtml(activeCode)}</code></pre>
+      </div>
+    </div>
+
+    ${
+      faqHtml
+        ? `<div class="pb-section">
+            <h4 class="pb-sec-title">🧯 常见报错与排查</h4>
+            <div class="pb-faq-list">${faqHtml}</div>
+          </div>`
+        : ''
+    }
+
+    ${
+      pb.realModelUpgrade
+        ? `<div class="pb-upgrade-box">
+            <strong>🔌 进阶（可选）：零成本升级为真实大模型</strong>
+            <p>${escapeHtml(pb.realModelUpgrade)}</p>
+          </div>`
+        : ''
+    }
+
+    ${
+      pb.bonusChallenge
+        ? `<div class="kb-pitfall" style="margin-top:12px">
+            <strong>🚀 10 分钟进阶挑战：</strong>${escapeHtml(pb.bonusChallenge)}
+          </div>`
+        : ''
+    }
+
+    <div class="kb-checkin-bar" style="margin-top:20px">
+      <div>
+        <strong>按步骤跑通今天的实验了吗？</strong>
+        <div class="mono-muted">点击右侧按钮记录实际动手时长，并自动更新今日进度圆盘。</div>
+      </div>
+      ${checkinActionHtml}
+    </div>
+  `;
+
+  body.querySelectorAll('.pb-copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(decodeURIComponent(btn.dataset.copy));
+        showToast('📋 已复制到剪贴板');
+      } catch {
+        showToast('请手动选中复制');
+      }
+    });
+  });
+
+  body.querySelectorAll('[data-pb-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const stepKey = String(btn.dataset.pbStep);
+      const all = loadPlaybookStepsMap();
+      all[entry.date] = all[entry.date] || {};
+      all[entry.date][stepKey] = !all[entry.date][stepKey];
+      savePlaybookStepsMap(all);
+      renderPracticePlaybook();
+    });
+  });
+
+  body.querySelectorAll('[data-pb-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.playbook.codeTab = btn.dataset.pbTab;
+      renderPracticePlaybook();
+    });
+  });
+
+  body.querySelector('#pb-download-code-btn')?.addEventListener('click', () => {
+    const blob = new Blob([activeCode], { type: 'text/x-python;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = activeFilename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`⬇️ 已下载 ${activeFilename}`);
+  });
+
+  body.querySelector('#pb-complete-mission-btn')?.addEventListener('click', () => {
+    closePracticePlaybook();
+    const checkBtn = document.querySelector('#mission-blocks .mission-check[data-mkey="practice60"]');
+    if (checkBtn && !checkBtn.disabled) checkBtn.click();
+  });
+}
+
+function initPracticePlaybook() {
+  $('#playbook-close-btn')?.addEventListener('click', closePracticePlaybook);
+  $('#playbook-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'playbook-modal') closePracticePlaybook();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.playbook.open) {
+      closePracticePlaybook();
+    }
+  });
+}
+
 /* ---------- Bootstrap ---------- */
 async function init() {
   initTheme();
@@ -3676,6 +3965,7 @@ async function init() {
     initTimer();
     initDurationModal();
     initKbReader();
+    initPracticePlaybook();
     initCloudSync();
     initCommandPalette();
     initProgressIO();
