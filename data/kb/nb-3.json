@@ -1,0 +1,518 @@
+{
+  "code": "NB-3",
+  "id": "d3cee6b8-d043-4218-9ede-518e282d2280",
+  "track": "coding",
+  "readingMinutes": 25,
+  "infographicPath": "assets/infographics/nb-3.png",
+  "tldr": "企业级 RAG 的分水岭不在“接入向量库”，而在三件事：混合检索+重排（召回准）、检索前文档级 ACL 鉴权（不越权泄密）、以及 Ragas + OpenTelemetry GenAI 持续评测追踪（上线后可量化迭代）。",
+  "architectureDiagram": "[用户提问 + 身份上下文 (user_id / tenant_id / roles)]\n                       │\n                       ▼  Query Rewriting & ACL Filter Injection (检索前强过滤!)\n        ┌──────────────┴──────────────┐\n        ▼                             ▼\n  [Dense Vector 语义检索]      [BM25 关键词精确检索]\n        └──────────────┬──────────────┘\n                       ▼  RRF 融合 + Cross-Encoder Rerank (Top 50 ─► Top 5)\n                       ▼\n        [LLM 生成带引用来源回答 + Groundedness 校验]\n                       │\n                       ▼\n  [OpenTelemetry GenAI Trace (延迟/Token/召回分) ─► Ragas 离线+在线 Evals]",
+  "sections": [
+    {
+      "id": "s1",
+      "title": "一、2026 灵魂拷问：什么时候用 RAG，什么时候直接用 Long Context？",
+      "summary": "结合 30 份长 PDF / 171 题实测基准与多篇 2025–2026 arXiv 研究，两者已不再是对立关系，而是清晰互补。",
+      "table": {
+        "headers": [
+          "维度",
+          "直接长上下文 + Caching",
+          "生产级 Hybrid RAG"
+        ],
+        "rows": [
+          [
+            "知识库规模",
+            "≤ 100K–300K Tokens（几十份核心文档）",
+            "百万级至亿级文档、实时高频更新知识库"
+          ],
+          [
+            "权限隔离",
+            "单用户 / 同权限组共享文档集",
+            "复杂多租户 + 文档级动态 ACL 权限"
+          ],
+          [
+            "成本特征",
+            "首轮贵、高缓存命中时单次问答极低",
+            "检索成本极低，只给 LLM 喂 Top-K 片段"
+          ],
+          [
+            "最佳组合",
+            "Agentic RAG：先精准检索召回候选文档，再把完整关键章节送入长上下文做深度综合推理",
+            ""
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "title": "二、超越朴素向量检索：Hybrid Search + Rerank + 结构化切片",
+      "summary": "纯向量检索对型号编号、人名、函数名、报错码（如 `HTTP 412`、`MedGemma E4B`）表现极差，线上必须上混合检索。",
+      "bullets": [
+        "切片策略（Chunking）：按 Markdown 标题层级 / 语义边界切分，并采用“父子文档（Parent-Child）”或 Contextual Retrieval——检索用小块保精准，喂给模型带父级上下文保完整。",
+        "双路召回 + RRF 融合：Dense Embedding 抓语义近义词，BM25 抓精确专有名词，用 Reciprocal Rank Fusion 合并候选 Top 50。",
+        "Reranking 重排：用轻量 Cross-Encoder 重排模型把 Top 50 精选为 Top 5–8，通常能直接带来 15%–30% 的回答准确率跃升。"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "三、企业级生死线：文档级 ACL 与多租户权限防泄露",
+      "summary": "Oracle 工程博客与安全综述反复警告：绝不能把所有文档检索出来后，让 Prompt 去“叮嘱模型不要透露机密”。",
+      "bullets": [
+        "Pre-filtering（检索前硬过滤）：把 `tenant_id` 与用户所属 `acl_groups` 作为向量库/ES 的强制元数据过滤条件，未授权切片在数据库层根本不会被召回。",
+        "权限同步与溯源（Provenance）：源文件权限变更必须近实时同步到索引元数据；每句回答强制附带 `doc_id + chunk_id` 溯源锚点。"
+      ],
+      "pitfall": "高危反模式：Post-filtering（先取 Top 5 再过滤掉无权限文档），不仅可能返回 0 条结果导致漏答，还存在侧信道泄露风险。"
+    },
+    {
+      "id": "s4",
+      "title": "四、AI 评测（Evals）与 OpenTelemetry GenAI 全链路追踪",
+      "summary": "没有 Evals 的调优就是“凭感觉玄学改 Prompt”。先把 30–50 道真实业务黄金题建起来，每次改动自动跑分。",
+      "bullets": [
+        "Ragas 四大核心指标：Context Precision（召回信噪比）、Context Recall（是否漏关键证据）、Faithfulness（忠实度/抗幻觉）、Answer Relevancy（切题度）。",
+        "OpenTelemetry GenAI 语义规范（v1.45+）：统一记录 `gen_ai.usage.input_tokens`、检索耗时、Rerank 分数、工具调用链路与错误栈，无缝对接 MLflow / Langfuse / Grafana。"
+      ]
+    }
+  ],
+  "handsOnLab": {
+    "title": "60 分钟实战：搭建 20 题最小 RAG Evals 评测集 + OTel 追踪",
+    "goal": "为你的一组真实文档（如本学习计划或医疗/硬件资料）建立自动化评测流水线，量化对比纯向量 vs. 混合检索+重排效果。",
+    "steps": [
+      "准备 20 个真实问题 + 标准参考答案（含 5 个包含专有名词/型号编号的精确查找题，和 3 个“库里没有答案、应拒答”的陷阱题）。",
+      "用 Ragas 或轻量 LLM-as-a-Judge 脚本跑通 Faithfulness 与 Recall 自动打分。",
+      "对比纯向量检索与 BM25+Vector 混合检索在 20 题上的得分与平均延迟。",
+      "接入 OpenTelemetry Console/OTLP Exporter，导出单次请求的完整 Span 耗时火焰图。"
+    ],
+    "expectedOutput": "得到一份包含 20 题量化得分的对比表格，明确看到混合检索在专有名词题上的 Recall 提升，且 3 道陷阱题拒答率 100%。"
+  },
+  "selfCheck": [
+    {
+      "q": "为什么 RAG 回答出现幻觉时，首要排查的往往不是换更贵的大模型，而是检索层？",
+      "a": "拆解 Ragas 指标会发现大多数错误源自 Context Recall 不足（关键段落根本没召回）或 Context Precision 太低（噪声淹没证据）。检索没喂对证据，再强的模型也只能靠猜。"
+    },
+    {
+      "q": "为什么必须做 Pre-filtering 而不能靠 System Prompt 限制跨权限信息泄露？",
+      "a": "大模型天生易受间接提示注入（Indirect Prompt Injection）攻击，只要未授权文本进入了上下文窗口就存在泄露风险；必须在数据库查询层按身份凭证硬过滤。"
+    },
+    {
+      "q": "在文档库只有 15 篇 PDF（总计 8 万 Token）的场景下，该建复杂向量库还是用 Long Context Caching？",
+      "a": "优先使用 Long Context + Explicit Prompt Caching：省去切片丢失跨段逻辑的风险，开发复杂度低得多，且缓存命中后成本与延迟都非常有竞争力。"
+    }
+  ],
+  "studioArtifacts": [
+    {
+      "type": "infographic",
+      "title": "2026企业级RAG全景指南"
+    }
+  ],
+  "sourceCount": 37,
+  "fullTextCount": 37,
+  "youtubeCount": 0,
+  "lastSynced": "2026-12-20",
+  "sources": [
+    {
+      "id": "bc4de345-ccad-4615-86f7-90384e5f08a8",
+      "title": "A Systematic Review of Key Retrieval-Augmented Generation (RAG) Systems:Progress, Gaps, and Future Directions - arXiv",
+      "url": "https://arxiv.org/html/2507.18910v1",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "4478ae5d-7d7c-4774-8ae6-6999a123ec03",
+      "title": "Agentic RAG vs Long-Context LLMs: A 171-Question Benchmark on 30 Long PDFs",
+      "url": "https://www.surfsense.com/blog/agentic-rag-vs-long-context-llms-benchmark",
+      "domain": "surfsense.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 28621,
+      "readingMinutes": 16
+    },
+    {
+      "id": "00452eb3-caec-4358-b25b-cf9b7a626457",
+      "title": "Agri-Query: A Case Study on RAG vs. Long-Context LLMs for Cross-Lingual Technical Question Answering - arXiv",
+      "url": "https://arxiv.org/html/2508.18093v2",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 51090,
+      "readingMinutes": 28
+    },
+    {
+      "id": "464e869a-a030-4bcc-a495-1884bf3e30df",
+      "title": "Answer Relevance - Ragas",
+      "url": "https://docs.ragas.io/en/v0.1.21/concepts/metrics/answer_relevance.html",
+      "domain": "docs.ragas.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 13490,
+      "readingMinutes": 7
+    },
+    {
+      "id": "b857622e-cae6-4d45-a254-0bcc384b7f99",
+      "title": "BIT.UA at CLEF 2026 - arXiv",
+      "url": "https://arxiv.org/html/2609.04999v1",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "8b8a38f6-78ad-43d4-95a3-9576832ab88f",
+      "title": "Best Enterprise RAG Platforms for 2026: A Buyer's Guide - Onyx AI",
+      "url": "https://onyx.app/insights/enterprise-rag-platforms-2026",
+      "domain": "onyx.app",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 51118,
+      "readingMinutes": 28
+    },
+    {
+      "id": "8ba7bd43-7365-4c3c-ad0a-9b46cd7abb2e",
+      "title": "Beyond Document Retrieval: Architectural Challenges When LLM Agents Query Structured Enterprise Data - arXiv",
+      "url": "https://arxiv.org/html/2608.19235v1",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 53605,
+      "readingMinutes": 30
+    },
+    {
+      "id": "37e67e17-82c9-4904-a91c-132d5c52b161",
+      "title": "Deep dive on OTel GenAI semantic conventions for agents, plus runnable Python/TS recipes",
+      "url": "https://www.reddit.com/r/LLMDevs/comments/1vb5k7s/deep_dive_on_otel_genai_semantic_conventions_for/",
+      "domain": "reddit.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 20460,
+      "readingMinutes": 11
+    },
+    {
+      "id": "2220a581-1255-40f9-8712-7a86b1c30c3c",
+      "title": "Document-Level Security in RAG: Why ACL Filtering Fails at Scale - Fast.io",
+      "url": "https://fast.io/resources/document-level-security-rag/",
+      "domain": "fast.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 43290,
+      "readingMinutes": 24
+    },
+    {
+      "id": "10d99aaf-5f9b-4c5a-bfa0-e4551053547a",
+      "title": "Enterprise RAG Architecture: Production Guide (2026) - Performalytic",
+      "url": "https://performalytic.com/blog/enterprise-rag-architecture/",
+      "domain": "performalytic.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 34857,
+      "readingMinutes": 19
+    },
+    {
+      "id": "38991a70-fc62-43a8-bdf9-321676751bed",
+      "title": "Enterprise RAG Security: Implementing Document-Level ACLs - Vertex Frontier",
+      "url": "https://vertexfrontier.com/enterprise-rag-security-architecture-acls/",
+      "domain": "vertexfrontier.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "989a5e1b-281c-40d8-9456-79924ce49ca6",
+      "title": "Enterprise RAG in 2026: Beyond Vector Search - BabyBots",
+      "url": "https://www.babybots.ai/blog/enterprise-rag-architecture-2026",
+      "domain": "babybots.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 20449,
+      "readingMinutes": 11
+    },
+    {
+      "id": "9e76e6e0-0640-47a1-a5c2-bb1c632cc1cf",
+      "title": "Enterprise RAG in 2026: Challenges, Architecture, and Best Practices | Atolio",
+      "url": "https://www.atolio.com/blog/enterprise-rag-guide",
+      "domain": "atolio.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 34981,
+      "readingMinutes": 19
+    },
+    {
+      "id": "b2396891-9a6a-4479-a8c5-3163362db293",
+      "title": "Gen AI | OpenTelemetry",
+      "url": "https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/",
+      "domain": "opentelemetry.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 69368,
+      "readingMinutes": 39
+    },
+    {
+      "id": "ecd1feb4-708e-43b5-94c0-4672edf1d7b7",
+      "title": "How OpenTelemetry Traces LLM Calls, Agent Reasoning, and MCP Tools | Greptime",
+      "url": "https://greptime.com/blogs/2026-05-09-opentelemetry-genai-semantic-conventions",
+      "domain": "greptime.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 39730,
+      "readingMinutes": 22
+    },
+    {
+      "id": "d647cf0c-ab58-4b5f-a92d-ed9c93575bc5",
+      "title": "How to Architect an Enterprise Retrieval-Augmented Generation (RAG) System - Splunk",
+      "url": "https://www.splunk.com/en_us/blog/artificial-intelligence/enterprise-rag-system.html",
+      "domain": "splunk.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 53449,
+      "readingMinutes": 30
+    },
+    {
+      "id": "6f11213f-de7a-4db2-9405-455336afe4a2",
+      "title": "Inside the LLM Call: GenAI Observability with OpenTelemetry",
+      "url": "https://opentelemetry.io/blog/2026/genai-observability/",
+      "domain": "opentelemetry.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 38734,
+      "readingMinutes": 22
+    },
+    {
+      "id": "e0b7fe0e-b437-46a3-babe-f01244079366",
+      "title": "LLM Context in 2026: Long Context vs RAG Decision Guide - NiteAgent — AI Agents & Automation",
+      "url": "https://niteagent.com/blog/llm-context-2026-rag-vs-long-context/",
+      "domain": "niteagent.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 18420,
+      "readingMinutes": 10
+    },
+    {
+      "id": "43fc60cc-55a6-482f-b6a8-172ab0212865",
+      "title": "Long Context vs RAG: When Each Actually Wins in 2026 · 72Technologies",
+      "url": "https://www.72technologies.com/blog/long-context-vs-rag-economics",
+      "domain": "72technologies.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 14340,
+      "readingMinutes": 8
+    },
+    {
+      "id": "6eb56cc4-67e0-449a-98a9-be8c9a961521",
+      "title": "Long-Context AI vs. RAG for Document Analysis Compared - IntuitionLabs",
+      "url": "https://intuitionlabs.ai/articles/long-context-ai-vs-retrieval-rag",
+      "domain": "intuitionlabs.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "93efeab3-ab04-45b7-b216-feb686746b21",
+      "title": "Moved: Generative AI semantic conventions - OpenTelemetry",
+      "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+      "domain": "opentelemetry.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 31371,
+      "readingMinutes": 17
+    },
+    {
+      "id": "26c555d8-1862-4adc-bacb-e4af37356ad4",
+      "title": "OTel GenAI Semantics: What they are and why they matter - Dynatrace",
+      "url": "https://www.dynatrace.com/news/blog/opentelemetry-genai-semantic-conventions/",
+      "domain": "dynatrace.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 31353,
+      "readingMinutes": 17
+    },
+    {
+      "id": "b657a0ec-acf1-4c88-85d5-3a111de93bf4",
+      "title": "OpenTelemetry GenAI Semantic Conventions Explained - Dash0",
+      "url": "https://www.dash0.com/knowledge/opentelemetry-genai-semantic-conventions-explained",
+      "domain": "dash0.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 44132,
+      "readingMinutes": 25
+    },
+    {
+      "id": "3761d87f-1e84-4a3d-bf8b-7b02f301f400",
+      "title": "OpenTelemetry GenAI Semantic Conventions | MLflow AI Platform",
+      "url": "https://mlflow.org/docs/latest/genai/tracing/opentelemetry/genai-semconv/",
+      "domain": "mlflow.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 11373,
+      "readingMinutes": 6
+    },
+    {
+      "id": "a1cddc95-e8a5-44be-919d-2dd4a89ea5f5",
+      "title": "OpenTelemetry semantic conventions 1.45.0",
+      "url": "https://opentelemetry.io/docs/specs/semconv/",
+      "domain": "opentelemetry.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 36505,
+      "readingMinutes": 20
+    },
+    {
+      "id": "dda63efa-3908-4e57-9c5b-5e65c76dc962",
+      "title": "Permission-Aware RAG: Enforcing Document ACLs at Retrieval Time - DEV Community",
+      "url": "https://dev.to/venkathub/permission-aware-rag-enforcing-document-acls-at-retrieval-time-54a7",
+      "domain": "dev.to",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 21221,
+      "readingMinutes": 12
+    },
+    {
+      "id": "cd2a8747-e4dc-467d-ba86-2d20a76bb408",
+      "title": "Permissions, Security, and Compliance in RAG Pipelines - Unified.to",
+      "url": "https://unified.to/blog/permissions_security_and_compliance_in_rag_pipelines",
+      "domain": "unified.to",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 26693,
+      "readingMinutes": 15
+    },
+    {
+      "id": "41816ec2-5273-4e36-a816-cf87c92c12bb",
+      "title": "Production RAG: Patterns, Pitfalls, and What Actually Works (2026) - AITraining2U",
+      "url": "https://www.aitraining2u.com/blog/production-rag-patterns-2026.html",
+      "domain": "aitraining2u.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 20297,
+      "readingMinutes": 11
+    },
+    {
+      "id": "261ef278-b033-4650-a0d6-c853a3000194",
+      "title": "Protection Is Not One Event: A Survey of RAG Protection Research by Measured Endpoint",
+      "url": "https://arxiv.org/html/2610.30193v1",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "80e873d9-706f-4821-9a5e-02979192ed37",
+      "title": "RAG Evaluation: Metrics, Tools, and the Context Gap (2026) - Atlan",
+      "url": "https://atlan.com/know/how-to-evaluate-rag-systems-explained/",
+      "domain": "atlan.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 47169,
+      "readingMinutes": 26
+    },
+    {
+      "id": "f7a95803-013a-4a2d-a9d8-bf2e1aafada0",
+      "title": "RAG vs. Long Context 2026: What the Data Really Says - saaro",
+      "url": "https://blog.saaro.net/en/rag-vs-long-context-2026-was-die-daten-wirklich-sagen",
+      "domain": "blog.saaro.net",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 7519,
+      "readingMinutes": 4
+    },
+    {
+      "id": "b07ab510-4ca0-4736-8f3f-ba70c8b57ed8",
+      "title": "RAG vs. Long Context in 2026: When Retrieval Still Wins | daily.dev",
+      "url": "https://daily.dev/posts/rag-vs-long-context-in-2026-when-retrieval-still-wins-ns3byqn4i",
+      "domain": "daily.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 17931,
+      "readingMinutes": 10
+    },
+    {
+      "id": "62ef051e-2262-4efa-baf8-643e5fa0a691",
+      "title": "Secure Enterprise RAG: ACLs, Tenant Filters, Provenance, and Oracle Deep Data Security",
+      "url": "https://blogs.oracle.com/developers/secure-enterprise-rag-acls-tenant-filters-provenance-and-oracle-deep-data-security",
+      "domain": "blogs.oracle.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12804,
+      "readingMinutes": 7
+    },
+    {
+      "id": "5956ff43-a4cf-4714-a00e-c47a6ff78ad2",
+      "title": "Sentence Filtering for Adaptive Retrieval-Augmented Generation in Multi-Hop Question Answering - arXiv",
+      "url": "https://arxiv.org/html/2612.25581v1",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 62255,
+      "readingMinutes": 35
+    },
+    {
+      "id": "adf52ec3-59c7-4f0f-bd0c-58f1bad45f85",
+      "title": "The Enterprise RAG Architecture Playbook: Patterns for Production - Practical Logix",
+      "url": "https://www.practicallogix.com/the-enterprise-rag-architecture-playbook-patterns-for-production/",
+      "domain": "practicallogix.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 39705,
+      "readingMinutes": 22
+    },
+    {
+      "id": "fefa3dc6-064c-4cbb-a0e1-c497457f4123",
+      "title": "The Token Tax of Epistemic Accuracy: Comparing RAG and Long-Context Architectures for Document-Grounded Generative AI Applications - arXiv",
+      "url": "https://arxiv.org/html/2606.20898",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 57335,
+      "readingMinutes": 32
+    },
+    {
+      "id": "1f748ca1-c706-45b7-8ca2-7adf73eb0737",
+      "title": "traceAI/docs/OTEL_GENAI_SEMANTIC_CONVENTIONS.md at main - GitHub",
+      "url": "https://github.com/future-agi/traceAI/blob/main/docs/OTEL_GENAI_SEMANTIC_CONVENTIONS.md",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 17526,
+      "readingMinutes": 10
+    }
+  ]
+}

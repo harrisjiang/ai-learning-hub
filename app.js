@@ -23,6 +23,9 @@ const TODAY_STR = getLocalDateStr();
 const state = {
   plan: null,
   dailyData: null,
+  kbIndex: null,
+  kbCache: {}, // { 'NB-1': perNotebookDoc }
+  kbSourcesCache: {}, // { 'NB-1': perNotebookSourcesPayload }
   kbDocs: null,
   stageArticles: null,
   selectedBriefDate: null,
@@ -32,6 +35,8 @@ const state = {
     tab: 'guide',
     articleId: null,
     sourceSearch: '',
+    sourceKindFilter: 'all', // 'all' | 'youtube' | 'doc'
+    sideSearch: '',
     largeText: false,
   },
   kbNotes: {}, // { 'NB-1': '...' }
@@ -1019,18 +1024,50 @@ async function fetchJSON(path, bust = false) {
 }
 
 async function loadAllData(bust = false) {
-  const [plan, daily, kbDocs, stageArticles] = await Promise.all([
+  const [plan, daily, kbIndex] = await Promise.all([
     fetchJSON('./data/plan.json', bust),
     fetchJSON('./data/daily-updates.json', bust),
-    fetchJSON('./data/kb-docs.json', bust).catch(() => null),
-    fetchJSON('./data/stage-articles.json', bust).catch(() => null),
+    fetchJSON('./data/kb/index.json', bust).catch(() => null),
   ]);
   state.plan = plan;
   state.dailyData = daily;
-  state.kbDocs = kbDocs;
-  state.stageArticles = stageArticles;
+  state.kbIndex = kbIndex;
+  if (bust) {
+    state.kbCache = {};
+    state.kbSourcesCache = {};
+  }
   if (!state.selectedBriefDate && daily.entries?.length) {
     state.selectedBriefDate = daily.latestDate || daily.entries[0].date;
+  }
+}
+
+async function ensureKbDocLoaded(code) {
+  if (!code) return null;
+  if (state.kbCache[code]) return state.kbCache[code];
+  try {
+    const doc = await fetchJSON(`./data/kb/${code.toLowerCase()}.json`, false);
+    state.kbCache[code] = doc;
+    return doc;
+  } catch {
+    if (!state.kbDocs) {
+      state.kbDocs = await fetchJSON('./data/kb-docs.json', false).catch(() => null);
+    }
+    const fallback = state.kbDocs?.notebooks?.[code] || null;
+    if (fallback) state.kbCache[code] = fallback;
+    return fallback;
+  }
+}
+
+async function ensureKbSourcesLoaded(code) {
+  if (!code) return null;
+  if (state.kbSourcesCache[code]) return state.kbSourcesCache[code];
+  try {
+    const payload = await fetchJSON(`./data/kb/${code.toLowerCase()}-sources.json`, false);
+    state.kbSourcesCache[code] = payload;
+    return payload;
+  } catch {
+    state.kbSourcesCache[code] = { code, contents: {} };
+    return state.kbSourcesCache[code];
   }
 }
 
@@ -1044,8 +1081,12 @@ function normalizeUrlKey(url) {
 
 function findStageArticleByUrl(url) {
   const key = normalizeUrlKey(url);
-  if (!key || !state.stageArticles?.articles?.length) return null;
-  return state.stageArticles.articles.find((a) => normalizeUrlKey(a.url) === key) || null;
+  if (!key) return null;
+  for (const [code, doc] of Object.entries(state.kbCache)) {
+    const hit = (doc?.sources || []).find((s) => s.hasContent && s.url && normalizeUrlKey(s.url) === key);
+    if (hit) return { nbCode: code, id: hit.id, title: hit.title, readingMinutes: hit.readingMinutes || 5 };
+  }
+  return null;
 }
 
 function renderMarkdownToHtml(md) {
@@ -1833,29 +1874,34 @@ function closeKbReader() {
   document.body.style.overflow = '';
 }
 
-function renderKbReader() {
+async function renderKbReader() {
   const code = state.kbReader.code;
   const nb = state.plan.notebooks.find((n) => n.code === code) || state.plan.notebooks[0];
-  const doc = state.kbDocs?.notebooks?.[code];
-  const allStageArts = state.stageArticles?.articles || [];
-  const nbArts = allStageArts.filter((a) => a.nbCode === code);
+  const idxMeta = state.kbIndex?.notebooks?.[code];
+  const body = $('#kb-reader-body');
+  const sideSub = $('#kb-sidebar-sub');
 
+  // Render header + left 8-notebook sidebar immediately using tiny index.json
+  $('#kb-reader-title').textContent = nb.title;
+  $('#kb-ext-link').href = nb.url;
+
+  const totalCountInit = idxMeta?.sourceCount ?? nb.sources;
+  const ftCountInit = idxMeta?.fullTextCount ?? 0;
+  const ytCountInit = idxMeta?.youtubeCount ?? 0;
   $('#kb-meta-row').innerHTML = `
     ${renderTrackBadge(nb.track)}
     <span class="nb-code">${nb.code}</span>
-    <span class="nb-count">${doc?.sourceCount || nb.sources} 篇权威来源</span>
-    ${doc?.readingMinutes ? `<span class="nb-count">约 ${doc.readingMinutes} 分钟精读</span>` : ''}
-    ${nbArts.length ? `<span class="kb-source-inpage-badge">📄 已同步 ${nbArts.length} 篇原文</span>` : ''}
+    <span class="nb-count">${totalCountInit} 篇有效来源</span>
+    ${idxMeta?.readingMinutes ? `<span class="nb-count">约 ${idxMeta.readingMinutes} 分钟精读</span>` : ''}
+    ${ftCountInit ? `<span class="kb-source-inpage-badge">📄 已同步 ${ftCountInit} 篇原文${ytCountInit ? ` · 🎬 ${ytCountInit} 视频` : ''}</span>` : ''}
   `;
-  $('#kb-reader-title').textContent = nb.title;
-  $('#kb-ext-link').href = nb.url;
-  $('#kb-sources-badge').textContent = doc?.sourceCount || nb.sources;
-  $('#kb-articles-badge').textContent = nbArts.length;
+  $('#kb-sources-badge').textContent = totalCountInit;
+  $('#kb-articles-badge').textContent = ftCountInit || totalCountInit;
 
-  // Left Persistent Sidebar: 8 Notebooks Navigation
   $('#kb-switcher').innerHTML = state.plan.notebooks
     .map((n) => {
-      const cnt = allStageArts.filter((a) => a.nbCode === n.code).length;
+      const nIdx = state.kbIndex?.notebooks?.[n.code];
+      const cnt = nIdx?.fullTextCount || nIdx?.sourceCount || n.sources;
       const shortName = n.title.replace(/^\d+\.\s*/, '');
       return `
         <button type="button" class="kb-nav-item ${n.code === code ? 'active' : ''}" data-nb="${n.code}">
@@ -1866,7 +1912,7 @@ function renderKbReader() {
               <span class="kb-nav-name" title="${escapeHtml(shortName)}">${escapeHtml(shortName)}</span>
             </span>
           </span>
-          ${cnt ? `<span class="kb-nav-badge">${cnt}原文</span>` : ''}
+          ${cnt ? `<span class="kb-nav-badge">${cnt}篇</span>` : ''}
         </button>`;
     })
     .join('');
@@ -1876,23 +1922,36 @@ function renderKbReader() {
       state.kbReader.code = btn.dataset.nb;
       state.kbReader.articleId = null;
       state.kbReader.sourceSearch = '';
+      state.kbReader.sourceKindFilter = 'all';
+      state.kbReader.sideSearch = '';
       renderKbReader();
       $('#kb-reader-body').scrollTop = 0;
     });
   });
 
-  // Tab states
   $$('#kb-tabs .kb-tab').forEach((t) => {
     t.classList.toggle('active', t.dataset.tab === state.kbReader.tab);
   });
 
-  const body = $('#kb-reader-body');
-  const sideSub = $('#kb-sidebar-sub');
+  // Lazy-load per-notebook guide JSON
+  let doc = state.kbCache[code];
+  if (!doc) {
+    sideSub.innerHTML = '';
+    body.innerHTML = `<div class="kb-loading-state">⏳ 正在按需加载 ${nb.code} 精读数据...</div>`;
+    doc = await ensureKbDocLoaded(code);
+    if (!state.kbReader.open || state.kbReader.code !== code) return;
+  }
   if (!doc) {
     sideSub.innerHTML = '';
     body.innerHTML = `<div class="detail-empty">精读数据尚未加载，请刷新页面或点击右上角前往 NotebookLM 查看。</div>`;
     return;
   }
+
+  const allSources = doc.sources || [];
+  const fullTextSources = allSources.filter((s) => s.hasContent);
+  const ytSources = fullTextSources.filter((s) => s.kind === 'youtube');
+  $('#kb-sources-badge').textContent = allSources.length;
+  $('#kb-articles-badge').textContent = fullTextSources.length;
 
   const bindCodeCopy = () => {
     body.querySelectorAll('.kb-copy-code').forEach((btn) => {
@@ -1911,7 +1970,7 @@ function renderKbReader() {
     const tocItems = [
       { id: 'kb-sec-tldr', label: '核心心智模型' },
       { id: 'kb-sec-arch', label: '知识体系架构' },
-      ...doc.sections.map((s) => ({ id: `kb-sec-${s.id}`, label: s.title.replace(/^[一二三四五六]、/, '') })),
+      ...(doc.sections || []).map((s) => ({ id: `kb-sec-${s.id}`, label: s.title.replace(/^[一二三四五六]、/, '') })),
       { id: 'kb-sec-lab', label: '60分钟动手实战' },
       { id: 'kb-sec-quiz', label: '主动回忆自测' },
     ];
@@ -1930,7 +1989,7 @@ function renderKbReader() {
       });
     });
 
-    const sectionsHtml = doc.sections
+    const sectionsHtml = (doc.sections || [])
       .map((sec) => {
         const bulletsHtml = sec.bullets?.length
           ? `<ul class="kb-bullets">${sec.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`
@@ -1990,10 +2049,10 @@ function renderKbReader() {
         </section>`
       : '';
 
-    const quickArtsHtml = nbArts.length
+    const quickArtsHtml = fullTextSources.length
       ? `<div class="kb-stage-banner">
-          <span><strong>📄 本阶段已同步 ${nbArts.length} 篇核心原文</strong>：支持直接站内阅读英文/中文完整原文，无需跳转。</span>
-          <button type="button" class="btn btn-secondary btn-sm" id="kb-jump-articles-btn">站内阅读原文 →</button>
+          <span><strong>📄 ${nb.code} 已全量同步 ${fullTextSources.length} 篇站内原文</strong>${ytSources.length ? `（含 <strong>🎬 ${ytSources.length} 个 YouTube 视频站内播放 + 字幕</strong>）` : ''}，按需懒加载秒开阅读。</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="kb-jump-articles-btn">进入全库原文 →</button>
         </div>`
       : '';
 
@@ -2028,7 +2087,7 @@ function renderKbReader() {
     if (jumpArtsBtn) {
       jumpArtsBtn.addEventListener('click', () => {
         state.kbReader.tab = 'articles';
-        state.kbReader.articleId = nbArts[0]?.id || null;
+        state.kbReader.articleId = fullTextSources[0]?.id || null;
         renderKbReader();
         body.scrollTop = 0;
       });
@@ -2060,136 +2119,126 @@ function renderKbReader() {
       });
     }
   } else if (state.kbReader.tab === 'articles') {
-    const stageMeta = state.stageArticles;
-    sideSub.innerHTML = allStageArts.length
-      ? `<div class="kb-toc" aria-label="本阶段已同步原文">
-          <span class="kb-toc-label">本阶段已同步原文 (${allStageArts.length})</span>
-          ${allStageArts
-            .map(
-              (a) =>
-                `<a href="#" data-jump-art="${a.id}" data-jump-nb="${a.nbCode}" style="${a.id === state.kbReader.articleId ? 'background:var(--bg-card-hover);color:var(--text);font-weight:600' : ''}">${a.nbCode} · ${escapeHtml(a.title.slice(0, 22))}${a.title.length > 22 ? '…' : ''}</a>`
-            )
-            .join('')}
-        </div>`
-      : '';
+    if (!fullTextSources.length) {
+      sideSub.innerHTML = '';
+      body.innerHTML = `<div class="detail-empty">${nb.code} 暂无已同步原文，可在「全部来源」中直接查看原链接。</div>`;
+      return;
+    }
 
-    sideSub.querySelectorAll('[data-jump-art]').forEach((a) => {
-      a.addEventListener('click', (e) => {
-        e.preventDefault();
-        state.kbReader.code = a.dataset.jumpNb;
-        state.kbReader.articleId = a.dataset.jumpArt;
-        renderKbReader();
-        body.scrollTop = 0;
-      });
-    });
+    // Lazy-load per-notebook full-text sources file
+    let srcPayload = state.kbSourcesCache[code];
+    if (!srcPayload) {
+      body.innerHTML = `<div class="kb-loading-state">⏳ 正在按需懒加载 ${nb.code} 全库原文与视频字幕（加载后本地内存缓存，秒速切换）...</div>`;
+      srcPayload = await ensureKbSourcesLoaded(code);
+      if (!state.kbReader.open || state.kbReader.code !== code || state.kbReader.tab !== 'articles') return;
+    }
 
-    const stageBanner = stageMeta
-      ? `<div class="kb-stage-banner">
-          <span><strong>当前按阶段同步：${escapeHtml(stageMeta.stageName)}</strong>（第 ${stageMeta.stageWeeks.join('–')} 周 · 共 ${allStageArts.length} 篇核心原文）</span>
-          <span class="mono-muted">按学习进度分阶段拉取，保持站点轻快</span>
-        </div>`
-      : '';
+    const activeMeta = fullTextSources.find((s) => s.id === state.kbReader.articleId) || fullTextSources[0];
+    state.kbReader.articleId = activeMeta.id;
+    const activeContent = srcPayload?.contents?.[activeMeta.id];
 
-    if (!nbArts.length) {
-      const upcoming = stageMeta?.upcomingStages?.find((s) => s.notebooks.includes(code));
-      body.innerHTML = `
-        <div class="kb-guide-layout">
-          ${stageBanner}
-          <div class="kb-upcoming-card">
-            <h3>📦 ${nb.code} 属于后续阶段（${escapeHtml(upcoming?.name || '后续进阶阶段')}）</h3>
-            <p>为避免一次性塞入过多原文拖慢网页，系统按 8 周路线<strong>只同步当前阶段的旗舰原文</strong>。等你推进到该阶段时，随时对我说「同步第 ${upcoming?.stage || 2} 阶段原文」，或由 Daily AI Learning Coach 自动切换拉取即可。</p>
-            <p>当前你可以先阅读本知识库的 <strong>📖 精读讲义</strong>，或在 <strong>📚 全部来源</strong> 中按需打开任意原文献；也可以直接点击下方已同步的本阶段核心原文：</p>
-            <div class="kb-article-picker" style="margin-bottom:0">
-              ${allStageArts
-                .map(
-                  (a) => `
-                  <button type="button" class="kb-art-pill" data-open-stage-art="${a.id}" data-open-stage-nb="${a.nbCode}">
-                    <span class="kb-art-pill-meta"><span>${a.nbCode} · ${escapeHtml(a.source)}</span><span>约 ${a.readingMinutes}m</span></span>
-                    <span class="kb-art-pill-title">${escapeHtml(a.title)}</span>
-                  </button>`
-                )
-                .join('')}
-            </div>
-          </div>
-        </div>`;
-
-      body.querySelectorAll('[data-open-stage-art]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.kbReader.code = btn.dataset.openStageNb;
-          state.kbReader.articleId = btn.dataset.openStageArt;
+    const renderSideSources = () => {
+      const sq = state.kbReader.sideSearch.trim().toLowerCase();
+      const filteredSide = sq
+        ? fullTextSources.filter((s) => `${s.title} ${s.domain}`.toLowerCase().includes(sq))
+        : fullTextSources;
+      const listHtml = filteredSide
+        .map((s) => {
+          const icon = s.kind === 'youtube' ? '🎬 ' : '';
+          const isCur = s.id === state.kbReader.articleId;
+          return `<a href="#" data-jump-src="${s.id}" style="${isCur ? 'background:var(--bg-card-hover);color:var(--text);font-weight:600' : ''}" title="${escapeHtml(s.title)}">${icon}${escapeHtml(s.title.slice(0, 26))}${s.title.length > 26 ? '…' : ''}</a>`;
+        })
+        .join('');
+      const wrap = sideSub.querySelector('#kb-side-src-list');
+      if (wrap) wrap.innerHTML = listHtml || `<span class="mono-muted" style="padding:6px 8px">无匹配来源</span>`;
+      sideSub.querySelectorAll('[data-jump-src]').forEach((a) => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          state.kbReader.articleId = a.dataset.jumpSrc;
           renderKbReader();
           body.scrollTop = 0;
         });
       });
-      return;
-    }
+    };
 
-    const activeArt = nbArts.find((a) => a.id === state.kbReader.articleId) || nbArts[0];
-    state.kbReader.articleId = activeArt.id;
+    sideSub.innerHTML = `
+      <div class="kb-toc" aria-label="${nb.code} 已同步全文">
+        <span class="kb-toc-label">${nb.code} 全库原文 (${fullTextSources.length})</span>
+        <input type="text" id="kb-side-src-search" class="kb-side-search" value="${escapeHtml(state.kbReader.sideSearch)}" placeholder="筛选本库原文/视频..." />
+        <div id="kb-side-src-list" style="display:flex;flex-direction:column;gap:2px"></div>
+      </div>`;
+    renderSideSources();
+    sideSub.querySelector('#kb-side-src-search')?.addEventListener('input', (e) => {
+      state.kbReader.sideSearch = e.target.value;
+      renderSideSources();
+    });
 
-    const pickerHtml =
-      nbArts.length > 1
-        ? `<div class="kb-article-picker">
-            ${nbArts
-              .map(
-                (a) => `
-                <button type="button" class="kb-art-pill ${a.id === activeArt.id ? 'active' : ''}" data-pick-art="${a.id}">
-                  <span class="kb-art-pill-meta"><span>${escapeHtml(a.source)} · Week ${a.week}</span><span>约 ${a.readingMinutes}m</span></span>
-                  <span class="kb-art-pill-title">${escapeHtml(a.title)}</span>
-                </button>`
-              )
-              .join('')}
-          </div>`
-        : '';
+    const isYt = activeMeta.kind === 'youtube' && activeMeta.youtubeId;
+    const ytEmbedHtml = isYt
+      ? `<div class="kb-yt-player-wrap">
+          <iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(activeMeta.youtubeId)}?rel=0" title="${escapeHtml(activeMeta.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <div class="kb-transcript-head">
+          <strong>📝 YouTube 视频完整字幕（由 NotebookLM 自动提取）</strong>
+          <span>共 ${(activeContent?.charCount || activeMeta.charCount || 0).toLocaleString()} 字 · 可边看上方视频边对照精读</span>
+        </div>`
+      : '';
+
+    const rawText = activeContent?.text || '暂无已同步正文内容，请点击右上角查看原网页。';
+    const extBtnHtml = activeMeta.url
+      ? `<a class="btn btn-secondary btn-sm" href="${activeMeta.url}" target="_blank" rel="noopener noreferrer" data-ext-nb="1">${isYt ? '在 YouTube 打开 ↗' : '查看原网页 ↗'}</a>`
+      : '';
 
     body.innerHTML = `
       <div class="kb-guide-layout">
-        ${stageBanner}
-        ${pickerHtml}
+        <div class="kb-stage-banner">
+          <span><strong>📦 ${nb.code} 分文件懒加载原文库</strong>：已收录 <strong>${fullTextSources.length}</strong> 篇有效全文${ytSources.length ? `（含 <strong>${ytSources.length}</strong> 个 YouTube 视频与字幕）` : ''}，每日仅增量同步新增源。</span>
+          <button type="button" class="btn-ghost-sm" id="kb-back-sources-btn">← 返回来源目录</button>
+        </div>
         <div class="kb-article-header">
           <div>
-            <h3>${escapeHtml(activeArt.title)}</h3>
+            <h3>${isYt ? '🎬 ' : ''}${escapeHtml(activeMeta.title)}</h3>
             <div class="kb-meta-row" style="margin-bottom:0">
-              ${renderTrackBadge(activeArt.track, true)}
-              <span class="nb-count">${escapeHtml(activeArt.source)}</span>
-              <span class="nb-count">约 ${activeArt.readingMinutes} 分钟 · ${activeArt.wordCount} 词</span>
+              ${renderTrackBadge(nb.track, true)}
+              <span class="nb-count">${escapeHtml(activeMeta.domain || 'NotebookLM 来源')}</span>
+              <span class="nb-count">约 ${activeMeta.readingMinutes || 5} 分钟 · ${(activeMeta.charCount || 0).toLocaleString()} 字</span>
             </div>
           </div>
-          <a class="btn btn-secondary btn-sm" href="${activeArt.url}" target="_blank" rel="noopener noreferrer" data-ext-nb="1">查看原网页 ↗</a>
+          ${extBtnHtml}
         </div>
-        <article class="kb-md-article">${renderMarkdownToHtml(activeArt.markdown)}</article>
+        ${ytEmbedHtml}
+        <article class="kb-md-article">${renderMarkdownToHtml(rawText)}</article>
         <div class="kb-checkin-bar" style="margin-top:30px">
           <div>
-            <strong>精读完这篇原文了吗？</strong>
-            <div class="mono-muted">点击记录实际精读时长，直接计入今日打卡圆盘与完成清单。</div>
+            <strong>${isYt ? '看完并精读完这个视频了吗？' : '精读完这篇原文了吗？'}</strong>
+            <div class="mono-muted">点击记录实际学习时长，直接计入今日打卡圆盘与完成清单。</div>
           </div>
-          <button type="button" class="btn btn-success btn-sm" id="kb-log-art-btn">✓ 记入今日原文精读</button>
+          <button type="button" class="btn btn-success btn-sm" id="kb-log-art-btn">✓ 记入今日${isYt ? '视频' : '原文'}精读</button>
         </div>
       </div>`;
 
     bindCodeCopy();
 
-    body.querySelectorAll('[data-pick-art]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.kbReader.articleId = btn.dataset.pickArt;
-        renderKbReader();
-        body.scrollTop = 0;
-      });
+    body.querySelector('#kb-back-sources-btn')?.addEventListener('click', () => {
+      state.kbReader.tab = 'sources';
+      renderKbReader();
+      body.scrollTop = 0;
     });
 
     const logArtBtn = body.querySelector('#kb-log-art-btn');
     if (logArtBtn) {
       logArtBtn.addEventListener('click', async () => {
-        const chosenMins = await askStudyDuration(`原文精读：${activeArt.title}`, Math.max(10, Math.round(activeArt.readingMinutes / 10) * 10 || 20));
+        const defaultMins = isYt ? 30 : Math.max(10, Math.round((activeMeta.readingMinutes || 15) / 10) * 10 || 20);
+        const chosenMins = await askStudyDuration(`${isYt ? '视频精读' : '原文精读'}：${activeMeta.title}`, defaultMins);
         if (chosenMins == null) return;
         const today = getLocalDateStr();
         recordCompletedItem(
           {
-            id: `kb-art::${activeArt.id}::${today}`,
+            id: `kb-art::${activeMeta.id}::${today}`,
             type: 'kb',
-            track: activeArt.track || nb.track || 'coding',
-            title: `原文精读：${activeArt.title}`,
-            url: activeArt.url,
+            track: nb.track || 'coding',
+            title: `${isYt ? '视频精读' : '原文精读'}：${activeMeta.title}`,
+            url: activeMeta.url || nb.url,
             minutes: chosenMins,
             completedAt: new Date().toISOString(),
           },
@@ -2203,55 +2252,62 @@ function renderKbReader() {
       });
     }
   } else if (state.kbReader.tab === 'sources') {
-    sideSub.innerHTML = `<div class="kb-toc"><span class="kb-toc-label">来源说明</span><p class="mono-muted" style="padding:0 8px;margin:0;line-height:1.6">标有「📖 站内读原文」的本阶段文献可直接点击在当前窗口阅读完整原文。</p></div>`;
+    sideSub.innerHTML = `<div class="kb-toc"><span class="kb-toc-label">站内阅读说明</span><p class="mono-muted" style="padding:0 8px;margin:0;line-height:1.6">点击任意文献即可在站内直接阅读全文；YouTube 视频支持站内嵌入播放 + 完整字幕对照。右侧 ↗ 按钮可一键直达原网页。</p></div>`;
 
     const renderSourcesList = () => {
       const q = state.kbReader.sourceSearch.trim().toLowerCase();
-      const filtered = q
-        ? doc.sources.filter((s) => `${s.title} ${s.domain}`.toLowerCase().includes(q))
-        : doc.sources;
-      const directCount = doc.sources.filter((s) => s.url).length;
-      const inPageCount = doc.sources.filter((s) => Boolean(findStageArticleByUrl(s.url))).length;
+      const kf = state.kbReader.sourceKindFilter;
+      const filtered = allSources.filter((s) => {
+        if (kf === 'youtube' && s.kind !== 'youtube') return false;
+        if (kf === 'doc' && s.kind === 'youtube') return false;
+        if (q && !`${s.title} ${s.domain}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
       const statsEl = body.querySelector('#kb-sources-stats');
       if (statsEl) {
-        statsEl.textContent = `显示 ${filtered.length} / ${doc.sources.length} 篇（${directCount} 篇直链${inPageCount ? ` · ${inPageCount} 篇支持站内原文` : ''}）`;
+        statsEl.textContent = `显示 ${filtered.length} / ${allSources.length} 篇（${fullTextSources.length} 篇支持站内原文 · ${ytSources.length} 个视频）`;
       }
       const listEl = body.querySelector('#kb-sources-list');
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="detail-empty">未找到包含 “${escapeHtml(state.kbReader.sourceSearch)}” 的来源。</div>`;
+        listEl.innerHTML = `<div class="detail-empty">未找到匹配条件的来源。</div>`;
         return;
       }
       listEl.innerHTML = filtered
         .map((s, idx) => {
-          const matchedArt = findStageArticleByUrl(s.url);
-          if (matchedArt) {
+          const isYt = s.kind === 'youtube' && s.youtubeId;
+          const extHref = s.url || '';
+          const extBtn = extHref
+            ? `<a class="kb-source-ext-btn" href="${extHref}" target="_blank" rel="noopener noreferrer" data-ext-nb="1" title="在新标签页打开原网页">↗</a>`
+            : '';
+          if (s.hasContent) {
             return `
-              <button type="button" class="kb-source-row" data-read-inpage="${matchedArt.id}" data-read-nb="${matchedArt.nbCode}" style="width:100%;text-align:left;cursor:pointer">
-                <span class="kb-source-idx">${String(idx + 1).padStart(2, '0')}</span>
-                <div class="kb-source-main">
-                  <span class="kb-source-title">${escapeHtml(s.title)}</span>
-                  <span class="kb-source-domain">${escapeHtml(s.domain)} · 约 ${matchedArt.readingMinutes} 分钟</span>
-                </div>
-                <span class="kb-source-inpage-badge">📖 站内读原文</span>
-              </button>`;
+              <div class="kb-source-row-wrap">
+                <button type="button" class="kb-source-row" data-read-inpage="${s.id}" style="text-align:left;cursor:pointer">
+                  <span class="kb-source-idx">${String(idx + 1).padStart(2, '0')}</span>
+                  <div class="kb-source-main">
+                    <span class="kb-source-title">${isYt ? '🎬 ' : ''}${escapeHtml(s.title)}</span>
+                    <span class="kb-source-domain">${escapeHtml(s.domain || 'NotebookLM 来源')} · 约 ${s.readingMinutes || 3} 分钟 · ${(s.charCount || 0).toLocaleString()} 字</span>
+                  </div>
+                  <span class="kb-source-inpage-badge${isYt ? ' yt' : ''}">${isYt ? '🎬 站内播放 & 字幕' : '📖 站内读原文'}</span>
+                </button>
+                ${extBtn}
+              </div>`;
           }
-          const href = s.url || `https://www.google.com/search?q=${encodeURIComponent(s.title)}`;
-          const actionText = s.url ? '直达原文 ↗' : '检索原文 ↗';
+          const href = extHref || `https://www.google.com/search?q=${encodeURIComponent(s.title)}`;
           return `
             <a class="kb-source-row" href="${href}" target="_blank" rel="noopener noreferrer" data-ext-nb="1">
               <span class="kb-source-idx">${String(idx + 1).padStart(2, '0')}</span>
               <div class="kb-source-main">
                 <span class="kb-source-title">${escapeHtml(s.title)}</span>
-                <span class="kb-source-domain">${escapeHtml(s.domain || 'Deep Research 收录文献')}</span>
+                <span class="kb-source-domain">${escapeHtml(s.domain || 'NotebookLM 收录文献')}</span>
               </div>
-              <span class="kb-source-action">${actionText}</span>
+              <span class="kb-source-action">直达原文 ↗</span>
             </a>`;
         })
         .join('');
 
       listEl.querySelectorAll('[data-read-inpage]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.kbReader.code = btn.dataset.readNb;
           state.kbReader.tab = 'articles';
           state.kbReader.articleId = btn.dataset.readInpage;
           renderKbReader();
@@ -2260,12 +2316,18 @@ function renderKbReader() {
       });
     };
 
+    const kf = state.kbReader.sourceKindFilter;
     body.innerHTML = `
       <div class="kb-guide-layout">
         <div class="kb-sources-toolbar">
-          <div class="search-box" style="flex:1;min-width:240px">
+          <div class="search-box" style="flex:1;min-width:220px">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" id="kb-source-search-input" value="${escapeHtml(state.kbReader.sourceSearch)}" placeholder="在 ${nb.code} 的 ${doc.sources.length} 篇权威来源中按关键词检索..." />
+            <input type="text" id="kb-source-search-input" value="${escapeHtml(state.kbReader.sourceSearch)}" placeholder="在 ${nb.code} 的 ${allSources.length} 篇权威来源中按关键词检索..." />
+          </div>
+          <div class="kb-source-kind-filters" id="kb-kind-filters">
+            <button type="button" class="kb-kind-btn ${kf === 'all' ? 'active' : ''}" data-kind="all">全部 ${allSources.length}</button>
+            <button type="button" class="kb-kind-btn ${kf === 'doc' ? 'active' : ''}" data-kind="doc">📄 文献 ${allSources.length - ytSources.length}</button>
+            <button type="button" class="kb-kind-btn ${kf === 'youtube' ? 'active' : ''}" data-kind="youtube">🎬 视频 ${ytSources.length}</button>
           </div>
           <span class="mono-muted" id="kb-sources-stats"></span>
         </div>
@@ -2273,6 +2335,15 @@ function renderKbReader() {
       </div>`;
 
     renderSourcesList();
+
+    body.querySelectorAll('#kb-kind-filters .kb-kind-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.kbReader.sourceKindFilter = btn.dataset.kind;
+        body.querySelectorAll('#kb-kind-filters .kb-kind-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderSourcesList();
+      });
+    });
     body.querySelector('#kb-source-search-input').addEventListener('input', (e) => {
       state.kbReader.sourceSearch = e.target.value;
       renderSourcesList();

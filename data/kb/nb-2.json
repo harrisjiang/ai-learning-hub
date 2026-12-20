@@ -1,0 +1,499 @@
+{
+  "code": "NB-2",
+  "id": "356aa072-83d2-41a6-8747-1381e7be1709",
+  "track": "coding",
+  "readingMinutes": 25,
+  "infographicPath": "assets/infographics/nb-2.png",
+  "tldr": "构建生产级 Agent 的铁律是“先用确定性工作流（Workflow），必要时才上自主 Agent”；通过 MCP（Model Context Protocol）统一工具底座，用 Progressive Disclosure + Code Execution 解决工具膨胀导致的 Token 爆炸问题。",
+  "architectureDiagram": "                ┌──────────────────────────────┐\n                │   Orchestrator / Supervisor  │  (任务拆解 · 路由 · 验收)\n                └──────┬──────────┬──────────┬─┘\n                       ▼          ▼          ▼\n               [Research Agent] [Code Agent] [Eval Agent]  (隔离上下文)\n                       └──────────┬──────────┘\n                                  ▼  JSON-RPC 2.0\n            ┌───────────────────────────────────────────┐\n            │        MCP Protocol Layer (USB-C 标准)     │\n            │  Tools (动作) · Resources (只读) · Prompts │\n            └──────┬──────────────┬──────────────┬──────┘\n                   ▼              ▼              ▼\n              [FastMCP DB]  [GitHub/Docs]  [本地脚本/沙箱]",
+  "sections": [
+    {
+      "id": "s1",
+      "title": "一、Workflow vs. Agent：5 种经典编排模式选型",
+      "summary": "OpenAI 与 Anthropic 官方指南高度一致：能用固定链路解决的问题不要让模型自由瞎逛，按复杂度逐级升级架构。",
+      "table": {
+        "headers": [
+          "架构模式",
+          "适用场景",
+          "典型风险与对策"
+        ],
+        "rows": [
+          [
+            "Prompt Chaining（串行链）",
+            "步骤固定、可插入确定性校验的流水线",
+            "风险低，优先首选"
+          ],
+          [
+            "Routing（路由分发）",
+            "多类工单/意图分流到不同专精模型或提示词",
+            "需监控边界误分类率"
+          ],
+          [
+            "Parallelization（并行扇出）",
+            "多文件审查、多视角调研、批量独立子任务",
+            "注意限流与结果去重聚合"
+          ],
+          [
+            "Orchestrator-Workers（主从编排）",
+            "子任务数量与结构需运行期动态决定",
+            "必须给子代理清晰 Done 标准"
+          ],
+          [
+            "Evaluator-Optimizer（评审迭代）",
+            "有明确 Rubric 评分标准的生成与重构任务",
+            "强制设置最大循环次数上限"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "title": "二、2026 主流 Agent 框架横向选型",
+      "summary": "LangGraph、Google ADK、OpenAI Agents SDK 与 FastMCP 各有清晰生态位，避免过度封装。",
+      "bullets": [
+        "LangGraph：最成熟的有状态图编排引擎，适合复杂分支、循环、人工审批暂停（Interrupt）与持久化生产工作流。",
+        "Google ADK（Agent Development Kit）：原生多智能体、流式多模态（Gemini Live）与企业可观测性支持极佳，模块化清晰。",
+        "OpenAI Agents SDK：极其轻量直观（Agent + Handoffs + Guardrails + Tracing），适合快速搭建中小规模生产 Agent。",
+        "原生 SDK 直连：如果只是单 Agent + 3–5 个工具，直接调用原生 SDK 往往比引入重框架更易调试。"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "三、MCP 协议核心机制与“代码执行优化”",
+      "summary": "MCP 成为 AI 世界的 USB-C，但直接把 50 个 MCP Server 的几百个 Tool Schema 全塞进上下文会瞬间吃爆 Token。",
+      "bullets": [
+        "三大原语：Tools（模型可触发的有副作用操作）、Resources（URI 寻址的只读上下文数据）、Prompts（可复用模板）。",
+        "传输方式：本地开发首选 `stdio`（零端口冲突）；团队共享/云端服务使用 `Streamable HTTP` + OAuth 2.1 鉴权。",
+        "Anthropic《Code Execution with MCP》进阶范式：与其让模型循环调 20 次小工具把中间大数据来回传进上下文，不如把 MCP 工具暴露为沙箱里的可调用函数，让 Agent 写一小段 Python/TS 脚本在沙箱内过滤聚合后，只返回精简结果！Token 消耗最高可降 95%+。"
+      ],
+      "code": "from fastmcp import FastMCP\n\nmcp = FastMCP(\"ai-study-helper\")\n\n@mcp.tool()\ndef search_notes(keyword: str, limit: int = 5) -> list[dict]:\n    \"\"\"按关键词检索本地学习笔记，返回精简标题与摘要。\"\"\"\n    # 永远在工具侧做截断与分页，绝不返回原始 MB 级全文\n    return [{\"title\": \"Context Caching 实践\", \"snippet\": \"静态前缀置顶...\"}][:limit]\n\nif __name__ == \"__main__\":\n    mcp.run()",
+      "pitfall": "避坑：MCP Tool 返回值严禁直接倾倒整张数据库表或 10 万字 HTML，必须在工具内部完成筛选、截断并给出清晰的错误提示（告诉 Agent 下一步该传什么参数）。"
+    }
+  ],
+  "handsOnLab": {
+    "title": "60 分钟实战：用 FastMCP 编写并挂载你的第一个业务 MCP Server",
+    "goal": "用 Python `fastmcp` 在 30 行代码内写出包含 2 个 Tool + 1 个 Resource 的本地 MCP Server，并接入 Antigravity / Claude Code 实测调用。",
+    "steps": [
+      "执行 `uv pip install fastmcp`，新建 `study_mcp.py`。",
+      "实现 `list_daily_logs()`（读取 `daily-log/` 目录）与 `append_insight(topic, note)` 两个工具，务必写清楚 docstring 与参数类型注解。",
+      "用 `fastmcp dev study_mcp.py` 打开 Inspector 逐一测试入参与返回体大小。",
+      "将 Server 配置进本地 MCP 客户端，验证 Agent 能自主发现并调用你的自定义工具。"
+    ],
+    "expectedOutput": "MCP Inspector 与 Agent 客户端均可稳定调用你的自定义 Tool，返回精简 JSON 且无 Schema 报错。"
+  },
+  "selfCheck": [
+    {
+      "q": "为什么挂载过多 MCP Server 会导致 Agent 变笨且变贵？怎么解决？",
+      "a": "每个 MCP Tool 的 JSON Schema 都会占用上下文窗口并分散模型注意力。解法包括：精简只保留高频工具、按需延迟加载（Lazy/Progressive Discovery）、以及用沙箱 Code Execution 替代高频细粒度工具调用。"
+    },
+    {
+      "q": "Supervisor 多智能体架构相比单 Agent 最大的工程价值是什么？",
+      "a": "核心价值是“上下文隔离”：调研代理读取 20 篇网页产生的 40K Token 噪音留在子代理内部，只向主调度代理返回 500 字结构化结论，避免污染主规划上下文。"
+    },
+    {
+      "q": "MCP 中 Tool 和 Resource 的设计边界是什么？",
+      "a": "Tool 由模型主动决定调用、通常带有计算或外部副作用（写库、发请求）；Resource 是由 URI 标识的只读数据源（如配置文件、日志快照），可由宿主应用按需直接注入上下文。"
+    }
+  ],
+  "studioArtifacts": [
+    {
+      "type": "slide_deck",
+      "title": "2026 AI智能体生产架构蓝图"
+    },
+    {
+      "type": "infographic",
+      "title": "AI 智能体工程指南"
+    }
+  ],
+  "sourceCount": 35,
+  "fullTextCount": 35,
+  "youtubeCount": 1,
+  "lastSynced": "2026-12-20",
+  "sources": [
+    {
+      "id": "dd7375ca-b448-47ea-9663-5cecb87d07b8",
+      "title": "A Practical Guide to Building AI Agents - OpenAI",
+      "url": "https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/",
+      "domain": "openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 36738,
+      "readingMinutes": 20
+    },
+    {
+      "id": "09b0d315-f95c-49d5-9d77-76311b3a1b74",
+      "title": "Agent Development Kit: Making it easy to build multi-agent applications",
+      "url": "https://developers.googleblog.com/en/agent-development-kit-easy-to-build-multi-agent-applications/",
+      "domain": "developers.googleblog.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 19682,
+      "readingMinutes": 11
+    },
+    {
+      "id": "0040b084-259d-457c-bcd1-56ad26d3591b",
+      "title": "Agents - Agent Development Kit (ADK)",
+      "url": "https://adk.dev/agents/",
+      "domain": "adk.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 18118,
+      "readingMinutes": 10
+    },
+    {
+      "id": "b78061fa-9f84-465e-ae50-f5b21c2a6c5d",
+      "title": "Anthropic Publishes Model Context Protocol Specification for LLM App Integration - InfoQ",
+      "url": "https://www.infoq.com/news/2024/12/anthropic-model-context-protocol/",
+      "domain": "infoq.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 38451,
+      "readingMinutes": 21
+    },
+    {
+      "id": "9b740818-7e1c-4e63-8674-24e1bc27a29b",
+      "title": "Anthropic's Model Context Protocol (MCP): The Complete Guide - Fabrício Carraro",
+      "url": "https://fabriciocarraro.com.br/posts/anthropic-model-context-protocol-mcp-complete-guide/",
+      "domain": "fabriciocarraro.com.br",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 14894,
+      "readingMinutes": 8
+    },
+    {
+      "id": "3149d51b-4558-422e-a5a0-855e931cda50",
+      "title": "Best Multi-Agent Frameworks in 2026: LangGraph, CrewAI, OpenAI SDK and Google ADK",
+      "url": "https://gurusup.com/blog/best-multi-agent-frameworks-2026",
+      "domain": "gurusup.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 24407,
+      "readingMinutes": 14
+    },
+    {
+      "id": "49c70b01-8913-40ae-bfc5-3c0a0bcd8fb2",
+      "title": "Building AI Agents That Actually Work: A Practical Guide for 2026 - BitPixel Coders",
+      "url": "https://bitpixelcoders.com/blog/building-ai-agents-that-actually-work-a-practical-guide-for-2026",
+      "domain": "bitpixelcoders.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 30094,
+      "readingMinutes": 17
+    },
+    {
+      "id": "a9169d7f-a220-40fa-9eec-d22885e30fc6",
+      "title": "Building and deploying a Python MCP server with FastMCP and CircleCI",
+      "url": "https://circleci.com/blog/building-and-deploying-a-python-mcp-server-with-fastmcp/",
+      "domain": "circleci.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 36774,
+      "readingMinutes": 20
+    },
+    {
+      "id": "da2b3b55-bfa9-49dc-8ef9-70a74a6305c7",
+      "title": "Code execution with MCP for efficient agents - Anthropic",
+      "url": "https://www.anthropic.com/research/code-execution-with-mcp",
+      "domain": "anthropic.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 16778,
+      "readingMinutes": 9
+    },
+    {
+      "id": "256a445d-889a-4726-b038-99ef8b4501b6",
+      "title": "FastMCP_Quickstart_and_Tools.md",
+      "url": "https://raw.githubusercontent.com/PrefectHQ/fastmcp/main/docs/getting-started/quickstart.mdx",
+      "domain": "raw.githubusercontent.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 6793,
+      "readingMinutes": 4
+    },
+    {
+      "id": "d3d9ddb6-f0a6-4679-902c-ff47ca26794f",
+      "title": "FastMCP_Servers_Tools_and_Resources.md",
+      "url": "https://raw.githubusercontent.com/PrefectHQ/fastmcp/main/docs/servers/tools.mdx",
+      "domain": "raw.githubusercontent.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 54984,
+      "readingMinutes": 31
+    },
+    {
+      "id": "8ea2a28b-ad3d-45b1-800a-d0d88ba7e4dd",
+      "title": "Graph-based agent workflows - Agent Development Kit (ADK)",
+      "url": "https://adk.dev/graphs/",
+      "domain": "adk.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 43878,
+      "readingMinutes": 24
+    },
+    {
+      "id": "b2164055-d5f5-44cd-ba8f-8260597cebd1",
+      "title": "How To Continuously Improve Your LangGraph Multi-Agent System: A Tutorial | Splunk",
+      "url": "https://www.splunk.com/en_us/blog/artificial-intelligence/improve-multi-agent-systems.html",
+      "domain": "splunk.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 44926,
+      "readingMinutes": 25
+    },
+    {
+      "id": "8f4e186d-9dbb-44cc-b4d9-51ca812f4769",
+      "title": "How should a LangGraph supervisor route multiple agents within the same chat session? : r/LangChain - Reddit",
+      "url": "https://www.reddit.com/r/LangChain/comments/1vrfpra/how_should_a_langgraph_supervisor_route_multiple/",
+      "domain": "reddit.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 27333,
+      "readingMinutes": 15
+    },
+    {
+      "id": "86087052-78ba-4510-b2f4-d49dd967d614",
+      "title": "How to use resources and prompts with FastMcp (python)? - Stack Overflow",
+      "url": "https://stackoverflow.com/questions/79597761/how-to-use-resources-and-prompts-with-fastmcp-python",
+      "domain": "stackoverflow.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 21446,
+      "readingMinutes": 12
+    },
+    {
+      "id": "2813bcfe-a50d-452d-a7a5-aa4e3f103d95",
+      "title": "Introducing the Model Context Protocol - Anthropic",
+      "url": "https://www.anthropic.com/news/model-context-protocol",
+      "domain": "anthropic.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 6622,
+      "readingMinutes": 4
+    },
+    {
+      "id": "0de45aae-836b-4f1a-9fdc-91773d3e7746",
+      "title": "LangChain_MultiAgent_Subagents.md",
+      "url": "https://docs.langchain.com/oss/python/langchain/multi-agent/subagents-personal-assistant.md",
+      "domain": "docs.langchain.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 44265,
+      "readingMinutes": 25
+    },
+    {
+      "id": "2858942f-ab37-4340-9bce-e16de2b185c8",
+      "title": "LangGraph Multi-Agent Supervisor - LangChain Reference",
+      "url": "https://reference.langchain.com/python/langgraph-supervisor",
+      "domain": "reference.langchain.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 17987,
+      "readingMinutes": 10
+    },
+    {
+      "id": "d7838858-9f1d-4780-b3c4-8393f91afcc4",
+      "title": "LangGraph Supervisor Pattern: Build, Run and Test a Multi-Agent Graph - skakarh.com",
+      "url": "https://www.skakarh.com/blog/langgraph-supervisor-pattern",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 38044,
+      "readingMinutes": 21
+    },
+    {
+      "id": "085fd96e-6883-490e-994f-7764240d7148",
+      "title": "MCP for Enterprise: How Model Context Protocol Enables Governed Agentic AI",
+      "url": "https://aisquared.ai/blog/mcp-for-enterprise/",
+      "domain": "aisquared.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 23735,
+      "readingMinutes": 13
+    },
+    {
+      "id": "f272c479-a6d4-4eff-9e25-8b5e940a7bfe",
+      "title": "MCP_Specification_Overview.md",
+      "url": "https://modelcontextprotocol.io/specification/2025-11-25/index.md",
+      "domain": "modelcontextprotocol.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 6062,
+      "readingMinutes": 3
+    },
+    {
+      "id": "08636507-6cb8-468b-902f-70ec57051c95",
+      "title": "Model Context Protocol & JSON-RPC: How MCP Actually Works - Latenode Blog",
+      "url": "https://latenode.com/blog/model-context-protocol-json-rpc",
+      "domain": "latenode.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 42951,
+      "readingMinutes": 24
+    },
+    {
+      "id": "73b99308-0b9a-45ac-8e49-920ab93c7e54",
+      "title": "Model Context Protocol - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Model_Context_Protocol",
+      "domain": "en.wikipedia.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 71363,
+      "readingMinutes": 40
+    },
+    {
+      "id": "2c74707b-6873-4c28-b79e-23e2551209c0",
+      "title": "Multi-Agent Systems with LangGraph: Orchestration Patterns That Scale - pankaj pramanik.",
+      "url": "https://pankajpramanik.com/blog/multi-agent-systems-langgraph-patterns",
+      "domain": "pankajpramanik.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 23850,
+      "readingMinutes": 13
+    },
+    {
+      "id": "af3a3692-db05-4d6c-9752-91e29bb21d3b",
+      "title": "New tools for building agents | OpenAI",
+      "url": "https://openai.com/index/new-tools-for-building-agents/",
+      "domain": "openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 28530,
+      "readingMinutes": 16
+    },
+    {
+      "id": "a461c942-0e06-4ec5-a4de-7377b97583cb",
+      "title": "OpenAI Agents SDK - GitHub Pages",
+      "url": "https://openai.github.io/openai-agents-python/",
+      "domain": "openai.github.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 19544,
+      "readingMinutes": 11
+    },
+    {
+      "id": "8882f4c0-3e8f-491a-9a55-abfe968518cf",
+      "title": "OpenAI Agents SDK Architecture: Building Multi-Agent Systems (2026)",
+      "url": "https://architecturediagram.ai/blog/openai-agents-sdk-architecture",
+      "domain": "architecturediagram.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12347,
+      "readingMinutes": 7
+    },
+    {
+      "id": "0bf6491e-a670-4b6e-b93d-448fd4c7b845",
+      "title": "Practical Guide to MCP (Model Context Protocol) in Python - DEV Community",
+      "url": "https://dev.to/m_sea_bass/practical-guide-to-mcp-model-context-protocol-in-python-ijd",
+      "domain": "dev.to",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25412,
+      "readingMinutes": 14
+    },
+    {
+      "id": "90988670-9bd1-4b7f-b191-195044c1f1f0",
+      "title": "PrefectHQ/fastmcp: The fast, Pythonic way to build MCP servers and clients. - GitHub",
+      "url": "https://github.com/PrefectHQ/fastmcp",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 31142,
+      "readingMinutes": 17
+    },
+    {
+      "id": "9fd8335a-7f57-42a4-ac6c-0b4d02a66e50",
+      "title": "Python + MCP: Building MCP servers with FastMCP - YouTube",
+      "url": "https://www.youtube.com/watch?v=_mUuhOwv9PY",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "_mUuhOwv9PY",
+      "hasContent": true,
+      "charCount": 18445,
+      "readingMinutes": 10
+    },
+    {
+      "id": "9f4d0a22-9a84-45e9-94d0-7493e68705a6",
+      "title": "StateGraph vs createSupervisor for Multi-agent application - LangChain Forum",
+      "url": "https://forum.langchain.com/t/stategraph-vs-createsupervisor-for-multi-agent-application/1096",
+      "domain": "forum.langchain.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 3579,
+      "readingMinutes": 2
+    },
+    {
+      "id": "52b3ca1c-9dd5-4081-9f3c-7d9bacbc9132",
+      "title": "The best AI agent frameworks in 2026 - LangChain",
+      "url": "https://www.langchain.com/resources/ai-agent-frameworks",
+      "domain": "langchain.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 47026,
+      "readingMinutes": 26
+    },
+    {
+      "id": "8a036ae8-faef-4996-9a71-01145c3a4a82",
+      "title": "The next evolution of the Agents SDK - OpenAI",
+      "url": "https://openai.com/index/the-next-evolution-of-the-agents-sdk/",
+      "domain": "openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 14974,
+      "readingMinutes": 8
+    },
+    {
+      "id": "c108f956-1e0e-4006-b3cd-2be88728bbc0",
+      "title": "Top AI Agent Frameworks in 2026: A Production-Ready Comparison - Towards AI",
+      "url": "https://pub.towardsai.net/top-ai-agent-frameworks-in-2026-a-production-ready-comparison-7ba5e39ad56d",
+      "domain": "pub.towardsai.net",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 68188,
+      "readingMinutes": 38
+    },
+    {
+      "id": "f356b3a7-d4e3-41b9-b5b7-f426e818b37a",
+      "title": "Workflow patterns - Agent Development Kit (ADK)",
+      "url": "https://adk.dev/workflows/patterns/",
+      "domain": "adk.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 64236,
+      "readingMinutes": 36
+    }
+  ]
+}

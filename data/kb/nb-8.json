@@ -1,0 +1,822 @@
+{
+  "code": "NB-8",
+  "id": "eb181c5a-438c-4010-a376-858a554f311b",
+  "track": "hardware",
+  "readingMinutes": 26,
+  "infographicPath": "assets/infographics/nb-8.png",
+  "tldr": "2026 年底 AIoT与AI硬件的两条黄金主线：① ESP32 硬件创新跃迁——ESP32-S31（RISC-V+MMU 2 秒直启 Linux 6.18）、ESP32-P4（MIPI-CSI/DSI 跨界算力与 CM4 形态）与 ESP32-S3（MCP + USB HID 让大模型物理操控真实设备 + ESP ZeroCode AI 零代码开发）；② 运动/视觉边缘闭环——高速低模糊采集 + TrackNetV3–V5 轻量小目标追踪 + 6 轴 IMU 球拍传感融合 + 端侧实时推理（RPi 5+Hailo / Jetson）。",
+  "architectureDiagram": "   [球场视觉端 · 手机 / RPi 5 + Hailo-8/10H]      [球拍传感端 · ESP32-C3 + 6轴 IMU]\n     • 60~120fps / 高速快门 (防运动模糊)              • 500Hz 采集加速度 + 陀螺仪\n     • 球场透视标定 (Homography 2D─►3D)              • 击球冲击波峰检测 + 挥拍速度\n                    │                                            │ BLE / Wi-Fi\n                    ▼                                            ▼\n   ┌─────────────────────────────────────────────────────────────────────────┐\n   │                 运动 AI 核心算法流水线 (端侧 INT8 / TensorRT)             │\n   │  1. 高速小球追踪: TrackNetV3 / V5 (连续3帧堆叠解决运动模糊与遮挡)        │\n   │  2. 姿态与击球分类: YOLOv8-Pose + BST (Badminton Stroke Transformer)    │\n   │  3. 落点与出界判定: 物理抛物线拟合 + 边线 Homography 投影 (低成本鹰眼)  │\n   └──────────────────────────────────┬──────────────────────────────────────┘\n                                      ▼\n       [输出层: 落点热力图 · 击球技术报告 · Gemini Live 实时语音 AI 教练]",
+  "sections": [
+    {
+      "id": "s1",
+      "title": "一、主流 AIoT 硬件三档选型与球场适配",
+      "summary": "别一上来就堆最贵芯片，按“传感节点 / 单场视觉盒 / 多机位专业站”精准匹配算力、功耗与 BOM 成本。",
+      "table": {
+        "headers": [
+          "硬件平台",
+          "算力与典型 BOM",
+          "运动 / AIoT 最佳分工"
+        ],
+        "rows": [
+          [
+            "ESP32-C3 / ESP32-S3",
+            "超低功耗 MCU · ¥15–¥80",
+            "球拍尾盖 6 轴 IMU 采集、离线语音唤醒（小智 AI / ESP-Hi）、BLE 传感节点"
+          ],
+          [
+            "Raspberry Pi 5 + Hailo AI HAT+",
+            "26–40 TOPS NPU · ~¥900–¥1500",
+            "高性价比单球场固定视觉盒（60fps YOLOv8n + 姿态估计 + 离线边缘分析）"
+          ],
+          [
+            "NVIDIA Jetson Orin Nano / Thor",
+            "67–2070 TOPS GPU · ¥1800+",
+            "多摄像头同步 AI 鹰眼、TrackNet TensorRT 实时多路推理、AI 发球机器人主控"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "title": "二、商业标杆拆解：SwingVision、PongBot Aura 与低成本 AI 鹰眼",
+      "summary": "硬件创业最忌闭门造车，这 3 类产品代表了球类 AI 硬件最跑通的商业形态。",
+      "bullets": [
+        "SwingVision / Swing Court（单目手机 + 球场固定支架）：用单部 iPhone 算力（CoreML/ANE）就能做自动剪辑死球、球速/旋转估算与自动判界，极大降低用户买专用硬件的门槛，靠订阅制实现极佳商业闭环。",
+        "PongBot Aura（AI 发球训练机器人）：把视觉感知（球员站位与回球落点）与机电执行（动态调整发球速度、旋转与落点）闭环结合，变身自适应陪练对手。",
+        "低成本国产 AI 鹰眼 & SmartRef：传统职业鹰眼需 10 台工业相机耗资数百万；新一代方案用 2–4 台高帧率消费级相机 + 边缘视觉盒把单片球场成本压到万元以内，覆盖业余赛事与俱乐部。"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "三、核心视觉难点：为什么普通 YOLO 追不到羽毛球和网球？",
+      "summary": "羽毛球杀球瞬时速度超 300–400 km/h，单帧画面中往往只有几个像素且被拉成一条半透明残影（Motion Blur）。",
+      "bullets": [
+        "TrackNet 系列核心思想（TrackNet → V3 → V5）：不再单帧框检测，而是把连续 3–8 帧视频堆叠作为输入，输出高分辨率高斯热力图（Heatmap），直接从帧间运动轨迹里“看穿”高速模糊与网带遮挡！",
+        "Tiling Tax 与快门策略：如果用高分辨率大图切块检测会引发严重延迟（Tiling Tax）；硬件端务必锁定短曝光快门（≤ 1/1000s）减少拖影，软件端用 TensorRT INT8 加速 TrackNetV3 达到实时帧率。",
+        "动作与战术理解（BST Transformer）：将球路坐标 + 球员骨骼关键点序列喂入轻量 Transformer，即可精准识别正反手、高远球、吊球、杀球、网前小球等技术动作并统计失误归因。"
+      ],
+      "pitfall": "硬件大坑：室内羽毛球馆常见 50Hz/60Hz 灯光频闪 + 白色羽毛球与白色墙面/灯光融为一体！选型时必须实测室内暗光高快门噪点，并做好背景建模与轨迹卡尔曼滤波平滑。"
+    },
+    {
+      "id": "s4",
+      "title": "四、视觉 + 6 轴 IMU 球拍尾盖传感融合（差异化硬件原型）",
+      "summary": "纯视觉难以精确测出甜区击球瞬时加速度与手腕内旋角速度，一颗不到 ¥40 的球拍尾盖 IMU 模块正好完美互补。",
+      "bullets": [
+        "参考 BOM：ESP32-C3 SuperMini（极轻体积）+ BMI270/MPU6050（±16g / ±2000°/s，高量程防杀球饱和！）+ 60mAh 锂电池，整重控制在 5–8g 以内不影响球拍平衡点。",
+        "端侧触发：MCU 本地做 500Hz 环形缓冲，仅在检测到击球冲击峰值（> 8g）时截取前后 200ms 波形，经 BLE 传给手机/边缘盒与视觉时间戳对齐，自动算出挥拍速度、拍面角度与甜区命中率。"
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "五、2026 ESP32 硬件创新全景：从跑 Linux 6.18 到 AI Agent 物理操控",
+      "summary": "2026 下半年乐鑫（Espressif）生态实现了从“联网单片机”到“AI 原生端侧计算与 Agent 物理执行器”的代际跨越，以下四大方向最值得跟进和动手验证：",
+      "table": {
+        "headers": [
+          "创新芯片 / 框架",
+          "关键能力突破",
+          "典型落地场景"
+        ],
+        "rows": [
+          [
+            "ESP32-S31（2026.12）",
+            "双核 320MHz RISC-V + 硬件 MMU，16–32MB PSRAM，2 秒内启动 Linux 6.18 并运行标准 POSIX 与 CPython 3.12",
+            "低成本 Linux 边缘网关、Python 脚本化 AIoT 节点、轻量端侧推理控制盒"
+          ],
+          [
+            "ESP32-P4 & SCINTIX P4",
+            "高性能跨界 RISC-V MCU，原生 MIPI-CSI/DSI、高速 USB 与多媒体硬件加速；SCINTIX P4 首次采用树莓派 CM4/CM5 模组形态",
+            "AI 视觉屏显终端、ESP-Brookesia 智能 HMI、复用现有 CM4/CM5 底板快速量产"
+          ],
+          [
+            "ESP32-S3 × AI Agent 硬件桥",
+            "$7 的 XIAO ESP32-S3 免解码透传 AirPlay H.264 画面并枚举为 USB HID 键鼠；叠加 xiaozhi-esp32 / MCP 协议直控物理外设",
+            "无需 Mac/越狱让视觉大模型操控真机 App、桌面 AI 语音伴侣、物理环境 MCP 执行节点"
+          ],
+          [
+            "ESP ZeroCode AI & ESP-GMF / micro-ROS",
+            "浏览器端自然语言生成规格+ESP-IDF 固件+云端仿真验收；ESP-GMF v1.0 统一音视频/AI 流水线；micro-ROS 直连 ROS 2",
+            "极速硬件 MVP 验证、低延迟 WebRTC 对话硬件、嵌入式机器人子系统"
+          ]
+        ]
+      },
+      "bullets": [
+        "AI 编程 Agent 协同硬件开发闭环：乐鑫官方已推出 ESP-IDF Documentation MCP Server、本地构建/烧录 MCP Server 与 Rust 编写的 `esparagus`（结构化 NDJSON 烧录遥测），让 Claude Code / Antigravity / Cursor 可以自主完成改代码→编译→烧录→串口读日志的闭环。",
+        "超低成本物理世界接口思维：用 ESP32-S3 做“USB HID 物理手 + AirPlay/摄像头视觉眼 + BLE/IMU 传感触角”，再通过 MCP 暴露成标准工具给云端或端侧大模型，是 2026 年最具性价比的独立 AI 硬件创新切入点。"
+      ]
+    }
+  ],
+  "handsOnLab": {
+    "title": "60 分钟实战：跑通真实网球/羽毛球视频球路追踪 + AI 教练复盘原型",
+    "goal": "拿一段 30 秒真实练球视频，用开源 `tennis-tracking` / TrackNet + YOLOv8-Pose 输出球路轨迹视频、落点热力图与结构化教练建议。",
+    "steps": [
+      "克隆 `ArtLabss/tennis-tracking`（或轻量 TrackNetV3 推理仓库），准备好 1 段固定机位 30 秒网球/羽毛球视频。",
+      "运行球场关键点标定（Homography）与球路追踪，导出带轨迹尾迹的可视化视频与 `(frame, x, y)` 坐标 CSV。",
+      "叠加 YOLOv8n-pose 提取击球瞬间手腕/肩/髋关节角度，统计各落点区域分布。",
+      "把统计 JSON 喂给大模型，自动生成一份 300 字《本场练球技术复盘与下一场训练处方》。"
+    ],
+    "expectedOutput": "得到带球路轨迹标注的 MP4 视频、2D 球场落点热力图，以及 1 份自动生成的个性化 AI 教练复盘报告。"
+  },
+  "selfCheck": [
+    {
+      "q": "为什么直接用标准 YOLOv8 单帧检测高速羽毛球/网球经常漏检，而 TrackNet 效果好得多？",
+      "a": "高速小球尺寸极小且伴随严重运动模糊，单帧几乎失去外观特征；TrackNet 通过堆叠连续多帧利用时序运动线索回归高斯热力图，抗模糊与抗遮挡能力大幅提升。"
+    },
+    {
+      "q": "设计羽毛球/网球拍尾盖 IMU 硬件时，选加速度计和陀螺仪最容易踩的参数坑是什么？",
+      "a": "量程与采样率不足！大力杀球瞬间拍头加速度极易超过 ±8g、角速度超 1000°/s；应选择支持 ≥ ±16g、±2000°/s 且采样率 ≥ 400–500Hz 的传感器，同时严格控重在 8g 内。"
+    },
+    {
+      "q": "单目固定机位球场视觉盒子怎么知道球有没有出界？",
+      "a": "通过对球场标准尺寸四个角点做单应性变换（Homography）建立图像像素到 2D 球场物理坐标的映射，再结合落地瞬间速度方向突变（弹跳点检测）判定落点是否在边线内。"
+    }
+  ],
+  "studioArtifacts": [],
+  "sourceCount": 62,
+  "fullTextCount": 62,
+  "youtubeCount": 5,
+  "lastSynced": "2026-12-20",
+  "sources": [
+    {
+      "id": "3ed896ed-271c-429e-9581-a1a9771730f1",
+      "title": "2026 BC Award Winner : NVIDIA Jetson Thor - Leading the Era of Physical AI",
+      "url": "https://www.youtube.com/watch?v=MWdFVsk_5wA",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "MWdFVsk_5wA",
+      "hasContent": true,
+      "charCount": 1487,
+      "readingMinutes": 1
+    },
+    {
+      "id": "8ee33461-1877-46ab-9c15-878bdf8a957d",
+      "title": "A $0.001 Cloud AI Model Beats My Raspberry Pi Setup",
+      "url": "https://www.youtube.com/watch?v=Q6_ONYlB6a8",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "Q6_ONYlB6a8",
+      "hasContent": true,
+      "charCount": 13108,
+      "readingMinutes": 7
+    },
+    {
+      "id": "e97ec4a3-77d3-4ee5-82b2-d5151c9d54a2",
+      "title": "A Single-Camera Deep Learning Pipeline for Automated Squash Match Analysis and Coaching Decision Support - MDPI",
+      "url": "https://www.mdpi.com/2504-2289/10/11/369/pdf",
+      "domain": "mdpi.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "c699fa52-7209-4ba3-b79e-7dcfca5c4f80",
+      "title": "A comprehensive review of ball detection techniques in sports - PMC - NIH",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12453710/",
+      "domain": "pmc.ncbi.nlm.nih.gov",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80065,
+      "readingMinutes": 44
+    },
+    {
+      "id": "77d3e937-7baa-4c8a-98dd-b4c3efd891ed",
+      "title": "AI Ball Tracking for Sport Analysis | Mercity Research",
+      "url": "https://www.mercity.ai/blog-post/ball-tracking-for-sport-analysis/",
+      "domain": "mercity.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25945,
+      "readingMinutes": 14
+    },
+    {
+      "id": "e3625c11-8863-4d84-933b-1dbba1e15ea6",
+      "title": "AI Stats for Tennis & Pickleball - SwingVision",
+      "url": "https://swing.vision/r/functionaltennis",
+      "domain": "swing.vision",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 3328,
+      "readingMinutes": 2
+    },
+    {
+      "id": "cf1c2c44-5bcd-4e03-a1ca-2dfe6f388f31",
+      "title": "AI for Sports: Player Tracking, Ball Detection, and Match Intelligence — Built for Real-Time - Brainy Neurals",
+      "url": "https://brainyneurals.com/ai-in-sports/",
+      "domain": "brainyneurals.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 51855,
+      "readingMinutes": 29
+    },
+    {
+      "id": "28820565-114d-4d4f-9ac6-6930122a0ae8",
+      "title": "An Analysis of Kalman Filter based Object Tracking Methods for Fast-Moving Tiny Objects",
+      "url": "https://arxiv.org/html/2509.18451",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 75378,
+      "readingMinutes": 42
+    },
+    {
+      "id": "60841322-16f8-4efc-8347-a64ed371e210",
+      "title": "An Overview Of Smart Tennis Courts 2020 - Sports Technology Blog",
+      "url": "https://sportstechnologyblog.com/2020/09/07/an-overview-of-smart-tennis-courts-2020/",
+      "domain": "sportstechnologyblog.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 49078,
+      "readingMinutes": 27
+    },
+    {
+      "id": "4d0a83c8-8a36-48a1-afe3-76f15e71b08b",
+      "title": "BST: Badminton Stroke-type Transformer for Skeleton-based Action Recognition in Racket Sports - arXiv",
+      "url": "https://arxiv.org/html/2502.21085v4",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "b44f90d9-dab7-40da-9a6b-86ab55fbd0f3",
+      "title": "Building SwingVision: An AI-Powered Revolution in Racket Sports - YouTube",
+      "url": "https://www.youtube.com/watch?v=MSwqn305_3E",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "MSwqn305_3E",
+      "hasContent": true,
+      "charCount": 20654,
+      "readingMinutes": 11
+    },
+    {
+      "id": "55abe079-b921-4a8c-a8af-584add09bd1b",
+      "title": "China leverages homegrown AI to challenge Hawk-Eye and cut costs in sports - Chosunbiz",
+      "url": "https://biz.chosun.com/en/en-international/2026/05/23/4NHVUVHZLBFFHIIPTCLQBGPIEM/",
+      "domain": "biz.chosun.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 20130,
+      "readingMinutes": 11
+    },
+    {
+      "id": "f70d3b35-d1fe-4826-aba9-7638bea1e08b",
+      "title": "Computer Vision and Machine Learning for In-Play Tennis Analysis: Framework, Algorithms and Implementation",
+      "url": "https://www.doc.ic.ac.uk/~wjk/publications/vinyes-2018.pdf",
+      "domain": "doc.ic.ac.uk",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "94ba66c1-2fac-440c-a9ab-da65d7c87884",
+      "title": "Computer Vision-Based Real-Time TennisPerformance Analysis System - ResearchGate",
+      "url": "https://www.researchgate.net/publication/404416244_Computer_Vision-Based_Real-Time_TennisPerformance_Analysis_System",
+      "domain": "researchgate.net",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "872e3db0-25d6-4288-90ec-5720c544bc89",
+      "title": "Cost-Effective Edge AI: Hailo-8 Powered Raspberry Pi vs. NVIDIA Jetson AGX Orin in Airport Infrastructure Monitoring - MDPI",
+      "url": "https://www.mdpi.com/2079-9292/15/17/3774",
+      "domain": "mdpi.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "d36ebee6-4d1a-4d8c-a8aa-2713d1a121f7",
+      "title": "Daily Papers - Hugging Face",
+      "url": "https://huggingface.co/papers?q=ball%20tracking",
+      "domain": "huggingface.co",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25899,
+      "readingMinutes": 14
+    },
+    {
+      "id": "bc2c27c4-c9bf-473b-987f-864a0e588fce",
+      "title": "EGHT: a lightweight spatiotemporal fusion and dynamic attention model for real-time badminton detection - ResearchGate",
+      "url": "https://www.researchgate.net/publication/396959744_EGHT_a_lightweight_spatiotemporal_fusion_and_dynamic_attention_model_for_real-time_badminton_detection",
+      "domain": "researchgate.net",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 40739,
+      "readingMinutes": 23
+    },
+    {
+      "id": "9462904d-a8d9-41c1-9dc7-263be25a59fe",
+      "title": "ExecuTorch-TensorRT: PyTorch Robot Policies at NVIDIA TensorRT Speed - PyTorch",
+      "url": "https://pytorch.org/blog/executorch-tensorrt-pytorch-robot-policies-at-nvidia-tensorrt-speed/",
+      "domain": "pytorch.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 32720,
+      "readingMinutes": 18
+    },
+    {
+      "id": "2e3394d4-b64a-44d4-8be4-616fb59667ca",
+      "title": "Exploratory Proof-of-Concept: Predicting the Outcome of Tennis Serves Using Motion Capture and Deep Learning - MDPI",
+      "url": "https://www.mdpi.com/2504-4990/7/4/118",
+      "domain": "mdpi.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "c30dd1b0-528a-4cfe-8ef8-9054bd930fda",
+      "title": "Give an agent a phone: ESP32-S3 as AirPlay eyes and USB HID hands on a stock iPhone · Developer Portal",
+      "url": "https://developer.espressif.com/blog/2026/12/esp32-s3-usb-hid-iphone-agent/",
+      "domain": "developer.espressif.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 23598,
+      "readingMinutes": 13
+    },
+    {
+      "id": "6a9d5049-3671-45da-a220-50f83cc6350f",
+      "title": "Google's Gemma2 SLM on NVIDIA Jetson Orin Nano: The Future of Conversational Edge AI",
+      "url": "https://www.youtube.com/watch?v=mgUrthfw3ys",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "mgUrthfw3ys",
+      "hasContent": true,
+      "charCount": 6490,
+      "readingMinutes": 4
+    },
+    {
+      "id": "dd73eda4-c3bf-4693-aea6-8bf1be5aaae0",
+      "title": "Innovating Tennis Technology: The Journey of Swing Vision and its Expansion into Pickleball - YouTube",
+      "url": "https://www.youtube.com/watch?v=aBQNuZl5P5A",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "aBQNuZl5P5A",
+      "hasContent": true,
+      "charCount": 26191,
+      "readingMinutes": 15
+    },
+    {
+      "id": "1eae0209-33ab-47fd-abd2-72e5f7d6a73d",
+      "title": "Introducing ESP ZeroCode AI · Developer Portal",
+      "url": "https://developer.espressif.com/blog/2026/11/introducing-esp-zerocode-ai/",
+      "domain": "developer.espressif.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 17617,
+      "readingMinutes": 10
+    },
+    {
+      "id": "bd711c58-06a6-49e9-bbc1-54ab2c6e7163",
+      "title": "Jetson AI Lab",
+      "url": "https://www.jetson-ai-lab.com/",
+      "domain": "jetson-ai-lab.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12350,
+      "readingMinutes": 7
+    },
+    {
+      "id": "8ef630eb-af85-4063-a033-d1accd64963b",
+      "title": "Linux on a Microcontroller: The ESP32-S31 · Developer Portal",
+      "url": "https://developer.espressif.com/blog/2026/12/linux-on-esp32-s31/",
+      "domain": "developer.espressif.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 43381,
+      "readingMinutes": 24
+    },
+    {
+      "id": "f69d02fa-1b7f-4318-beb0-a041bb014f9a",
+      "title": "Markerless pose estimation in badminton: Limited kinematic accuracy but opportunities for consistent pattern detection for in situ performance analysis | PLOS One - Research journals",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0362967",
+      "domain": "journals.plos.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80065,
+      "readingMinutes": 44
+    },
+    {
+      "id": "4292302a-d926-45c1-940e-6e85ab5d62c9",
+      "title": "Model Export and Lowering — ExecuTorch 1.5 documentation",
+      "url": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html",
+      "domain": "docs.pytorch.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 43946,
+      "readingMinutes": 24
+    },
+    {
+      "id": "af744ca6-10c3-4096-a8df-a92041100ccc",
+      "title": "Muhammad Hammad Bashir — AI Systems Engineer",
+      "url": "https://hammad-portfolio-pearl.vercel.app/",
+      "domain": "hammad-portfolio-pearl.vercel.app",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 19790,
+      "readingMinutes": 11
+    },
+    {
+      "id": "e6ff460c-2e5e-43ea-a55c-00644c0961dc",
+      "title": "NB8_ZaneHub_AI时代下入门机器人该从哪里开始_2026-12-20.md",
+      "url": "https://mp.weixin.qq.com/s/IIoEpZyycHEHpXt9R0eF6w",
+      "domain": "mp.weixin.qq.com",
+      "kind": "wechat",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 6119,
+      "readingMinutes": 3
+    },
+    {
+      "id": "303b414e-8896-4932-8b9a-85a45f43419b",
+      "title": "NB8_ZaneHub_为什么很多机器人企业选择RK3588_2026-12-16.md",
+      "url": "https://mp.weixin.qq.com/s/cCFIrz1i9fReKeXJtYHrJg",
+      "domain": "mp.weixin.qq.com",
+      "kind": "wechat",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 6211,
+      "readingMinutes": 3
+    },
+    {
+      "id": "accb4a6c-65db-40b0-a6f4-a89d1201a265",
+      "title": "NB8_具身释界_Robot-Use-Agent三个月演进全梳理_2026-12-15.md",
+      "url": "https://mp.weixin.qq.com/s/NZB2uNrYIwHdxBNGV6sErg",
+      "domain": "mp.weixin.qq.com",
+      "kind": "wechat",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 34549,
+      "readingMinutes": 19
+    },
+    {
+      "id": "7795f090-f5bc-4d3e-8641-e5f774111582",
+      "title": "NVIDIA Announces Jetson Orin Nano 2 Robotics Computer to Redefine Entry-Level Edge AI | NVIDIA Newsroom",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-announces-jetson-orin-nano-2-robotics-computer-to-redefine-entry-level-edge-ai",
+      "domain": "nvidianews.nvidia.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 27488,
+      "readingMinutes": 15
+    },
+    {
+      "id": "a8fc0afd-6580-48c6-84a7-7f7ef156d802",
+      "title": "PadelTracker100: A dataset for intelligent player and ball tracking in padel sports - PMC",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12926558/",
+      "domain": "pmc.ncbi.nlm.nih.gov",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 56237,
+      "readingMinutes": 31
+    },
+    {
+      "id": "0e80bdc2-da5f-44b2-9903-9892373cf40f",
+      "title": "Partner robot ball machine a glimpse into future of sports training",
+      "url": "https://www.therobotreport.com/partner-robot-ball-machine-a-glimpse-into-future-of-sports-training/",
+      "domain": "therobotreport.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 44228,
+      "readingMinutes": 25
+    },
+    {
+      "id": "68cf29c1-80fe-40ce-ad30-8faadfb1a963",
+      "title": "Pongbot Aura: AI Training for Tennis, Pickleball & Padel",
+      "url": "https://store.pongbotsports.com/blogs/media/pongbot-aura-ai-training-for-tennis-pickleball-padel",
+      "domain": "store.pongbotsports.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 29707,
+      "readingMinutes": 17
+    },
+    {
+      "id": "c8790584-3a98-4c60-afd5-ead5e92ed9a3",
+      "title": "Pongbot Aura: The Rise of AI-Powered Sports Training",
+      "url": "https://store.pongbotsports.com/blogs/media/pongbot-aura-the-rise-of-ai-powered-sports-training",
+      "domain": "store.pongbotsports.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25252,
+      "readingMinutes": 14
+    },
+    {
+      "id": "d752fe9e-85fe-40d4-8c7b-50f0dd69a25d",
+      "title": "README.md - ArtLabss/tennis-tracking - GitHub",
+      "url": "https://github.com/ArtLabss/tennis-tracking/blob/main/README.md",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 13535,
+      "readingMinutes": 8
+    },
+    {
+      "id": "856602bd-5568-494e-b93d-0643430932dd",
+      "title": "README.md · vishnushenoy09/tracknet-v1-tennis at main - Hugging Face",
+      "url": "https://huggingface.co/vishnushenoy09/tracknet-v1-tennis/blob/main/README.md",
+      "domain": "huggingface.co",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 5858,
+      "readingMinutes": 3
+    },
+    {
+      "id": "1d06e832-538f-413e-983b-fb69edbf38f7",
+      "title": "Raspberry Pi 5 AI Camera YOLOv8n Deployment Guide - Industrial Monitor Direct",
+      "url": "https://industrialmonitordirect.com/blogs/knowledgebase/raspberry-pi-5-ai-camera-yolov8n-deployment-guide",
+      "domain": "industrialmonitordirect.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 40085,
+      "readingMinutes": 22
+    },
+    {
+      "id": "f4e7a8e6-c157-4fe4-9759-87d280939896",
+      "title": "Revolutionizing Tennis with Machine Learning and Computer Vision - Guy Leroy",
+      "url": "https://gml16.github.io/projects/Report_LV8_Project.pdf",
+      "domain": "gml16.github.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "e9f6aab4-c15d-4aa8-980d-7a46c404da5c",
+      "title": "Robust Detection and Tracking of Players and Ball in Padel Matches",
+      "url": "https://repositorio-aberto.up.pt/bitstream/10216/165090/2/667304.pdf",
+      "domain": "repositorio-aberto.up.pt",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "af77749c-b5f7-418b-8028-566b60e817bf",
+      "title": "SCINTIX P4: An ESP32-P4 Compute Module for Raspberry Pi CM4/CM5 Carriers · Developer Portal",
+      "url": "https://developer.espressif.com/blog/2026/10/scintix-p4-esp32-p4-compute-module/",
+      "domain": "developer.espressif.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25307,
+      "readingMinutes": 14
+    },
+    {
+      "id": "aad4d3d1-7839-4a33-b88e-55760d6e829c",
+      "title": "Set Up Your SwingVision Recording",
+      "url": "https://swing.vision/hardware",
+      "domain": "swing.vision",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 5406,
+      "readingMinutes": 3
+    },
+    {
+      "id": "33b46a55-257f-438f-b4fa-b20d867a52fc",
+      "title": "Show me your vibe-coded projects : r/vibecoding - Reddit",
+      "url": "https://www.reddit.com/r/vibecoding/comments/1tbbhg1/show_me_your_vibecoded_projects/",
+      "domain": "reddit.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 37350,
+      "readingMinutes": 21
+    },
+    {
+      "id": "d4339ced-81fe-473b-b3b7-a55aec4482ae",
+      "title": "Small Objects in the Wild, Part 5: Blur, Sensors, and the Tiling Tax | Savant",
+      "url": "https://savant-ai.io/blog/small-objects-deployment/",
+      "domain": "savant-ai.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 50649,
+      "readingMinutes": 28
+    },
+    {
+      "id": "43b83fec-b3b1-4379-af8c-a08772f68715",
+      "title": "SmartRef: A Low-Cost Embedded Vision-Based Referee System for Real-Time Badminton Officiating Using Edge AI - ijarsct",
+      "url": "https://ijarsct.co.in/Paper41001.pdf",
+      "domain": "ijarsct.co.in",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 45129,
+      "readingMinutes": 25
+    },
+    {
+      "id": "1d63bc9d-112c-4287-8590-e9c2d766c2ab",
+      "title": "SquashSight: A Single-Camera Deep Learning Pipeline for Automated Squash Match Analysis and Coaching Decision Support - MDPI",
+      "url": "https://www.mdpi.com/2504-2289/10/11/369",
+      "domain": "mdpi.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 6817,
+      "readingMinutes": 4
+    },
+    {
+      "id": "139f8b92-3c0d-4e8a-90de-c1cf80f1cfe8",
+      "title": "Subject Segmentation Edge AI with Raspberry Pi & Hailo-8 Chips",
+      "url": "https://hailo.ai/resources/industries/automotive/raspberry-pi-ai-kit-subject-segmentation/",
+      "domain": "hailo.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 23149,
+      "readingMinutes": 13
+    },
+    {
+      "id": "6fef3fdb-b773-4b0a-be3b-8a030496db16",
+      "title": "Swing Court | AI-Powered Smart Tennis Courts - Swing Vision",
+      "url": "https://swing.vision/swing-court",
+      "domain": "swing.vision",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 5113,
+      "readingMinutes": 3
+    },
+    {
+      "id": "1056822f-bd1b-44e7-b2d5-a284128bea26",
+      "title": "Swing Vision",
+      "url": "https://swing.vision/",
+      "domain": "swing.vision",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 5585,
+      "readingMinutes": 3
+    },
+    {
+      "id": "947977bf-387e-460d-b2f7-3551f8273b8c",
+      "title": "TrackNet: A Deep Learning Network for Tracking High-speed and Tiny Objects in Sports Applications | alphaXiv",
+      "url": "https://www.alphaxiv.org/abs/1907.03698",
+      "domain": "alphaxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 16271,
+      "readingMinutes": 9
+    },
+    {
+      "id": "566612b7-ab4d-41be-97fd-de971b077664",
+      "title": "TrackNet: A Deep Learning Network for Tracking High-speed and Tiny Objects in Sports Applications* | Request PDF - ResearchGate",
+      "url": "https://www.researchgate.net/publication/337538165_TrackNet_A_Deep_Learning_Network_for_Tracking_High-speed_and_Tiny_Objects_in_Sports_Applications",
+      "domain": "researchgate.net",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "3ec98118-2e41-413e-b2b5-0370e0b5395c",
+      "title": "TrackNetV3 modified version (TensorRT INT8 Optimization) - GitHub",
+      "url": "https://github.com/nickluo/TrackNetV3",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 27063,
+      "readingMinutes": 15
+    },
+    {
+      "id": "2efae814-cfd3-43f2-81c4-15286c12e8da",
+      "title": "TrackNetV5: Residual-Driven Spatio-Temporal Refinement and Motion Direction Decoupling for Fast Object Tracking - arXiv",
+      "url": "https://arxiv.org/html/2512.02789v1",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 44173,
+      "readingMinutes": 25
+    },
+    {
+      "id": "c7310fd4-ce4f-4ede-8c88-226f28aee47e",
+      "title": "US10748376B2 - Real-time game tracking with a mobile device using artificial intelligence - Google Patents",
+      "url": "https://patents.google.com/patent/US10748376B2/en",
+      "domain": "patents.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 1210,
+      "readingMinutes": 1
+    },
+    {
+      "id": "824533c2-b391-47ae-ad17-cd3fdcf382b5",
+      "title": "Vid2Player: Controllable Video Sprites that Behave and Appear like Professional Tennis Players - arXiv",
+      "url": "https://arxiv.org/html/2008.04524v2",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "c4f08f5f-963d-4e38-bf75-457238c3fd0e",
+      "title": "[1907.03698] TrackNet: A Deep Learning Network for Tracking High-speed and Tiny Objects in Sports Applications - ar5iv",
+      "url": "https://ar5iv.labs.arxiv.org/html/1907.03698",
+      "domain": "ar5iv.labs.arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 54493,
+      "readingMinutes": 30
+    },
+    {
+      "id": "68a1bfd9-3196-405e-97cf-65827af1c651",
+      "title": "arXiv_daily/daily_papers/20260114_Wed/video.md at main - GitHub",
+      "url": "https://github.com/advanced-cs/arXiv_daily/blob/main/daily_papers/20260114_Wed/video.md",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "34d7bcc5-3e7f-4779-9b56-07cc8499b414",
+      "title": "nb8_codex_hardware.md",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 5533,
+      "readingMinutes": 3
+    },
+    {
+      "id": "497206b0-0272-4464-b1a1-47c3aa59785f",
+      "title": "nb8_vpp2_wam.md",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 6702,
+      "readingMinutes": 4
+    },
+    {
+      "id": "a1317e24-dafc-47ee-b574-37df2cb0754a",
+      "title": "π₁: Expanding the Horizon of Physical Autonomy (Physical Intelligence, 2026-12-16)",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 638,
+      "readingMinutes": 1
+    },
+    {
+      "id": "5f95402a-256c-4661-be9b-7ed2b844d025",
+      "title": "公众号：让 Claude Code 爆改电视（CleanYourTV 开源硬件控制项目）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 380,
+      "readingMinutes": 1
+    }
+  ]
+}

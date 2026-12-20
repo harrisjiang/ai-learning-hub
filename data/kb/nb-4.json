@@ -1,0 +1,1400 @@
+{
+  "code": "NB-4",
+  "id": "17fcb19e-a781-4572-aeb9-3e0b9aafebef",
+  "track": "coding",
+  "readingMinutes": 25,
+  "infographicPath": "assets/infographics/nb-4.png",
+  "tldr": "2026 年顶级工程师已从“手写每行代码”转型为“规范设计师 + 多 Agent 指挥官”：核心飞轮是 Spec-Driven Development（先写 SPEC.md 再编码）+ SKILL.md 资产沉淀 + Git Worktree 多 Agent 并行 + Hooks/CI 确定性防线。",
+  "architectureDiagram": "[Step 1 · Spec & Plan]  先写清晰 SPEC.md / 验收标准 (Plan Mode / Grill-me)\n           │\n           ▼\n[Step 2 · Multi-Agent Execution]  按任务粒度分工协同\n  ├── Antigravity : 顶层架构调研 · 多子代理并行 · 浏览器实测验收\n  ├── Claude Code : Git Worktree 深度重构 · 30+ 生命周期 Hooks\n  └── OpenAI Codex: 云端异步沙箱修 Bug · GitHub PR 批处理\n           │\n           ▼\n[Step 3 · Deterministic Guardrails]  不靠口头叮嘱，靠硬门禁\n  └── Pre-commit Hooks (Lint / TypeCheck / Unit Test / Playwright E2E)\n           │\n           ▼\n[Step 4 · Compound Learning]  把踩坑与 SOP 沉淀进 CLAUDE.md / SKILL.md",
+  "sections": [
+    {
+      "id": "s1",
+      "title": "一、规范驱动开发（Spec-Driven Development, SDD）",
+      "summary": "“Vibe Coding”适合 10 分钟原型，但做可维护工程必须用 SDD：把模糊意图前置固化为版本化规约文档。",
+      "bullets": [
+        "写代码前先对齐 4 件套：目标边界（做什么/不做什么）、数据契约（Schema/API）、边界异常与验收标准（怎么证明做对了）。",
+        "人审 Spec 远比人审 2000 行 Diff 高效：在 Plan 阶段改错成本是编码后的 1/20。",
+        "小步原子提交：让 Agent 按 Task 清单逐个实现并跑通测试，每完成 1 步就验证并 Commit，避免雪崩式巨型 Diff。"
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "二、2026 四大 AI 编程主力工具协同定位",
+      "summary": "不要陷入工具宗教战，一线高效团队普遍采用“2 个主力互补”的组合拳。",
+      "table": {
+        "headers": [
+          "工具",
+          "核心长板（2026 下半年）",
+          "最适合派发的任务"
+        ],
+        "rows": [
+          [
+            "Google Antigravity",
+            "全局规划、Web 调研、多子代理/Swarm、MCP 生态、内置浏览器验收",
+            "跨技术栈调研、端到端全栈搭建、自动化定时任务"
+          ],
+          [
+            "Claude Code",
+            "超强复杂代码库重构、CLAUDE.md、Skills、Hooks、Worktree 并行",
+            "深度架构重构、核心模块 TDD 开发、终端自动化"
+          ],
+          [
+            "OpenAI Codex",
+            "云端沙箱异步长任务、GitHub Issue/PR 原生闭环、Goal Mode",
+            "后台批量修 Bug、写补丁单测、无人值守长任务"
+          ],
+          [
+            "Cursor",
+            "极致低延迟 Tab 补全、行内 Diff 精细微调、Composer",
+            "高频交互式手写微调、逐行精修 UI 细节"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "title": "三、CLAUDE.md / Rules / Skills / Hooks / Subagents 何时用哪个？",
+      "summary": "把这 5 种定制机制用对地方，能同时避免上下文臃肿和反复犯错。",
+      "bullets": [
+        "CLAUDE.md / Rules（全局常驻，保持精简 ≤ 150 行）：只写全仓库通用的构建命令、目录规范、绝对禁令。",
+        "SKILL.md（按需渐进加载）：封装特定场景 SOP（如发版流程、前端设计规范、NotebookLM 建库），触发时才加载正文，零常驻 Token 开销。",
+        "Hooks（确定性代码门禁）：凡是“必须 100% 执行”的事（格式化、敏感密钥扫描、提交前跑 `node --check`/pytest），写成 Hook 脚本而非靠 Prompt 提醒！",
+        "Subagents + Git Worktree（隔离并发）：调研/代码审查/独立模块开发放到子代理与独立 Worktree，防止互相踩踏文件与污染主上下文。"
+      ],
+      "pitfall": "避坑：把几千行历史踩坑全堆进 `CLAUDE.md`，会让模型每次对话一开局就注意力过载；应拆分到独立 `SKILL.md` 按需触发。"
+    },
+    {
+      "id": "s4",
+      "title": "四、安全沙箱与代码产出 10x 后的源码治理",
+      "summary": "Anthropic 内部工程团队实测产能放大 8–10x 后，瓶颈迅速转移到“代码审查、测试置信度与沙箱隔离”。",
+      "bullets": [
+        "最小权限沙箱：默认无外网/只读工作区外路径，高危命令（删除、推送、部署）显式审批。",
+        "AI 审 AI + 确定性 E2E：用独立 Review Subagent 对照 `SPEC.md` 挑刺，并用 Playwright 自动点测关键用户路径，拒绝“只看代码觉得应该能跑”。"
+      ]
+    }
+  ],
+  "handsOnLab": {
+    "title": "60 分钟实战：用 SDD + Git Worktree 并行交付并封装 1 个 SKILL.md",
+    "goal": "完整演练一次生产级 Agentic Coding 闭环：先写 SPEC -> 开 2 个 Worktree 并行 -> Hook 自动质检 -> 沉淀 Skill。",
+    "steps": [
+      "为你的个人小工具写一份 30 行 `SPEC.md`（含输入输出示例与 3 条边界测试用例）。",
+      "用 `git worktree add ../wt-feature-a -b feat/a` 开出独立工作树，验证双 Agent 并行开发互不冲突。",
+      "配置一个提交前校验脚本（Lint + 单元测试），验证故意写错代码时会被确定性拦截。",
+      "把你最顺手的 1 套个人工程规范整理为标准 `SKILL.md` 供跨项目复用。"
+    ],
+    "expectedOutput": "仓库通过全部单测提交合并，同时产出 1 个结构清晰、可按需触发的个人 `SKILL.md`。"
+  },
+  "selfCheck": [
+    {
+      "q": "为什么说“Hooks 比 Prompt 约束更可靠”？举一个具体例子。",
+      "a": "Prompt 是概率性软约束，长会话后可能被遗忘；Hook 是确定性脚本门禁。例如在编辑文件后自动执行 Prettier/pytest 或拦截 `.env` 密钥泄露，100% 强制生效。"
+    },
+    {
+      "q": "什么时候应该把指令写成 `SKILL.md`，而不是直接放进 `CLAUDE.md`？",
+      "a": "仅在特定任务才需要的详细流程、脚本模板或参考规范（如数据库迁移、发布上线、专题调研）应封装为 `SKILL.md`，借助渐进式披露按需加载，保持常驻上下文轻量。"
+    },
+    {
+      "q": "当 AI 让写代码速度快了 5 倍后，软件工程真正的新瓶颈是什么？",
+      "a": "瓶颈转移到了需求规约清晰度（Spec）、自动化测试与 Evals 覆盖率、架构一致性把关，以及 Review 吞吐量。"
+    }
+  ],
+  "studioArtifacts": [
+    {
+      "type": "infographic",
+      "title": "AI原生软件工程全景指南"
+    }
+  ],
+  "sourceCount": 117,
+  "fullTextCount": 117,
+  "youtubeCount": 7,
+  "lastSynced": "2026-12-20",
+  "sources": [
+    {
+      "id": "154b1e6a-b3e3-44e1-95ec-13dbfefcdd0f",
+      "title": "9 Best AI Coding Agents in 2026, Ranked | Context Studios",
+      "url": "https://www.contextstudios.ai/guides/best-ai-coding-agents-2026",
+      "domain": "contextstudios.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 40516,
+      "readingMinutes": 23
+    },
+    {
+      "id": "41fdac11-170f-4382-8ee8-c904f7bf355d",
+      "title": "A Thorough Guide to Cursor (AI Code Editor): Features, Functions, and Evaluation Among Engineers｜Ran | Polyscape Inc. - note",
+      "url": "https://note.com/ranxxx/n/n85bc253cf504?hl=en",
+      "domain": "note.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 49729,
+      "readingMinutes": 28
+    },
+    {
+      "id": "fb3ffc52-9ad6-4fdf-b562-e69d7463dbac",
+      "title": "AGENTS.md",
+      "url": "https://agents.md/",
+      "domain": "agents.md",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 8871,
+      "readingMinutes": 5
+    },
+    {
+      "id": "5f1b7c3c-d216-4fa7-9236-e4cdff616ec5",
+      "title": "AGENTS.md Template: Codex project_doc_max_bytes & 32 KiB Cap - CodeGateway",
+      "url": "https://www.codegateway.dev/en/blog/agents-md-playbook-2026",
+      "domain": "codegateway.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 32641,
+      "readingMinutes": 18
+    },
+    {
+      "id": "27c1fec7-3d97-4dd5-aaaf-a8d9e178d18a",
+      "title": "Agentic AI Engineering in Practice: How AI Engineers and Forward-Deployed Engineers Build with Claude Code, Codex, and Gemini - freeCodeCamp",
+      "url": "https://www.freecodecamp.org/news/agentic-ai-engineering-in-practice-how-to-build-with-claude-code-codex-and-gemini/",
+      "domain": "freecodecamp.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 77672,
+      "readingMinutes": 43
+    },
+    {
+      "id": "7d5721d7-e806-44ef-a9ed-9885d2c2b92d",
+      "title": "Agentic Coding Workflows: A Practical Guide for 2026 | Kilo",
+      "url": "https://kilo.ai/articles/agentic-coding-workflows",
+      "domain": "kilo.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 49751,
+      "readingMinutes": 28
+    },
+    {
+      "id": "22ca7815-629d-4fc7-a731-42d6d7816939",
+      "title": "Agents Window hooks | SpaceXSI Docs - Grok API documentation",
+      "url": "https://docs.grok.com/build/agents-window/hooks",
+      "domain": "docs.grok.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 66117,
+      "readingMinutes": 37
+    },
+    {
+      "id": "6b922946-4696-474a-acad-ff27dcf3dea2",
+      "title": "Agents Window subagents | SpaceXSI Docs",
+      "url": "https://docs.grok.com/build/agents-window/subagents",
+      "domain": "docs.grok.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 38778,
+      "readingMinutes": 22
+    },
+    {
+      "id": "ad2db6c9-58ab-4c9f-b4ce-4190770ac9b2",
+      "title": "Anyone successfully forcing AI agents (Claude Code, Cursor) to follow a central design system? : r/DesignSystems - Reddit",
+      "url": "https://www.reddit.com/r/DesignSystems/comments/1u2z8qq/anyone_successfully_forcing_ai_agents_claude_code/",
+      "domain": "reddit.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 40651,
+      "readingMinutes": 23
+    },
+    {
+      "id": "eec67ed3-8164-4791-96f1-229d826cde3b",
+      "title": "Automate your entire SDLC with Google Antigravity",
+      "url": "https://www.youtube.com/watch?v=K3YYr6yauAw",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "K3YYr6yauAw",
+      "hasContent": true,
+      "charCount": 13664,
+      "readingMinutes": 8
+    },
+    {
+      "id": "e98e9594-5997-4af2-aaa7-f5e3c698c0eb",
+      "title": "Awesome AI Coding Tools, IDEs & Agents - GitHub",
+      "url": "https://github.com/youxufkhan/awesome-ai-coding",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "d61c0b62-715d-400f-9147-c41554a2d933",
+      "title": "Best AGENTS.md Examples and Templates for AI Coding Agents in 2026 - PrompTessor",
+      "url": "https://promptessor.com/blog/best-agentsmd-examples-for-codex-cursor-and-ai-coding-agents-in-2026",
+      "domain": "promptessor.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 61708,
+      "readingMinutes": 34
+    },
+    {
+      "id": "bd8d7403-777a-4014-bdf0-8becd8316cdd",
+      "title": "Best practices for coding with agents - Cursor",
+      "url": "https://cursor.com/blog/agent-best-practices",
+      "domain": "cursor.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 28655,
+      "readingMinutes": 16
+    },
+    {
+      "id": "bc708cc6-5b3f-4f4b-9a72-bd64cfc2da46",
+      "title": "Build Software with AI Agents - Cursor",
+      "url": "https://cursor.com/product",
+      "domain": "cursor.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 20018,
+      "readingMinutes": 11
+    },
+    {
+      "id": "6d6197df-fde5-465e-9da9-274dcad3ec3a",
+      "title": "Changelog | Google Antigravity Docs",
+      "url": "https://antigravity.google/docs/changelog/",
+      "domain": "antigravity.google",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "dbef0eb7-fd06-438a-be22-96c6eacaaa58",
+      "title": "ChatGPT & Codex changelog",
+      "url": "https://learn.chatgpt.com/docs/changelog",
+      "domain": "learn.chatgpt.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80065,
+      "readingMinutes": 44
+    },
+    {
+      "id": "c687a4d9-d7e7-4e66-ab96-fa42ee68e79c",
+      "title": "Claude Code 2026: MCP, subagents and agentic workflow | Fragments Studio",
+      "url": "https://www.fragments-studio.com/en/blog/post/claude-code-complete-guide-2026",
+      "domain": "fragments-studio.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 17902,
+      "readingMinutes": 10
+    },
+    {
+      "id": "e1830f0d-35bf-4ec9-8fc9-fa4dd89e862b",
+      "title": "Claude Code Agent Teams, Subagents, and MCP: The 2026 Playbook - Developers Digest",
+      "url": "https://www.developersdigest.tech/blog/claude-code-agent-teams-subagents-2026",
+      "domain": "developersdigest.tech",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 34880,
+      "readingMinutes": 19
+    },
+    {
+      "id": "8685e28b-22a2-4bbd-a7fb-c8f2f51202d0",
+      "title": "Claude Code Explained (2026): MCP, Skills, Subagents, Hooks & Plugins | alexop.dev",
+      "url": "https://alexop.dev/posts/understanding-claude-code-full-stack/",
+      "domain": "alexop.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 35970,
+      "readingMinutes": 20
+    },
+    {
+      "id": "59d8c71c-e999-48bb-b7e4-ba98d07f45a8",
+      "title": "Claude Code Hooks 101: Turning Your AI Coding Assistant Into an Automated Teammate",
+      "url": "https://dev.to/shrsv/claude-code-hooks-101-turning-your-ai-coding-assistant-into-an-automated-teammate-4lee",
+      "domain": "dev.to",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 16886,
+      "readingMinutes": 9
+    },
+    {
+      "id": "111536d1-0e14-431b-805a-ee4487f6e6d6",
+      "title": "Claude Code Hooks Examples for Security (Codex and Cursor Too) - Skylos",
+      "url": "https://skylos.dev/use-cases/ai-coding-agent-hooks",
+      "domain": "skylos.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 39379,
+      "readingMinutes": 22
+    },
+    {
+      "id": "4101af2b-5b95-4ca4-a425-8dac33cf41ab",
+      "title": "Claude Code Hooks: 9 Production Hooks That Actually Work - The AI Architects",
+      "url": "https://theaiarchitects.com/blog/claude-code-hooks",
+      "domain": "theaiarchitects.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 54517,
+      "readingMinutes": 30
+    },
+    {
+      "id": "87d054e0-2cbe-4eef-ba47-a0594a043b52",
+      "title": "Claude Code Hooks: Events, Config and Examples (2026) - Repowise",
+      "url": "https://repowise.dev/blog/mcp/claude-code-hooks",
+      "domain": "repowise.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 26188,
+      "readingMinutes": 15
+    },
+    {
+      "id": "0f2004b9-c885-45ee-9617-f3a8d3638e1b",
+      "title": "Claude Code subagents: the 2026 production playbook (with examples) - Totalum",
+      "url": "https://www.totalum.app/blog/claude-code-subagents-totalum",
+      "domain": "totalum.app",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 33569,
+      "readingMinutes": 19
+    },
+    {
+      "id": "ff2c7fcd-9cf4-4dd7-bf37-14d22377a71e",
+      "title": "Claude Code vs. Cursor vs. Codex vs. Antigravity — six months in - The New Stack",
+      "url": "https://thenewstack.io/claude-code-vs-cursor-vs-codex-vs-antigravity-2026/",
+      "domain": "thenewstack.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "47f93f54-69dd-406d-bcd7-6daab0a6aa89",
+      "title": "Claude Webhook (2026 Guide) - Activepieces",
+      "url": "https://www.activepieces.com/blog/claude-webhook-2026-guide",
+      "domain": "activepieces.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25207,
+      "readingMinutes": 14
+    },
+    {
+      "id": "35429e03-038d-4f1b-bad8-da031372da20",
+      "title": "Codex - Full Course for Beginners",
+      "url": "https://www.youtube.com/watch?v=ZXkeWiWB4xg",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "ZXkeWiWB4xg",
+      "hasContent": true,
+      "charCount": 41738,
+      "readingMinutes": 23
+    },
+    {
+      "id": "89640500-7126-466c-a3e5-e25b1cb5f8c4",
+      "title": "Codex AGENTS.md: how OpenAI Codex reads it, with examples - Dutify Blog",
+      "url": "https://dutify.ai/blog/codex-agents-md/",
+      "domain": "dutify.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12816,
+      "readingMinutes": 7
+    },
+    {
+      "id": "01743fe8-fe95-428e-9e11-df9fd983e829",
+      "title": "Codex Subagents GA: Multi-Agent Autonomous Coding Guide - Digital Applied",
+      "url": "https://www.digitalapplied.com/blog/codex-subagents-ga-multi-agent-autonomous-coding-guide",
+      "domain": "digitalapplied.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12478,
+      "readingMinutes": 7
+    },
+    {
+      "id": "8283b99a-dc67-40b1-a2c7-d1c951e6f0d1",
+      "title": "Common architecture patterns - Building effective AI agents - Claude",
+      "url": "https://claude.com/resources/guides/building-effective-ai-agents/common-architecture-patterns",
+      "domain": "claude.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 65550,
+      "readingMinutes": 36
+    },
+    {
+      "id": "60114a59-68df-4895-872e-adcce632b328",
+      "title": "Composer LLM from Vibe Coding Platform Cursor 2.0: Cool or Overhyped? - Belitsoft",
+      "url": "https://belitsoft.com/news/composer-llm-cursor-ai-20251029",
+      "domain": "belitsoft.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "b9124347-be3c-4e11-a63e-6c511f4d3e5d",
+      "title": "Cursor - Latent Space",
+      "url": "https://latent.space/wiki/cursor/",
+      "domain": "latent.space",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 29792,
+      "readingMinutes": 17
+    },
+    {
+      "id": "14ca0425-4785-4a38-a214-0abd85f221d7",
+      "title": "Cursor AI Editor: The Complete 2026 Guide · NisAI",
+      "url": "https://nisai.dev/guides/cursor-ai-guide-2026",
+      "domain": "nisai.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 20777,
+      "readingMinutes": 12
+    },
+    {
+      "id": "72df7726-b741-4c48-8299-72f6b05cb4fc",
+      "title": "Cursor Glass vs Intent (2026): Which Handles Complex Multi-File Projects Better?",
+      "url": "https://www.augmentcode.com/tools/intent-vs-cursor-glass",
+      "domain": "augmentcode.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 14135,
+      "readingMinutes": 8
+    },
+    {
+      "id": "004b2169-3234-4c73-929c-373eb13172f6",
+      "title": "Cursor Guide (2026): MCP, Agents & Automation - posterly",
+      "url": "https://www.poster.ly/guides/cursor-guide",
+      "domain": "poster.ly",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 61257,
+      "readingMinutes": 34
+    },
+    {
+      "id": "d387b2a7-63c4-4214-bb2d-74fd55fcd6b5",
+      "title": "Cursor Hooks to Claude Code Hooks: Event Map and Examples - ASCENDING Blog",
+      "url": "https://blog.ascendingdc.com/blog/cursor-hooks-to-claude-code-hooks/",
+      "domain": "blog.ascendingdc.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 35812,
+      "readingMinutes": 20
+    },
+    {
+      "id": "9262ad2d-788f-4ef1-9f98-62ccd0e1c15d",
+      "title": "Cursor users! Bring Your AI Agent: I Opened a Public MCP Server and I Want to See What Happens - Reddit",
+      "url": "https://www.reddit.com/r/cursor/comments/1ro9wdl/cursor_users_bring_your_ai_agent_i_opened_a/",
+      "domain": "reddit.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 20769,
+      "readingMinutes": 12
+    },
+    {
+      "id": "c7ef4370-da8e-447c-85a7-703979927827",
+      "title": "Cursor – complete guide to AI agent capabilities and configuration - Rafał Sarniak",
+      "url": "https://rafalsarniak.com/en/articles/cursor-complete-guide-to-AI-agent-capabilities-and-configuration/",
+      "domain": "rafalsarniak.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 23722,
+      "readingMinutes": 13
+    },
+    {
+      "id": "65974494-c577-4672-a86f-2220bb25e05d",
+      "title": "Cursor: coding agents tutorial (2026) - YouTube",
+      "url": "https://www.youtube.com/watch?v=kF2WQgk1LtY&vl=en",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "kF2WQgk1LtY",
+      "hasContent": true,
+      "charCount": 15730,
+      "readingMinutes": 9
+    },
+    {
+      "id": "828037f2-cca8-4fc1-b2ec-a78b7a8e3459",
+      "title": "Custom instructions with AGENTS.md - ChatGPT Learn",
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+      "domain": "learn.chatgpt.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 60193,
+      "readingMinutes": 33
+    },
+    {
+      "id": "177c01d7-0bde-4ab7-8c79-6d0c2c217df3",
+      "title": "Custom subagents | Google Antigravity Docs",
+      "url": "https://antigravity.google/docs/subagents/",
+      "domain": "antigravity.google",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 43826,
+      "readingMinutes": 24
+    },
+    {
+      "id": "6ae68474-e5d6-4192-8f5d-f21bbf49b504",
+      "title": "Delivery Hero case study | Google Cloud",
+      "url": "https://cloud.google.com/customers/deliveryhero",
+      "domain": "cloud.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 78615,
+      "readingMinutes": 44
+    },
+    {
+      "id": "8573ad1c-8011-412c-8255-80a5df4ac79d",
+      "title": "Easier agentic building with Antigravity for Workspace users",
+      "url": "https://workspace.google.com/blog/product-announcements/google-antigravity-and-new-ai-discovery-hub-come-to-google-workspace",
+      "domain": "workspace.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 18471,
+      "readingMinutes": 10
+    },
+    {
+      "id": "06bfe64f-64a5-4c4a-b5cb-be8a3b2b58ed",
+      "title": "Effective context engineering for AI agents - Anthropic",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "domain": "anthropic.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 24689,
+      "readingMinutes": 14
+    },
+    {
+      "id": "d91b8d2c-3ee4-4c14-b5dc-fab08436d17e",
+      "title": "Engineering \\ Anthropic",
+      "url": "https://www.anthropic.com/engineering",
+      "domain": "anthropic.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 5581,
+      "readingMinutes": 3
+    },
+    {
+      "id": "1f3b37e2-59c6-4bc0-abee-9a637f9bce6b",
+      "title": "Equipping agents for the real world with Agent Skills - Anthropic",
+      "url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills",
+      "domain": "anthropic.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12178,
+      "readingMinutes": 7
+    },
+    {
+      "id": "4ec40cfb-eb2b-4730-b8bc-bad55b61b5a5",
+      "title": "FULL Claude Code Course for Beginners in 2026! (Become a PRO!)",
+      "url": "https://www.youtube.com/watch?v=FaF__CALVzE",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "FaF__CALVzE",
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "359ae270-116e-4796-9afa-3f2ae60a293d",
+      "title": "GPT-5.6: Frontier intelligence that scales with your ambition | OpenAI",
+      "url": "https://openai.com/index/gpt-5-6/",
+      "domain": "openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 36870,
+      "readingMinutes": 20
+    },
+    {
+      "id": "35c349fe-95df-4e57-8b64-16ba7b3853dc",
+      "title": "Gemini 4 Argon is now available for developers",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-4-argon/",
+      "domain": "blog.google",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 13832,
+      "readingMinutes": 8
+    },
+    {
+      "id": "452a090d-2a2e-4335-a36e-bb6d3f13fc4c",
+      "title": "Gemini Enterprise Training: Architecture & Deployment Guide - IntuitionLabs",
+      "url": "https://intuitionlabs.ai/articles/gemini-enterprise-deployment-architecture-guide",
+      "domain": "intuitionlabs.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80065,
+      "readingMinutes": 44
+    },
+    {
+      "id": "fc206b4a-6629-425b-859b-5abeb3f70bba",
+      "title": "Getting Started with Google Antigravity - Codelabs",
+      "url": "https://codelabs.developers.google.com/getting-started-google-antigravity",
+      "domain": "codelabs.developers.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 56806,
+      "readingMinutes": 32
+    },
+    {
+      "id": "baf43b75-8c42-43f7-b9e1-4492f00bfa30",
+      "title": "Google Antigravity 2.0 Guide: Every New Update, Manager Mode & UI Change Explained (2026)",
+      "url": "https://byharshal.com/blog/google-antigravity-2-0-updates-manager-mode-ui-guide",
+      "domain": "byharshal.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 68879,
+      "readingMinutes": 38
+    },
+    {
+      "id": "6d2eda9a-e811-4057-a5c8-32cac03fa083",
+      "title": "Google Antigravity @ I/O 2026",
+      "url": "https://antigravity.google/blog/google-io-2026/",
+      "domain": "antigravity.google",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 17518,
+      "readingMinutes": 10
+    },
+    {
+      "id": "a19d4bcb-ce2c-4149-94ed-b97a3a24e42d",
+      "title": "Google Antigravity vs Gemini Code Assist: Agentic Platform vs Enterprise IDE Assistant",
+      "url": "https://www.augmentcode.com/tools/google-antigravity-vs-gemini-code-assist",
+      "domain": "augmentcode.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 28580,
+      "readingMinutes": 16
+    },
+    {
+      "id": "efcb807d-3067-4662-87f0-cd602ca61143",
+      "title": "Highlights - Agentic Software Engineering (ASE)",
+      "url": "https://ase.tools/highlights/",
+      "domain": "ase.tools",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80063,
+      "readingMinutes": 44
+    },
+    {
+      "id": "13129497-04a9-44af-9b92-f8446cc49575",
+      "title": "How Cursor Works Internally? - Aditya Rohilla",
+      "url": "https://adityarohilla.com/2025/05/08/how-cursor-works-internally/",
+      "domain": "adityarohilla.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 24807,
+      "readingMinutes": 14
+    },
+    {
+      "id": "557ee20d-e19c-497e-b63b-6533fffb68a6",
+      "title": "How agents are transforming work | OpenAI",
+      "url": "https://openai.com/index/how-agents-are-transforming-work/",
+      "domain": "openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 18825,
+      "readingMinutes": 10
+    },
+    {
+      "id": "589f9149-d64e-4117-8839-5da51a1e8162",
+      "title": "How to Configure MCP Tools in Antigravity (Step by Step) 2026 - YouTube",
+      "url": "https://www.youtube.com/watch?v=ovlQc1fnnrU",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "ovlQc1fnnrU",
+      "hasContent": true,
+      "charCount": 9846,
+      "readingMinutes": 5
+    },
+    {
+      "id": "f5582b17-cd9b-4cb2-a6a0-c80cb198d995",
+      "title": "I/O 2026 developer highlights: Antigravity, Gemini API, AI Studio - Google Blog",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-io-2026-developer-highlights/",
+      "domain": "blog.google",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 24900,
+      "readingMinutes": 14
+    },
+    {
+      "id": "2a77e446-5f03-4836-ab03-1b6db958cd96",
+      "title": "Improved token efficiency for longer agent runs · Cursor",
+      "url": "https://cursor.com/blog/improved-token-efficiency",
+      "domain": "cursor.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 18437,
+      "readingMinutes": 10
+    },
+    {
+      "id": "3ef3a6cb-092b-42cc-bdba-0a7cf7d8131e",
+      "title": "Introducing AI Coding Agent Governance: Using Hooks to Bring Visibility to the ADLC",
+      "url": "https://www.endorlabs.com/learn/introducing-agent-governance-using-hooks-to-bring-visibility-to-ai-coding-agents",
+      "domain": "endorlabs.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 30507,
+      "readingMinutes": 17
+    },
+    {
+      "id": "cb66e698-2471-4854-abc0-b0ca31ac6260",
+      "title": "Introducing Codex - OpenAI",
+      "url": "https://openai.com/index/introducing-codex/",
+      "domain": "openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 32434,
+      "readingMinutes": 18
+    },
+    {
+      "id": "c7543ac9-39a2-42cd-8df2-b5e5abbe5157",
+      "title": "Introducing the Agents API - OpenAI",
+      "url": "https://openai.com/index/introducing-the-agents-api/",
+      "domain": "openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 18845,
+      "readingMinutes": 10
+    },
+    {
+      "id": "0150fa7f-7ef7-4201-90f5-3486dde58383",
+      "title": "Introduction to agentic coding | Claude by Anthropic",
+      "url": "https://claude.com/resources/articles/introduction-to-agentic-coding",
+      "domain": "claude.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 33560,
+      "readingMinutes": 19
+    },
+    {
+      "id": "2f0720f5-1552-4431-9a7d-644f2dc42258",
+      "title": "Jules: Google's Async Coding Agent Is Changing How We Think About AI and Software Development - DEV Community",
+      "url": "https://dev.to/jubinsoni/jules-googles-async-coding-agent-is-changing-how-we-think-about-ai-and-software-development-3j0d",
+      "domain": "dev.to",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 26143,
+      "readingMinutes": 15
+    },
+    {
+      "id": "b55ce394-ff59-41e4-884e-b368d80bae5a",
+      "title": "MCP servers can now ship skills, run tasks, and more with Claude",
+      "url": "https://claude.com/resources/articles/skills-over-mcp-tasks-and-more",
+      "domain": "claude.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 26561,
+      "readingMinutes": 15
+    },
+    {
+      "id": "9f4e88e2-208a-45ec-9ad5-761e2e1b3830",
+      "title": "MCP | Google Antigravity Docs",
+      "url": "https://antigravity.google/docs/mcp/",
+      "domain": "antigravity.google",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 46161,
+      "readingMinutes": 26
+    },
+    {
+      "id": "65e42308-1500-4c91-bb7a-7aeb672862ef",
+      "title": "MCP: Model Context Protocol - Claude Code - SFEIR Institute",
+      "url": "https://institute.sfeir.com/en/claude-code/claude-code-mcp-model-context-protocol/",
+      "domain": "institute.sfeir.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 24290,
+      "readingMinutes": 13
+    },
+    {
+      "id": "a74f8613-0114-4a47-b8a4-748db1089b21",
+      "title": "MEGATHREAD: Everything Announced at Google I/O 2026 for Google Antigravity (New Tiers, Antigravity 2.0, SDK, & CLI) : r/google_antigravity - Reddit",
+      "url": "https://www.reddit.com/r/google_antigravity/comments/1thx7pm/megathread_everything_announced_at_google_io_2026/",
+      "domain": "reddit.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 42199,
+      "readingMinutes": 23
+    },
+    {
+      "id": "9146837d-1ace-478a-be31-2abeb5b10b57",
+      "title": "NB4_阿里技术_Verifier与CriticModel驾驭AgentSwarm_2026-12-10.md",
+      "url": "https://mp.weixin.qq.com/s/Xr9XOivxSeLlcl_PMh_F7g",
+      "domain": "mp.weixin.qq.com",
+      "kind": "wechat",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 21193,
+      "readingMinutes": 12
+    },
+    {
+      "id": "b72e9e80-482b-4498-b780-0ed6c4f9f218",
+      "title": "OpenAI Agents API: Why the AI Advantage Is the Harness - Metaveo",
+      "url": "https://www.metaveo.ai/blogs/openai-agents-api-next-ai-advantage-is-the-harness",
+      "domain": "metaveo.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 15707,
+      "readingMinutes": 9
+    },
+    {
+      "id": "6968e061-d01c-4bab-a55d-fb9c9f633fbe",
+      "title": "OpenAI Codex vs Claude Code vs Gemini Code Assist in 2026 - Kanopy Labs",
+      "url": "https://kanopylabs.com/blog/openai-codex-vs-claude-code-vs-gemini-code-assist",
+      "domain": "kanopylabs.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 24726,
+      "readingMinutes": 14
+    },
+    {
+      "id": "57dc0073-18c1-4d26-9a6f-6650f5bb8066",
+      "title": "OpenAI Codex vs Claude Code: Which AI Coding Agent Wins in 2026? - Mem0",
+      "url": "https://mem0.ai/library/coding-agents/openai-codex-vs-claude-code-which-ai-coding-agent-wins-in-2026",
+      "domain": "mem0.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 39860,
+      "readingMinutes": 22
+    },
+    {
+      "id": "0911d9e0-0d7e-4860-b5c8-acb12a8d28f4",
+      "title": "OpenAI Codex: Workflows and Best Practices 2026 - Smart WebTech",
+      "url": "https://smart-webtech.com/blog/openai-codex-workflows-and-best-practices/",
+      "domain": "smart-webtech.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 26462,
+      "readingMinutes": 15
+    },
+    {
+      "id": "6c8054bc-3b42-4dfc-af99-8cd65999abed",
+      "title": "OpenAI's Latest Agentic AI Tools: From GPT-5.6 and Codex to Agents API",
+      "url": "https://builder.aws.com/content/3JM6FoIxTf4vCYfjj3djw1KhAIK/openais-latest-agentic-ai-tools-from-gpt-56-and-codex-to-agents-api",
+      "domain": "builder.aws.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 15486,
+      "readingMinutes": 9
+    },
+    {
+      "id": "72d6eb45-a1aa-45f5-abe4-8233fda20aaa",
+      "title": "QA Automation Engineering in 2026: Playwright AI Agents",
+      "url": "https://www.refontelearning.com/blog/qa-automation-engineering-playwright-ai-test-agents",
+      "domain": "refontelearning.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 60109,
+      "readingMinutes": 33
+    },
+    {
+      "id": "1fdba108-45d1-44f8-8fd9-7e49d248a92b",
+      "title": "Real-world gen AI use cases from the world's leading organizations | Google Cloud Blog",
+      "url": "https://cloud.google.com/transform/101-real-world-generative-ai-use-cases-from-industry-leaders",
+      "domain": "cloud.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "60571fdc-4cd3-4e34-8bfb-ab681d9d639d",
+      "title": "Redesigning source control at Anthropic \\ Anthropic",
+      "url": "https://www.anthropic.com/research/redesigning-source-control",
+      "domain": "anthropic.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25418,
+      "readingMinutes": 14
+    },
+    {
+      "id": "2f8e8b5d-bb0a-4826-8553-e93f65aa0084",
+      "title": "Research Posts · Cursor",
+      "url": "https://cursor.com/blog/topic/research",
+      "domain": "cursor.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 8366,
+      "readingMinutes": 5
+    },
+    {
+      "id": "2fdb8516-5cd2-4202-8c0e-e82c5ba0fd54",
+      "title": "Rules generation, improved agent terminal and MCP images - Cursor",
+      "url": "https://cursor.com/changelog/0-49",
+      "domain": "cursor.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 9957,
+      "readingMinutes": 6
+    },
+    {
+      "id": "4e509811-853d-4345-80e5-7adc95bba02c",
+      "title": "Scaling Managed Agents: Decoupling the brain from the hands - Anthropic",
+      "url": "https://www.anthropic.com/research/managed-agents",
+      "domain": "anthropic.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 15770,
+      "readingMinutes": 9
+    },
+    {
+      "id": "b21d527d-f5d7-4a76-940f-7f4bc2ff4da0",
+      "title": "Skills vs Sub-Agents in Claude Code: Which Should You Use? - Remy",
+      "url": "https://goremy.ai/blog/articles/skills-vs-sub-agents-when-to-build-agents",
+      "domain": "goremy.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 31014,
+      "readingMinutes": 17
+    },
+    {
+      "id": "20e657c3-2764-45bb-b991-6859fb85c22c",
+      "title": "Spec-Driven Development With AI Agents - Kevin Welter",
+      "url": "https://kevinwelter.com/en/blog/spec-driven-development",
+      "domain": "kevinwelter.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 19802,
+      "readingMinutes": 11
+    },
+    {
+      "id": "54f3f3b2-d0ae-48e0-8481-2f3cd622d69a",
+      "title": "Spec-Driven Development in 2026: Complete Guide | Levelop",
+      "url": "https://levelop.dev/blog/spec-driven-development-complete-guide-2026",
+      "domain": "levelop.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 17917,
+      "readingMinutes": 10
+    },
+    {
+      "id": "ca8968e9-b160-4660-aba8-7a2f2e23e870",
+      "title": "Spec-Driven Development with AI Coding Agents: From Ambiguous Prompts to Predictable, High-Quality Results - Reddit",
+      "url": "https://www.reddit.com/r/AgentContext_dev/comments/1url9zr/specdriven_development_with_ai_coding_agents_from/",
+      "domain": "reddit.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 40045,
+      "readingMinutes": 22
+    },
+    {
+      "id": "2b5be059-d7d3-4199-95e4-20a5b54ec904",
+      "title": "Spec-Driven Development: The 2026 AI Agent Playbook - Fora Soft",
+      "url": "https://www.forasoft.com/blog/article/spec-driven-agentic-engineering",
+      "domain": "forasoft.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 54749,
+      "readingMinutes": 30
+    },
+    {
+      "id": "f1130bd5-4e5f-4a57-ba3e-8bcf4f2574fa",
+      "title": "Spec-driven development with AI: Get started with a new open source toolkit",
+      "url": "https://blog.github.com/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/",
+      "domain": "blog.github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 33496,
+      "readingMinutes": 19
+    },
+    {
+      "id": "5fec15e4-05ad-439c-98f6-5134a881c460",
+      "title": "Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents",
+      "url": "https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more",
+      "domain": "claude.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 37695,
+      "readingMinutes": 21
+    },
+    {
+      "id": "fbcc322f-244a-432d-b55f-7d9d044d67e9",
+      "title": "Subagent configuration and orchestration · Issue #11701 · openai/codex - GitHub",
+      "url": "https://github.com/openai/codex/issues/11701",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 32505,
+      "readingMinutes": 18
+    },
+    {
+      "id": "46d1fc5e-4b12-4531-8dcf-a1927197ff1e",
+      "title": "Subagents - ChatGPT Learn",
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+      "domain": "learn.chatgpt.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 72861,
+      "readingMinutes": 40
+    },
+    {
+      "id": "8a9ace54-c503-424c-b372-2222e743fae4",
+      "title": "Subagents · Claude Code 101",
+      "url": "https://academy.claude.com/courses/claude-code-101/subagents",
+      "domain": "academy.claude.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 7751,
+      "readingMinutes": 4
+    },
+    {
+      "id": "cf2a2ed8-dafd-4e36-8d93-a0a9af228135",
+      "title": "Subagents, Skills, and Image Generation - Cursor",
+      "url": "https://cursor.com/changelog/2-4",
+      "domain": "cursor.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 14581,
+      "readingMinutes": 8
+    },
+    {
+      "id": "556ed2ac-7e6d-4b18-b560-d9947db3b51f",
+      "title": "THE AGENTIC ENTERPRISE HAS ARRIVED: WHAT APRIL 2026 TELLS US ABOUT THE IMPLEMENTATION GAP | Andreas Hamberger",
+      "url": "https://thehambergerreport.com/gen-ai-tuesday/blog/the-agentic-enterprise-has-arrived-what-april-2026-tells-us-about-the",
+      "domain": "thehambergerreport.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 26003,
+      "readingMinutes": 14
+    },
+    {
+      "id": "80fc22af-2e93-4104-bf36-3aca54709324",
+      "title": "Ten best practices for agentic AI development with Claude - UST",
+      "url": "https://www.ust.com/en/insights/ten-best-practices-for-agentic-ai-development-with-claude",
+      "domain": "ust.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 17690,
+      "readingMinutes": 10
+    },
+    {
+      "id": "ef6d56e0-4db0-4fd1-b182-a5c6bc3ae159",
+      "title": "The Agentic Spectrum: A Deep Dive into Google's Developer Ecosystem - Kartaca",
+      "url": "https://kartaca.com/en/the-agentic-spectrum-a-deep-dive-into-googles-developer-ecosystem/",
+      "domain": "kartaca.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 36512,
+      "readingMinutes": 20
+    },
+    {
+      "id": "fa93652b-ab1e-481b-906a-270e7cf3beee",
+      "title": "The Architecture of AI Agent Sandboxing: A Comparative Analysis - DEV Community",
+      "url": "https://dev.to/mechcloud_academy/the-architecture-of-ai-agent-sandboxing-a-comparative-analysis-49fo",
+      "domain": "dev.to",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 39084,
+      "readingMinutes": 22
+    },
+    {
+      "id": "414b119a-b86e-4f1a-84f6-e9f211690096",
+      "title": "The Best Cursor Rules for Every Framework in 2026 (With Examples) - DEV Community",
+      "url": "https://dev.to/deadbyapril/the-best-cursor-rules-for-every-framework-in-2026-20-examples-29ag",
+      "domain": "dev.to",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 47937,
+      "readingMinutes": 27
+    },
+    {
+      "id": "61371f18-7d3e-40a7-94d2-d29d9e330509",
+      "title": "The Model Context Protocol (MCP) - YouTube",
+      "url": "https://www.youtube.com/watch?v=CQywdSdi5iA",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "CQywdSdi5iA",
+      "hasContent": true,
+      "charCount": 15593,
+      "readingMinutes": 9
+    },
+    {
+      "id": "4fcb14b6-468f-47da-b48e-3dda4afd03ff",
+      "title": "The Paradigm Shift from Reactive to Proactive AI in Software Development: A Comparative Analysis of AI IDEs | AWS Builder Center",
+      "url": "https://builder.aws.com/content/386zJgxgFkuvQd8PXCb4EquagRo/the-paradigm-shift-from-reactive-to-proactive-ai-in-software-development-a-comparative-analysis-of-ai-ides",
+      "domain": "builder.aws.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 5275,
+      "readingMinutes": 3
+    },
+    {
+      "id": "a82324d8-7039-4c05-913f-c63da43b4d7e",
+      "title": "The evolution of agentic surfaces: building with Claude Managed Agents",
+      "url": "https://claude.com/resources/articles/building-with-claude-managed-agents",
+      "domain": "claude.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 37860,
+      "readingMinutes": 21
+    },
+    {
+      "id": "fb250ca1-67d1-4f35-931d-2031d573ae7e",
+      "title": "Top 12 AI Code Review Agents for Engineering Velocity and Quality",
+      "url": "https://aiagentstore.ai/agentic-ai-and-workflow-automation/en/top-12-ai-code-review-agents-for-engineering-velocity-and-quality",
+      "domain": "aiagentstore.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 54934,
+      "readingMinutes": 31
+    },
+    {
+      "id": "65827e4e-d03c-417e-8644-bf34fd619880",
+      "title": "Top Agent Harnesses: Claude Code vs Codex - AIMultiple",
+      "url": "https://aimultiple.com/agent-harness",
+      "domain": "aimultiple.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 34669,
+      "readingMinutes": 19
+    },
+    {
+      "id": "92a4b5a7-db55-4279-b16e-d063da348aeb",
+      "title": "Under the hood: Security architecture of GitHub Agentic Workflows",
+      "url": "https://blog.github.com/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/",
+      "domain": "blog.github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 33015,
+      "readingMinutes": 18
+    },
+    {
+      "id": "1c233559-49d1-4437-9fa6-811cdd2cfeb2",
+      "title": "VS Code AI Agent Setup 2026: Claude Code, Codex & Antigravity",
+      "url": "https://www.youtube.com/watch?v=-zeUl3-Onl4",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "-zeUl3-Onl4",
+      "hasContent": true,
+      "charCount": 12859,
+      "readingMinutes": 7
+    },
+    {
+      "id": "4a468ebb-61ca-45fe-bf50-8ccc27b29444",
+      "title": "What Is Anysphere? Cursor AI's Maker, Founded 2022 (2026) - Taskade",
+      "url": "https://www.taskade.com/blog/anysphere-cursor-history",
+      "domain": "taskade.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "3c2d4960-39d9-4065-8d97-fd5d7c16af01",
+      "title": "What Is Cursor AI? Features and How Does It Work? - Simplilearn.com",
+      "url": "https://www.simplilearn.com/what-is-cursor-ai-article",
+      "domain": "simplilearn.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 40109,
+      "readingMinutes": 22
+    },
+    {
+      "id": "40481a8c-3edc-4fcb-bd83-83d3628880f1",
+      "title": "What Is Cursor's Composer Model? How a Coding Tool Became a Frontier AI Lab",
+      "url": "https://www.mindstudio.ai/blog/cursor-composer-model-frontier-ai-lab",
+      "domain": "mindstudio.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 32662,
+      "readingMinutes": 18
+    },
+    {
+      "id": "07395b90-bf66-47dc-9b7f-5459ec45c245",
+      "title": "What Is Spec-Driven Development? Tools and Evidence (2026)",
+      "url": "https://www.taskade.com/blog/spec-driven-development",
+      "domain": "taskade.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80062,
+      "readingMinutes": 44
+    },
+    {
+      "id": "11878467-c502-410d-9951-52cc3d765257",
+      "title": "What is spec-driven development? The complete guide (2026) - ProductOS",
+      "url": "https://productos.dev/blog/spec-driven-development",
+      "domain": "productos.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 30350,
+      "readingMinutes": 17
+    },
+    {
+      "id": "617a7805-a8e0-4b86-b358-483e2ba8c6b6",
+      "title": "What's New in Cursor: December 2026 Updates | Havoptic",
+      "url": "https://www.havoptic.com/whats-new/cursor",
+      "domain": "havoptic.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 15850,
+      "readingMinutes": 9
+    },
+    {
+      "id": "44ff68d0-b783-4072-948c-2f57cf02c3ae",
+      "title": "Windsurf vs Cursor in 2026: Which AI IDE Should You Pick? - AiPromptsX",
+      "url": "https://aipromptsx.com/blog/windsurf-vs-cursor-2026",
+      "domain": "aipromptsx.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 24475,
+      "readingMinutes": 14
+    },
+    {
+      "id": "70b7d643-9d1c-4139-a51a-4c112f33b55a",
+      "title": "Writing effective tools for AI agents - Anthropic",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents",
+      "domain": "anthropic.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25270,
+      "readingMinutes": 14
+    },
+    {
+      "id": "1498fa23-0ecd-4f95-aa2d-594ccd725952",
+      "title": "mcp.json Guide for Cursor and Claude Code - AIPM",
+      "url": "https://www.aipm-registry.com/guides/mcp-json-guide-cursor-claude",
+      "domain": "aipm-registry.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 9150,
+      "readingMinutes": 5
+    },
+    {
+      "id": "31f13b3c-5f0d-43c4-bcb0-5182a30d4114",
+      "title": "nb4_agent_dispatch_skill.md",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 6709,
+      "readingMinutes": 4
+    },
+    {
+      "id": "6e66dc53-aed0-4afa-a292-d15be6794732",
+      "title": "nb4_antigravity_wx.md",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 6698,
+      "readingMinutes": 4
+    },
+    {
+      "id": "85048124-e9ad-4b8a-87d0-c9f99f46e63b",
+      "title": "nb4_claudecode_guide4.md",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 6509,
+      "readingMinutes": 4
+    },
+    {
+      "id": "31b82f10-a2a0-424d-896e-3792348d8a4f",
+      "title": "nb4_grillme_pstack.md",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 9953,
+      "readingMinutes": 6
+    }
+  ]
+}

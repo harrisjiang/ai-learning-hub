@@ -1,0 +1,755 @@
+{
+  "code": "NB-1",
+  "id": "ae01a10b-bb6d-449b-b379-c989776df9fd",
+  "track": "coding",
+  "readingMinutes": 25,
+  "infographicPath": "assets/infographics/nb-1.png",
+  "tldr": "2026 年的 AI 工程核心不再是“写一条神级 Prompt”，而是把有限的上下文窗口当作稀缺工作内存来治理：用静态前缀最大化 Prompt Caching 降本提速，用结构化 Schema 把输出可靠性从 95% 拉到 100%，用显式 Checkpointer 与摘要压缩防止长对话上下文腐化（Context Rot）。",
+  "architectureDiagram": "[Static Prefix · 命中 Prompt Cache (↓90% 成本 / ↓80% TTFT)]\n  ├── System Role & 硬约束规则 (CLAUDE.md / Rules)\n  ├── Few-Shot 黄金样例 & Tool Definitions\n  └── 只读核心参考文档 (Stable Context)\n                │\n                ▼\n[Dynamic Working Memory · 按需注入 + 压缩治理]\n  ├── 短期对话历史 (Sliding Window + 阶段性 Summary)\n  ├── 长期记忆检索 (LangGraph Store / SQLite Checkpointer)\n  └── 当前任务输入 & 外部工具返回 (裁剪冗余噪声)\n                │\n                ▼\n[Reliable Output Layer · 100% 校验闭环]\n  └── Pydantic Schema + Instructor / Constrained Decoding ─► 验证失败自动 Re-ask 修复",
+  "sections": [
+    {
+      "id": "s1",
+      "title": "一、为什么从 Prompt Engineering 全面进化为 Context Engineering",
+      "summary": "Anthropic 官方工程文章指出：模型注意力是有限资源，无关 Token 越多，指令遵循与推理精度下降越快（Context Rot）。",
+      "bullets": [
+        "高信噪比原则（Minimal High-Signal Context）：只塞入当前一步决策真正需要的最小信息集，而不是把整个代码库/长文档一股脑粘贴进去。",
+        "Just-in-Time 渐进式披露：先给索引、目录或文件摘要，让 Agent 通过工具按需读取正文（这也是 Agent Skills / SKILL.md 成为 2026 标准的核心原因）。",
+        "隔离与压缩（Compaction）：多步任务每完成一个里程碑，把冗长工具日志压缩成 5–10 行结构化状态摘要再进入下一阶段。"
+      ],
+      "pitfall": "常见误区：以为“1M/2M 上下文窗口”意味着不用做裁剪。实测表明长上下文中后段召回率与复杂约束遵守率显著下滑，且延迟与成本线性飙升。"
+    },
+    {
+      "id": "s2",
+      "title": "二、Prompt / Context Caching：立竿见影降本 70%–90%",
+      "summary": "Anthropic、OpenAI 与 Gemini 均已把前缀缓存做成生产刚需，核心规则是“静态内容永远置顶，动态变量永远置底”。",
+      "table": {
+        "headers": [
+          "平台",
+          "核心机制",
+          "最佳实践要点"
+        ],
+        "rows": [
+          [
+            "Anthropic Claude",
+            "显式 cache_control 断点（5m / 1h TTL）",
+            "把 System Prompt、工具定义与大段只读文档放在最前并打断点"
+          ],
+          [
+            "OpenAI Responses API",
+            "自动前缀匹配缓存（≥1024 tokens）",
+            "切忌把时间戳、随机 Request ID 放在 System Prompt 头部破坏命中"
+          ],
+          [
+            "Google Gemini",
+            "Implicit + Explicit Context Caching",
+            "跨多轮高频复用的大型代码库/视频/PDF 用 Explicit Cache 锁定 TTL"
+          ]
+        ]
+      },
+      "pitfall": "避坑：只要前缀里改了哪怕 1 个字符（例如在 System Prompt 第一行写入当前秒级时间），整段缓存立即 100% 失效！"
+    },
+    {
+      "id": "s3",
+      "title": "三、把结构化输出从 95% 拉到 100% 可靠",
+      "summary": "工程系统最怕“偶发 JSON 解析失败”。生产环境必须组合约束解码（Constrained Decoding）与业务语义校验重试。",
+      "bullets": [
+        "层 1 · 语法保底：使用 API 原生 Structured Outputs / JSON Schema 约束解码，保证语法 100% 合法不漏字段。",
+        "层 2 · 语义校验：用 Pydantic `@field_validator` / `@model_validator` 校验业务规则（如日期范围、枚举合法性、引用必须来自原文）。",
+        "层 3 · 自动修复：结合 `Instructor` 将 Pydantic ValidationError 原文回喂给模型自动 Re-ask（通常 1 次重试即可达到 99.9%+）。"
+      ],
+      "code": "from pydantic import BaseModel, Field, field_validator\nimport instructor\n\nclass PaperExtract(BaseModel):\n    title: str\n    key_metric: float = Field(gt=0, description=\"核心基准提升数值\")\n    evidence_quote: str = Field(min_length=12, description=\"原文支撑句\")\n\n    @field_validator(\"evidence_quote\")\n    @classmethod\n    def must_not_be_generic(cls, v: str) -> str:\n        if \"略\" in v or \"未知\" in v:\n            raise ValueError(\"必须摘录真实原文句子\")\n        return v"
+    },
+    {
+      "id": "s4",
+      "title": "四、长短期记忆与 Checkpointer 状态持久化",
+      "summary": "参照 LangGraph 官方记忆模型，将 Agent 记忆拆为线程内短期状态（Thread State）与跨会话长期记忆（Store）。",
+      "bullets": [
+        "短期记忆（Checkpointer）：每步执行自动落盘到 SQLite / Postgres，支持断点续跑、时间旅行调试（Time-Travel）与人工审批中断恢复（Human-in-the-loop）。",
+        "长期记忆（Semantic / Episodic / Procedural）：把用户偏好、历史踩坑经验与成功范例按命名空间持久化，仅在相关任务时语义召回。"
+      ]
+    }
+  ],
+  "handsOnLab": {
+    "title": "60 分钟实战：打造 100% 可靠的结构化提取 + 缓存监控脚本",
+    "goal": "用 Python + Pydantic + Instructor 跑通 5 条脏格式真实文本提取，并对比开启/破坏 Prompt Caching 前后的 Token 成本与耗时。",
+    "steps": [
+      "初始化 uv / venv 环境并安装 `pydantic`、`instructor` 及对应模型 SDK。",
+      "把固定的角色指令与 2000+ Token 领域词典放到 System Message 顶部（禁止放动态时间戳）。",
+      "定义带 `@field_validator` 的 Pydantic Schema，故意喂入 1 条缺字段脏文本观察 Instructor 自动 Re-ask 修正过程。",
+      "打印每次调用的 `cached_tokens` / `prompt_tokens` / 端到端延迟，验证第 2–5 次请求缓存命中率 > 80%。"
+    ],
+    "expectedOutput": "5/5 条文本 100% 通过 Pydantic 严格校验；控制台清晰输出缓存命中 Token 占比与延迟降幅。"
+  },
+  "selfCheck": [
+    {
+      "q": "为什么在 System Prompt 第一行写入“当前时间：2026-12-19 19:30:05”会严重损害线上成本？",
+      "a": "因为 Prompt Caching 依赖前缀精确匹配。头部一旦包含动态秒级时间戳，每次请求的缓存前缀都会变化，导致后续数千甚至上万 Token 全部无法命中缓存。动态信息应放在最后一条 User Message 末尾。"
+    },
+    {
+      "q": "已经开启了 API 原生 JSON Schema Structured Outputs，为什么生产环境仍需要 Pydantic + Instructor？",
+      "a": "原生 Structured Outputs 只能保证 JSON 语法和字段类型合法，无法保证业务语义正确（例如总价必须等于单价×数量、引用必须真实存在于输入文本中）。Pydantic 自定义校验 + Re-ask 补齐了语义防线。"
+    },
+    {
+      "q": "当 Agent 多轮调用工具导致上下文突破 50K Token 时，最稳妥的治理动作是什么？",
+      "a": "在阶段边界做显式 Compaction（把原始冗长工具输出提炼为结构化关键事实与产物路径），并把原始大日志落盘到文件或外部存储，仅保留引用指针。"
+    }
+  ],
+  "studioArtifacts": [
+    {
+      "type": "slide_deck",
+      "title": "The 2026 AI Engineering Playbook"
+    },
+    {
+      "type": "infographic",
+      "title": "上下文工程与AI工作流图谱"
+    },
+    {
+      "type": "slide_deck",
+      "title": "Production AI Blueprint"
+    }
+  ],
+  "sourceCount": 58,
+  "fullTextCount": 58,
+  "youtubeCount": 1,
+  "lastSynced": "2026-12-20",
+  "sources": [
+    {
+      "id": "19847398-f6b8-4873-8668-7bab5f9df2c1",
+      "title": "3 Python Implementations to Bring LLM JSON Output from \"95% Success\" to 100% — Pydantic+Instructor, Constrained Decoding, and Step-by-Step Repair [2026-05] - note",
+      "url": "https://note.com/mindorbit_bot_ai/n/n83d28eb09796?hl=en",
+      "domain": "note.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 62123,
+      "readingMinutes": 35
+    },
+    {
+      "id": "1670bec7-e504-453c-8003-b938ca1ff56b",
+      "title": "A Guide for Effective Context Engineering for AI Agents - MarkTechPost",
+      "url": "https://www.marktechpost.com/2025/10/20/a-guide-for-effective-context-engineering-for-ai-agents/",
+      "domain": "marktechpost.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 36730,
+      "readingMinutes": 20
+    },
+    {
+      "id": "a7177b67-9e26-437c-b93e-16e21c5f8651",
+      "title": "AI Cost Reduction Use Cases: Where AI Cuts the Most | metacto",
+      "url": "https://www.metacto.com/blogs/ai-cost-reduction-use-cases",
+      "domain": "metacto.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 34914,
+      "readingMinutes": 19
+    },
+    {
+      "id": "90ad7ec4-048b-43d3-a255-f5142dff1492",
+      "title": "Agent memory in LangGraph: short-term (SQLite checkpointer, trimming, summaries, time travel) vs long-term (per-user semantic store: facts, episodes, self-updated instructions). Runs 100% locally on ollama. · GitHub",
+      "url": "https://github.com/MartinCastroAlvarez/langgraph-short-long-term-memory",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 43265,
+      "readingMinutes": 24
+    },
+    {
+      "id": "ae0ad936-95bb-47fb-9894-d8f324fb6790",
+      "title": "Build Hour: Prompt Caching - YouTube",
+      "url": "https://www.youtube.com/watch?v=tECAkJAI_Vk",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "tECAkJAI_Vk",
+      "hasContent": true,
+      "charCount": 18363,
+      "readingMinutes": 10
+    },
+    {
+      "id": "d0e0b0ec-ce0c-4e74-b283-342856c0ee09",
+      "title": "Build a Speaker-Aware Meeting Intelligence Pipeline with Audio Diarization - OpenAI Developers",
+      "url": "https://developers.openai.com/cookbook/examples/audio/speaker_aware_meeting_intelligence/speaker_aware_meeting_intelligence",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "a7d92782-4632-49c1-a412-c35419fb972a",
+      "title": "Build an Instructor Email Agent | Nylas CLI",
+      "url": "https://cli.nylas.com/guides/instructor-email-agent",
+      "domain": "cli.nylas.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12523,
+      "readingMinutes": 7
+    },
+    {
+      "id": "5430d3ce-f269-4b46-81d1-5b02f82813c8",
+      "title": "Chapter 7: Context Engineering | AI Agent Architecture - Wayland Zhang",
+      "url": "https://waylandz.com/ai-agent-book-en/chapter-07-context-engineering/",
+      "domain": "waylandz.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 35674,
+      "readingMinutes": 20
+    },
+    {
+      "id": "3cbb4b2a-a51b-4e7d-8bf6-1c2fab5833fc",
+      "title": "Comparing Python Libraries for Structured LLM Extraction | McGinnis, Will",
+      "url": "https://mcginniscommawill.com/posts/2025-11-27-structured-extraction-with-llms/",
+      "domain": "mcginniscommawill.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 10489,
+      "readingMinutes": 6
+    },
+    {
+      "id": "f4e556c6-0f55-4568-87a9-9a1b83cff6b2",
+      "title": "Context Engineering (Agent Memory) for AI Agents Starts with Retrieval - LangChain",
+      "url": "https://www.langchain.com/blog/context-engineering-starts-with-retrieval",
+      "domain": "langchain.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25996,
+      "readingMinutes": 14
+    },
+    {
+      "id": "da2d16d2-0ef6-434a-b817-0a49c8660606",
+      "title": "Context Engineering - LangChain",
+      "url": "https://www.langchain.com/blog/context-engineering-for-agents",
+      "domain": "langchain.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 34944,
+      "readingMinutes": 19
+    },
+    {
+      "id": "89f7216f-8776-4571-93ae-2788041db4b5",
+      "title": "Context Engineering Guide",
+      "url": "https://www.promptingguide.ai/guides/context-engineering-guide",
+      "domain": "promptingguide.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 42908,
+      "readingMinutes": 24
+    },
+    {
+      "id": "174a6530-ec4f-4a3a-9e6b-785b61f1cd9f",
+      "title": "Context Engineering for AI Agents and Where Memory Lives | Aerospike",
+      "url": "https://aerospike.com/blog/context-engineering-ai-agents/",
+      "domain": "aerospike.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "f047d42f-caa9-453c-a18b-feb37983b36c",
+      "title": "Context Engineering — The Definitive Guide | Flexilytics",
+      "url": "https://www.flexilytics.ai/context-engineering",
+      "domain": "flexilytics.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 19994,
+      "readingMinutes": 11
+    },
+    {
+      "id": "00137d07-70e3-46a0-b647-db821b78d7d7",
+      "title": "Context Engineering: How Deep Agents Remember - LangChain",
+      "url": "https://www.langchain.com/blog/context-engineering-deep-agents-remember",
+      "domain": "langchain.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 22125,
+      "readingMinutes": 12
+    },
+    {
+      "id": "02dd7eda-f301-439e-becf-ecb51d7e935e",
+      "title": "Context Engineering: The 2026 Guide to Reliable AI Agents",
+      "url": "https://kairntech.com/blog/articles/context-engineering-guide-to-reliable-ai-agents/",
+      "domain": "kairntech.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 40705,
+      "readingMinutes": 23
+    },
+    {
+      "id": "0cc08147-4971-4ac9-9746-61cc2e3b8fca",
+      "title": "Context Engineering: What It Is + How to Do It (2026) - Taskade",
+      "url": "https://www.taskade.com/blog/context-engineering",
+      "domain": "taskade.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "e456ac6f-8b78-4643-ae76-18dfa73dfb39",
+      "title": "Context caching - Gemini API - Google AI Studio",
+      "url": "https://ai.google.dev/gemini-api/docs/caching",
+      "domain": "ai.google.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 47363,
+      "readingMinutes": 26
+    },
+    {
+      "id": "5d9b25f9-707c-4cf1-a9bc-40b03aa05896",
+      "title": "Context caching - Gemini API | Google AI Studio",
+      "url": "https://ai.google.dev/gemini-api/docs/generate-content/caching?hl=tr",
+      "domain": "ai.google.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 32417,
+      "readingMinutes": 18
+    },
+    {
+      "id": "f8198d61-752b-4912-8749-79bbfe1526fd",
+      "title": "Context management with LangGraph · Lattice",
+      "url": "https://www.interviewtech.in/post/langgraph-context-management",
+      "domain": "interviewtech.in",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 21774,
+      "readingMinutes": 12
+    },
+    {
+      "id": "bc0b1f28-837f-41b8-855b-4b389efffee8",
+      "title": "Create a model response | OpenAI API Reference",
+      "url": "https://developers.openai.com/api/reference/resources/responses/methods/create/",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "5677c0b4-57ed-4a8b-b69d-4c615ea80ae2",
+      "title": "Effective context engineering for AI agents - Anthropic",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "domain": "anthropic.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 24689,
+      "readingMinutes": 14
+    },
+    {
+      "id": "e7bcb816-f197-4728-9a94-58a75e48ac4a",
+      "title": "Enhancing AI Validations with Pydantic's Framework - Python - Instructor",
+      "url": "https://python.useinstructor.com/concepts/reask_validation/",
+      "domain": "python.useinstructor.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 20681,
+      "readingMinutes": 11
+    },
+    {
+      "id": "74f5e999-4b0c-47a4-bf48-e4ea0b291bf5",
+      "title": "Evals API Use-case - Structured Outputs Evaluation - OpenAI Developers",
+      "url": "https://developers.openai.com/cookbook/examples/evaluation/use-cases/structured-outputs-evaluation",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 73068,
+      "readingMinutes": 41
+    },
+    {
+      "id": "c0382b6e-b4ed-4cb5-90bf-797b294225dc",
+      "title": "Gemini 1.5 Pro Context Window: 2M Limits, Latency, and Workspace RAG - Fastio",
+      "url": "https://fast.io/resources/gemini-1-5-pro-context-window/",
+      "domain": "fast.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 36694,
+      "readingMinutes": 20
+    },
+    {
+      "id": "7bb5803f-8736-4b66-9a38-17676ed1df43",
+      "title": "Gemini Helium: Pricing, Benchmarks & Guide - Ritwik Joshi",
+      "url": "https://ritwikjoshi.com/blog/gemini-helium-benchmarks-pricing-builder-guide",
+      "domain": "ritwikjoshi.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 26537,
+      "readingMinutes": 15
+    },
+    {
+      "id": "dc011582-d5d3-4665-acc2-ee41f2b77968",
+      "title": "Gemini_API_Context_Caching.md",
+      "url": "https://ai.google.dev/gemini-api/docs/caching.md.txt",
+      "domain": "ai.google.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 47987,
+      "readingMinutes": 27
+    },
+    {
+      "id": "6a21d9ec-6581-4fcd-8e6e-55a76dfa6b13",
+      "title": "Generate structured output from LLMs with Dottxt Outlines in AWS | Artificial Intelligence",
+      "url": "https://aws.amazon.com/blogs/machine-learning/generate-structured-output-from-llms-with-dottxt-outlines-in-aws/",
+      "domain": "aws.amazon.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 34394,
+      "readingMinutes": 19
+    },
+    {
+      "id": "36343795-3381-4753-a020-36dd94b6d3de",
+      "title": "Getting Started with OpenAI Models on Amazon Bedrock",
+      "url": "https://developers.openai.com/cookbook/examples/partners/aws/openai_models_with_amazon_bedrock",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "882911dc-648a-4810-8915-d35604bb3247",
+      "title": "Getting the Most out of GPT-5.4 for Vision and Document Understanding",
+      "url": "https://developers.openai.com/cookbook/examples/multimodal/document_and_multimodal_understanding_tips",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 78436,
+      "readingMinutes": 44
+    },
+    {
+      "id": "a768a182-467e-47d5-bbb5-25eba568e375",
+      "title": "How to effectively prompt for Structured Output - OpenAI Developer Community",
+      "url": "https://community.openai.com/t/how-to-effectively-prompt-for-structured-output/1355135",
+      "domain": "community.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 11687,
+      "readingMinutes": 6
+    },
+    {
+      "id": "5eac676b-379a-44cb-92b6-55c633d3202c",
+      "title": "Introduction to Structured Outputs - OpenAI Developers",
+      "url": "https://developers.openai.com/cookbook/examples/structured_outputs_intro",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 72020,
+      "readingMinutes": 40
+    },
+    {
+      "id": "b3a760d2-2a4c-4550-a94c-fe3fd065de34",
+      "title": "LLM Context Window Management and Long-Context Strategies 2026 | Zylos Research",
+      "url": "https://zylos.ai/research/2026-01-19-llm-context-management/",
+      "domain": "zylos.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 36428,
+      "readingMinutes": 20
+    },
+    {
+      "id": "4f2ad9f0-76c8-4b54-93e5-cb0e9e9c4a06",
+      "title": "LangChain_Short_Term_Memory.md",
+      "url": "https://docs.langchain.com/oss/python/langchain/short-term-memory.md",
+      "domain": "docs.langchain.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 33405,
+      "readingMinutes": 19
+    },
+    {
+      "id": "932bac1d-f55e-453f-95e6-2386d3342112",
+      "title": "LangGraph Checkpointing: Building Fault-Tolerant and Persistent AI Workflows",
+      "url": "https://www.skakarh.com/blog/langgraph-checkpointing",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 47525,
+      "readingMinutes": 26
+    },
+    {
+      "id": "b98a4b7a-1795-4069-b303-30a8ec69ef60",
+      "title": "LangGraph Memory: The Complete Practical Guide to Managing What Your Agent Remembers | Towards AI",
+      "url": "https://towardsai.com/p/machine-learning/langgraph-memory-the-complete-practical-guide-to-managing-what-your-agent-remembers",
+      "domain": "towardsai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 53949,
+      "readingMinutes": 30
+    },
+    {
+      "id": "567dc19e-ca91-4d3e-ae96-9afb2304450f",
+      "title": "LangGraph_Persistence.md",
+      "url": "https://docs.langchain.com/oss/python/langgraph/persistence.md",
+      "domain": "docs.langchain.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 5867,
+      "readingMinutes": 3
+    },
+    {
+      "id": "f8052d5d-7d99-4f18-91b5-4c2b1bfe5b13",
+      "title": "Leveraging model distillation to fine-tune a model - OpenAI Developers",
+      "url": "https://developers.openai.com/cookbook/examples/leveraging_model_distillation_to_fine-tune_a_model",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 72181,
+      "readingMinutes": 40
+    },
+    {
+      "id": "9108f232-759a-4f8e-b840-4ee61170ec45",
+      "title": "MCP_Architecture_Spec.md",
+      "url": "https://modelcontextprotocol.io/docs/learn/architecture.md",
+      "domain": "modelcontextprotocol.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 33121,
+      "readingMinutes": 18
+    },
+    {
+      "id": "3cf973ee-8bd3-4dce-a32e-fb5933e0436e",
+      "title": "Mastering the Gemini 3 API: Architecting Next-Gen Multimodal AI Applications",
+      "url": "https://dev.to/jubinsoni/mastering-the-gemini-3-api-architecting-next-gen-multimodal-ai-applications-5c2",
+      "domain": "dev.to",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 24850,
+      "readingMinutes": 14
+    },
+    {
+      "id": "d623e5e3-7878-4ebe-9080-a9301b1fc2c1",
+      "title": "Migrate to the Responses API - OpenAI Developers",
+      "url": "https://developers.openai.com/api/docs/guides/migrate-to-responses",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80065,
+      "readingMinutes": 44
+    },
+    {
+      "id": "34a5ce74-0dac-40f9-9347-dc0ff2c19d41",
+      "title": "Optimizing token usage in long-context window models (Gemini",
+      "url": "https://emasterlabs.com/optimizing-token-usage-in-long-context-models",
+      "domain": "emasterlabs.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 31303,
+      "readingMinutes": 17
+    },
+    {
+      "id": "00628cac-48b3-4389-a83e-7f200220ce2e",
+      "title": "Prompt Caching 201 - OpenAI Developers",
+      "url": "https://developers.openai.com/cookbook/examples/prompt_caching_201",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 74012,
+      "readingMinutes": 41
+    },
+    {
+      "id": "89cea8d5-a008-4b68-8797-a51d4fcdad9d",
+      "title": "Prompt Caching: A Practical Guide for Claude, OpenAI, Gemini",
+      "url": "https://themobilereality.com/blog/ai/prompt-caching/",
+      "domain": "themobilereality.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 49407,
+      "readingMinutes": 27
+    },
+    {
+      "id": "bbd31c21-c1c3-4b58-8a7c-55fe982e92ab",
+      "title": "Prompt caching | OpenAI API",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "deeb0100-45b4-487f-8517-a24efffe8968",
+      "title": "Prompt engineering | OpenAI API",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "1cdfb55b-3cc7-460e-bc2b-b7cec1e522f9",
+      "title": "Prompt generation | OpenAI API",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-generation",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "3416995b-d094-4079-ad02-53d23fd8adf2",
+      "title": "Pydantic is STILL all you need - AI Engineer",
+      "url": "https://ai.engineer/talks/pZ4DIH2BVqg-pydantic-is-still-all-you-need",
+      "domain": "ai.engineer",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 40489,
+      "readingMinutes": 22
+    },
+    {
+      "id": "f3ab2550-3e52-47a3-8262-afd7c3c9877a",
+      "title": "Run Local AI with Instructor | All Specs | Inference Engines - Made By Agents",
+      "url": "https://www.madebyagents.com/inference-engines/instructor",
+      "domain": "madebyagents.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 19425,
+      "readingMinutes": 11
+    },
+    {
+      "id": "cdd083ff-20b7-4328-ae07-ebad7cefdaaa",
+      "title": "Structured Output Reliability in Production LLM Systems - TianPan.co",
+      "url": "https://tianpan.co/blog/2026/04/10/structured-output-reliability-llm-production",
+      "domain": "tianpan.co",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 18875,
+      "readingMinutes": 10
+    },
+    {
+      "id": "d783d423-07cb-44f5-a365-018ad99c0191",
+      "title": "Structured Outputs: Reliable JSON from LLMs (2026 Guide",
+      "url": "https://www.taskade.com/wiki/ai/structured-outputs",
+      "domain": "taskade.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "14fbe14c-ad26-4998-8db5-86d617258a41",
+      "title": "Structured model outputs | OpenAI API",
+      "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80059,
+      "readingMinutes": 44
+    },
+    {
+      "id": "66ba4022-93d4-41e1-9944-f43189afa19c",
+      "title": "Structured output - Learn AI - Miraheze",
+      "url": "https://ai.miraheze.org/wiki/Structured_output",
+      "domain": "ai.miraheze.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 53608,
+      "readingMinutes": 30
+    },
+    {
+      "id": "e0203fb3-944e-40ea-b43b-76d0abe932d7",
+      "title": "Validation retries - Python - Instructor",
+      "url": "https://python.useinstructor.com/learning/validation/retry_mechanisms/",
+      "domain": "python.useinstructor.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 14447,
+      "readingMinutes": 8
+    },
+    {
+      "id": "4120fd5c-9875-4ad8-9112-586674e449f8",
+      "title": "What Fits in an AI Context Window and What It Costs - Mental Momentum Research",
+      "url": "https://research.mental-momentum.ai/r/what-fits-ai-context-window-what-it-bvf9rm",
+      "domain": "research.mental-momentum.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 42016,
+      "readingMinutes": 23
+    },
+    {
+      "id": "ef162a9a-9d02-4a8a-a1af-940886ef955f",
+      "title": "What Is Context Engineering? A Guide With Examples - DataCamp",
+      "url": "https://www.datacamp.com/blog/context-engineering",
+      "domain": "datacamp.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 44721,
+      "readingMinutes": 25
+    },
+    {
+      "id": "4a6b49b7-58ba-426c-86c2-cdfa5546822c",
+      "title": "instructor - PyPI",
+      "url": "https://pypi.org/project/instructor/0.4.7/",
+      "domain": "pypi.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 39746,
+      "readingMinutes": 22
+    },
+    {
+      "id": "b3cdfe81-fce0-4a74-9352-ccafa2696bac",
+      "title": "instructor/instructor/v2/core/response.py at main - GitHub",
+      "url": "https://github.com/567-labs/instructor/blob/main/instructor/v2/core/response.py",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 29334,
+      "readingMinutes": 16
+    }
+  ]
+}

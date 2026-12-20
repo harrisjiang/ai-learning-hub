@@ -1,0 +1,530 @@
+{
+  "code": "NB-5",
+  "id": "bb2441a3-e556-488d-b78e-8cf10d209638",
+  "track": "hardware",
+  "readingMinutes": 22,
+  "infographicPath": "assets/infographics/nb-5.png",
+  "tldr": "实时多模态 AI 彻底告别了“ASR → LLM → TTS”三段拼接的 2 秒卡顿，进入原生端到端音视频流（≤300ms 延迟 + 随时自然打断）时代——这正是打造“实时语音球场 AI 教练”和物理交互硬件的核心底座。",
+  "architectureDiagram": "[设备端 · 手机 / 树莓派 / 眼镜]  16kHz PCM16 麦克风 + 1fps~24fps 视频帧\n               │   ▲\n   WebRTC (移动端/浏览器抗弱网)  或  WebSocket (服务端直连)\n               ▼   │\n┌──────────────────────────────────────────────────────────────┐\n│     Gemini Live API / OpenAI Realtime API / LiveKit Agents   │\n│  • 原生语音/视觉理解 + 情感语调合成 (24kHz PCM)               │\n│  • VAD 语音活动检测 & Barge-in 毫秒级打断清空播放队列         │\n│  • 异步 Function Calling (不阻塞语音流查数据/控硬件)          │\n└──────────────────────────────────────────────────────────────┘\n               │\n               ▼  未来前沿演进\n  [交互式世界模型 · DeepMind Genie 2 / Genie 4 (24fps 实时物理仿真)]",
+  "sections": [
+    {
+      "id": "s1",
+      "title": "一、WebRTC vs. WebSocket：传输层怎么选？",
+      "summary": "90% 的实时语音硬件卡顿和回声问题出在传输协议与音频管道选型，而不是模型本身。",
+      "table": {
+        "headers": [
+          "协议",
+          "核心优势",
+          "典型适用场景"
+        ],
+        "rows": [
+          [
+            "WebRTC（推荐终端直连）",
+            "UDP 低延迟、内置丢包抗抖动与回声消除（AEC）",
+            "浏览器、手机 App、球场弱网实时语音视频教练"
+          ],
+          [
+            "WebSocket（推荐后端中转）",
+            "协议简单、便于鉴权与服务端工具编排",
+            "服务端到模型直连、局域网可控硬件、LiveKit 后端"
+          ]
+        ]
+      },
+      "pitfall": "避坑：前端直连模型 API 绝不能暴露永久 API Key，必须先由轻量后端签发短时效 Ephemeral Token（临时令牌）！"
+    },
+    {
+      "id": "s2",
+      "title": "二、Gemini Live API vs. OpenAI Realtime API 关键工程细节",
+      "summary": "两者均支持原生多模态双向流，但在视频流理解、音频采样率与定价上各有侧重。",
+      "bullets": [
+        "Gemini Live API：原生支持“音频 + 连续视频帧（Proactive Video）”双向流，极适合边看练球画面边实时语音纠错，且提供海量自然音色与异步函数调用。",
+        "OpenAI Realtime API：极佳的对话自然度与 Server VAD 控制，支持 WebRTC 直接接入，生态工具链成熟。",
+        "音频格式避坑：牢记输入（常为 16kHz / 24kHz PCM16 Little-Endian 单声道）与输出采样率差异，以及检测到用户插话（Barge-in）时必须立刻清空本地音频播放缓冲队列。"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "三、LiveKit Agents：开源实时语音/视觉硬件框架首选",
+      "summary": "与其从零手撸 WebRTC 信令、NAT 穿透、房间管理与断线重连，生产级项目直接用 `livekit/agents` 省去 80% 脏活。",
+      "bullets": [
+        "统一抽象了客户端 WebRTC 媒体轨道与服务端 Python/Node Agent 进程，轻松插拔 Gemini Live / OpenAI Realtime 或自定义本地视觉模型。",
+        "可在同一媒体房间里并行挂载“TrackNet 视觉追踪 Worker”和“Gemini 实时语音教练 Worker”，实现视觉结果毫秒级驱动语音提醒。"
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "四、交互式世界模型（DeepMind Genie 系列 / Oasis）",
+      "summary": "世界模型学习物理环境动态规律，能根据动作实时生成连贯 3D 交互视频流。",
+      "bullets": [
+        "从 Genie 2 到 Genie 4：支持文字或单张图片初始化物理场景，通过键盘/控制动作实时交互演进（24fps 视频 + 立体声）。",
+        "产业意义：为具身智能机器人和运动训练提供近乎无限、零硬件损耗的仿真训练环境（Sim-to-Real）。"
+      ]
+    }
+  ],
+  "handsOnLab": {
+    "title": "60 分钟实战：跑通一个支持随时打断的实时语音+视觉多模态教练 Demo",
+    "goal": "基于 `gemini-live-api-examples` 或 `livekit/agents`，实现摄像头画面 + 麦克风语音双向实时对话，并挂载 1 个异步统计工具。",
+    "steps": [
+      "克隆 `google-gemini/gemini-live-api-examples` 或初始化 LiveKit Python Agent 模板。",
+      "开启 1fps 摄像头抽帧 + 16kHz PCM 麦克风流，对着镜头做挥拍动作测试 AI 实时语音反馈延迟。",
+      "在 AI 说话中途开口插话，验证 VAD 触发 Barge-in 并立刻截断当前播报。",
+      "注册 1 个异步 Function Call（如 `log_stroke_feedback(stroke_type, tip)`）将教练建议自动写入 JSON 日志。"
+    ],
+    "expectedOutput": "端到端语音回复延迟 < 800ms，支持自然打断与边看画面边点评，并自动落盘结构化复盘记录。"
+  },
+  "selfCheck": [
+    {
+      "q": "为什么在球场户外 4G/5G 弱网环境下，终端实时语音教练首选 WebRTC 而不是 WebSocket？",
+      "a": "WebSocket 基于 TCP，丢包会引发队头阻塞导致语音积压延迟飙升；WebRTC 基于 UDP 且内置拥塞控制、丢包补偿和回声消除（AEC），更适合实时流媒体。"
+    },
+    {
+      "q": "实时语音 Agent 如果不做 Barge-in（打断）清空播放缓冲，用户体验会出现什么问题？",
+      "a": "用户插话后模型虽然已经开始生成新回答，但客户端扬声器仍在继续念完上一轮积压的几秒音频，造成严重的“自说自话”割裂感。"
+    },
+    {
+      "q": "为什么异步 Function Calling 对实时语音+硬件场景至关重要？",
+      "a": "如果工具调用阻塞了主音频流，设备会陷入长达 2–5 秒的死寂；异步调用允许 Agent 先自然口头回应（“好的，我帮你查一下刚才的发球速度”），后台拿到结果后再无缝播报。"
+    }
+  ],
+  "studioArtifacts": [
+    {
+      "type": "infographic",
+      "title": "实时多模态AI全栈架构指南"
+    }
+  ],
+  "sourceCount": 39,
+  "fullTextCount": 39,
+  "youtubeCount": 1,
+  "lastSynced": "2026-12-20",
+  "sources": [
+    {
+      "id": "365eaa51-52d1-4668-87b8-d4919b943d6d",
+      "title": "Build a real-time voice AI agent with Gemini Live API - YouTube",
+      "url": "https://www.youtube.com/watch?v=pFc-HcUgFgY",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "pFc-HcUgFgY",
+      "hasContent": true,
+      "charCount": 25444,
+      "readingMinutes": 14
+    },
+    {
+      "id": "393147f1-3d38-4260-b1d5-82ed1b7c24e4",
+      "title": "Build your first AI voice agent in Python: complete tutorial | LiveKit",
+      "url": "https://livekit.com/blog/build-your-first-ai-voice-agent-python",
+      "domain": "livekit.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 32842,
+      "readingMinutes": 18
+    },
+    {
+      "id": "7d1e718b-f7e1-496f-8856-d5b4427d749f",
+      "title": "Coverage - Decart AI Lab",
+      "url": "https://decart.ai/newsroom/coverage",
+      "domain": "decart.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 6730,
+      "readingMinutes": 4
+    },
+    {
+      "id": "b66cbe4c-3073-4ca4-aa2b-21d3cdb6c207",
+      "title": "DeepMind's Genie 2 can generate interactive worlds that look like video games",
+      "url": "https://techcrunch.com/2024/12/04/deepminds-genie-2-can-generate-interactive-worlds-that-look-like-video-games/",
+      "domain": "techcrunch.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 33095,
+      "readingMinutes": 18
+    },
+    {
+      "id": "07af9452-15d5-4e78-b0fe-058a5770a00a",
+      "title": "Developer notes on the Realtime API",
+      "url": "https://developers.openai.com/blog/realtime-api",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 66308,
+      "readingMinutes": 37
+    },
+    {
+      "id": "5e42a38d-00b9-43f1-b8ca-a64f3fc3cd72",
+      "title": "GPT Live vs Gemini Live: price, latency & benchmarks 2026 - aifixly",
+      "url": "https://aifixly.com/guides/gpt-live-vs-gemini-live",
+      "domain": "aifixly.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 11101,
+      "readingMinutes": 6
+    },
+    {
+      "id": "875528fc-7142-4060-b8d1-c859b53b8bc7",
+      "title": "Gemini Live API Web Console - Context7",
+      "url": "https://context7.com/google-gemini/live-api-web-console",
+      "domain": "context7.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 49823,
+      "readingMinutes": 28
+    },
+    {
+      "id": "0721168d-a30e-4f23-baff-cb7a8f90cd78",
+      "title": "Gemini Live API available on Vertex AI | Google Cloud Blog",
+      "url": "https://cloud.google.com/blog/products/ai-machine-learning/gemini-live-api-available-on-vertex-ai",
+      "domain": "cloud.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 16326,
+      "readingMinutes": 9
+    },
+    {
+      "id": "dbe409c7-a882-4217-84ad-e712eb1d89e9",
+      "title": "Gemini Live API examples - GitHub",
+      "url": "https://github.com/google-gemini/gemini-live-api-examples",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 23088,
+      "readingMinutes": 13
+    },
+    {
+      "id": "d9ab2d70-7d9b-48ab-9877-59b038bb0a59",
+      "title": "Gemini Live API overview | Gemini platform - Google Cloud Documentation",
+      "url": "https://docs.cloud.google.com/gemini/platform/models/live-api",
+      "domain": "docs.cloud.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "acf27917-bc05-4d2e-abfc-a53022f9680b",
+      "title": "Gemini Live API reference | Gemini platform - Google Cloud Documentation",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/live-api",
+      "domain": "docs.cloud.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "11a03168-2adb-4552-a19d-30fcf2aa0bb1",
+      "title": "Gemini Live vs OpenAI Realtime for Phone Agents (2026) - RapidXAI",
+      "url": "https://www.rapidxai.com/guides/gemini-live-vs-openai-realtime/",
+      "domain": "rapidxai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25445,
+      "readingMinutes": 14
+    },
+    {
+      "id": "49b2463b-0f17-4373-b691-aa1c3302aded",
+      "title": "Gemini_Live_API_Guide.md",
+      "url": "https://ai.google.dev/gemini-api/docs/live.md.txt",
+      "domain": "ai.google.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 13190,
+      "readingMinutes": 7
+    },
+    {
+      "id": "b03aeddc-cdc2-403a-a97e-e8d68fd4443f",
+      "title": "Genie 2 Brings Interactive 3D Worlds to Life - DeepLearning.AI",
+      "url": "https://www.deeplearning.ai/the-batch/genie-2-brings-interactive-3d-worlds-to-life",
+      "domain": "deeplearning.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 7426,
+      "readingMinutes": 4
+    },
+    {
+      "id": "19e52cb6-1abf-4155-87e0-dec944685d11",
+      "title": "Genie 2 Explained: How Google DeepMind's World Model Creates Interactive Worlds",
+      "url": "https://www.health.gov.za/blog/genie-2-explained-how-google-deepminds-world-model-creates-interactive-2.html",
+      "domain": "health.gov.za",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 5917,
+      "readingMinutes": 3
+    },
+    {
+      "id": "f4d36f5b-0928-48f9-818b-0456d902969d",
+      "title": "Genie 2: A large-scale foundation world model - Google DeepMind",
+      "url": "https://deepmind.google/blog/genie-2-a-large-scale-foundation-world-model/",
+      "domain": "deepmind.google",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 30814,
+      "readingMinutes": 17
+    },
+    {
+      "id": "176b56d3-39cf-485d-a6f3-4b15e262d48c",
+      "title": "Genie 2: A large-scale foundation world model | Hacker News",
+      "url": "https://news.ycombinator.com/item?id=42317903",
+      "domain": "news.ycombinator.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "a06adf22-71c7-45c1-bd7e-30dc863c9951",
+      "title": "Genie: Generative Interactive Environments - arXiv",
+      "url": "https://arxiv.org/html/2402.15391v1",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80065,
+      "readingMinutes": 44
+    },
+    {
+      "id": "aee60e71-893c-4273-a776-d66bcd23c478",
+      "title": "Get started with Gemini Live API using WebSockets - Google Cloud Documentation",
+      "url": "https://docs.cloud.google.com/gemini/platform/models/live-api/get-started-websocket",
+      "domain": "docs.cloud.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "92b66338-e4d4-4c86-bf3d-659971287090",
+      "title": "Get started with the Gemini Live API using Firebase AI Logic - Google",
+      "url": "https://firebase.google.com/docs/ai-logic/live-api",
+      "domain": "firebase.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 52816,
+      "readingMinutes": 29
+    },
+    {
+      "id": "f0c4bd14-5ced-4207-9b1a-e6783b97813e",
+      "title": "Getting Started With the Gemini Live API - DataCamp",
+      "url": "https://www.datacamp.com/tutorial/gemini-live-api",
+      "domain": "datacamp.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 38853,
+      "readingMinutes": 22
+    },
+    {
+      "id": "fc19b097-c54d-4314-9ab6-d1b82f7800ac",
+      "title": "Getting Started with Gemini Live API using WebSocket - Google Colab",
+      "url": "https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/multimodal-live-api/intro_multimodal_live_api.ipynb",
+      "domain": "colab.research.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 52004,
+      "readingMinutes": 29
+    },
+    {
+      "id": "607a1ae7-dddd-4784-b47a-450e9f54415b",
+      "title": "Getting started with the Realtime API - OpenAI Developers",
+      "url": "https://developers.openai.com/api/docs/guides/realtime",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 64650,
+      "readingMinutes": 36
+    },
+    {
+      "id": "6022d89f-d8dc-4797-97f8-0a8c7da75d43",
+      "title": "How to Build a Real-Time Voice AI Agent with the Gemini Live API - DEV Community",
+      "url": "https://dev.to/googleai/how-to-build-a-real-time-voice-ai-agent-with-the-gemini-live-api-1dhe",
+      "domain": "dev.to",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 14241,
+      "readingMinutes": 8
+    },
+    {
+      "id": "50168182-2a9f-49e9-88ca-fa1ad6fa742a",
+      "title": "How to use Gemini Live API Native Audio in Vertex AI | Google Cloud Blog",
+      "url": "https://cloud.google.com/blog/topics/developers-practitioners/how-to-use-gemini-live-api-native-audio-in-vertex-ai",
+      "domain": "cloud.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 23554,
+      "readingMinutes": 13
+    },
+    {
+      "id": "2fb931e9-f2ae-48c7-86ba-b0ef8ff889ff",
+      "title": "Oasis 2.0",
+      "url": "https://oasis2.decart.ai/",
+      "domain": "oasis2.decart.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 888,
+      "readingMinutes": 1
+    },
+    {
+      "id": "c915b81a-a4b7-4a22-aa59-a7fb6aaa978b",
+      "title": "PCM16 encoding for the OpenAI Realtime API — a practical guide | Zafir's Blog",
+      "url": "https://blog.zfir.dev/posts/pcm16-encoding-for-the-openai-realtime-api-a-practical-guide-fbc89692036a",
+      "domain": "blog.zfir.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 9356,
+      "readingMinutes": 5
+    },
+    {
+      "id": "dfc84754-fa08-44e5-ae82-8dde728ae858",
+      "title": "Playing audio in JS sent from realtime API - OpenAI Developer Community",
+      "url": "https://community.openai.com/t/playing-audio-in-js-sent-from-realtime-api/970917",
+      "domain": "community.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 15262,
+      "readingMinutes": 8
+    },
+    {
+      "id": "3741c1aa-45ae-4a41-aea7-37b4ca9e8755",
+      "title": "Project Genie: Experimenting with infinite, interactive worlds - Google Blog",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/project-genie/",
+      "domain": "blog.google",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 24456,
+      "readingMinutes": 14
+    },
+    {
+      "id": "8b5ccbfd-5dad-47d4-b15c-9906474238f9",
+      "title": "Realtime conversations | OpenAI API",
+      "url": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "ca736add-889f-4650-a1db-9b70b5c5a53a",
+      "title": "Server-side controls | OpenAI API",
+      "url": "https://developers.openai.com/api/docs/guides/voice-server-controls",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "a21a36ce-8246-4b44-bdfb-c9007bafbc38",
+      "title": "The Morning After: Google DeepMind's Genie 2 can generate interactive 3D worlds",
+      "url": "https://www.engadget.com/general/the-morning-after-intels-ceo-just-suddenly-retired-120401039.html",
+      "domain": "engadget.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12313,
+      "readingMinutes": 7
+    },
+    {
+      "id": "6c1c2605-00d3-4b44-bad3-d6fc104017ee",
+      "title": "The Unofficial Guide to OpenAI's (Beta) Realtime WebRTC API - webrtcHacks",
+      "url": "https://webrtchacks.com/the-unofficial-guide-to-openai-realtime-webrtc-api/",
+      "domain": "webrtchacks.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 50535,
+      "readingMinutes": 28
+    },
+    {
+      "id": "1d2282ab-c92c-4509-8d08-477da6fb9ad8",
+      "title": "Use the GPT Realtime API via WebSockets - Azure - Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/realtime-audio-websockets",
+      "domain": "learn.microsoft.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80065,
+      "readingMinutes": 44
+    },
+    {
+      "id": "b62c1f19-4478-421e-bff0-1afe7c01480a",
+      "title": "Vertex AI Gemini Live API Developer Guide｜npaka - note",
+      "url": "https://note.com/npaka/n/n79f32f5d6901?hl=en",
+      "domain": "note.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 28732,
+      "readingMinutes": 16
+    },
+    {
+      "id": "65ce3679-8ad1-4ff8-a23e-23147e8f976b",
+      "title": "WebRTC | OpenAI API",
+      "url": "https://developers.openai.com/api/docs/guides/voice-webrtc",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "742b72b0-11dd-4dcf-81bf-f9b0c027adfc",
+      "title": "WebSocket Mode | OpenAI API",
+      "url": "https://developers.openai.com/api/docs/guides/websocket-mode",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "3a5685b0-c73f-46b4-b939-a645e8869afb",
+      "title": "WebSockets | OpenAI API",
+      "url": "https://developers.openai.com/api/docs/guides/voice-websockets",
+      "domain": "developers.openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80065,
+      "readingMinutes": 44
+    },
+    {
+      "id": "9eb9554a-e322-4be9-9b78-f79744fdfd55",
+      "title": "livekit/agents: A framework for building realtime voice AI agents 🎙️ - GitHub",
+      "url": "https://github.com/livekit/agents",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 33788,
+      "readingMinutes": 19
+    }
+  ]
+}

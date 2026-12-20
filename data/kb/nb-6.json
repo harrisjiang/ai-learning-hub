@@ -1,0 +1,502 @@
+{
+  "code": "NB-6",
+  "id": "0aa7207c-7396-4edf-9913-96fc884e3e3c",
+  "track": "hardware",
+  "readingMinutes": 25,
+  "infographicPath": "assets/infographics/nb-6.png",
+  "tldr": "让大模型真正走出屏幕进入物理世界，靠三根支柱：具身 VLA（视觉-语言-动作）策略模型负责泛化控制，INT8/FP4/1-bit 量化压榨算力边界，PyTorch ExecuTorch + Edge MLOps 打通从训练到 MCU/树莓派/Jetson/ROS 2 的工业化部署闭环。",
+  "architectureDiagram": "[云端训练 · PyTorch 模型 / VLA 策略 (π0.5 / OpenVLA / GR00T / YOLOv8)]\n                                │\n                                ▼  量化压缩 (INT8 / FP4 / SpinQuant / 1-bit)\n                                ▼  torch.export() ─► ExecuTorch Lowering (.pte)\n         ┌──────────────────────┼──────────────────────┐\n         ▼                      ▼                      ▼\n  [MCU / ESP32-S3]     [RPi 5 + Hailo-8/10H]   [NVIDIA Jetson Orin/Thor]\n  • 唤醒词 / IMU 动作   • 26–40 TOPS 视觉盒子    • 67–2070 TOPS / TensorRT\n  • 毫瓦级低功耗        • 30fps+ 目标/姿态追踪   • 本地 VLA + ROS 2 闭环\n                                │\n                                ▼\n              [Edge MLOps · 灰度 OTA · 端侧漂移监控 · 遥测回流]",
+  "sections": [
+    {
+      "id": "s1",
+      "title": "一、具身智能 VLA 模型全景对比（2026）",
+      "summary": "VLA（Vision-Language-Action）把多模态感知与连续机器人关节动作统一到同一端到端模型中，开源生态已高度成熟。",
+      "table": {
+        "headers": [
+          "代表模型",
+          "核心特点",
+          "定位与门槛"
+        ],
+        "rows": [
+          [
+            "Physical Intelligence π0 / π0.5",
+            "Flow Matching 连续动作流，跨场景开放世界泛化极强",
+            "具身通用策略风向标"
+          ],
+          [
+            "NVIDIA Isaac GR00T",
+            "双系统架构（慢思考 VLM + 快反射动作头），深度绑定 Jetson Thor",
+            "人形/工业机器人生态首选"
+          ],
+          [
+            "OpenVLA / SmolVLA / LeRobot",
+            "完全开源、轻量可微调、社区硬件套件丰富（千元级桌面臂可跑）",
+            "个人开发者入门与原型实战首选"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "title": "二、模型量化前沿：INT8 → FP4 → 1-bit",
+      "summary": "边缘设备的头号瓶颈往往不是算力（TOPS），而是内存带宽与显存容量——量化直接把权重搬运体积压缩 4x–16x。",
+      "bullets": [
+        "INT8 PTQ/QAT（工业主力）：几乎零掉点，TensorRT、Hailo、XNNPACK 全硬件原生加速，视觉检测/姿态模型默认必选。",
+        "FP4 / NVFP4（Blackwell / Jetson Thor 新一代标配）：通过块级缩放与 SpinQuant 旋转抑制离群值，4-bit 下保持极高生成与推理精度。",
+        "BitVLA / ActQuant（前沿极限压缩）：针对机器人控制任务做“动作敏感度引导量化”，探索 1-bit / Sub-4-bit 端侧超低延迟控制。"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "三、PyTorch ExecuTorch 统一端侧部署流水线",
+      "summary": "过去端侧部署要在 ONNX / TFLite / NCNN / CoreML 之间反复踩坑转模型；ExecuTorch 正成为 PyTorch 原生跨端部署统一标准。",
+      "bullets": [
+        "核心流程：`torch.export()` 捕获静态计算图 → `to_edge_transform_and_lower()` 下沉给硬件委托后端（XNNPACK / CoreML / Vulkan / Arm Ethos-U / Qualcomm）→ 产出零 Python 依赖的 `.pte` 轻量产物。",
+        "极小运行时体积（可压到几十 KB 级），同一套流程可覆盖手机、树莓派、微控制器乃至 ROS 2 机器人节点。"
+      ],
+      "code": "import torch\nfrom executorch.exir import to_edge_transform_and_lower\nfrom executorch.backends.xnnpack.partition.xnnpack_partitioner import XnnpackPartitioner\n\nexported = torch.export.export(model.eval(), (sample_input,))\nedge_prog = to_edge_transform_and_lower(\n    exported, partitioner=[XnnpackPartitioner()]\n)\nwith open(\"model_edge.pte\", \"wb\") as f:\n    f.write(edge_prog.to_executorch().buffer)"
+    },
+    {
+      "id": "s4",
+      "title": "四、Edge MLOps：硬件发出去之后才是开始",
+      "summary": "跑通桌面 Demo 只占 20%，真实 AIoT 产品成败在于量产后的模型 OTA 与数据飞轮。",
+      "bullets": [
+        "双分区安全 OTA：模型文件与固件支持原子切换与异常自动回滚，绝不允许一次错误推送把现场设备变砖。",
+        "端侧难例回传（Hard-Example Mining）：只在设备置信度低或用户纠正时上传少量脱敏帧回云端微调，把带宽成本压到最低。"
+      ]
+    }
+  ],
+  "handsOnLab": {
+    "title": "60 分钟实战：用 ExecuTorch 导出轻量视觉模型并做延迟基准测试",
+    "goal": "把一个 PyTorch 视觉分类/检测模型导出为 `.pte`，实测原始 FP32 vs. XNNPACK 量化后的推理延迟与内存占用。",
+    "steps": [
+      "安装 `executorch`（或打开 PyTorch ExecuTorch 官方 Colab 导出示例）。",
+      "加载 `MobileNetV3` 或 `YOLOv8n`，执行 `torch.export` + `XnnpackPartitioner` 生成 `.pte` 文件。",
+      "连续推理 100 帧，记录 P50 / P95 延迟（ms）、FPS 与模型体积变化。",
+      "整理一份涵盖 ESP32-S3 / RPi 5 + Hailo-8 / Jetson Orin Nano 的 BOM 成本与算力对比表。"
+    ],
+    "expectedOutput": "成功生成可离线运行的 `.pte` 文件，产出实测 FPS/延迟数据及 3 档硬件 BOM 选型结论。"
+  },
+  "selfCheck": [
+    {
+      "q": "为什么在边缘端部署大模型时，INT4/FP4 量化的提速效果有时甚至超过预期？",
+      "a": "自回归解码阶段受限于内存带宽（Memory-Bound）而非计算单元；权重从 FP16 压到 4-bit 后，每次生成 Token 需要从 RAM 搬运的数据量直接减少 4 倍。"
+    },
+    {
+      "q": "ExecuTorch 中的 Hardware Delegate（硬件委托，如 XNNPACK / CoreML）起什么作用？",
+      "a": "它把计算图中硬件加速支持的算子子图整体下沉编译给专用 CPU SIMD / NPU / GPU 后端执行，未支持的少数算子平滑回退到便携算子库，兼顾极致性能与兼容性。"
+    },
+    {
+      "q": "设计消费级 AIoT 硬件的模型更新机制时，最不能省掉哪一项安全设计？",
+      "a": "签名校验 + A/B 双分区回滚机制：确保模型包未被篡改，且一旦新模型启动崩溃或看门狗超时，设备能自动切回上一可用版本。"
+    }
+  ],
+  "studioArtifacts": [
+    {
+      "type": "infographic",
+      "title": "具身智能 VLA 部署指南"
+    }
+  ],
+  "sourceCount": 36,
+  "fullTextCount": 36,
+  "youtubeCount": 2,
+  "lastSynced": "2026-12-20",
+  "sources": [
+    {
+      "id": "c19d5c0b-07e8-43e0-954f-bedd4e5ebb4b",
+      "title": "2026 VLA Model Comparison: OpenVLA, π0, GR00T, SmolVLA - Voxel51",
+      "url": "https://voxel51.com/blog/vla-models-compared",
+      "domain": "voxel51.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 32398,
+      "readingMinutes": 18
+    },
+    {
+      "id": "6476d0c0-e3eb-4ed6-83e9-8ab52558ffe4",
+      "title": "A Comprehensive Evaluation on Quantization Techniques for Large Language Models",
+      "url": "https://arxiv.org/html/2507.17417",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25085,
+      "readingMinutes": 14
+    },
+    {
+      "id": "3cd38eed-95ad-45ab-b310-4c928ed748ef",
+      "title": "ActQuant: Sub-4-bit Action-Guided Quantization for Vision-Language-Action Models - arXiv",
+      "url": "https://arxiv.org/html/2605.24011v1",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "3b1ef30d-a57d-4b6c-8b99-e1e04793e1d4",
+      "title": "BitVLA: 1-bit Vision-Language-Action Models for Robotics Manipulation - arXiv",
+      "url": "https://arxiv.org/html/2506.07530v2",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "60649055-3c32-4063-8151-647ade9ad2b7",
+      "title": "BitVLA: 1-bit Vision-Language-Action Models for Robotics Manipulation - arXiv",
+      "url": "https://arxiv.org/html/2506.07530v1",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 67038,
+      "readingMinutes": 37
+    },
+    {
+      "id": "94db8715-3d9a-40f5-94ea-93405bce5e17",
+      "title": "Deploy PyTorch models on microcontrollers with ExecuTorch - Arm Developer",
+      "url": "https://developer.arm.com/embedded-and-microcontrollers/pytorch-executorch-edge-ai",
+      "domain": "developer.arm.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 21816,
+      "readingMinutes": 12
+    },
+    {
+      "id": "555650f9-da7d-4194-a74e-0577c7b4c6a7",
+      "title": "Deploying PyTorch Models on Edge Devices | ExecuTorch & On-Device Inference | Uplatz",
+      "url": "https://www.youtube.com/watch?v=HHWVNtgYgsA",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "HHWVNtgYgsA",
+      "hasContent": true,
+      "charCount": 15198,
+      "readingMinutes": 8
+    },
+    {
+      "id": "4dc1989a-49bb-4d1b-bf57-f076c839d887",
+      "title": "Deploying Robot Policies Across Many Targets with ExecuTorch - Anthony Shoumikhin & Jacob Szwejbka - YouTube",
+      "url": "https://www.youtube.com/watch?v=7TY7yBE1qQo",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "7TY7yBE1qQo",
+      "hasContent": true,
+      "charCount": 12461,
+      "readingMinutes": 7
+    },
+    {
+      "id": "ce540df0-e997-49f2-8cef-49e297fbe499",
+      "title": "Deploying Small Language Models on Edge and On-Device Hardware",
+      "url": "https://runelab.ai/en/course/deploying-small-language-models-on-edge-and-on-device-hardware",
+      "domain": "runelab.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 13208,
+      "readingMinutes": 7
+    },
+    {
+      "id": "feb4c90b-e314-4e7e-a9ee-c82fd8121935",
+      "title": "EaqVLA: Encoding-aligned Quantization for Vision-Language-Action Models - arXiv",
+      "url": "https://arxiv.org/html/2505.21567v1",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 28862,
+      "readingMinutes": 16
+    },
+    {
+      "id": "f8729423-9c5c-4cf0-9121-2f70359a6125",
+      "title": "ExecuTorch - On-Device AI Inference Powered by PyTorch",
+      "url": "https://executorch.ai/",
+      "domain": "executorch.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 14124,
+      "readingMinutes": 8
+    },
+    {
+      "id": "e1d32e0c-9e75-4208-bb7d-27f4b040c2c1",
+      "title": "Exporting AI models on Android with XNNPACK and ExecuTorch - Software Mansion",
+      "url": "https://swmansion.com/blog/exporting-ai-models-on-android-with-xnnpack-and-executorch-3e70cff51c59/",
+      "domain": "swmansion.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 29064,
+      "readingMinutes": 16
+    },
+    {
+      "id": "21fefe33-5a8b-4329-b820-204d98f9d2d7",
+      "title": "Exporting to ExecuTorch - PyTorch documentation",
+      "url": "https://docs.pytorch.org/executorch/0.5/export-overview.html",
+      "domain": "docs.pytorch.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 16511,
+      "readingMinutes": 9
+    },
+    {
+      "id": "bd9156de-e3d4-4889-8fb1-2776db6b7244",
+      "title": "Foundation Models for Robotics | VLAs, RT-2, OpenVLA, π0, LeRobot, ROS 2, Isaac Lab - RoboCloud Hub",
+      "url": "https://robocloud-dashboard.vercel.app/robotics-concepts/foundation-models",
+      "domain": "robocloud-dashboard.vercel.app",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 32701,
+      "readingMinutes": 18
+    },
+    {
+      "id": "d16eca8f-94e4-4ad4-8c5a-559d1e2328f0",
+      "title": "From PyTorch to the Edge: Getting Started with ExecuTorch and Edge Impulse",
+      "url": "https://www.edgeimpulse.com/blog/from-pytorch-to-the-edge-getting-started-with-executorch-and-edge-impulse/",
+      "domain": "edgeimpulse.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 27194,
+      "readingMinutes": 15
+    },
+    {
+      "id": "76415b48-bf66-46f5-8320-fe25df9d47a9",
+      "title": "GitHub - pytorch/executorch: On-device AI across mobile, embedded and edge for PyTorch",
+      "url": "https://github.com/pytorch/executorch",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 58282,
+      "readingMinutes": 32
+    },
+    {
+      "id": "624cc882-5940-4b7a-9c63-83860e3abd58",
+      "title": "MLOps for edge AI: Preparing AI models for deployment at the edge - Red Hat",
+      "url": "https://www.redhat.com/en/blog/mlops-edge-ai-preparing-ai-models-deployment-edge",
+      "domain": "redhat.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 58935,
+      "readingMinutes": 33
+    },
+    {
+      "id": "7e542e7b-b912-49db-83bc-b4704c48ed54",
+      "title": "Model Export and Lowering — ExecuTorch 1.5 documentation",
+      "url": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html",
+      "domain": "docs.pytorch.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 43946,
+      "readingMinutes": 24
+    },
+    {
+      "id": "a4bb784a-4a84-408d-bd83-dda88756264d",
+      "title": "Physical AI Market Accelerates as Intelligent Machines Move From Digital Reasoning to Real-World Action",
+      "url": "https://www.globemarketresearch.com/press-release/physical-ai-market-news",
+      "domain": "globemarketresearch.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 40534,
+      "readingMinutes": 23
+    },
+    {
+      "id": "33cb98bb-5700-4246-943e-2cc8e7508374",
+      "title": "Physical Intelligence π0 vs OpenVLA: Best VLA for Robot Learning",
+      "url": "https://www.roboticscenter.ai/compare/physical-intelligence-pi0-vs-openvla",
+      "domain": "roboticscenter.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 15788,
+      "readingMinutes": 9
+    },
+    {
+      "id": "9775449a-53ef-4ef6-b64a-5d58fbe96988",
+      "title": "ScaleSweep: Accurate NVFP4 Post-Training Quantization of LLMs via Block Scale Initialization - arXiv",
+      "url": "https://arxiv.org/html/2606.07618v1",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "7a70ff07-71c5-42cc-8427-eebbbd96ee2a",
+      "title": "The Best Open-Source Robotics Stack for Research Labs (2026 Edition)",
+      "url": "https://www.roboticscenter.ai/blog/open-source-robotics-stack-2026",
+      "domain": "roboticscenter.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 23944,
+      "readingMinutes": 13
+    },
+    {
+      "id": "fb3a8ffc-ca51-459b-8d29-59e91e72ae11",
+      "title": "VLA Models for Robots: RT-2 vs OpenVLA vs π0, Compared | RoboCloud Hub",
+      "url": "https://robocloud-dashboard.vercel.app/learn/blog/vla-models-robotics-2025",
+      "domain": "robocloud-dashboard.vercel.app",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 70,
+      "readingMinutes": 1
+    },
+    {
+      "id": "6d84ee2f-9055-4355-aec1-2b7af12263f3",
+      "title": "Vision-Language-Action (VLA) Models: Concepts, Progress, Applications and Challenges",
+      "url": "https://arxiv.org/html/2505.04769v2",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80064,
+      "readingMinutes": 44
+    },
+    {
+      "id": "b68d2d03-56cf-4b3a-92c2-938345191309",
+      "title": "[2405.16406] SpinQuant: LLM quantization with learned rotations - arXiv",
+      "url": "https://arxiv.org/abs/2405.16406",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 8490,
+      "readingMinutes": 5
+    },
+    {
+      "id": "4511d07d-453d-4d3d-bdd4-ddddbe8608f3",
+      "title": "[2504.16054] $π_{0.5}$: a Vision-Language-Action Model with Open-World Generalization - arXiv",
+      "url": "https://arxiv.org/abs/2504.16054",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 10045,
+      "readingMinutes": 6
+    },
+    {
+      "id": "1b05ea74-93c3-4864-ba2b-fcd1b25d3833",
+      "title": "[2505.19115] FP4 All the Way: Fully Quantized Training of LLMs - arXiv",
+      "url": "https://arxiv.org/abs/2505.19115",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 7571,
+      "readingMinutes": 4
+    },
+    {
+      "id": "bd88cf14-54c6-45b1-b00c-a23dcd87e2b4",
+      "title": "[2511.14759] $π^{*}_{0.6}$: a VLA That Learns From Experience - arXiv",
+      "url": "https://arxiv.org/abs/2511.14759",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 11503,
+      "readingMinutes": 6
+    },
+    {
+      "id": "d8735558-f30a-4155-af52-4f1d6d888ff6",
+      "title": "[2609.36654] Replay the Curvature: Accurate and Scalable NVFP4 Quantization for Large Language Model Inference - arXiv",
+      "url": "https://arxiv.org/abs/2609.36654",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 8333,
+      "readingMinutes": 5
+    },
+    {
+      "id": "c440ed60-3b57-4e3c-9b18-6d6ee124a8cb",
+      "title": "[Proposal][Physical AI] Cloud–Edge AI robotics: LeRobot/VLA, LLM agents and reproducible inference benchmarks · Issue #54 · MSKazemi/robo-resilience-lab - GitHub",
+      "url": "https://github.com/MSKazemi/robo-resilience-lab/issues/54",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25520,
+      "readingMinutes": 14
+    },
+    {
+      "id": "39d57468-c8c5-43ba-9ae4-805e780a5598",
+      "title": "[RFC] ExecuTorch for ROS 2: a rosdep package, an inference node and a ros2_control controller · Issue #24819 - GitHub",
+      "url": "https://github.com/pytorch/executorch/issues/24819",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 19008,
+      "readingMinutes": 11
+    },
+    {
+      "id": "c0a43451-3ea2-493e-8700-3968efdf5f7c",
+      "title": "arXiv:2611.06710v1 [cs.RO] 04 Nov 2026",
+      "url": "https://arxiv.org/html/2611.06710v1",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "36b7d555-6eb2-4c08-86c9-a3c6e10e3f5b",
+      "title": "export-to-executorch-tutorial.ipynb - Google Colab",
+      "url": "https://colab.research.google.com/github/pytorch/executorch/blob/gh-pages/main/_downloads/9887af963cc4d7816b4ec1a2e9659fdd/export-to-executorch-tutorial.ipynb",
+      "domain": "colab.research.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 27984,
+      "readingMinutes": 16
+    },
+    {
+      "id": "3d376fd7-babd-405d-8701-77ac145143a0",
+      "title": "π 0.5 : a Vision-Language-Action Model with Open-World Generalization - arXiv",
+      "url": "https://arxiv.org/html/2504.16054v1",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "e2af1a4d-88c2-4626-91c2-7cb9c0251b94",
+      "title": "π0.5: a Vision-Language-Action Model with Open-World Generalization - arXiv",
+      "url": "https://arxiv.org/pdf/2504.16054?",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "8f140f49-4149-4f41-b4ae-3a70f08ffc39",
+      "title": "𝜋_0: A Vision-Language-Action Flow Model for General Robot Control - arXiv",
+      "url": "https://arxiv.org/html/2410.24164v1",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    }
+  ]
+}

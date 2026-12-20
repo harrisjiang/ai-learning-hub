@@ -1,0 +1,804 @@
+{
+  "code": "NB-7",
+  "id": "e95b4325-594b-4b0d-88a9-f39597bac0c1",
+  "track": "bio",
+  "readingMinutes": 28,
+  "infographicPath": "assets/infographics/nb-7.png",
+  "tldr": "2026 年 AI 医疗与生物研发已分成两条清晰主线：上游“AI for Biology”从静态结构预测（AlphaFold 3 / Boltz-2 / Chai-1）全面迈向“结构+结合亲和力+基因组生成（Evo 2）+ 干湿实验闭环”；下游“临床 AI”的核心门槛不是模型分数，而是 FHIR 数据互操作、端侧隐私（MedGemma 2 E4B）与 FDA PCCP 合规。",
+  "architectureDiagram": "┌──────────────────────────────┐     ┌──────────────────────────────┐\n│  赛道 A1 · 生物研发 / AI制药  │     │   赛道 A2 · 临床与数字医疗    │\n├──────────────────────────────┤     ├──────────────────────────────┤\n│ • 结构与互作: AlphaFold 3    │     │ • 开源医学基座: MedGemma 2   │\n│   / Boltz-2 / Chai-1 (开源)  │     │   (26B MoE + 离线端侧 E4B)   │\n│ • 基因组基座: Evo 2 (9.3T nt)│     │ • 医院数据协议: FHIR R4 MCP  │\n│ • 核心护城河: Lab-in-the-Loop│     │   (HealthChain / HumOS)      │\n│   设计 ─► 湿实验 ─► 强化学习  │     │ • 监管防线: FDA SaMD + PCCP  │\n└──────────────┬───────────────┘     └──────────────┬───────────────┘\n               └───────────────┬────────────────────┘\n                               ▼\n          [工程落地切入点: 用 AI 编程打造垂直科研/临床 MCP Agent]",
+  "sections": [
+    {
+      "id": "s1",
+      "title": "一、分子结构与药物设计：AlphaFold 3 vs. Boltz-2 vs. Chai-1",
+      "summary": "全原子扩散共折叠（Diffusion Co-folding）把预测范围从单一蛋白质扩展到了蛋白-小分子配体-DNA-RNA 完整复合物。",
+      "table": {
+        "headers": [
+          "模型",
+          "开源与商用许可",
+          "核心工程亮点（2026）"
+        ],
+        "rows": [
+          [
+            "AlphaFold 3 & Kinome",
+            "学术开源权重（非商用限制）",
+            "精度标杆；2026-12 发布 AlphaFold Kinome 新增 1.5 亿条激酶互作预测"
+          ],
+          [
+            "MIT Boltz-2",
+            "完全 MIT 开源（可商用！）",
+            "同时预测 3D 复合物结构 + 小分子结合亲和力（逼近传统物理 FEP 精度但快千倍）"
+          ],
+          [
+            "Chai-1 / Chai-2",
+            "开源推理权重 + 平台化生态",
+            "支持无 MSA 单序列预测与从头抗体/微蛋白生成高命中率"
+          ]
+        ]
+      },
+      "pitfall": "产业现实（罗氏/晚点深度访谈共识）：单点模型越来越开源普惠，AI 制药真正的护城河不是买模型，而是“Lab-in-the-Loop”高通量湿实验数据生成与迭代闭环速度。"
+    },
+    {
+      "id": "s2",
+      "title": "二、基因组基础模型：Arc Institute Evo 2",
+      "summary": "在跨越细菌、古菌、真核生物（含人类）的 9.3 万亿核苷酸上训练，支持长达 1M bp 上下文窗口的 StripedHyena 2 架构。",
+      "bullets": [
+        "零样本突变效应预测：无需专门微调即可精准判断 BRCA1 等基因点突变（包括非编码区剪接位点）是否致病。",
+        "从头序列生成与可控设计：支持指定表观遗传或功能目标生成全新基因调控元件，代码与权重完全开源（`ArcInstitute/evo2`）。"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "三、临床 AI 与 MedGemma 2 + FHIR MCP 工程架构",
+      "summary": "医院数据高度敏感且孤岛林立，“开源可私有化/端侧部署模型 + FHIR R4 标准接口”是 2026 最务实的临床落地路径。",
+      "bullets": [
+        "Google MedGemma 2（2026-12 发布）：基于 Gemma 4，包含云端 26B MoE 与可完全离线跑在手机/笔记本上的 E4B 端侧版本；原生强化了医学影像（X光/CT/病理）、临床评分计算、规范引用与 FHIR 工具调用。",
+        "FHIR R4 × MCP：通过 `HealthChain`、`HumOS FHIR MCP` 等开源中间件，让临床 Agent 用标准只读工具安全读取患者脱敏病历（Patient / Observation / MedicationRequest），自动生成交班摘要与用药冲突提醒。"
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "四、医疗 AI 商业化最大壁垒：FDA SaMD 与 PCCP 2026 合规",
+      "summary": "临床落地绝不能用消费级 App 思维做，早期架构设计就必须内嵌合规基因。",
+      "bullets": [
+        "SaMD（医疗器械软件）分级：明确产品是“行政/文档辅助（非器械，上线快）”还是“临床诊断决策支持（需 FDA 510(k)/De Novo 审批）”。",
+        "PCCP（预定变更控制计划）：允许 AI 模型在预先批准的评测协议与漂移边界内持续迭代更新，而无需每次微调重新走全套审批。",
+        "三大工程红线：PHI 隐私脱敏审计日志、100% 原文溯源抗幻觉、高风险临床动作强制 Human-in-the-Loop 医生签发确认。"
+      ]
+    }
+  ],
+  "handsOnLab": {
+    "title": "60 分钟实战：二选一跑通 Boltz 复合物预测 或 FHIR 临床摘要 MCP Agent",
+    "goal": "亲手把开源生物/医疗底座与你第 1–2 周学到的 AI Agent 工程能力串成可运行原型。",
+    "steps": [
+      "路径 A（生物研发）：在 Colab/GPU 环境安装 `boltz`，准备 1 组 YAML（目标蛋白 + 小分子 SMILES），跑通结构+亲和力预测并用 Mol* 可视化 3D 结合口袋。",
+      "路径 B（临床 AI）：用 Python + FastMCP + 模拟 FHIR R4 JSON 病历，编写 `get_patient_labs` / `check_med_interactions` 两个工具，让 Agent 生成带原文引用的临床交班摘要。",
+      "为输出补上 5 条自动化合规校验规则（例如：禁止编造不存在的化验值、必须标注数据时间戳）。"
+    ],
+    "expectedOutput": "产出 3D 分子复合物可视化截图，或跑通带溯源引用与防幻觉校验的模拟 FHIR 临床 Agent Demo。"
+  },
+  "selfCheck": [
+    {
+      "q": "在商业药物研发项目中，为什么很多团队优先选用 MIT Boltz-2 而不是直接商用 AlphaFold 3？",
+      "a": "AlphaFold 3 开源权重带有严格的非商用学术许可限制，而 Boltz-2 采用完全宽松的 MIT 开源协议，且原生整合了蛋白-配体结合亲和力预测能力。"
+    },
+    {
+      "q": "为什么 MedGemma 2 推出离线端侧 E4B 版本对医疗 AI 落地意义重大？",
+      "a": "基层诊所、院内私有网、救护车与个人可穿戴场景普遍面临严格隐私法规与断网约束，E4B 让多模态医学理解与临床辅助推理可以零数据出境地在本地设备完成。"
+    },
+    {
+      "q": "FDA PCCP（预定变更控制计划）解决了医疗 AI 产品的什么核心痛点？",
+      "a": "传统医疗器械软件一经获批几乎不能随意改动算法；PCCP 允许厂商在审批阶段提前约定模型更新范围、验证指标与监控护栏，从而在合规前提下合法持续迭代 AI 模型。"
+    }
+  ],
+  "studioArtifacts": [],
+  "sourceCount": 64,
+  "fullTextCount": 64,
+  "youtubeCount": 6,
+  "lastSynced": "2026-12-20",
+  "sources": [
+    {
+      "id": "bcc6fe05-1f9f-4380-ae85-16bae46d33f4",
+      "title": "A Complete Guide to the FDA's AI/ML Guidance for Medical Devices - Ketryx",
+      "url": "https://www.ketryx.com/blog/a-complete-guide-to-the-fdas-ai-ml-guidance-for-medical-devices",
+      "domain": "ketryx.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 66291,
+      "readingMinutes": 37
+    },
+    {
+      "id": "344d5096-ccde-4d9c-9139-c03f1c22c181",
+      "title": "ABCFold: easier running and comparison of AlphaFold 3, Boltz-1, and Chai-1 - PMC - NIH",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12287924/",
+      "domain": "pmc.ncbi.nlm.nih.gov",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 37344,
+      "readingMinutes": 21
+    },
+    {
+      "id": "a235b43e-5532-41f9-9c5e-1ca33043b7db",
+      "title": "AI drug discovery companies and their open models [2026] | ProteinIQ",
+      "url": "https://proteiniq.io/guides/ai-drug-discovery-companies",
+      "domain": "proteiniq.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 38784,
+      "readingMinutes": 22
+    },
+    {
+      "id": "013a9c25-97ac-4169-9295-774fb7c710d2",
+      "title": "AlphaFold - The Most Useful Thing AI Has Ever Done",
+      "url": "https://www.youtube.com/watch?v=P_fHJIYENdI",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "P_fHJIYENdI",
+      "hasContent": true,
+      "charCount": 24697,
+      "readingMinutes": 14
+    },
+    {
+      "id": "a79c77c6-242f-4e61-8758-87561ffedc57",
+      "title": "AlphaFold 3 predicts the structure and interactions of all of life's molecules",
+      "url": "https://www.isomorphiclabs.com/articles/alphafold-3-predicts-the-structure-and-interactions-of-all-of-lifes-molecules",
+      "domain": "isomorphiclabs.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 15262,
+      "readingMinutes": 8
+    },
+    {
+      "id": "13ca7c80-92c3-4ab1-bc2d-13cc8c69876e",
+      "title": "AlphaFold 3 predicts the structure and interactions of all of life's molecules - Google Blog",
+      "url": "https://blog.google/innovation-and-ai/products/google-deepmind-isomorphic-alphafold-3-ai-model/",
+      "domain": "blog.google",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 31049,
+      "readingMinutes": 17
+    },
+    {
+      "id": "cb5cde5c-66be-496a-956c-9289562c7f19",
+      "title": "AlphaFold 3 vs Boltz-2 vs ESMFold: Which Protein Structure Prediction Tool to Use (2026)",
+      "url": "https://purna.ai/blog/alphafold-vs-boltz-vs-esmfold/",
+      "domain": "purna.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 36809,
+      "readingMinutes": 20
+    },
+    {
+      "id": "4e6080fc-b5eb-41ed-9516-82877cfeea8e",
+      "title": "AlphaFold Kinome: Mapping the internal wiring of the cell — Google DeepMind",
+      "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
+      "domain": "deepmind.google",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 26420,
+      "readingMinutes": 15
+    },
+    {
+      "id": "2873a21f-7c2d-48a2-951c-2678abe6e0e0",
+      "title": "ArcInstitute/evo2: Genome modeling and design across all domains of life - GitHub",
+      "url": "https://github.com/arcinstitute/evo2",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 26004,
+      "readingMinutes": 14
+    },
+    {
+      "id": "2968c5b6-863c-445f-801f-0087e5b55fb5",
+      "title": "Boltz-2 vs AlphaFold3 vs Chai-1: Next-Gen Structure + Affinity Prediction (2026)",
+      "url": "https://www.biotech.today/compare/boltz2-vs-alphafold3-vs-chai1-structure-affinity",
+      "domain": "biotech.today",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 5153,
+      "readingMinutes": 3
+    },
+    {
+      "id": "b58f53ab-d23e-4f30-86a6-8b60dcab463f",
+      "title": "Boltz2_affinity/docs/affinity_finetuning.md at main - GitHub",
+      "url": "https://github.com/molecularinformatics/Boltz2_affinity/blob/main/docs/affinity_finetuning.md",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 10707,
+      "readingMinutes": 6
+    },
+    {
+      "id": "defcb10b-d6e4-4e2e-a2fd-99faefdd49be",
+      "title": "Bringing Health AI to the Edge with MedGemma 2 - Google for Developers Blog",
+      "url": "https://developers.googleblog.com/bringing-health-ai-to-the-edge-with-medgemma-2/",
+      "domain": "developers.googleblog.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 17857,
+      "readingMinutes": 10
+    },
+    {
+      "id": "b63b9656-6526-4c92-abce-31da2e1f6cfa",
+      "title": "CHAI Documentation",
+      "url": "https://chai.readthedocs.io/_/downloads/en/latest/pdf/",
+      "domain": "chai.readthedocs.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25209,
+      "readingMinutes": 14
+    },
+    {
+      "id": "dafcbb6f-04f9-4eda-82af-07d5db5a0a38",
+      "title": "Chai-1 (DeepWiki) (websites/deepwiki_chaidiscovery_chai-lab) | Context7",
+      "url": "https://context7.com/websites/deepwiki_chaidiscovery_chai-lab",
+      "domain": "context7.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 8520,
+      "readingMinutes": 5
+    },
+    {
+      "id": "3f6474d5-1ad2-40b6-9d79-f57b9085a374",
+      "title": "Chai-1: Multi-Modal Model for Drug Discovery in Biology - Install Locally - YouTube",
+      "url": "https://www.youtube.com/watch?v=7Mr_vVXDg68",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "7Mr_vVXDg68",
+      "hasContent": true,
+      "charCount": 17222,
+      "readingMinutes": 10
+    },
+    {
+      "id": "ebd019b6-c2f0-4c32-9aea-b3f9cc3611e2",
+      "title": "DNA Language Model: Foundations and Applications of Evo2｜olachinkei - note",
+      "url": "https://note.com/olachin/n/n08e15b12afd2?hl=en",
+      "domain": "note.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 35280,
+      "readingMinutes": 20
+    },
+    {
+      "id": "be96cf5c-f1aa-4973-ac2a-a48ee9639740",
+      "title": "Developing FHIR Applications Using Python - Course Introduction - YouTube",
+      "url": "https://www.youtube.com/watch?v=ok76rpEAhZo",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "ok76rpEAhZo",
+      "hasContent": true,
+      "charCount": 12903,
+      "readingMinutes": 7
+    },
+    {
+      "id": "66f71037-aba2-4882-b358-aa3f6c26d165",
+      "title": "Evo 2: DNA Foundation Model - Arc Institute",
+      "url": "https://arcinstitute.org/tools/evo",
+      "domain": "arcinstitute.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 4159,
+      "readingMinutes": 2
+    },
+    {
+      "id": "5fbe422b-8dfd-4e64-a271-1f05b8e47666",
+      "title": "Evo 2: One Year Later | Arc Institute",
+      "url": "https://arcinstitute.org/news/evo-2-one-year-later",
+      "domain": "arcinstitute.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 15022,
+      "readingMinutes": 8
+    },
+    {
+      "id": "023bc8be-c715-4d54-81fd-679916b4d160",
+      "title": "Evo2 architecture diagram: how ArcInstitute/evo2 works - GitDiagram",
+      "url": "https://gitdiagram.com/arcinstitute/evo2",
+      "domain": "gitdiagram.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 8594,
+      "readingMinutes": 5
+    },
+    {
+      "id": "9af7cfc9-4d69-40a7-b434-39b433b1ecd2",
+      "title": "Evo2: One Bio-AI Model to Rule Them All - SynBioBeta",
+      "url": "https://www.synbiobeta.com/read/evo2-one-bio-ai-model-to-rule-them-all",
+      "domain": "synbiobeta.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 13278,
+      "readingMinutes": 7
+    },
+    {
+      "id": "aec74d05-931e-44b9-824c-8c9f74d82758",
+      "title": "FDA AI/ML SaMD Guidance: Complete 2026 Compliance Guide - IntuitionLabs",
+      "url": "https://intuitionlabs.ai/articles/fda-ai-ml-samd-guidance-compliance",
+      "domain": "intuitionlabs.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "b77b286b-eccf-4d1f-a992-9fcd4a820916",
+      "title": "FDA PCCP: Final AI Guidance and How to Structure One - Complizen",
+      "url": "https://www.complizen.ai/post/fda-predetermined-change-control-plan-pccp-implementation-guide-2025",
+      "domain": "complizen.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 28471,
+      "readingMinutes": 16
+    },
+    {
+      "id": "3c3e6a53-c6b4-459f-bcdb-a983175f390b",
+      "title": "FDA Releases Generative AI Medical Device Discussion Paper: What's Inside | Innolitics",
+      "url": "https://innolitics.com/articles/fda-generative-ai-medical-devices-discussion-paper/",
+      "domain": "innolitics.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 53776,
+      "readingMinutes": 30
+    },
+    {
+      "id": "64003131-8723-4f04-a602-536a37a2decf",
+      "title": "FHIR-AI-Hackathon-Kit/Tutorials/5-ai/5.1-agents-and-tools.ipynb at V2 - GitHub",
+      "url": "https://github.com/intersystems-community/FHIR-AI-Hackathon-Kit/blob/V2/Tutorials/5-ai/5.1-agents-and-tools.ipynb",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 24583,
+      "readingMinutes": 14
+    },
+    {
+      "id": "f3d4f17f-092a-4eba-b24a-b4f44e193d78",
+      "title": "FHIR-Former: An open-source framework integrating FHIR healthcare data with large language models for automated clinical predictions and risk assessments. - GitHub",
+      "url": "https://github.com/UMEssen/fhir-former",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 19614,
+      "readingMinutes": 11
+    },
+    {
+      "id": "9131635b-5576-44f3-a099-0db836f95a2f",
+      "title": "Genome modelling and design across all domains of life with Evo 2 - ResearchGate",
+      "url": "https://www.researchgate.net/publication/401577941_Genome_modelling_and_design_across_all_domains_of_life_with_Evo_2",
+      "domain": "researchgate.net",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "4bfe8302-4629-4417-97fd-7c0bbcbe9509",
+      "title": "Getting Started - Chai",
+      "url": "https://chai-benchmarks.github.io/gettingstarted/",
+      "domain": "chai-benchmarks.github.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 777,
+      "readingMinutes": 1
+    },
+    {
+      "id": "65c92a17-481d-493d-b08e-0220803951c3",
+      "title": "GitHub - beda-software/fhir-py: FHIR Client for python",
+      "url": "https://github.com/beda-software/fhir-py",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 45259,
+      "readingMinutes": 25
+    },
+    {
+      "id": "fc5d0bc7-1ece-40af-adc0-ba62471010f2",
+      "title": "GitHub - healthchainai/HealthChain: Python SDK for healthcare AI — typed, validated FHIR tools for agents, real-time EHR connectivity, production deployment",
+      "url": "https://github.com/healthchainai/HealthChain",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 33912,
+      "readingMinutes": 19
+    },
+    {
+      "id": "5c647eb1-2e9b-4e56-953b-478b0431cc54",
+      "title": "Healthcare and Life Sciences Leaders Build on NVIDIA to Advance Drug Discovery and Expand Patient Care | NVIDIA Newsroom",
+      "url": "https://nvidianews.nvidia.com/news/healthcare-and-life-sciences-leaders-build-on-nvidia-to-advance-drug-discovery-and-expand-patient-care",
+      "domain": "nvidianews.nvidia.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 32751,
+      "readingMinutes": 18
+    },
+    {
+      "id": "334c7675-59ea-4cee-b7d7-2c5c793a8e83",
+      "title": "How AI Cracked the Protein Folding Code and Won a Nobel Prize",
+      "url": "https://www.youtube.com/watch?v=cx7l9ZGFZkw",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "cx7l9ZGFZkw",
+      "hasContent": true,
+      "charCount": 22237,
+      "readingMinutes": 12
+    },
+    {
+      "id": "53f4eafa-9f5a-438a-81a6-59b18e911eff",
+      "title": "How have AlphaFold 3's predictions been validated? - EMBL-EBI",
+      "url": "https://www.ebi.ac.uk/training/online/courses/alphafold/alphafold-3-and-alphafold-server/introducing-alphafold-3/how-have-alphafold-3s-predictions-been-validated/",
+      "domain": "ebi.ac.uk",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 30197,
+      "readingMinutes": 17
+    },
+    {
+      "id": "f979ea26-0865-48d6-83e9-aab3edeb44b1",
+      "title": "How to use Chai-1 for Biological Complex Modeling. - YouTube",
+      "url": "https://www.youtube.com/watch?v=ba9ER-TeTYY",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "ba9ER-TeTYY",
+      "hasContent": true,
+      "charCount": 15895,
+      "readingMinutes": 9
+    },
+    {
+      "id": "549cf22e-e638-438e-91cb-1e7127e01ca5",
+      "title": "I built a lightweight open-source AI coding agent in Python — aar - Reddit",
+      "url": "https://www.reddit.com/r/coolgithubprojects/comments/1t728pf/i_built_a_lightweight_opensource_ai_coding_agent/",
+      "domain": "reddit.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 22218,
+      "readingMinutes": 12
+    },
+    {
+      "id": "0e295de1-ee3f-4750-8d76-0b332eb19a4f",
+      "title": "Introducing MedGemma 2",
+      "url": "https://www.youtube.com/watch?v=aZBP6Ay8YX4",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "aZBP6Ay8YX4",
+      "hasContent": true,
+      "charCount": 3061,
+      "readingMinutes": 2
+    },
+    {
+      "id": "9af29e81-8fd8-4946-b799-d82392bda570",
+      "title": "Introducing MedGemma 2: Our most capable open model for health AI developers",
+      "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+      "domain": "research.google",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25965,
+      "readingMinutes": 14
+    },
+    {
+      "id": "af453bad-c39b-4f6b-af2d-74dfc3883a14",
+      "title": "Issues · healthchainai/HealthChain - GitHub",
+      "url": "https://github.com/healthchainai/HealthChain/issues",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 9550,
+      "readingMinutes": 5
+    },
+    {
+      "id": "d85277ed-9ed7-4ec8-9ae3-dbf6ca10bd37",
+      "title": "Marketing Submission Recommendations for a Predetermined Change Control Plan for Artificial Intelligence-Enabled Device Software Functions | FDA",
+      "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/marketing-submission-recommendations-predetermined-change-control-plan-artificial-intelligence",
+      "domain": "fda.gov",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 15768,
+      "readingMinutes": 9
+    },
+    {
+      "id": "cd3cc16c-539c-41c9-a21d-075a86b2f74e",
+      "title": "MedGemma - Google-Health - GitHub",
+      "url": "https://github.com/google-health/medgemma",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 13478,
+      "readingMinutes": 7
+    },
+    {
+      "id": "0382d269-a7b0-41ef-9c2a-f2fb310cc274",
+      "title": "MedGemma 1.5 model card | Health AI Developer Foundations",
+      "url": "https://developers.google.com/health-ai-developer-foundations/medgemma/model-card-v1.5",
+      "domain": "developers.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 56276,
+      "readingMinutes": 31
+    },
+    {
+      "id": "4587bcd1-ba0b-488e-9e00-41078eee4e1a",
+      "title": "MedGemma Technical Report - arXiv",
+      "url": "https://arxiv.org/html/2507.05201v4",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "92a6569c-df5c-448c-ae19-3eb912b557f4",
+      "title": "MedGemma: Our most capable open models for health AI development - Google Research",
+      "url": "https://research.google/blog/medgemma-our-most-capable-open-models-for-health-ai-development/",
+      "domain": "research.google",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 25594,
+      "readingMinutes": 14
+    },
+    {
+      "id": "13cd5c50-51d4-4f19-a5c1-584a664fdfb2",
+      "title": "Modernizing FDA Oversight of Clinical AI: Recommendations for Congress and the FDA",
+      "url": "https://bipartisanpolicy.org/report/modernizing-fda-oversight-of-clinical-ai-recommendations-for-congress-and-the-fda/",
+      "domain": "bipartisanpolicy.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
+      "id": "350b3f27-ff9a-4ec6-b37b-14adf00824cc",
+      "title": "Python SMART on FHIR client - GitHub",
+      "url": "https://github.com/smart-on-fhir/client-py",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 23144,
+      "readingMinutes": 13
+    },
+    {
+      "id": "d4ef7d2b-0777-4e88-a5e0-41625ab1dee6",
+      "title": "Rational drug design with AlphaFold 3 - Isomorphic Labs",
+      "url": "https://www.isomorphiclabs.com/articles/rational-drug-design-with-alphafold-3",
+      "domain": "isomorphiclabs.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12543,
+      "readingMinutes": 7
+    },
+    {
+      "id": "a181a631-5b8b-4543-b720-ca8c6f6d05a8",
+      "title": "Regulatory Requirements for Medical Devices with Machine Learning - Johner Institute",
+      "url": "https://blog.johner-institute.com/regulatory-affairs/regulatory-requirements-for-medical-devices-with-machine-learning/",
+      "domain": "blog.johner-institute.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 68790,
+      "readingMinutes": 38
+    },
+    {
+      "id": "669c0235-bf28-4586-a624-735f5dab152c",
+      "title": "Super Intelligence-Enabled Medical Devices - FDA",
+      "url": "https://www.fda.gov/medical-devices/digital-health-center-excellence/super-intelligence-enabled-medical-devices",
+      "domain": "fda.gov",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 22601,
+      "readingMinutes": 13
+    },
+    {
+      "id": "c92a40b6-c83a-4680-8ab9-860a1a42a63a",
+      "title": "With Evo 2, AI can model and design the genetic code for all domains of life | EurekAlert!",
+      "url": "https://www.eurekalert.org/news-releases/1118060",
+      "domain": "eurekalert.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 13073,
+      "readingMinutes": 7
+    },
+    {
+      "id": "7cd8ea48-f20c-4c12-baac-46ed8ce60203",
+      "title": "chai-lab/README.md at main - GitHub",
+      "url": "https://github.com/chaidiscovery/chai-lab/blob/main/README.md",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 15699,
+      "readingMinutes": 9
+    },
+    {
+      "id": "f4ea5533-a23a-4b30-b0da-7ffd0a912618",
+      "title": "chai1: Free Claude Code Skill, skills-hub.ai",
+      "url": "https://skills-hub.ai/skills/open-science-chai1",
+      "domain": "skills-hub.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 15086,
+      "readingMinutes": 8
+    },
+    {
+      "id": "08b616e2-b5ed-442a-9910-3efd85eee561",
+      "title": "chai_lab · PyPI",
+      "url": "https://pypi.org/project/chai_lab/",
+      "domain": "pypi.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12511,
+      "readingMinutes": 7
+    },
+    {
+      "id": "454e0c46-7b12-4b24-9589-4808ac0dc70c",
+      "title": "chaidiscovery/chai-1 - Hugging Face",
+      "url": "https://huggingface.co/chaidiscovery/chai-1",
+      "domain": "huggingface.co",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 5149,
+      "readingMinutes": 3
+    },
+    {
+      "id": "7fe21ab2-6c00-4a21-9e6d-29c41ac16d71",
+      "title": "evo-design/evo: Biological foundation modeling from molecular to genome scale - GitHub",
+      "url": "https://github.com/evo-design/evo/",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 22493,
+      "readingMinutes": 12
+    },
+    {
+      "id": "9949841e-0874-4ca5-9447-c3db437c5664",
+      "title": "evo2/README.md at main · ArcInstitute/evo2 - GitHub",
+      "url": "https://github.com/ArcInstitute/evo2/blob/main/README.md",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 20210,
+      "readingMinutes": 11
+    },
+    {
+      "id": "06d5c957-da6d-4b56-a658-660237f69ad9",
+      "title": "fhirpack/fhirpack: FHIR Python Analysis Client and Kit (FHIRPACK) is a general purpose FHIR client that simplifies the access, analysis and representation of FHIR and EHR data using PANDAS, an ETL philosophy and a functional syntax. It was initially developed at the IKIM and HDDBS in Germany. Read more at https://zenodo - GitHub",
+      "url": "https://github.com/fhirpack/fhirpack",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 32020,
+      "readingMinutes": 18
+    },
+    {
+      "id": "53da9eb7-2475-4684-bfac-76fbb7438b07",
+      "title": "google/medgemma-4b-it - Hugging Face",
+      "url": "https://huggingface.co/google/medgemma-4b-it",
+      "domain": "huggingface.co",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 48776,
+      "readingMinutes": 27
+    },
+    {
+      "id": "dc02f8b5-271e-4e71-ada5-433539820e52",
+      "title": "jwohlwend/boltz: Official repository for the Boltz biomolecular interaction models - GitHub",
+      "url": "https://github.com/jwohlwend/boltz",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 17501,
+      "readingMinutes": 10
+    },
+    {
+      "id": "535caeae-1942-4537-9001-63b92431dfcf",
+      "title": "nb7_18_protein_tools.md",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 7153,
+      "readingMinutes": 4
+    },
+    {
+      "id": "29483a89-6a82-4301-952d-08aecd274bbd",
+      "title": "nb7_geodesic_ai_pharma.md",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12455,
+      "readingMinutes": 7
+    },
+    {
+      "id": "9c02158d-1ad6-4ebf-b24c-a94730f949f0",
+      "title": "nb7_nature_med_gait.md",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 11888,
+      "readingMinutes": 7
+    },
+    {
+      "id": "3338d2de-8561-406a-9985-c6886aa8aac3",
+      "title": "scienceclaw/skills/chai/SKILL.md at main - GitHub",
+      "url": "https://github.com/lamm-mit/scienceclaw/blob/main/skills/chai/SKILL.md",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 11002,
+      "readingMinutes": 6
+    },
+    {
+      "id": "26fe838b-dc33-4075-be58-3eae34d72104",
+      "title": "thewhyman/humos-agi: HumOS | FHIR Health Agent — AI-powered access to patient demographics, conditions, medications, and lab results via MCP protocol. - GitHub",
+      "url": "https://github.com/thewhyman/humos-agi",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 16752,
+      "readingMinutes": 9
+    },
+    {
+      "id": "889d3883-3195-46dc-9dfd-5e0079cfbb05",
+      "title": "vinogrannia/fhir-patient-snapshot-agent: A Python AI agent that retrieves FHIR R4 patient resources from InterSystems IRIS for Health and generates a clinical summary. - GitHub",
+      "url": "https://github.com/vinogrannia/fhir-patient-snapshot-agent",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 29225,
+      "readingMinutes": 16
+    }
+  ]
+}
