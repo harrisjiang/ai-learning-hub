@@ -511,9 +511,23 @@ button, input, select, textarea { font-family: inherit; }
   font-weight: 600;
   margin-bottom: 8px;
 }
+.badge-live.readonly {
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
 .daily-headline { margin: 0 0 18px; font-size: 20px; font-weight: 700; line-height: 1.35; }
 
 .mission-blocks { display: grid; gap: 10px; margin-bottom: 22px; }
+.mission-readonly-banner {
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px dashed var(--border-strong);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
 .mission-item {
   display: flex;
   align-items: flex-start;
@@ -543,8 +557,26 @@ button, input, select, textarea { font-family: inherit; }
   cursor: pointer;
   transition: all 0.2s;
 }
-.mission-check:hover { border-color: var(--emerald); transform: scale(1.08); }
+.mission-check:hover:not(:disabled) { border-color: var(--emerald); transform: scale(1.08); }
 .mission-item.done .mission-check { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+.mission-check.locked,
+.mission-check:disabled {
+  background: var(--surface-subtle);
+  border-color: var(--border);
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: not-allowed;
+  transform: none;
+  opacity: 0.72;
+}
+.mission-item.done .mission-check.locked,
+.mission-item.done .mission-check:disabled {
+  background: rgba(52, 211, 153, 0.22);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: var(--emerald);
+  font-size: 12px;
+  opacity: 0.85;
+}
 .mission-body {
   flex: 1;
   display: block;

@@ -1742,6 +1742,10 @@ function renderDayDetail() {
 }
 
 /* ---------- Daily Briefing ---------- */
+function isPastDailyBriefDate(dateStr, todayStr = getLocalDateStr()) {
+  return Boolean(dateStr && todayStr && String(dateStr) < String(todayStr));
+}
+
 function renderDailyBrief() {
   const data = state.dailyData;
   const updated = new Date(data.lastUpdated);
@@ -1763,7 +1767,12 @@ function renderDailyBrief() {
   });
 
   const entry = data.entries.find((e) => e.date === state.selectedBriefDate) || data.entries[0];
-  $('#daily-badge').textContent = entry.badge || '今日简报';
+  const todayStr = getLocalDateStr();
+  const isPastBrief = isPastDailyBriefDate(entry.date, todayStr);
+  const badgeEl = $('#daily-badge');
+  const rawBadge = entry.badge || '今日简报';
+  badgeEl.textContent = isPastBrief ? `🔒 历史只读 · ${rawBadge}` : rawBadge;
+  badgeEl.classList.toggle('readonly', isPastBrief);
   $('#daily-headline').textContent = entry.headline;
 
   const nbMap = Object.fromEntries(state.plan.notebooks.map((n) => [n.code, n]));
@@ -1809,46 +1818,61 @@ function renderDailyBrief() {
   ];
 
   const dayMissions = state.missionsDone[entry.date] || {};
-  $('#mission-blocks').innerHTML = blocks
-    .map((b) => {
-      const done = Boolean(dayMissions[b.key]);
-      const hasMulti = b.links.length > 1;
-      if (!hasMulti) {
+  const readonlyBannerHtml = isPastBrief
+    ? `<div class="mission-readonly-banner">🔒 正在查看历史日期（${escapeHtml(entry.date)}），任务完成状态已锁定不可修改；资料与站内精读链接仍可正常查阅。</div>`
+    : '';
+  $('#mission-blocks').innerHTML =
+    readonlyBannerHtml +
+    blocks
+      .map((b) => {
+        const done = Boolean(dayMissions[b.key]);
+        const hasMulti = b.links.length > 1;
+        const itemCls = `mission-item ${done ? 'done' : ''} ${isPastBrief ? 'locked' : ''}`;
+        const checkCls = `mission-check ${isPastBrief ? 'locked' : ''}`;
+        const checkIcon = done ? '✓' : isPastBrief ? '🔒' : '';
+        const checkTitle = isPastBrief
+          ? done
+            ? '历史日期任务已完成（已锁定，不可修改）'
+            : '历史日期任务未完成（已锁定，不可修改）'
+          : '点击复选框标记完成';
+        const disabledAttr = isPastBrief ? 'disabled aria-disabled="true"' : '';
+
+        if (!hasMulti) {
+          return `
+            <div class="${itemCls}">
+              <button type="button" class="${checkCls}" data-mkey="${b.key}" aria-label="${checkTitle}：${b.label}" title="${checkTitle}" ${disabledAttr}>${checkIcon}</button>
+              <a class="mission-body" href="${b.url}" target="_blank" rel="noopener noreferrer">
+                <div class="mission-head-line">
+                  <span class="mission-head-left">${renderTrackBadge(b.track, true)}<span class="mission-tag">${b.label}</span></span>
+                  <span class="item-link-hint">${b.linkLabel} ↗</span>
+                </div>
+                <div class="mission-text">${b.text}</div>
+              </a>
+            </div>`;
+        }
+        const chipsHtml = b.links
+          .map((lk) => {
+            if (lk.nbCode) {
+              const tab = lk.sourceId ? 'articles' : 'guide';
+              return `<button type="button" class="mission-link-chip" data-open-kb-code="${escapeHtml(lk.nbCode)}" data-open-kb-tab="${tab}" data-open-kb-src="${escapeHtml(lk.sourceId || '')}" title="站内直达精读">${escapeHtml(lk.label)}</button>`;
+            }
+            return `<a class="mission-link-chip" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} ↗</a>`;
+          })
+          .join('');
         return `
-          <div class="mission-item ${done ? 'done' : ''}">
-            <button type="button" class="mission-check" data-mkey="${b.key}" aria-label="标记完成：${b.label}" title="点击复选框标记完成">${done ? '✓' : ''}</button>
-            <a class="mission-body" href="${b.url}" target="_blank" rel="noopener noreferrer">
+          <div class="${itemCls}">
+            <button type="button" class="${checkCls}" data-mkey="${b.key}" aria-label="${checkTitle}：${b.label}" title="${checkTitle}" ${disabledAttr}>${checkIcon}</button>
+            <div class="mission-body">
               <div class="mission-head-line">
                 <span class="mission-head-left">${renderTrackBadge(b.track, true)}<span class="mission-tag">${b.label}</span></span>
-                <span class="item-link-hint">${b.linkLabel} ↗</span>
+                <span class="item-link-hint">${b.links.length} 份直达资料</span>
               </div>
               <div class="mission-text">${b.text}</div>
-            </a>
-          </div>`;
-      }
-      const chipsHtml = b.links
-        .map((lk) => {
-          if (lk.nbCode) {
-            const tab = lk.sourceId ? 'articles' : 'guide';
-            return `<button type="button" class="mission-link-chip" data-open-kb-code="${escapeHtml(lk.nbCode)}" data-open-kb-tab="${tab}" data-open-kb-src="${escapeHtml(lk.sourceId || '')}" title="站内直达精读">${escapeHtml(lk.label)}</button>`;
-          }
-          return `<a class="mission-link-chip" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} ↗</a>`;
-        })
-        .join('');
-      return `
-        <div class="mission-item ${done ? 'done' : ''}">
-          <button type="button" class="mission-check" data-mkey="${b.key}" aria-label="标记完成：${b.label}" title="点击复选框标记完成">${done ? '✓' : ''}</button>
-          <div class="mission-body">
-            <div class="mission-head-line">
-              <span class="mission-head-left">${renderTrackBadge(b.track, true)}<span class="mission-tag">${b.label}</span></span>
-              <span class="item-link-hint">${b.links.length} 份直达资料</span>
+              <div class="mission-links-row">${chipsHtml}</div>
             </div>
-            <div class="mission-text">${b.text}</div>
-            <div class="mission-links-row">${chipsHtml}</div>
-          </div>
-        </div>`;
-    })
-    .join('');
+          </div>`;
+      })
+      .join('');
 
   $$('#mission-blocks [data-open-kb-code]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
@@ -1863,6 +1887,10 @@ function renderDailyBrief() {
   $$('#mission-blocks .mission-check').forEach((btn) => {
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
+      if (isPastDailyBriefDate(entry.date)) {
+        showToast('🔒 历史日期的任务状态已锁定，不可修改');
+        return;
+      }
       const k = btn.dataset.mkey;
       const blk = blocks.find((b) => b.key === k);
       state.missionsDone[entry.date] = state.missionsDone[entry.date] || {};
