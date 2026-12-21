@@ -3,6 +3,8 @@ const TASKS_DONE_KEY = 'ai_mastery_hub_tasks_done_v2';
 const RESOURCES_KEY = 'ai_mastery_hub_resources_v1';
 const MISSIONS_KEY = 'ai_mastery_hub_missions_v1';
 const LAST_DURATION_KEY = 'ai_mastery_hub_last_duration_v1';
+const LAST_DURATION_BY_CAT_KEY = 'ai_mastery_hub_last_duration_by_cat_v1';
+const LAST_DURATION_META_KEY = 'ai_mastery_hub_last_duration_meta_v1';
 const KB_NOTES_KEY = 'ai_mastery_hub_kb_notes_v1';
 const KB_NOTES_META_KEY = 'ai_mastery_hub_kb_notes_meta_v1';
 const DELETED_ITEMS_KEY = 'ai_mastery_hub_deleted_items_v1';
@@ -68,6 +70,8 @@ const state = {
   completedResources: {}, // { resId: { date, completedAt } }
   missionsDone: {}, // { 'YYYY-MM-DD': { input40: true } }
   lastChosenMinutes: null,
+  lastChosenMinutesByCategory: {}, // { 'mission:input40': 40, 'resource:bilibili': 30, ... }
+  lastChosenMinutesMeta: {}, // { 'mission:input40': isoTimestamp }
   roadmapFilter: 'all',
   platformFilter: 'all',
   resourceTrackFilter: 'all',
@@ -279,6 +283,12 @@ function loadLocalState() {
     state.deletedItems = JSON.parse(localStorage.getItem(storageKeyForUser(DELETED_ITEMS_KEY, uid)) || '{}');
     const savedDur = Number(localStorage.getItem(storageKeyForUser(LAST_DURATION_KEY, uid)));
     state.lastChosenMinutes = Number.isFinite(savedDur) && savedDur >= 10 ? savedDur : null;
+    state.lastChosenMinutesByCategory = JSON.parse(
+      localStorage.getItem(storageKeyForUser(LAST_DURATION_BY_CAT_KEY, uid)) || '{}'
+    );
+    state.lastChosenMinutesMeta = JSON.parse(
+      localStorage.getItem(storageKeyForUser(LAST_DURATION_META_KEY, uid)) || '{}'
+    );
     if (uid === 'default') {
       const legacyNotes = JSON.parse(localStorage.getItem('ai_mastery_hub_notes_v1') || '{}');
       Object.entries(legacyNotes).forEach(([d, txt]) => {
@@ -295,6 +305,8 @@ function loadLocalState() {
     state.kbNotes = {};
     state.kbNotesMeta = {};
     state.deletedItems = {};
+    state.lastChosenMinutesByCategory = {};
+    state.lastChosenMinutesMeta = {};
   }
 }
 
@@ -310,6 +322,14 @@ function saveLocalState(skipCloudSync = false) {
   if (state.lastChosenMinutes != null) {
     localStorage.setItem(storageKeyForUser(LAST_DURATION_KEY, uid), String(state.lastChosenMinutes));
   }
+  localStorage.setItem(
+    storageKeyForUser(LAST_DURATION_BY_CAT_KEY, uid),
+    JSON.stringify(state.lastChosenMinutesByCategory || {})
+  );
+  localStorage.setItem(
+    storageKeyForUser(LAST_DURATION_META_KEY, uid),
+    JSON.stringify(state.lastChosenMinutesMeta || {})
+  );
   if (!skipCloudSync) {
     scheduleCloudSync();
   }
@@ -334,6 +354,8 @@ function buildProgressPayload() {
     kb_notes_meta: state.kbNotesMeta,
     deleted_items: state.deletedItems,
     last_chosen_minutes: state.lastChosenMinutes,
+    last_chosen_minutes_by_category: state.lastChosenMinutesByCategory,
+    last_chosen_minutes_meta: state.lastChosenMinutesMeta,
     updated_at: new Date().toISOString(),
   };
 }
@@ -458,6 +480,27 @@ function mergeProgressPayloads(local, remote) {
     }
   });
 
+  // 7. Merge per-category chosen durations with timestamps
+  const durByCat = {};
+  const durMeta = {};
+  const allDurKeys = new Set([
+    ...Object.keys(local.last_chosen_minutes_by_category || {}),
+    ...Object.keys(remote.last_chosen_minutes_by_category || {}),
+  ]);
+  allDurKeys.forEach((k) => {
+    const lVal = Number(local.last_chosen_minutes_by_category?.[k]);
+    const rVal = Number(remote.last_chosen_minutes_by_category?.[k]);
+    const lTs = local.last_chosen_minutes_meta?.[k] || '';
+    const rTs = remote.last_chosen_minutes_meta?.[k] || '';
+    if (Number.isFinite(rVal) && rVal >= 10 && (!Number.isFinite(lVal) || lVal < 10 || (rTs && (!lTs || rTs > lTs)))) {
+      durByCat[k] = snapToStep10(rVal);
+      if (rTs) durMeta[k] = rTs;
+    } else if (Number.isFinite(lVal) && lVal >= 10) {
+      durByCat[k] = snapToStep10(lVal);
+      if (lTs) durMeta[k] = lTs;
+    }
+  });
+
   return {
     schema_version: 3,
     username: local.username || remote.username || 'default',
@@ -470,6 +513,8 @@ function mergeProgressPayloads(local, remote) {
     kb_notes_meta: kbNotesMeta,
     deleted_items: deleted,
     last_chosen_minutes: local.last_chosen_minutes ?? remote.last_chosen_minutes ?? null,
+    last_chosen_minutes_by_category: durByCat,
+    last_chosen_minutes_meta: durMeta,
     updated_at: new Date().toISOString(),
   };
 }
@@ -496,6 +541,12 @@ function applyProgressPayload(payload) {
   state.deletedItems = payload.deleted_items || {};
   if (payload.last_chosen_minutes != null && Number(payload.last_chosen_minutes) >= 10) {
     state.lastChosenMinutes = Number(payload.last_chosen_minutes);
+  }
+  if (payload.last_chosen_minutes_by_category && typeof payload.last_chosen_minutes_by_category === 'object') {
+    state.lastChosenMinutesByCategory = { ...payload.last_chosen_minutes_by_category };
+  }
+  if (payload.last_chosen_minutes_meta && typeof payload.last_chosen_minutes_meta === 'object') {
+    state.lastChosenMinutesMeta = { ...payload.last_chosen_minutes_meta };
   }
   saveLocalState(true);
   rerenderAllProgressViews();
@@ -935,12 +986,40 @@ function initCloudSync() {
   });
 }
 
-/* ---------- Custom Duration Picker Modal (10-min step) ---------- */
+/* ---------- Custom Duration Picker Modal (10-min step, Per-Category/Channel Memory) ---------- */
+const DURATION_CATEGORY_META = {
+  'mission:input40': { label: '今日任务 · 输入精读', defaultMins: 40 },
+  'mission:practice60': { label: '今日任务 · 动手实战', defaultMins: 60 },
+  'mission:review20': { label: '今日任务 · 复盘沉淀', defaultMins: 20 },
+  'roadmap:task': { label: '分阶段路线任务', defaultMins: 40 },
+  'kb:guide': { label: '知识库精读讲义', defaultMins: 30 },
+  'kb:article': { label: '站内原文精读', defaultMins: 20 },
+  'kb:youtube': { label: '站内视频精读', defaultMins: 30 },
+  'resource:youtube': { label: '精选资源 · YouTube', defaultMins: 30 },
+  'resource:bilibili': { label: '精选资源 · Bilibili', defaultMins: 30 },
+  'resource:blogs': { label: '精选资源 · 官方博客', defaultMins: 20 },
+  'resource:x': { label: '精选资源 · X 热帖', defaultMins: 10 },
+  'resource:wechat': { label: '精选资源 · 微信公众号', defaultMins: 20 },
+};
+
 let durationResolve = null;
+let activeDurationCategory = 'default';
 
 function snapToStep10(val) {
   const n = Math.round(Number(val) / 10) * 10;
   return Math.max(10, Math.min(360, Number.isFinite(n) && n >= 10 ? n : 10));
+}
+
+function getDefaultDurationForCategory(categoryKey, fallbackDefaultMins) {
+  const key = categoryKey || 'default';
+  const meta = DURATION_CATEGORY_META[key];
+  const label = meta?.label || '该分类';
+  const saved = Number(state.lastChosenMinutesByCategory?.[key]);
+  if (Number.isFinite(saved) && saved >= 10) {
+    return { minutes: snapToStep10(saved), fromHistory: true, label };
+  }
+  const base = fallbackDefaultMins ?? meta?.defaultMins ?? 30;
+  return { minutes: snapToStep10(base), fromHistory: false, label };
 }
 
 function setDurationModalValue(mins) {
@@ -953,19 +1032,19 @@ function setDurationModalValue(mins) {
   });
 }
 
-function askStudyDuration(itemTitle, fallbackDefaultMins) {
+function askStudyDuration(itemTitle, fallbackDefaultMins, categoryKey = 'default') {
   return new Promise((resolve) => {
     durationResolve = resolve;
-    const initial =
-      state.lastChosenMinutes != null
-        ? snapToStep10(state.lastChosenMinutes)
-        : snapToStep10(fallbackDefaultMins || 30);
+    activeDurationCategory = categoryKey || 'default';
+    const { minutes: initial, fromHistory, label } = getDefaultDurationForCategory(
+      activeDurationCategory,
+      fallbackDefaultMins
+    );
 
     $('#duration-item-title').textContent = itemTitle;
-    $('#duration-hint').textContent =
-      state.lastChosenMinutes != null
-        ? `已默认沿用你上次选择的时长（${state.lastChosenMinutes} 分钟），按 10 分钟步长可随时调整。`
-        : `首次记录，已按该项推荐默认时长（${initial} 分钟）预填，确认后将记住你的偏好。`;
+    $('#duration-hint').textContent = fromHistory
+      ? `已默认沿用「${label}」上次修改的时长（${initial} 分钟），按 10 分钟步长可随时调整。`
+      : `「${label}」首次记录，已按该分类缺省时长（${initial} 分钟）预填，修改后将独立记住此分类偏好。`;
 
     setDurationModalValue(initial);
     $('#duration-modal').classList.remove('hidden');
@@ -976,7 +1055,13 @@ function askStudyDuration(itemTitle, fallbackDefaultMins) {
 function closeDurationModal(resultMins = null) {
   $('#duration-modal').classList.add('hidden');
   if (resultMins != null) {
-    state.lastChosenMinutes = snapToStep10(resultMins);
+    const snapped = snapToStep10(resultMins);
+    const key = activeDurationCategory || 'default';
+    state.lastChosenMinutes = snapped;
+    state.lastChosenMinutesByCategory = state.lastChosenMinutesByCategory || {};
+    state.lastChosenMinutesMeta = state.lastChosenMinutesMeta || {};
+    state.lastChosenMinutesByCategory[key] = snapped;
+    state.lastChosenMinutesMeta[key] = new Date().toISOString();
     saveLocalState();
   }
   const resolver = durationResolve;
@@ -1957,7 +2042,7 @@ function renderDailyBrief() {
         }
         showToast('↩ 已取消该阶段任务并移出当日记录');
       } else {
-        const chosenMins = await askStudyDuration(`${blk.label}：${blk.text}`, blk.mins);
+        const chosenMins = await askStudyDuration(`${blk.label}：${blk.text}`, blk.mins, `mission:${k}`);
         if (chosenMins == null) return;
         state.missionsDone[entry.date] = state.missionsDone[entry.date] || {};
         state.missionsDone[entry.date][k] = true;
@@ -2092,7 +2177,7 @@ function renderRoadmap() {
         removeCompletedItem(itemId, oldDate);
         showToast(`↩ 已取消任务：${task.title.slice(0, 16)}`);
       } else {
-        const chosenMins = await askStudyDuration(`[阶段${weekNum}] ${task.title}`, 40);
+        const chosenMins = await askStudyDuration(`[阶段${weekNum}] ${task.title}`, 40, 'roadmap:task');
         if (chosenMins == null) return;
         const today = getLocalDateStr();
         const now = new Date().toISOString();
@@ -2403,7 +2488,7 @@ async function renderKbReader() {
     const logBtn = body.querySelector('#kb-log-study-btn');
     if (logBtn) {
       logBtn.addEventListener('click', async () => {
-        const chosenMins = await askStudyDuration(`站内精读 · ${nb.code} ${nb.title}`, doc.readingMinutes || 30);
+        const chosenMins = await askStudyDuration(`站内精读 · ${nb.code} ${nb.title}`, doc.readingMinutes || 30, 'kb:guide');
         if (chosenMins == null) return;
         const today = getLocalDateStr();
         recordCompletedItem(
@@ -2646,7 +2731,11 @@ async function renderKbReader() {
     if (logArtBtn) {
       logArtBtn.addEventListener('click', async () => {
         const defaultMins = isYt ? 30 : Math.max(10, Math.round((activeMeta.readingMinutes || 15) / 10) * 10 || 20);
-        const chosenMins = await askStudyDuration(`${isYt ? '视频精读' : '原文精读'}：${activeMeta.title}`, defaultMins);
+        const chosenMins = await askStudyDuration(
+          `${isYt ? '视频精读' : '原文精读'}：${activeMeta.title}`,
+          defaultMins,
+          isYt ? 'kb:youtube' : 'kb:article'
+        );
         if (chosenMins == null) return;
         const today = getLocalDateStr();
         recordCompletedItem(
@@ -3018,7 +3107,7 @@ async function toggleResourceDone(item) {
     removeCompletedItem(itemId, oldDate);
     showToast(`↩ 已移回未完成：${item.title.slice(0, 18)}`);
   } else {
-    const chosenMins = await askStudyDuration(item.title, item.minutes);
+    const chosenMins = await askStudyDuration(item.title, item.minutes, `resource:${item.platform}`);
     if (chosenMins == null) return;
     const now = new Date().toISOString();
     state.completedResources[item.id] = { date: today, minutes: chosenMins, completedAt: now };
