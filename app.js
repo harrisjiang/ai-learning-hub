@@ -1542,6 +1542,11 @@ function syncCompletedResourcesToDailyRecords() {
 
 /* ---------- Renderers ---------- */
 function renderHeroTracks() {
+  const totalSrc = state.kbIndex?.totalSources || state.plan?.meta?.totalSources || 448;
+  const liveEl = $('#live-status-text');
+  if (liveEl) {
+    liveEl.textContent = `每日 00:30 自动同步更新 · 联动 8 大 NotebookLM 知识库（${totalSrc} 份权威来源）`;
+  }
   $('#hero-tracks').innerHTML = state.plan.tracks
     .map(
       (t) => `
