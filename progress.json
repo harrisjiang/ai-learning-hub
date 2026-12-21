@@ -2,9 +2,11 @@
   "mode": "continuous",
   "plan_start_date": "2026-12-20",
   "daily_hours": 2,
-  "current_day": 1,
+  "current_day": 2,
   "current_week": 1,
-  "completed_days": [],
+  "completed_days": [
+    "2026-12-20"
+  ],
   "weekly_milestones": {
     "week_1": "pending",
     "week_2": "pending",
