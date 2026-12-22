@@ -29,6 +29,7 @@ const state = {
   plan: null,
   dailyData: null, // Shared daily 3-track intel feed (data/daily-updates.json)
   curriculum: null, // Shared static curriculum library Day 1 -> Day N (data/curriculum/days.json)
+  courseTracks: null, // Full master syllabus including Coming Soon lessons (data/course-tracks.json)
   userDailyData: null, // Optional per-user static brief (data/users/<uid>/daily-updates.json)
   userServerProgress: null, // Optional per-user server progress (data/users/<uid>/progress.json)
   kbIndex: null,
@@ -53,7 +54,14 @@ const state = {
   playbook: {
     open: false,
     date: null,
+    dayNumber: null, // When launched directly from Master Curriculum Lesson Viewer
     codeTab: 'starter', // 'starter' | 'solution' | 'output'
+  },
+  curriculumModal: {
+    open: false,
+    statusFilter: 'all', // 'all' | 'imported' | 'coming_soon'
+    trackFilter: 'all', // 'all' | 'coding' | 'bio' | 'hardware'
+    selectedDay: null, // null = catalog list; number = Lesson Viewer
   },
   kbNotes: {}, // { 'NB-1': '...' }
   kbNotesMeta: {}, // { 'NB-1': isoTimestamp }
@@ -1208,15 +1216,17 @@ async function loadUserWorkspaceData(bust = false) {
 }
 
 async function loadAllData(bust = false) {
-  const [plan, daily, curriculum, kbIndex] = await Promise.all([
+  const [plan, daily, curriculum, courseTracks, kbIndex] = await Promise.all([
     fetchJSON('./data/plan.json', bust),
     fetchJSON('./data/daily-updates.json', bust),
     fetchJSON('./data/curriculum/days.json', bust).catch(() => null),
+    fetchJSON('./data/course-tracks.json', bust).catch(() => null),
     fetchJSON('./data/kb/index.json', bust).catch(() => null),
   ]);
   state.plan = plan;
   state.dailyData = daily;
   state.curriculum = curriculum;
+  state.courseTracks = courseTracks;
   state.kbIndex = kbIndex;
   await loadUserWorkspaceData(bust);
   if (bust) {
@@ -2045,8 +2055,15 @@ function renderDailyBrief() {
     const profile = getActiveUserProfile();
     const uname = profile?.username || profile?.id || 'default';
     const totalCurr = state.curriculum?.days?.length || 30;
+    const totalPlanned = state.courseTracks?.totalPlannedDays || totalCurr;
     const doneCnt = recomputeCompletedDays().length;
-    userPill.textContent = `👤 ${uname} · 个人进度 Day ${entry.dayNumber} / ${totalCurr} 课（已通关 ${doneCnt} 天）`;
+    userPill.textContent = `👤 ${uname} · 个人进度 Day ${entry.dayNumber} / 已导入 ${totalCurr} 课（总 ${totalPlanned} 课 · 已通关 ${doneCnt} 天）`;
+  }
+  const openCurrBtn = $('#daily-open-curriculum-btn');
+  if (openCurrBtn) {
+    const importedN = state.curriculum?.days?.length || 0;
+    const totalN = state.courseTracks?.totalPlannedDays || importedN;
+    openCurrBtn.textContent = `📚 总体课程计划 (${importedN}/${totalN})`;
   }
   $('#daily-headline').textContent = entry.headline;
 
@@ -3126,6 +3143,7 @@ function buildAllResources() {
       url: v.url,
       minutes: 30,
       dateLabel: v.publishDate || '2026',
+      addedDate: v.addedDate || '',
       searchBlob: `${TRACK_META[tr]?.label || ''} ${v.title} ${v.channel} ${v.tool} ${v.publishDate || ''} ${v.summary}`.toLowerCase(),
       badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge yt">YouTube</span><span class="res-badge verified">${v.viewsLabel}</span>`,
       meta: `${v.channel} · ${v.tool}`,
@@ -3143,6 +3161,7 @@ function buildAllResources() {
       url: v.url,
       minutes: 30,
       dateLabel: v.publishDate || '2026',
+      addedDate: v.addedDate || '',
       searchBlob: `${TRACK_META[tr]?.label || ''} ${v.title} ${v.author || ''} ${v.tag} ${v.bvid} ${v.publishDate || ''} ${v.summary}`.toLowerCase(),
       badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge bili">Bilibili</span><span class="res-badge">${v.tag}</span>`,
       meta: v.author ? `UP主：${v.author} · ${v.bvid}` : v.bvid,
@@ -3161,6 +3180,7 @@ function buildAllResources() {
       url: b.url,
       minutes: 20,
       dateLabel: dt,
+      addedDate: b.addedDate || '',
       datePrefix: '更新于 ',
       prominentDate: true,
       searchBlob: `${TRACK_META[tr]?.label || ''} ${b.title} ${b.org} ${b.tag} ${dt} ${b.summary} ${b.excerpt || ''}`.toLowerCase(),
@@ -3182,6 +3202,7 @@ function buildAllResources() {
       url: x.url,
       minutes: 10,
       dateLabel: dt,
+      addedDate: x.addedDate || '',
       datePrefix: '更新于 ',
       prominentDate: true,
       searchBlob: `${TRACK_META[tr]?.label || ''} ${x.title} ${x.author || ''} ${x.handle} ${x.tag} ${dt} ${x.summary} ${x.excerpt || ''}`.toLowerCase(),
@@ -3202,6 +3223,7 @@ function buildAllResources() {
       url: w.url,
       minutes: 20,
       dateLabel: w.publishDate || '2026',
+      addedDate: w.addedDate || '',
       searchBlob: `${TRACK_META[tr]?.label || ''} ${w.title} ${w.author} ${w.category} ${w.publishDate || ''} ${w.summary}`.toLowerCase(),
       badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge wx">微信公众号</span><span class="res-badge verified">${w.category} · ${w.wordCount || '原文'}</span>`,
       meta: `公众号：${w.author}`,
@@ -3286,6 +3308,13 @@ async function toggleResourceDone(item) {
   renderCalendar();
   renderDayDetail();
   renderResources();
+}
+
+function isResourceNewToday(item, todayStr = getLocalDateStr()) {
+  if (!item || !todayStr) return false;
+  const added = String(item.addedDate || '').trim();
+  const pub = String(item.dateLabel || '').trim();
+  return added === todayStr || pub === todayStr;
 }
 
 function parseResourceSortDate(label) {
@@ -3426,8 +3455,13 @@ function renderResources() {
       if (sf === 'todo') return !isDone;
       return true;
     })
-    .map((it, idx) => ({ it, idx, sortDate: parseResourceSortDate(it.dateLabel) }))
-    .sort((a, b) => (b.sortDate !== a.sortDate ? b.sortDate - a.sortDate : a.idx - b.idx))
+    .map((it, idx) => ({
+      it,
+      idx,
+      isNew: isResourceNewToday(it, today) ? 1 : 0,
+      sortDate: parseResourceSortDate(it.addedDate || it.dateLabel),
+    }))
+    .sort((a, b) => (b.isNew !== a.isNew ? b.isNew - a.isNew : b.sortDate !== a.sortDate ? b.sortDate - a.sortDate : a.idx - b.idx))
     .map((x) => x.it);
 
   if (!visible.length) {
@@ -3457,6 +3491,10 @@ function renderResources() {
       const cs = getResourceCompletionState(it.id, today);
       const isDone = cs.isDone;
       const isLocked = cs.isLocked;
+      const isNewToday = isResourceNewToday(it, today);
+      const newBadgeHtml = isNewToday
+        ? '<span class="res-badge new-today" title="今日新更新入库">NEW</span>'
+        : '';
       const rec = cs.rec;
       const doneStamp = isDone
         ? isLocked
@@ -3469,7 +3507,7 @@ function renderResources() {
         ? '点击取消今日完成状态'
         : '点击复选框标记已完成';
       const bodyInner = `
-        <div class="res-badges">${it.badgesHtml}</div>
+        <div class="res-badges">${newBadgeHtml}${it.badgesHtml}</div>
         <h3 class="res-title">${it.title}</h3>
         <div class="res-meta-row">
           <span class="res-meta">${it.meta}</span>
@@ -3485,7 +3523,7 @@ function renderResources() {
         ? `<a class="res-body" href="${it.url}" target="_blank" rel="noopener noreferrer"${extAttr}>${bodyInner}</a>`
         : `<div class="res-body">${bodyInner}</div>`;
       return `
-        <article class="res-card glass spotlight ${isDone ? 'done' : ''} ${isLocked ? 'locked' : ''}" data-track="${it.track}">
+        <article class="res-card glass spotlight ${isDone ? 'done' : ''} ${isLocked ? 'locked' : ''}${isNewToday ? ' is-new' : ''}" data-track="${it.track}">
           <button type="button" class="res-check ${isLocked ? 'locked' : ''}" data-resid="${encodeURIComponent(it.id)}" ${isLocked ? 'disabled aria-disabled="true"' : ''} aria-label="标记完成：${it.title}" title="${escapeHtml(checkTitle)}">${isLocked ? '🔒' : isDone ? '✓' : ''}</button>
           ${bodyTag}
         </article>`;
@@ -3950,6 +3988,22 @@ function openPracticePlaybook(dateStr) {
   }
   state.playbook.open = true;
   state.playbook.date = dateStr;
+  state.playbook.dayNumber = null;
+  state.playbook.codeTab = 'starter';
+  renderPracticePlaybook();
+  $('#playbook-modal')?.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function openPracticePlaybookByDay(dayNumber) {
+  const lesson = getCurriculumLessonByDay(dayNumber);
+  if (!lesson?.practicePlaybook) {
+    showToast(`Day ${dayNumber} 暂未配置分步实战手册`);
+    return;
+  }
+  state.playbook.open = true;
+  state.playbook.date = null;
+  state.playbook.dayNumber = Number(dayNumber);
   state.playbook.codeTab = 'starter';
   renderPracticePlaybook();
   $('#playbook-modal')?.classList.remove('hidden');
@@ -3959,22 +4013,26 @@ function openPracticePlaybook(dateStr) {
 function closePracticePlaybook() {
   state.playbook.open = false;
   $('#playbook-modal')?.classList.add('hidden');
-  if (!state.kbReader.open) document.body.style.overflow = '';
+  if (!state.kbReader.open && !state.curriculumModal.open) document.body.style.overflow = '';
 }
 
 function renderPracticePlaybook() {
-  const entry = resolvePersonalizedBriefEntry(state.playbook.date);
+  const isPreviewByDay = state.playbook.dayNumber != null && !state.playbook.date;
+  const entry = isPreviewByDay
+    ? getCurriculumLessonByDay(state.playbook.dayNumber)
+    : resolvePersonalizedBriefEntry(state.playbook.date);
   const pb = entry?.practicePlaybook;
   if (!pb) return;
 
-  const isPast = isPastDailyBriefDate(entry.date);
-  const isDone = Boolean(state.missionsDone?.[entry.date]?.practice60);
-  const stepsState = loadPlaybookStepsMap()[entry.date] || {};
+  const stepStoreKey = isPreviewByDay ? `day-${entry.dayNumber}` : entry.date;
+  const isPast = isPreviewByDay ? false : isPastDailyBriefDate(entry.date);
+  const isDone = isPreviewByDay ? false : Boolean(state.missionsDone?.[entry.date]?.practice60);
+  const stepsState = loadPlaybookStepsMap()[stepStoreKey] || {};
   const steps = Array.isArray(pb.steps) ? pb.steps : [];
   const doneStepCount = steps.filter((s) => Boolean(stepsState[String(s.step)])).length;
 
   $('#playbook-badges').innerHTML = `
-    <span class="pb-badge-date">${escapeHtml(entry.date)} · ${escapeHtml(entry.badge || '实战任务')}</span>
+    <span class="pb-badge-date">${isPreviewByDay ? `Day ${entry.dayNumber}` : escapeHtml(entry.date)} · ${escapeHtml(entry.badge || '实战任务')}</span>
     ${pb.modeBadge ? `<span class="pb-badge-free">${escapeHtml(pb.modeBadge)}</span>` : ''}
     ${pb.estimatedMinutes ? `<span class="nb-count">预计 ${pb.estimatedMinutes} 分钟</span>` : ''}
   `;
@@ -4044,11 +4102,13 @@ function renderPracticePlaybook() {
     )
     .join('');
 
-  const checkinActionHtml = isDone
-    ? `<span class="pb-done-pill">✅ 已完成并计入 ${escapeHtml(entry.date)} 打卡</span>`
-    : isPast
-      ? `<span class="pb-done-pill locked">🔒 历史日期仅支持查阅练习</span>`
-      : `<button type="button" class="btn btn-success btn-sm" id="pb-complete-mission-btn">✓ 跑通了！记入今日实战打卡</button>`;
+  const checkinActionHtml = isPreviewByDay
+    ? `<span class="pb-done-pill">📖 课程库自主预习模式（步骤进度已自动保存）</span>`
+    : isDone
+      ? `<span class="pb-done-pill">✅ 已完成并计入 ${escapeHtml(entry.date)} 打卡</span>`
+      : isPast
+        ? `<span class="pb-done-pill locked">🔒 历史日期仅支持查阅练习</span>`
+        : `<button type="button" class="btn btn-success btn-sm" id="pb-complete-mission-btn">✓ 跑通了！记入今日实战打卡</button>`;
 
   const body = $('#playbook-body');
   body.innerHTML = `
@@ -4151,8 +4211,8 @@ function renderPracticePlaybook() {
     btn.addEventListener('click', () => {
       const stepKey = String(btn.dataset.pbStep);
       const all = loadPlaybookStepsMap();
-      all[entry.date] = all[entry.date] || {};
-      all[entry.date][stepKey] = !all[entry.date][stepKey];
+      all[stepStoreKey] = all[stepStoreKey] || {};
+      all[stepStoreKey][stepKey] = !all[stepStoreKey][stepKey];
       savePlaybookStepsMap(all);
       renderPracticePlaybook();
     });
@@ -4195,6 +4255,316 @@ function initPracticePlaybook() {
   });
 }
 
+/* ---------- Master Curriculum Catalog & Lesson Viewer Modal ---------- */
+function getImportedDaySet() {
+  return new Set((state.curriculum?.days || []).map((d) => Number(d.dayNumber)));
+}
+
+function openCurriculumModal(initialDay = null) {
+  state.curriculumModal.open = true;
+  state.curriculumModal.selectedDay = initialDay != null ? Number(initialDay) : null;
+  renderCurriculumModal();
+  $('#curriculum-modal')?.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCurriculumModal() {
+  state.curriculumModal.open = false;
+  $('#curriculum-modal')?.classList.add('hidden');
+  if (!state.kbReader.open && !state.playbook.open) document.body.style.overflow = '';
+}
+
+function renderCurriculumModal() {
+  const modalBody = $('#curriculum-modal-body');
+  const headBadges = $('#curriculum-head-badges');
+  const headTitle = $('#curriculum-modal-title');
+  if (!modalBody) return;
+
+  const courses = state.courseTracks?.courses || [];
+  const importedSet = getImportedDaySet();
+  const allLessons = courses.flatMap((c) =>
+    (c.lessons || []).map((l) => ({
+      ...l,
+      stage: c.stage,
+      courseId: c.id,
+      courseTitle: c.title,
+      track: l.track || c.track || 'coding',
+      isImported: importedSet.has(Number(l.dayNumber)),
+    }))
+  );
+  const totalCount = allLessons.length || (state.curriculum?.days?.length || 0);
+  const importedCount = allLessons.filter((l) => l.isImported).length || importedSet.size;
+  const comingCount = Math.max(0, totalCount - importedCount);
+
+  const profile = getActiveUserProfile();
+  const uname = profile?.username || profile?.id || 'default';
+  const completedCnt = recomputeCompletedDays().length;
+  const userCurrentDay = Math.min(Math.max(1, importedCount), completedCnt + 1);
+
+  // Sub-view B: Imported Lesson Viewer
+  if (state.curriculumModal.selectedDay != null) {
+    const dayNum = Number(state.curriculumModal.selectedDay);
+    const lesson = getCurriculumLessonByDay(dayNum);
+    if (!lesson) {
+      state.curriculumModal.selectedDay = null;
+      renderCurriculumModal();
+      return;
+    }
+    const nbMap = Object.fromEntries((state.plan?.notebooks || []).map((n) => [n.code, n]));
+    const focusNb = nbMap[lesson.focusNotebook] || state.plan?.notebooks?.[0];
+    const hasPrev = importedSet.has(dayNum - 1);
+    const hasNext = importedSet.has(dayNum + 1);
+    const userTag =
+      dayNum <= completedCnt
+        ? '<span class="pb-badge-free">✅ 你已通关本课</span>'
+        : dayNum === userCurrentDay
+          ? '<span class="pb-badge-date">🔥 你当前正在学本课</span>'
+          : '<span class="nb-count">📖 抢先预览模式</span>';
+
+    headBadges.innerHTML = `
+      <span class="pb-badge-date">Day ${lesson.dayNumber} · ${escapeHtml(lesson.badge || '')}</span>
+      ${renderTrackBadge(lesson.focusTrack, true)}
+      ${userTag}
+    `;
+    headTitle.textContent = lesson.headline;
+
+    const renderLinkChips = (cfg) => {
+      const list = Array.isArray(cfg?.links) && cfg.links.length
+        ? cfg.links
+        : cfg?.url
+          ? [{ label: cfg.label || '查看资料', url: cfg.url }]
+          : [];
+      return list
+        .map((lk) => {
+          if (lk.nbCode) {
+            const tab = lk.sourceId ? 'articles' : 'guide';
+            return `<button type="button" class="mission-link-chip" data-curr-kb-code="${escapeHtml(lk.nbCode)}" data-curr-kb-tab="${tab}" data-curr-kb-src="${escapeHtml(lk.sourceId || '')}">${escapeHtml(lk.label)}</button>`;
+          }
+          return `<a class="mission-link-chip" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} ↗</a>`;
+        })
+        .join('');
+    };
+
+    const mLinks = lesson.missionLinks || {};
+    modalBody.innerHTML = `
+      <div class="curr-viewer-nav">
+        <button type="button" class="btn-ghost-sm" id="curr-back-catalog-btn">← 返回总体课程计划</button>
+        <div class="curr-viewer-pager">
+          <button type="button" class="btn-ghost-sm" id="curr-prev-day-btn" ${hasPrev ? '' : 'disabled'}>← Day ${dayNum - 1}</button>
+          <button type="button" class="btn-ghost-sm" id="curr-next-day-btn" ${hasNext ? '' : 'disabled'}>Day ${dayNum + 1} →</button>
+        </div>
+      </div>
+
+      ${
+        lesson.studyTips?.length
+          ? `<div class="tips-box">
+              <strong>💡 本课零基础前置桥接与教练提示</strong>
+              <ul>${lesson.studyTips.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
+            </div>`
+          : ''
+      }
+
+      <div class="curr-viewer-blocks">
+        <div class="curr-viewer-block">
+          <div class="curr-viewer-block-head">
+            <span class="mission-tag">0:00 – 0:40 · 40分钟输入精读</span>
+            ${focusNb ? `<span class="nb-count">${focusNb.code}</span>` : ''}
+          </div>
+          <p>${escapeHtml(lesson.mission?.input40 || '')}</p>
+          <div class="mission-links-row">${renderLinkChips(mLinks.input40)}</div>
+        </div>
+
+        <div class="curr-viewer-block practice">
+          <div class="curr-viewer-block-head">
+            <span class="mission-tag">0:40 – 1:40 · 60分钟动手实战</span>
+            <span class="pb-badge-free">🆓 零 API Key 本地可跑</span>
+          </div>
+          <p>${escapeHtml(lesson.mission?.practice60 || '')}</p>
+          <div class="mission-links-row">
+            ${
+              lesson.practicePlaybook
+                ? `<button type="button" class="mission-link-chip playbook-trigger-chip" id="curr-open-playbook-btn">🛠️ 打开 Day ${lesson.dayNumber} 分步实战手册</button>`
+                : ''
+            }
+            ${renderLinkChips(mLinks.practice60)}
+          </div>
+        </div>
+
+        <div class="curr-viewer-block">
+          <div class="curr-viewer-block-head">
+            <span class="mission-tag">1:40 – 2:00 · 20分钟复盘沉淀</span>
+          </div>
+          <p>${escapeHtml(lesson.mission?.review20 || '')}</p>
+          <div class="mission-links-row">${renderLinkChips(mLinks.review20)}</div>
+        </div>
+      </div>
+    `;
+
+    modalBody.querySelector('#curr-back-catalog-btn')?.addEventListener('click', () => {
+      state.curriculumModal.selectedDay = null;
+      renderCurriculumModal();
+      modalBody.scrollTop = 0;
+    });
+    modalBody.querySelector('#curr-prev-day-btn')?.addEventListener('click', () => {
+      if (hasPrev) {
+        state.curriculumModal.selectedDay = dayNum - 1;
+        renderCurriculumModal();
+        modalBody.scrollTop = 0;
+      }
+    });
+    modalBody.querySelector('#curr-next-day-btn')?.addEventListener('click', () => {
+      if (hasNext) {
+        state.curriculumModal.selectedDay = dayNum + 1;
+        renderCurriculumModal();
+        modalBody.scrollTop = 0;
+      }
+    });
+    modalBody.querySelector('#curr-open-playbook-btn')?.addEventListener('click', () => {
+      openPracticePlaybookByDay(lesson.dayNumber);
+    });
+    modalBody.querySelectorAll('[data-curr-kb-code]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openKbReader(btn.dataset.currKbCode, btn.dataset.currKbTab || 'guide', btn.dataset.currKbSrc || null);
+      });
+    });
+    return;
+  }
+
+  // Sub-view A: Full Master Curriculum Catalog
+  headBadges.innerHTML = `
+    <span class="pb-badge-date">总计 ${totalCount} 课 · 8 大阶段</span>
+    <span class="pb-badge-free">✅ 已导入可学 ${importedCount} 课</span>
+    <span class="nb-count">⏳ Coming Soon ${comingCount} 课（每日 00:30 自动 +1）</span>
+    <span class="daily-user-course-pill">👤 ${escapeHtml(uname)} · 当前 Day ${userCurrentDay}</span>
+  `;
+  headTitle.textContent = '📚 总体课程计划（已导入可点击进入 · 未导入显示 Coming Soon）';
+
+  const sf = state.curriculumModal.statusFilter;
+  const tf = state.curriculumModal.trackFilter;
+
+  const stagesHtml = courses
+    .map((course) => {
+      const stageLessons = (course.lessons || []).map((l) => ({
+        ...l,
+        track: l.track || course.track || 'coding',
+        isImported: importedSet.has(Number(l.dayNumber)),
+      }));
+      const stageImported = stageLessons.filter((l) => l.isImported).length;
+      const filtered = stageLessons.filter((l) => {
+        if (sf === 'imported' && !l.isImported) return false;
+        if (sf === 'coming_soon' && l.isImported) return false;
+        if (tf !== 'all' && l.track !== tf) return false;
+        return true;
+      });
+      if (!filtered.length) return '';
+
+      const stagePct = stageLessons.length ? Math.round((stageImported / stageLessons.length) * 100) : 0;
+      const rowsHtml = filtered
+        .map((l) => {
+          const dn = Number(l.dayNumber);
+          if (l.isImported) {
+            const personalTag =
+              dn <= completedCnt
+                ? '<span class="curr-status-tag done">✅ 已通关</span>'
+                : dn === userCurrentDay
+                  ? '<span class="curr-status-tag current">🔥 当前课</span>'
+                  : '<span class="curr-status-tag ready">已导入</span>';
+            return `
+              <button type="button" class="curr-lesson-row imported" data-open-curr-day="${dn}">
+                <span class="curr-day-num">Day ${String(dn).padStart(2, '0')}</span>
+                <div class="curr-lesson-main">
+                  <div class="curr-lesson-title-line">
+                    <span class="curr-lesson-title">${escapeHtml(l.title)}</span>
+                    ${personalTag}
+                  </div>
+                  <span class="curr-lesson-concept">${escapeHtml(l.concept || '')}</span>
+                </div>
+                <span class="curr-enter-hint">进入学习 →</span>
+              </button>`;
+          }
+          return `
+            <div class="curr-lesson-row coming-soon" aria-disabled="true" title="每日 00:30 自动增量导入 1 课，导入后即可点击进入">
+              <span class="curr-day-num">Day ${String(dn).padStart(2, '0')}</span>
+              <div class="curr-lesson-main">
+                <div class="curr-lesson-title-line">
+                  <span class="curr-lesson-title">${escapeHtml(l.title)}</span>
+                </div>
+                <span class="curr-lesson-concept">${escapeHtml(l.concept || '')}</span>
+              </div>
+              <span class="curr-coming-pill">⏳ Coming Soon</span>
+            </div>`;
+        })
+        .join('');
+
+      return `
+        <section class="curr-stage-card" data-track="${course.track || 'coding'}">
+          <div class="curr-stage-head">
+            <div class="curr-stage-title-wrap">
+              ${renderTrackBadge(course.track, true)}
+              <h4>${escapeHtml(course.title)}</h4>
+            </div>
+            <span class="curr-stage-stat">${stageImported} / ${stageLessons.length} 课已导入 (${stagePct}%)</span>
+          </div>
+          <div class="curr-lesson-list">${rowsHtml}</div>
+        </section>`;
+    })
+    .filter(Boolean)
+    .join('');
+
+  modalBody.innerHTML = `
+    <div class="curr-toolbar">
+      <div class="kb-lang-seg" role="tablist" aria-label="按导入状态筛选">
+        <button type="button" class="kb-lang-btn ${sf === 'all' ? 'active' : ''}" data-curr-status="all">全部 (${totalCount})</button>
+        <button type="button" class="kb-lang-btn ${sf === 'imported' ? 'active' : ''}" data-curr-status="imported">✅ 已导入可学 (${importedCount})</button>
+        <button type="button" class="kb-lang-btn ${sf === 'coming_soon' ? 'active' : ''}" data-curr-status="coming_soon">⏳ Coming Soon (${comingCount})</button>
+      </div>
+      <div class="kb-lang-seg" role="tablist" aria-label="按赛道筛选">
+        <button type="button" class="kb-lang-btn ${tf === 'all' ? 'active' : ''}" data-curr-track="all">全部赛道</button>
+        <button type="button" class="kb-lang-btn ${tf === 'coding' ? 'active' : ''}" data-curr-track="coding">AI 编程</button>
+        <button type="button" class="kb-lang-btn ${tf === 'bio' ? 'active' : ''}" data-curr-track="bio">AI 医疗生物</button>
+        <button type="button" class="kb-lang-btn ${tf === 'hardware' ? 'active' : ''}" data-curr-track="hardware">AIoT与AI硬件</button>
+      </div>
+    </div>
+    <div class="curr-stages-wrap">
+      ${stagesHtml || '<div class="detail-empty">当前筛选条件下暂无课程。</div>'}
+    </div>
+  `;
+
+  modalBody.querySelectorAll('[data-curr-status]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.curriculumModal.statusFilter = btn.dataset.currStatus;
+      renderCurriculumModal();
+    });
+  });
+  modalBody.querySelectorAll('[data-curr-track]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.curriculumModal.trackFilter = btn.dataset.currTrack;
+      renderCurriculumModal();
+    });
+  });
+  modalBody.querySelectorAll('[data-open-curr-day]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.curriculumModal.selectedDay = Number(btn.dataset.openCurrDay);
+      renderCurriculumModal();
+      modalBody.scrollTop = 0;
+    });
+  });
+}
+
+function initCurriculumModal() {
+  $('#daily-open-curriculum-btn')?.addEventListener('click', () => openCurriculumModal(null));
+  $('#roadmap-open-curriculum-btn')?.addEventListener('click', () => openCurriculumModal(null));
+  $('#curriculum-close-btn')?.addEventListener('click', closeCurriculumModal);
+  $('#curriculum-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'curriculum-modal') closeCurriculumModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.curriculumModal.open && !state.playbook.open && !state.kbReader.open) {
+      closeCurriculumModal();
+    }
+  });
+}
+
 /* ---------- Bootstrap ---------- */
 async function init() {
   initTheme();
@@ -4217,6 +4587,7 @@ async function init() {
     initDurationModal();
     initKbReader();
     initPracticePlaybook();
+    initCurriculumModal();
     initCloudSync();
     initCommandPalette();
     initProgressIO();

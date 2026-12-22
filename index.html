@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261222a" />
+  <link rel="stylesheet" href="./styles.css?v=20261222b" />
 </head>
 <body>
   <!-- Ambient Background -->
@@ -167,6 +167,7 @@
             <div class="daily-badge-row">
               <span class="badge-live" id="daily-badge">今日任务</span>
               <span class="daily-user-course-pill" id="daily-user-course-pill" title="公共情报全员共享 · 个人课程进度按账号 Gist 独立隔离">👤 个人进度加载中...</span>
+              <button type="button" class="btn-ghost-sm curr-open-trigger" id="daily-open-curriculum-btn" title="查看完整 95 课总计划（已导入可点击进入，未导入显示 Coming Soon）">📚 总体课程计划</button>
             </div>
             <h3 id="daily-headline" class="daily-headline">加载今日简报中...</h3>
           </div>
@@ -315,6 +316,7 @@
           <h2 class="section-title">分阶段循序渐进实战路线（不限周期 · 重框架逐课通关）</h2>
         </div>
         <div class="filter-pills" id="roadmap-filters">
+          <button type="button" class="btn-ghost-sm curr-open-trigger" id="roadmap-open-curriculum-btn">📚 查看完整逐日课表</button>
           <button class="filter-pill active" data-track="all">全部 8 阶段</button>
           <button class="filter-pill" data-track="coding">AI 编程</button>
           <button class="filter-pill" data-track="bio">AI 医疗生物</button>
@@ -553,6 +555,20 @@
     </div>
   </div>
 
+  <!-- Master Curriculum Catalog & Lesson Viewer Modal -->
+  <div id="curriculum-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="总体课程计划与逐日课表">
+    <div class="playbook-box curriculum-box glass">
+      <div class="playbook-head">
+        <div>
+          <div class="playbook-badges" id="curriculum-head-badges"></div>
+          <h3 class="playbook-title" id="curriculum-modal-title">📚 总体课程计划（全量逐日课表）</h3>
+        </div>
+        <button type="button" id="curriculum-close-btn" class="icon-btn" aria-label="关闭总体课程计划">✕</button>
+      </div>
+      <div class="playbook-body" id="curriculum-modal-body"></div>
+    </div>
+  </div>
+
   <!-- Hands-On Practice Playbook Modal -->
   <div id="playbook-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="分步动手实战手册">
     <div class="playbook-box glass">
@@ -570,6 +586,6 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./app.js?v=20261222a"></script>
+  <script type="module" src="./app.js?v=20261222b"></script>
 </body>
 </html>
