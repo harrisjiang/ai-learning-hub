@@ -1432,65 +1432,74 @@ function cleanRawEnglishForReader(rawText, meta = {}) {
     return src;
   }
 
-  let lines = src.split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
-  if (lines.length < 5) return src;
+  // 0) Repair NotebookLM's broken inline HTML tags ("building \n\nstateful...\n\n using", "LangGraph\n\n was")
+  //    Preserve 2+ space indentation so Python/JSON/YAML code blocks stay intact!
+  src = src.replace(/[ \t]+\n\n(?![ \t]{2,})/g, ' ');
+  src = src.replace(/\n\n (?![ \t])/g, ' ');
 
-  const isUrlLine = (l) => /^https?:\/\/\S+$/i.test(l);
-  const isShareUrl = (l) =>
+  // Split into paragraph blocks preserving internal single newlines & code indentation
+  let blocks = src
+    .split(/\n{2,}/)
+    .map((b) => b.replace(/^\n+|\n+$/g, '').replace(/[ \t]+$/gm, ''))
+    .filter((b) => b.trim().length > 0);
+  if (blocks.length < 5) return src;
+
+  const isUrlLine = (b) => /^https?:\/\/\S+$/i.test(b.trim());
+  const isShareUrl = (b) =>
     /^https?:\/\/(?:www\.)?(?:linkedin\.com\/shareArticle|twitter\.com\/intent\/tweet|x\.com\/intent\/tweet|reddit\.com\/submit|facebook\.com\/sharer)/i.test(
-      l
+      b.trim()
     );
 
   // 1) Strip site-specific top navigation chrome
-  // 1a) QAPulse / skakarh.com header + repeated breadcrumbs
-  const qaLogoIdx = lines.findIndex((l) => /QAPulse by SK logo|Search QAPulse by SK/i.test(l));
+  const qaLogoIdx = blocks.findIndex((b) => /QAPulse by SK logo|Search QAPulse by SK/i.test(b));
   if (qaLogoIdx !== -1 && qaLogoIdx < 25) {
     let lastCrumb = -1;
-    for (let k = qaLogoIdx; k < Math.min(lines.length, 65); k++) {
-      if (lines[k].startsWith('› ')) lastCrumb = k;
+    for (let k = qaLogoIdx; k < Math.min(blocks.length, 65); k++) {
+      if (blocks[k].trim().startsWith('› ')) lastCrumb = k;
     }
     if (lastCrumb !== -1) {
-      lines = lines.slice(lastCrumb + 1);
-      // Skip optional category badge + category URL right after breadcrumb
-      if (lines.length > 2 && isUrlLine(lines[1]) && /\/category\//i.test(lines[1])) {
-        lines = lines.slice(2);
+      blocks = blocks.slice(lastCrumb + 1);
+      if (blocks.length > 2 && isUrlLine(blocks[1]) && /\/category\//i.test(blocks[1])) {
+        blocks = blocks.slice(2);
       }
     }
   }
 
-  // 1b) GitHub repo chrome ("Skip to content" + "Navigation Menu" -> jump past file tree to README)
-  const ghNavIdx = lines.findIndex((l, idx) => idx < 15 && /^Navigation Menu$/i.test(l));
+  const ghNavIdx = blocks.findIndex((b, idx) => idx < 15 && /^Navigation Menu$/i.test(b.trim()));
   if (ghNavIdx !== -1) {
     let startIdx = -1;
-    for (let k = ghNavIdx; k < Math.min(lines.length, 380); k++) {
-      if (/^Repository files navigation$/i.test(lines[k])) {
+    for (let k = ghNavIdx; k < Math.min(blocks.length, 380); k++) {
+      const t = blocks[k].trim();
+      if (/^Repository files navigation$/i.test(t)) {
         startIdx = k + 1;
-      } else if (startIdx === -1 && /^README$/i.test(lines[k]) && k > 40) {
+      } else if (startIdx === -1 && /^README$/i.test(t) && k > 40) {
         startIdx = k + 1;
       }
     }
-    if (startIdx !== -1 && startIdx < lines.length - 5) {
+    if (startIdx !== -1 && startIdx < blocks.length - 5) {
       while (
-        startIdx < Math.min(lines.length, startIdx + 16) &&
+        startIdx < Math.min(blocks.length, startIdx + 16) &&
         (/^(?:README|Code of conduct|Security|MIT license|Apache-2\.0 license|GPL-[\d.]+ license|BSD-[\d-]+ license|Contributing|Collapse)$/i.test(
-          lines[startIdx]
+          blocks[startIdx].trim()
         ) ||
-          isUrlLine(lines[startIdx]))
+          isUrlLine(blocks[startIdx]))
       ) {
         startIdx++;
       }
-      lines = lines.slice(startIdx);
+      blocks = blocks.slice(startIdx);
     }
   }
 
-  // 1c) Generic web navbar chrome (Skip to main content, short label+URL nav clusters at top)
   let trimTop = 0;
-  if (lines.length > 10 && /^(?:Skip to (?:main )?content|Toggle navigation|Search|Menu|×|Sign in|Log in)$/i.test(lines[1] || '')) {
+  if (
+    blocks.length > 10 &&
+    /^(?:Skip to (?:main )?content|Toggle navigation|Search|Menu|×|Sign in|Log in)$/i.test((blocks[1] || '').trim())
+  ) {
     trimTop = 1;
   }
-  while (trimTop < Math.min(lines.length - 5, 40)) {
-    const cur = lines[trimTop];
-    const nxt = lines[trimTop + 1] || '';
+  while (trimTop < Math.min(blocks.length - 5, 40)) {
+    const cur = blocks[trimTop].trim();
+    const nxt = (blocks[trimTop + 1] || '').trim();
     if (/^(?:Skip to (?:main )?content|×|Search|Menu|Sign in|Sign up|Log in|Try Claude|Company|News|Home|Blog|Series|Docs|Pricing|Contact)$/i.test(cur)) {
       trimTop += isUrlLine(nxt) ? 2 : 1;
       continue;
@@ -1499,87 +1508,233 @@ function cleanRawEnglishForReader(rawText, meta = {}) {
       trimTop += 1;
       continue;
     }
-    // Short nav item (<= 34 chars, no sentence period) immediately paired with a URL
-    if (cur.length <= 34 && !/[.!?]$/.test(cur) && isUrlLine(nxt) && trimTop < 25) {
+    if (!cur.includes('\n') && cur.length <= 34 && !/[.!?]$/.test(cur) && isUrlLine(nxt) && trimTop < 25) {
       trimTop += 2;
       continue;
     }
     break;
   }
-  if (trimTop > 0) lines = lines.slice(trimTop);
+  if (trimTop > 0) blocks = blocks.slice(trimTop);
 
-  // 2) Strip trailing website footer / popups / share chrome (only in bottom 45% of doc)
-  const footerStartFloor = Math.floor(lines.length * 0.55);
-  let cutAt = lines.length;
-  for (let k = footerStartFloor; k < lines.length; k++) {
-    const l = lines[k];
+  // 2) Strip trailing website footer / popups / share chrome (bottom 45%)
+  const footerStartFloor = Math.floor(blocks.length * 0.55);
+  let cutAt = blocks.length;
+  for (let k = footerStartFloor; k < blocks.length; k++) {
+    const t = blocks[k].trim();
     if (
-      /^Leaving\?\s+Grab the QA Automation Roadmap/i.test(l) ||
-      /^Ask QAPulse$/i.test(l) ||
-      /^QAPulse Assistant$/i.test(l) ||
-      /^Available for new projects$/i.test(l) ||
-      /^Footer navigation$/i.test(l) ||
-      /^Footer$/i.test(l) ||
-      /^Our mission$/i.test(l) ||
-      /^You can't perform that action at this time\.$/i.test(l) ||
-      /^©\s*20\d{2}\s+(?:Anthropic|GitHub)/i.test(l)
+      /^Leaving\?\s+Grab the QA Automation Roadmap/i.test(t) ||
+      /^Ask QAPulse$/i.test(t) ||
+      /^QAPulse Assistant$/i.test(t) ||
+      /^Available for new projects$/i.test(t) ||
+      /^Footer navigation$/i.test(t) ||
+      /^Footer$/i.test(t) ||
+      /^Our mission$/i.test(t) ||
+      /^You can't perform that action at this time\.$/i.test(t) ||
+      /^©\s*20\d{2}\s+(?:Anthropic|GitHub)/i.test(t)
     ) {
       cutAt = Math.min(cutAt, k);
       break;
     }
   }
-  lines = lines.slice(0, cutAt);
+  blocks = blocks.slice(0, cutAt);
 
-  // Trim any trailing bare share links, legal footer links, or popup openers
   while (
-    lines.length > 0 &&
-    (isShareUrl(lines[lines.length - 1]) ||
+    blocks.length > 0 &&
+    (isShareUrl(blocks[blocks.length - 1]) ||
       /^(?:×|Free Download|Menu|QA|Caught!|Share|Copy link|Privacy|Terms|Editorial|Sitemap|RSS Feed|Log in|Claude\.ai|Claude console)$/i.test(
-        lines[lines.length - 1]
+        blocks[blocks.length - 1].trim()
       ) ||
-      (isUrlLine(lines[lines.length - 1]) &&
-        /\/(?:privacy-policy|terms|editorial-policy|sitemap\.xml|feed)\/?$/i.test(lines[lines.length - 1])))
+      (isUrlLine(blocks[blocks.length - 1]) &&
+        /\/(?:privacy-policy|terms|editorial-policy|sitemap\.xml|feed)\/?$/i.test(blocks[blocks.length - 1].trim())))
   ) {
-    lines.pop();
+    blocks.pop();
   }
 
-  // 3) Remove inline social share URLs & collapse "Label" + "\nhttps://..." pairs into Markdown links
+  // 3) Remove inline social share URLs & collapse "Label" + "https://..." pairs into Markdown links
   const merged = [];
-  for (let i = 0; i < lines.length; i++) {
-    const cur = lines[i];
+  for (let i = 0; i < blocks.length; i++) {
+    const raw = blocks[i];
+    const cur = raw.trim();
     if (isShareUrl(cur) || cur === '×' || cur === '›') continue;
-    const nxt = lines[i + 1] || '';
-    if (!isUrlLine(cur) && isUrlLine(nxt) && !isShareUrl(nxt)) {
-      // Skip duplicate TOC anchor links pointing to same page #hash right at top
+    const nxt = (blocks[i + 1] || '').trim();
+    if (!cur.includes('\n') && !isUrlLine(cur) && isUrlLine(nxt) && !isShareUrl(nxt)) {
       const safeLabel = cur.replace(/\[/g, '(').replace(/\]/g, ')');
-      if (/^\d{2}\s+/.test(cur)) {
-        merged.push(`- [${safeLabel}](${nxt})`);
-      } else {
-        merged.push(`[${safeLabel}](${nxt})`);
-      }
-      i++; // consume URL line
+      merged.push(/^\d{2}\s+/.test(cur) ? `- [${safeLabel}](${nxt})` : `[${safeLabel}](${nxt})`);
+      i++;
       continue;
     }
     if (isUrlLine(cur)) {
-      // Compact standalone URL so it never overflows column layout
       const shortDisp = cur.replace(/^https?:\/\/(?:www\.)?/i, '').slice(0, 56);
       merged.push(`[${shortDisp}${cur.length > 64 ? '…' : ''}](${cur})`);
       continue;
     }
-    merged.push(cur);
+    merged.push(raw);
   }
 
-  // 4) Promote clear title & section headings so raw English reads cleanly alongside Markdown Chinese
+  // Helpers for reconstructing code blocks, ASCII diagrams, and bullet lists
+  const isArrowConnector = (b) => /^[↓↑→←⬇⬆│|]+$/.test(b.trim());
+  const isTreeOrBoxBlock = (b) => /[├└┌┐┘┤┬┴┼─]{2,}|──>|<──/.test(b);
+  const isCodeLikeBlock = (b) => {
+    const t = b.trim();
+    if (!t || isUrlLine(t) || t.startsWith('[') || t.startsWith('- [')) return false;
+    const lines = b.split('\n');
+    const hasIndent = lines.some((l) => /^ {2,}\S/.test(l));
+    const pyStart =
+      /^(?:from\s+[\w.]+\s+import\b|import\s+[\w.]+|def\s+\w+\s*\(|async\s+def\s+\w+\s*\(|class\s+\w+[\(:]|@\w+|return\s+[\{\[\w("']|if\s+__name__|try:|except\b|for\s+\w+\s+in\b|with\s+\w+|assert\s+|raise\s+|print\()/m.test(
+        t
+      );
+    const cliStart =
+      /^(?:\$\s*)?(?:pip3?\s+install|uv\s+(?:add|run|pip)|npm\s+(?:install|i|run)|npx\s+|yarn\s+|pnpm\s+|git\s+(?:clone|checkout|commit|push|add|init|status)|curl\s+-|docker\s+|python3?\s+\S+\.py|pytest\b|cd\s+\S+|mkdir\s+|export\s+[A-Z0-9_]+=|claude\s+--)/m.test(
+        t
+      );
+    const envBlock = lines.every((l) => !l.trim() || /^[A-Z][A-Z0-9_]{2,}=\S*/.test(l.trim()) || /^#\s*/.test(l.trim()));
+    const jsonBlock = (/^\{[\s\S]*\}$/.test(t) || /^\[[\s\S]*\]$/.test(t)) && /":\s*/.test(t);
+    const jsStart = /^(?:const|let|var|function|async function|export\s+(?:default\s+)?(?:function|const|class))\s+\w+/.test(t);
+    const assignExpr = /^[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*\s*=\s*(?:StateGraph|ChatOpenAI|ChatAnthropic|SqliteSaver|MemorySaver|ToolNode|builder\.|graph\.|app\.|workflow\.|\[|\{)/.test(
+      t
+    );
+    const callChain = /^(?:builder|graph|workflow|app)\.(?:add_node|add_edge|add_conditional_edges|set_entry_point|set_finish_point|compile|invoke|stream|get_state)\(/.test(
+      t
+    );
+    const codeComment = lines.length >= 2 && /^#\s+\S/.test(t) && (hasIndent || pyStart || assignExpr || callChain);
+    if (pyStart || cliStart || jsonBlock || jsStart || assignExpr || callChain || codeComment) return true;
+    if (envBlock && lines.some((l) => /^[A-Z][A-Z0-9_]{2,}=/.test(l.trim()))) return true;
+    if (hasIndent && lines.length >= 2 && /[=(){}[\]:;]/.test(t)) return true;
+    return false;
+  };
+  const detectCodeLang = (codeText) => {
+    if (/^\s*[\{\[]/.test(codeText) && /":\s*/.test(codeText)) return 'json';
+    if (/^(?:\$\s*)?(?:pip3?|uv|npm|npx|git|curl|docker|python3?|pytest|cd|mkdir|export|claude)\b/m.test(codeText)) return 'bash';
+    if (/^[A-Z][A-Z0-9_]{2,}=/m.test(codeText) && !/\b(?:def|class|import|from)\b/.test(codeText)) return 'env';
+    if (/\b(?:const|let|function|=>)\b/.test(codeText)) return 'javascript';
+    if (/\b(?:def|class|import|from|return|TypedDict|StateGraph|None|True|False)\b/.test(codeText)) return 'python';
+    return 'code';
+  };
+
+  // 4) Pass: group ASCII diagrams, code blocks, and colon-introduced bullet lists
+  const structured = [];
+  let i = 0;
+  while (i < merged.length) {
+    const cur = merged[i];
+    const curTrim = cur.trim();
+    const nxt = merged[i + 1];
+
+    // 4a) ASCII flowchart diagram: Node + ↓ + Node (+ ↓ + Node ...)
+    if (
+      nxt &&
+      isArrowConnector(nxt) &&
+      !curTrim.includes('\n') &&
+      curTrim.length <= 75 &&
+      !curTrim.endsWith(':') &&
+      !curTrim.startsWith('[')
+    ) {
+      const diag = [curTrim];
+      let j = i + 1;
+      while (j < merged.length && isArrowConnector(merged[j])) {
+        diag.push(merged[j].trim());
+        j++;
+        if (j < merged.length && !merged[j].includes('\n') && merged[j].trim().length <= 85 && !isArrowConnector(merged[j])) {
+          diag.push(merged[j].trim());
+          j++;
+        }
+      }
+      structured.push(`\`\`\`text\n${diag.join('\n')}\n\`\`\``);
+      i = j;
+      continue;
+    }
+
+    // 4b) Standalone tree / box-drawing diagram block
+    if (isTreeOrBoxBlock(cur)) {
+      const diag = [cur];
+      let j = i + 1;
+      while (j < merged.length && (isTreeOrBoxBlock(merged[j]) || isArrowConnector(merged[j]))) {
+        diag.push(merged[j]);
+        j++;
+      }
+      structured.push(`\`\`\`text\n${diag.join('\n')}\n\`\`\``);
+      i = j;
+      continue;
+    }
+
+    // 4c) Code block (and merge consecutive code blocks separated by blank lines)
+    if (isCodeLikeBlock(cur)) {
+      const codeParts = [cur];
+      let j = i + 1;
+      while (j < merged.length && isCodeLikeBlock(merged[j])) {
+        codeParts.push(merged[j]);
+        j++;
+      }
+      const combinedCode = codeParts.join('\n\n');
+      const lang = detectCodeLang(combinedCode);
+      structured.push(`\`\`\`${lang}\n${combinedCode}\n\`\`\``);
+      i = j;
+      continue;
+    }
+
+    // 4d) Intro line ending in ":" followed by 2+ consistent short list items -> Markdown bullet list
+    if (
+      !curTrim.includes('\n') &&
+      curTrim.endsWith(':') &&
+      !/^(?:Example|For example|Output|Result|Note|Warning|Tip)\b[^:]*:$/i.test(curTrim)
+    ) {
+      structured.push(curTrim);
+      const listItems = [];
+      let j = i + 1;
+      let firstEndsPeriod = null;
+      while (j < merged.length) {
+        const cand = merged[j].trim();
+        const candNext = merged[j + 1];
+        if (
+          cand.includes('\n') ||
+          cand.length > 90 ||
+          isCodeLikeBlock(merged[j]) ||
+          isArrowConnector(cand) ||
+          (candNext && isArrowConnector(candNext)) ||
+          cand.startsWith('[') ||
+          cand.startsWith('- ') ||
+          cand.endsWith(':') ||
+          cand.endsWith('?') ||
+          (cand.split(/[.!?]\s+/).length >= 2 && cand.length > 65)
+        ) {
+          break;
+        }
+        const endsPeriod = /\.$/.test(cand);
+        if (firstEndsPeriod === null) {
+          firstEndsPeriod = endsPeriod;
+        } else if (endsPeriod !== firstEndsPeriod) {
+          // Punctuation style flipped (e.g. phrase bullets -> prose sentence, or sentence bullets -> next heading)
+          break;
+        }
+        if (firstEndsPeriod && /^(?:Every |This |These |That |However,|Although |Together,|Once |In |As |Overall,)/i.test(cand)) {
+          break;
+        }
+        listItems.push(cand);
+        j++;
+      }
+      if (listItems.length >= 2) {
+        structured.push(listItems.map((it) => `- ${it}`).join('\n'));
+        i = j;
+        continue;
+      }
+      i++;
+      continue;
+    }
+
+    structured.push(curTrim);
+    i++;
+  }
+
+  // 5) Promote clear title & section headings (never touching fenced code blocks or lists)
   const out = [];
   let hasTitle = false;
   const isMetaPillLine = (l) =>
-    /^(?:📚|Zero to Hero\b|\d+\s+min read|\d+\s+of\s+\d+\s+published|Day\s+\d+\s+of\s+\d+|Previous|Next|\d+\s+lessons\s+live|\d+%|Complete|·\s*Updated)/i.test(
+    /^(?:📚|Zero to Hero\b|\d+\s+min read|\d+\s+of\s+\d+\s+published|Day\s+\d+\s+of\s+\d+|Previous|Next|\d+\s+lessons\s+live|\d+%|Complete|·\s*Updated|SK$|Shahnawaz Khan$|[A-Z][a-z]{2}\s+\d{1,2},\s+20\d{2}$)/i.test(
       l
     );
-  for (let i = 0; i < merged.length; i++) {
-    const cur = merged[i];
-    const nxt = merged[i + 1] || '';
-    if (cur.startsWith('#') || cur.startsWith('- ') || cur.startsWith('[')) {
+  for (let idx = 0; idx < structured.length; idx++) {
+    const cur = structured[idx];
+    const nxt = structured[idx + 1] || '';
+    if (cur.startsWith('```') || cur.startsWith('#') || cur.startsWith('- ') || cur.startsWith('[')) {
       out.push(cur);
       continue;
     }
@@ -1587,22 +1742,22 @@ function cleanRawEnglishForReader(rawText, meta = {}) {
       out.push(cur);
       continue;
     }
-    if (!hasTitle && cur.length >= 10 && cur.length <= 120 && !/[.!?]$/.test(cur)) {
+    if (!hasTitle && !cur.includes('\n') && cur.length >= 10 && cur.length <= 120 && !/[.!?]$/.test(cur)) {
       out.push(`# ${cur}`);
       hasTitle = true;
       continue;
     }
-    // Promote numbered / titled headings followed by substantial body text
     const looksHeading =
+      !cur.includes('\n') &&
       cur.length >= 6 &&
       cur.length <= 86 &&
-      !/[.!?;:,]$/.test(cur) &&
+      !/[.!;:,]$/.test(cur) &&
       !/^https?:\/\//i.test(cur) &&
       (
-        /^(?:Step\s+\d+|Lesson\s+\d+|Part\s+\d+|\d{1,2}\.\s+[A-Z]|⚡\s|What\s|Why\s|How\s|When\s|Course Lessons|Quick Answer|Summary|Conclusion|Prerequisites|Architecture|Installation|Usage|Examples|FAQ|Key Takeaways)/i.test(
+        /^(?:Step\s+\d+|Lesson\s+\d+|Part\s+\d+|\d{1,2}\.\s+[A-Z]|⚡\s|What\s|Why\s|How\s|When\s|Course Lessons|Quick Answer|Summary|Conclusion|Prerequisites|Architecture|Installation|Usage|Examples|FAQ|Key Takeaways|Creating\s|Building\s|Running\s|Managing\s|Understanding\s|Testing\s|Deploying\s|Debugging\s|Best Practices|Common Pitfalls|The Evolution of)/i.test(
           cur
         ) ||
-        (nxt.length >= 90 && /^[A-Z0-9⚡📌🛠️🎯]/.test(cur) && cur.split(/\s+/).length <= 12)
+        (nxt.length >= 90 && !nxt.startsWith('```') && /^[A-Z0-9⚡📌🛠️🎯]/.test(cur) && cur.split(/\s+/).length <= 10)
       );
     if (looksHeading) {
       out.push(`## ${cur}`);
