@@ -2911,7 +2911,7 @@ async function renderKbReader() {
             ${zhEntry.analysis.pitfalls ? `<div class="kb-analysis-pitfall"><strong>⚠️ 工程避坑与适用边界：</strong>${escapeHtml(zhEntry.analysis.pitfalls)}</div>` : ''}
           </div>
         </section>`
-      : `<div class="kb-zh-pending-banner">📚 <strong>${nb.code}</strong> 的「中文实战分析 + 中文版原文」将在进入对应学习阶段时按本批量生成；当前可先阅读英文原文${isYt ? '与视频字幕' : ''}（<strong>NB-1</strong> 全部 58 篇中文精读已就绪）。</div>`;
+      : `<div class="kb-zh-pending-banner">📚 <strong>${nb.code}</strong> 该篇非课程补充来源的中文译文将在后续按需补齐；当前可先阅读英文原文${isYt ? '与视频字幕' : ''}（<strong>NB-1 全部 63 篇</strong>及全站 <strong>Day 1–30 全部已上线课程</strong>均已配备中文实战分析与双语精读）。</div>`;
 
     const langToolbarHtml = hasZh
       ? `<div class="kb-lang-toolbar">

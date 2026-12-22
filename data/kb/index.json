@@ -13,7 +13,7 @@
       "sourceCount": 63,
       "fullTextCount": 63,
       "youtubeCount": 1,
-      "zhCount": 58,
+      "zhCount": 63,
       "readingMinutes": 25,
       "infographicPath": "assets/infographics/nb-1.png",
       "lastSynced": "2026-12-22"
@@ -25,7 +25,7 @@
       "sourceCount": 44,
       "fullTextCount": 44,
       "youtubeCount": 1,
-      "zhCount": 0,
+      "zhCount": 10,
       "readingMinutes": 25,
       "infographicPath": "assets/infographics/nb-2.png",
       "lastSynced": "2026-12-22"
@@ -37,7 +37,7 @@
       "sourceCount": 40,
       "fullTextCount": 40,
       "youtubeCount": 0,
-      "zhCount": 0,
+      "zhCount": 3,
       "readingMinutes": 25,
       "infographicPath": "assets/infographics/nb-3.png",
       "lastSynced": "2026-12-22"
@@ -49,7 +49,7 @@
       "sourceCount": 123,
       "fullTextCount": 123,
       "youtubeCount": 7,
-      "zhCount": 0,
+      "zhCount": 6,
       "readingMinutes": 25,
       "infographicPath": "assets/infographics/nb-4.png",
       "lastSynced": "2026-12-22"
@@ -85,7 +85,7 @@
       "sourceCount": 67,
       "fullTextCount": 67,
       "youtubeCount": 6,
-      "zhCount": 0,
+      "zhCount": 3,
       "readingMinutes": 28,
       "infographicPath": "assets/infographics/nb-7.png",
       "lastSynced": "2026-12-22"
@@ -97,10 +97,11 @@
       "sourceCount": 66,
       "fullTextCount": 66,
       "youtubeCount": 5,
-      "zhCount": 0,
+      "zhCount": 3,
       "readingMinutes": 26,
       "infographicPath": "assets/infographics/nb-8.png",
       "lastSynced": "2026-12-22"
     }
-  }
+  },
+  "lastUpdated": "2026-12-22T14:46:06+08:00"
 }
