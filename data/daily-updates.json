@@ -1,7 +1,178 @@
 {
-  "lastUpdated": "2026-12-21T12:15:00+08:00",
-  "latestDate": "2026-12-21",
+  "lastUpdated": "2026-12-22T00:45:00+08:00",
+  "latestDate": "2026-12-22",
   "entries": [
+    {
+      "date": "2026-12-22",
+      "dayNumber": 2,
+      "badge": "Day 2 · LangGraph 零基础 Lesson 01",
+      "headline": "LangGraph 零基础第 1 课：图/状态/节点最小心智模型 + 纯 Python 状态持久化实战",
+      "focusNotebook": "NB-1",
+      "focusTrack": "coding",
+      "mission": {
+        "input40": "【零基础前置桥接 · 单原子概念】暂不碰复杂高级 API，按 `skakarh.com`《LangGraph Zero to Hero》从 Lesson 01 零基础读起：只需彻底搞懂 3 个词——State（全程共享字典）、Node（改字典的 Python 函数）、Edge（决定下一步去哪的连线）。",
+        "practice60": "零 API Key & 零框架门槛实战 `day02_memory_agent.py`：先用纯 Python 内置 `sqlite3` 亲手写出“状态字典自动落盘 + 历史步骤回滚 + 摘要瘦身”，从底层真正看懂后续 LangGraph State 与 Checkpointer 到底在干嘛。",
+        "review20": "用 3 句大白话写下你对 State / Node / Edge 与状态落盘的理解（存到 NB-1 笔记或日历总结），勾选完成 Day 2 后，下一天将顺着进入 LangGraph Lesson 02（State Management & Reducers）。"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://www.skakarh.com/blog/langgraph-tutorial",
+          "label": "LangGraph Lesson 01 零基础入门",
+          "track": "coding",
+          "links": [
+            {
+              "label": "🌱 LangGraph Lesson 01：零基础入门（从第 1 课开始）",
+              "url": "https://www.skakarh.com/blog/langgraph-tutorial"
+            },
+            {
+              "label": "🗺️ LangGraph Zero to Hero 完整 18 课目录",
+              "url": "https://www.skakarh.com/series/langgraph-zero-to-hero"
+            },
+            {
+              "label": "🎓 LangChain Academy 官方免费入门课（选看对照）",
+              "url": "https://academy.langchain.com/"
+            },
+            {
+              "label": "📚 NB-1 站内中文精读讲义（先看第 4 节概念总览）",
+              "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
+              "nbCode": "NB-1"
+            }
+          ]
+        },
+        "practice60": {
+          "url": "https://github.com/MartinCastroAlvarez/langgraph-short-long-term-memory",
+          "label": "LangGraph SQLite 记忆参考实现",
+          "track": "coding",
+          "links": [
+            {
+              "label": "🛠️ LangGraph SQLite Checkpointer + Store 参考（含中文精读）",
+              "url": "https://github.com/MartinCastroAlvarez/langgraph-short-long-term-memory",
+              "nbCode": "NB-1",
+              "sourceId": "90ad7ec4-048b-43d3-a255-f5142dff1492"
+            },
+            {
+              "label": "📄 LangGraph Checkpointing 容错指南（含中文精读）",
+              "url": "https://www.skakarh.com/blog/langgraph-checkpointing",
+              "nbCode": "NB-1",
+              "sourceId": "932bac1d-f55e-453f-95e6-2386d3342112"
+            }
+          ]
+        },
+        "review20": {
+          "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
+          "label": "打开 NB-1 保存 Day 2 复盘笔记",
+          "track": "coding"
+        }
+      },
+      "news": [
+        {
+          "track": "coding",
+          "tag": "Claude Code",
+          "title": "Claude Code v2.1.352：新增堆叠 PR 审查与多仓库 Diff 标签页",
+          "summary": "新增 /code-review --stack 一次审查堆叠分支并按分支分组输出，/diff 支持多仓库独立标签页；macOS 新增 sandbox.network.allowLocalPorts 端口白名单，Artifact 发布上限升至 32 MiB。",
+          "url": "https://docs.anthropic.com/en/docs/claude-code/overview"
+        },
+        {
+          "track": "coding",
+          "tag": "Google Antigravity",
+          "title": "Antigravity v2.42.0：分区设置、本地会话分叉与内置浏览器选择器",
+          "summary": "设置页拆分为 Preferences / Agent / System 三区，支持本地会话分叉、内置浏览器 Add to Chat 选择器，以及定时自动化在同一线程内持续接力执行。",
+          "url": "https://antigravity.google/docs/changelog/"
+        },
+        {
+          "track": "bio",
+          "tag": "Boltz-2",
+          "title": "ChemRxiv 发布 Boltz-2 共价配体自动化准备流程（2026-12-17）",
+          "summary": "Iktos 团队开源 Python 包与 KNIME 工作流，自动完成共价复合物加合物转换、反应原子重索引与 Covalent Restraints 输入生成，降低共折叠建模门槛。",
+          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1"
+        },
+        {
+          "track": "bio",
+          "tag": "结构生物学与医疗模型",
+          "title": "AlphaFold 3 × Boltz-2 / Chai-1 与 MedGemma 协同推进科研与端侧临床",
+          "summary": "开源共折叠与亲和力预测生态持续扩展，同时 Google Health 开源多模态模型 MedGemma 推动医疗影像与病历理解在本地隐私合规环境中落地。",
+          "url": "https://deepmind.google/science/alphafold/"
+        },
+        {
+          "track": "hardware",
+          "tag": "ESP32-P4",
+          "title": "ESP32-P4 开源硬件与 LVGL HMI 生态升温（Olimex ESP32-P4-PC）",
+          "summary": "双核 400 MHz RISC-V 带 AI 指令扩展，板载 MIPI-CSI/DSI、HDMI 视频输出与可选 PoE 以太网，成为 AIoT 高分辨率本地触控界面与视觉采集代表方案。",
+          "url": "https://www.espressif.com/en/products/socs/esp32-p4"
+        },
+        {
+          "track": "hardware",
+          "tag": "ExecuTorch",
+          "title": "PyTorch ExecuTorch 覆盖移动端 NPU 至 Arm Cortex-M / ESP-NN 后端",
+          "summary": "持续打通轻量视觉、语音与小模型从 PyTorch 导出至 AIoT 微控制器与边缘盒子的量化部署链路，配合 ESP32-S31 多协议无线 SoC 拓展端侧场景。",
+          "url": "https://github.com/pytorch/executorch"
+        }
+      ],
+      "studyTips": [
+        "🌱 零基础前置桥接：不要被 LangGraph 一堆新名词吓到——它本质上就是“带存档的 Python 流程图”：State = 全局共享 dict，Node = 接收 dict 返回修改字段的普通函数，Edge = 指向下一个函数的箭头。",
+        "🧭 路线已校准：已取消 2 个月硬期限！接下来约 1–2 周我们会严格按 skakarh.com《LangGraph Zero to Hero》从 Lesson 01 → 02 → 03 线性推进，每天只吃透 1 个原子概念，绝不再半路空降进阶文档。",
+        "🛠️ 今天的实战 `day02_memory_agent.py` 刻意不引入任何 LangGraph API，用纯 Python sqlite3 让你先看透底层“状态落盘 + 压缩 + 回滚”本质，等你学到 Lesson 04 Checkpointing 时会瞬间融会贯通！"
+      ],
+      "practicePlaybook": {
+        "title": "60 分钟零成本实战：SQLite Checkpointer 持久化 + 自动压缩 + 长期记忆 Store",
+        "modeBadge": "🆓 零 API Key & 零 pip 安装 · 纯 Python 内置 sqlite3 即可运行",
+        "estimatedMinutes": 60,
+        "goalPlain": "用白话讲清楚你在做什么：今天不靠任何外部 API 也不装第三方包，直接用 Python 自带的 sqlite3 手写一个迷你版 LangGraph 记忆引擎。你会亲手实现三件生产级 Agent 必备机制：(1) 每步对话自动落盘 Checkpointer，程序崩溃重启也能断点续跑；(2) 消息超过 4 条自动把旧消息压缩进 summary 防上下文腐烂；(3) 把用户偏好存进跨会话长期 Store，开一个全新线程也能自动记住你是谁，还支持一键 Time-Travel 回滚到任意历史步骤！",
+        "architectureFlow": "[多轮对话输入] ──► (提取跨会话偏好) ──► [Long-Term Store (user:harris)]\n        │\n        ▼\n[Short-Term Messages] ──(超过 4 条触发 Compaction 摘要压缩)──► [SQLite Checkpointer]\n                                                                   │\n                                            ┌──────────────────────┴──────────────────────┐\n                                            ▼                                             ▼\n                                  [崩溃重启断点续跑]                              [Time-Travel 回滚 Step N]",
+        "prerequisites": [
+          {
+            "label": "1. 创建 Day 2 练习目录（纯 Python 标准库 sqlite3，无需 pip install，无需 API Key）",
+            "cmd": "mkdir -p ~/ai-practice/day02 && cd ~/ai-practice/day02 && python3 --version"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "下载起步模板并先跑一次“无压缩基线”（10 分钟）",
+            "explain": "点击下方「⬇️ 下载 day02_memory_agent.py」保存到 ~/ai-practice/day02/，运行后观察 3 个痛点：消息数一路涨到 8 条没压缩、Time-Travel 返回 None、新会话长期记忆为 0 条。",
+            "cmd": "python3 day02_memory_agent.py",
+            "expectedOutput": "Step 4 显示保留消息=8 条且摘要=0 字，Time-Travel 显示未实现(None)，长期记忆召回 0 条。"
+          },
+          {
+            "step": 2,
+            "title": "完成 TODO 1：实现滑窗截断 + Compaction 摘要压缩（15 分钟）",
+            "explain": "在 compact_messages() 里判断 len(messages) > max_keep，把旧消息 archived = messages[:-max_keep] 提炼进 summary 字段，只保留最近 4 条消息，重新运行观察 Step 3/4 表现。",
+            "cmd": "python3 day02_memory_agent.py",
+            "expectedOutput": "Step 3 和 Step 4 保留消息稳定锁死在 4 条，压缩摘要长度从 0 涨到 72 字、147 字。"
+          },
+          {
+            "step": 3,
+            "title": "完成 TODO 2 + TODO 3：补齐 Time-Travel 与跨会话长期记忆 Store（20 分钟）",
+            "explain": "在 load_step() 中按 (thread_id, step) 查回历史检查点快照；在 extract_long_term_facts() 中识别硬件兴趣/语言/成本偏好写入 long_term_store，观察新线程 session-day2-b 自动召回 3 条记忆。",
+            "cmd": "python3 day02_memory_agent.py",
+            "expectedOutput": "Time-Travel 成功恢复 Step 2 快照（消息 4 条、摘要 0 字）；新会话 thread-b 自动召回 3 条长期记忆。"
+          },
+          {
+            "step": 4,
+            "title": "直查生成的 agent_memory.db 验收持久化落盘（15 分钟）",
+            "explain": "用系统自带 sqlite3 命令查看数据库表里的真实检查点记录，体会 LangGraph SqliteSaver 的底层原理，完成后即可勾选今天实战打卡！",
+            "cmd": "sqlite3 agent_memory.db \"SELECT thread_id, step, length(state_json) FROM checkpoints; SELECT namespace, key, value_json FROM long_term_store;\"",
+            "expectedOutput": "终端列出 session-day2-a 的 Step 1–4 四个完整快照以及 user:harris 下的 3 条长期记忆。"
+          }
+        ],
+        "starterFilename": "day02_memory_agent.py",
+        "starterCode": "#!/usr/bin/env python3\n\"\"\"\nDay 2 零成本实战（起步练习模板 · 含 3 处 TODO）\n无需付费 API Key，也无需 pip install（纯 Python 标准库 sqlite3）！\n建议先直接运行一次观察“未压缩 + 无时间旅行 + 无长期记忆”的基线，再依次补全 TODO 1 / 2 / 3。\n\"\"\"\nfrom __future__ import annotations\n\nimport json\nimport sqlite3\nfrom pathlib import Path\nfrom typing import Any\n\nDB_PATH = Path(\"agent_memory.db\")\n\n\nclass SQLiteCheckpointer:\n    def __init__(self, db_path: Path = DB_PATH) -> None:\n        self.conn = sqlite3.connect(str(db_path))\n        self.conn.execute(\n            \"CREATE TABLE IF NOT EXISTS checkpoints (thread_id TEXT, step INTEGER, state_json TEXT, PRIMARY KEY (thread_id, step))\"\n        )\n        self.conn.execute(\n            \"CREATE TABLE IF NOT EXISTS long_term_store (namespace TEXT, key TEXT, value_json TEXT, PRIMARY KEY (namespace, key))\"\n        )\n        self.conn.commit()\n\n    def save_checkpoint(self, thread_id: str, step: int, state: dict[str, Any]) -> None:\n        self.conn.execute(\n            \"INSERT OR REPLACE INTO checkpoints(thread_id, step, state_json) VALUES (?, ?, ?)\",\n            (thread_id, step, json.dumps(state, ensure_ascii=False)),\n        )\n        self.conn.commit()\n\n    def load_latest(self, thread_id: str) -> tuple[int, dict[str, Any]]:\n        row = self.conn.execute(\n            \"SELECT step, state_json FROM checkpoints WHERE thread_id = ? ORDER BY step DESC LIMIT 1\",\n            (thread_id,),\n        ).fetchone()\n        return (int(row[0]), json.loads(row[1])) if row else (0, {\"summary\": \"\", \"messages\": []})\n\n    # ============================================================\n    # TODO 2：实现 Time-Travel 时间旅行方法 load_step(thread_id, step)\n    # 从 checkpoints 表按精确 thread_id 和 step 查回历史快照并 json.loads 返回\n    # ============================================================\n    def load_step(self, thread_id: str, step: int) -> dict[str, Any] | None:\n        return None  # <-- TODO 2: 补全精确按 step 查询逻辑\n\n    def put_memory(self, namespace: str, key: str, value: Any) -> None:\n        self.conn.execute(\n            \"INSERT OR REPLACE INTO long_term_store(namespace, key, value_json) VALUES (?, ?, ?)\",\n            (namespace, key, json.dumps(value, ensure_ascii=False)),\n        )\n        self.conn.commit()\n\n    def list_memories(self, namespace: str) -> dict[str, Any]:\n        rows = self.conn.execute(\n            \"SELECT key, value_json FROM long_term_store WHERE namespace = ? ORDER BY key\",\n            (namespace,),\n        ).fetchall()\n        return {k: json.loads(v) for k, v in rows}\n\n\n# ============================================================\n# TODO 1：实现短期消息自动压缩 compact_messages(state, max_keep=4)\n# 当 len(messages) > max_keep 时，把最早的 archived = messages[:-max_keep] 压缩进 summary，\n# 只保留最新 kept = messages[-max_keep:]，防止长对话上下文无限膨胀。\n# ============================================================\ndef compact_messages(state: dict[str, Any], max_keep: int = 4) -> dict[str, Any]:\n    return state  # <-- TODO 1: 补全滑窗截断 + 摘要拼接逻辑\n\n\n# ============================================================\n# TODO 3：从用户输入提取跨会话长期记忆（Semantic Memory）\n# 若用户提到 \"ESP32\"/\"羽毛球\"/\"网球\"、\"中文\" 或 \"零 API\"/\"免费\"，\n# 返回 {key: value} 字典写入 long_term_store，供新会话 thread_b 自动召回。\n# ============================================================\ndef extract_long_term_facts(user_text: str) -> dict[str, str]:\n    return {}  # <-- TODO 3: 补全关键偏好提取逻辑\n\n\ndef run_agent_turn(cp: SQLiteCheckpointer, user_id: str, thread_id: str, user_text: str) -> tuple[int, dict[str, Any]]:\n    step, state = cp.load_latest(thread_id)\n    for k, v in extract_long_term_facts(user_text).items():\n        cp.put_memory(f\"user:{user_id}\", k, v)\n    memories = cp.list_memories(f\"user:{user_id}\")\n    state[\"messages\"].append({\"role\": \"user\", \"content\": user_text})\n    state[\"messages\"].append({\"role\": \"assistant\", \"content\": f\"已收到（命中 {len(memories)} 条长期记忆）-> {user_text[:16]}\"})\n    state = compact_messages(state, max_keep=4)\n    next_step = step + 1\n    cp.save_checkpoint(thread_id, next_step, state)\n    return next_step, state\n\n\ndef main() -> None:\n    if DB_PATH.exists():\n        DB_PATH.unlink()\n    cp = SQLiteCheckpointer(DB_PATH)\n    uid, thread_a = \"harris\", \"session-day2-a\"\n    for p in [\n        \"我喜欢用中文看实战代码，并且优先零 API Key 的免费本地实验\",\n        \"最近我在研究 ESP32 羽毛球与网球运动 AI 硬件采集方案\",\n        \"帮我设计一套 6 轴 IMU 挥拍采样率与防抖阈值\",\n        \"请给出低功耗蓝牙 BLE 回传到手机端的数据帧格式\",\n    ]:\n        st_num, st = run_agent_turn(cp, uid, thread_a, p)\n        print(f\"  [Step {st_num}] 保留消息={len(st['messages'])} 条 | 压缩摘要={len(st['summary'])} 字\")\n\n    snap2 = cp.load_step(thread_a, 2)\n    print(f\"  [Time-Travel Step 2] 快照={'已恢复' if snap2 else '未实现(None)'}\")\n    run_agent_turn(cp, uid, \"session-day2-b\", \"开启全新会话\")\n    print(f\"  [新会话长期记忆召回] 共 {len(cp.list_memories(f'user:{uid}'))} 条：{cp.list_memories(f'user:{uid}')}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "solutionCode": "#!/usr/bin/env python3\n\"\"\"\nDay 2 零成本实战（参考答案）：Agent 短期 SQLite Checkpointer + 上下文自动压缩 + 长期 Store\n无需任何付费 API Key，甚至无需 pip install（纯 Python 标准库 sqlite3 即可直接运行）！\n真实演示 LangGraph 记忆架构三大核心能力：\n  1. 短期记忆 Checkpointer：每轮对话自动落盘 SQLite，进程重启也能按 thread_id 断点续跑\n  2. 时间旅行（Time-Travel）：一键回滚到历史第 N 步检查点重新分叉执行\n  3. 自动压缩（Compaction）+ 长期记忆 Store：消息超过阈值自动摘要瘦身，用户偏好跨线程永久记住\n\"\"\"\nfrom __future__ import annotations\n\nimport json\nimport sqlite3\nfrom pathlib import Path\nfrom typing import Any\n\nDB_PATH = Path(\"agent_memory.db\")\n\n\nclass SQLiteCheckpointer:\n    \"\"\"仿 LangGraph SQLite Checkpointer：按 thread_id 持久化每一步状态快照，支持断点续跑与时间旅行。\"\"\"\n\n    def __init__(self, db_path: Path = DB_PATH) -> None:\n        self.conn = sqlite3.connect(str(db_path))\n        self.conn.execute(\n            \"\"\"\n            CREATE TABLE IF NOT EXISTS checkpoints (\n                thread_id TEXT NOT NULL,\n                step INTEGER NOT NULL,\n                state_json TEXT NOT NULL,\n                PRIMARY KEY (thread_id, step)\n            )\n            \"\"\"\n        )\n        self.conn.execute(\n            \"\"\"\n            CREATE TABLE IF NOT EXISTS long_term_store (\n                namespace TEXT NOT NULL,\n                key TEXT NOT NULL,\n                value_json TEXT NOT NULL,\n                PRIMARY KEY (namespace, key)\n            )\n            \"\"\"\n        )\n        self.conn.commit()\n\n    def save_checkpoint(self, thread_id: str, step: int, state: dict[str, Any]) -> None:\n        self.conn.execute(\n            \"INSERT OR REPLACE INTO checkpoints(thread_id, step, state_json) VALUES (?, ?, ?)\",\n            (thread_id, step, json.dumps(state, ensure_ascii=False)),\n        )\n        self.conn.commit()\n\n    def load_latest(self, thread_id: str) -> tuple[int, dict[str, Any]]:\n        row = self.conn.execute(\n            \"SELECT step, state_json FROM checkpoints WHERE thread_id = ? ORDER BY step DESC LIMIT 1\",\n            (thread_id,),\n        ).fetchone()\n        if not row:\n            return 0, {\"summary\": \"\", \"messages\": []}\n        return int(row[0]), json.loads(row[1])\n\n    def load_step(self, thread_id: str, step: int) -> dict[str, Any] | None:\n        row = self.conn.execute(\n            \"SELECT state_json FROM checkpoints WHERE thread_id = ? AND step = ?\",\n            (thread_id, step),\n        ).fetchone()\n        return json.loads(row[0]) if row else None\n\n    def put_memory(self, namespace: str, key: str, value: Any) -> None:\n        self.conn.execute(\n            \"INSERT OR REPLACE INTO long_term_store(namespace, key, value_json) VALUES (?, ?, ?)\",\n            (namespace, key, json.dumps(value, ensure_ascii=False)),\n        )\n        self.conn.commit()\n\n    def list_memories(self, namespace: str) -> dict[str, Any]:\n        rows = self.conn.execute(\n            \"SELECT key, value_json FROM long_term_store WHERE namespace = ? ORDER BY key\",\n            (namespace,),\n        ).fetchall()\n        return {k: json.loads(v) for k, v in rows}\n\n\ndef compact_messages(state: dict[str, Any], max_keep: int = 4) -> dict[str, Any]:\n    \"\"\"当短期消息条数超过 max_keep 时，把最早的旧消息压缩进 summary，只保留最近窗口，防上下文腐烂。\"\"\"\n    msgs = list(state.get(\"messages\") or [])\n    if len(msgs) <= max_keep:\n        return state\n    archived = msgs[:-max_keep]\n    kept = msgs[-max_keep:]\n    facts = [f\"{m['role']}:{m['content'][:28]}\" for m in archived]\n    prev_summary = state.get(\"summary\", \"\").strip()\n    new_chunk = \"；\".join(facts)\n    combined = f\"{prev_summary} | {new_chunk}\".strip(\" |\") if prev_summary else new_chunk\n    return {\"summary\": combined, \"messages\": kept}\n\n\ndef extract_long_term_facts(user_text: str) -> dict[str, str]:\n    \"\"\"从用户输入中识别值得跨会话长期记住的语义记忆（Semantic Memory）。\"\"\"\n    found: dict[str, str] = {}\n    if \"ESP32\" in user_text or \"羽毛球\" in user_text or \"网球\" in user_text:\n        found[\"hardware_interest\"] = \"AIoT 与网球/羽毛球运动 AI 硬件（ESP32-S31/S3）\"\n    if \"中文\" in user_text:\n        found[\"preferred_lang\"] = \"简体中文回答 + 可运行代码优先\"\n    if \"零 API\" in user_text or \"免费\" in user_text:\n        found[\"cost_preference\"] = \"优先零 API Key 本地可跑方案\"\n    return found\n\n\ndef run_agent_turn(cp: SQLiteCheckpointer, user_id: str, thread_id: str, user_text: str) -> tuple[int, dict[str, Any]]:\n    step, state = cp.load_latest(thread_id)\n    # 1. 自动提炼长期记忆写入命名空间 Store（跨 thread 永久生效）\n    for k, v in extract_long_term_facts(user_text).items():\n        cp.put_memory(f\"user:{user_id}\", k, v)\n\n    # 2. 追加本轮问答消息\n    memories = cp.list_memories(f\"user:{user_id}\")\n    state[\"messages\"].append({\"role\": \"user\", \"content\": user_text})\n    reply = f\"已收到（命中 {len(memories)} 条长期记忆，历史摘要长度 {len(state['summary'])} 字）-> 处理「{user_text[:18]}」\"\n    state[\"messages\"].append({\"role\": \"assistant\", \"content\": reply})\n\n    # 3. 超过短期窗口阈值自动触发 Compaction 压缩\n    state = compact_messages(state, max_keep=4)\n    next_step = step + 1\n    cp.save_checkpoint(thread_id, next_step, state)\n    return next_step, state\n\n\ndef main() -> None:\n    if DB_PATH.exists():\n        DB_PATH.unlink()\n    cp = SQLiteCheckpointer(DB_PATH)\n    uid = \"harris\"\n    thread_a = \"session-day2-a\"\n\n    print(\"=== ✅ 实验 1：多轮对话 + 自动 Checkpointer 落盘 + 触发 Compaction 压缩 ===\")\n    prompts = [\n        \"我喜欢用中文看实战代码，并且优先零 API Key 的免费本地实验\",\n        \"最近我在研究 ESP32 羽毛球与网球运动 AI 硬件采集方案\",\n        \"帮我设计一套 6 轴 IMU 挥拍采样率与防抖阈值\",\n        \"请给出低功耗蓝牙 BLE 回传到手机端的数据帧格式\",\n    ]\n    for p in prompts:\n        st_num, st = run_agent_turn(cp, uid, thread_a, p)\n        print(f\"  [Step {st_num}] 当前保留消息={len(st['messages'])} 条 | 压缩摘要长度={len(st['summary'])} 字\")\n\n    print(\"\\n=== ✅ 实验 2：模拟程序崩溃重启，从 SQLite 恢复最新状态 ===\")\n    cp_restarted = SQLiteCheckpointer(DB_PATH)\n    resumed_step, resumed_state = cp_restarted.load_latest(thread_a)\n    print(f\"  重启恢复成功！thread={thread_a} -> Step {resumed_step} | 摘要：{resumed_state['summary'][:70]}...\")\n\n    print(\"\\n=== ✅ 实验 3：Time-Travel 时间旅行回滚到 Step 2 检查点 ===\")\n    snap2 = cp_restarted.load_step(thread_a, 2)\n    print(f\"  回滚到 Step 2 成功！当时消息数={len(snap2['messages'])}，摘要长度={len(snap2['summary'])} 字（尚未被后续轮次覆盖）\")\n\n    print(\"\\n=== ✅ 实验 4：开启全新会话 thread-b，验证跨会话长期记忆 Store 自动召回 ===\")\n    thread_b = \"session-day2-b\"\n    st_b, _ = run_agent_turn(cp_restarted, uid, thread_b, \"今天开始一个全新任务，帮我规划下阶段实验\")\n    long_mem = cp_restarted.list_memories(f\"user:{uid}\")\n    print(f\"  新会话 {thread_b} Step {st_b} 自动召回长期记忆（{len(long_mem)} 条）：\")\n    for k, v in long_mem.items():\n        print(f\"    - {k}: {v}\")\n\n    print(f\"\\n💾 SQLite 持久化数据库已落盘：{DB_PATH.resolve()}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "expectedConsoleOutput": "=== ✅ 实验 1：多轮对话 + 自动 Checkpointer 落盘 + 触发 Compaction 压缩 ===\n  [Step 1] 当前保留消息=2 条 | 压缩摘要长度=0 字\n  [Step 2] 当前保留消息=4 条 | 压缩摘要长度=0 字\n  [Step 3] 当前保留消息=4 条 | 压缩摘要长度=72 字\n  [Step 4] 当前保留消息=4 条 | 压缩摘要长度=147 字\n\n=== ✅ 实验 2：模拟程序崩溃重启，从 SQLite 恢复最新状态 ===\n  重启恢复成功！thread=session-day2-a -> Step 4 | 摘要：user:我喜欢用中文看实战代码，并且优先零 API Key 的免；assistant:已收到（命中 2 条长期记忆，历史摘要长度 0 字）...\n\n=== ✅ 实验 3：Time-Travel 时间旅行回滚到 Step 2 检查点 ===\n  回滚到 Step 2 成功！当时消息数=4，摘要长度=0 字（尚未被后续轮次覆盖）\n\n=== ✅ 实验 4：开启全新会话 thread-b，验证跨会话长期记忆 Store 自动召回 ===\n  新会话 session-day2-b Step 1 自动召回长期记忆（3 条）：\n    - cost_preference: 优先零 API Key 本地可跑方案\n    - hardware_interest: AIoT 与网球/羽毛球运动 AI 硬件（ESP32-S31/S3）\n    - preferred_lang: 简体中文回答 + 可运行代码优先\n\n💾 SQLite 持久化数据库已落盘：.../agent_memory.db",
+        "troubleshooting": [
+          {
+            "issue": "执行 sqlite3 命令提示 command not found",
+            "fix": "可以直接用 Python 一行查询替代：`python3 -c \"import sqlite3; c=sqlite3.connect('agent_memory.db'); print(c.execute('SELECT thread_id, step FROM checkpoints').fetchall()); print(c.execute('SELECT * FROM long_term_store').fetchall())\"`。"
+          },
+          {
+            "issue": "补完 TODO 1 后发现 Step 3 的摘要把之前 Step 2 的摘要覆盖掉了",
+            "fix": "记得把 `prev_summary = state.get('summary', '')` 拼到新压缩的摘要前面，实现滚动累积摘要（Rolling Summary），避免历史重要事实丢失。"
+          }
+        ],
+        "realModelUpgrade": "理解底层原理后，若要零成本对接真实框架与免费模型：安装 `pip install langgraph langgraph-checkpoint-sqlite`，把本脚本的 `SQLiteCheckpointer` 换成官方 `SqliteSaver`，再把 `compact_messages` 里的规则摘要换成 Ollama 本地模型（如 `qwen2.5:7b`）或 Google AI Studio 免费 Gemini 生成摘要，架构思路完全一致。",
+        "bonusChallenge": "基于 Step 2 的 Time-Travel 快照分叉出一个新分支 `session-day2-branch`：从 Step 2 状态出发喂入一条完全不同的新指令（例如改为研究网球追踪相机选型），验证原主线 `session-day2-a` 与新分支互不污染！"
+      }
+    },
     {
       "date": "2026-12-21",
       "dayNumber": 2,

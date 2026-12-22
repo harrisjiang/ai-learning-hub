@@ -1,0 +1,184 @@
+{
+  "mode": "continuous_atomic_with_systematic_courses",
+  "philosophy": [
+    "取消 2 个月（60天）硬期限，以真正学会与可运行交付为唯一标准，不赶进度。",
+    "常规主题每日仅攻克 1 个原子概念，先讲白话前置桥接（Prerequisite Bridge），再看资料与动手。",
+    "遇到重型框架或体系化领域（如 LangGraph / MCP / ESP32 / 药物发现）时，严格按选定的系统化课程从 Lesson 01 → 02 → 03 线性逐课推进，绝不半路空降进阶文档。"
+  ],
+  "courses": [
+    {
+      "id": "langgraph-zero-to-hero",
+      "title": "LangGraph: Complete Zero to Hero（零基础系统通关）",
+      "track": "coding",
+      "focusNotebook": "NB-1",
+      "sourceSite": "https://www.skakarh.com/series/langgraph-zero-to-hero",
+      "companionSite": "https://academy.langchain.com/",
+      "estimatedDays": 12,
+      "lessons": [
+        {
+          "lesson": 1,
+          "title": "Lesson 01 · LangGraph 零基础入门：为什么用图（Graph）以及 State / Node / Edge 最小闭环",
+          "concept": "理解 Graph、State、Node、Edge 四个核心名词，用最小代码跑通第一条有状态工作流",
+          "url": "https://www.skakarh.com/blog/langgraph-tutorial",
+          "nbCode": "NB-1",
+          "prerequisiteBridge": "LangGraph 本质上不是魔法，只是把多步 AI 调用画成一张“状态流程图”：State 是全程共享的字典，Node 是改字典的 Python 函数，Edge 决定下一步去哪个函数。"
+        },
+        {
+          "lesson": 2,
+          "title": "Lesson 02 · State Management：Schema 定义、Reducer 状态合并与单元测试",
+          "concept": "学会用 TypedDict / Pydantic 定义 State，以及为什么多节点写同一字段需要 Reducer（如 add_messages）防覆盖",
+          "url": "https://www.skakarh.com/blog/langgraph-state-management",
+          "nbCode": "NB-1",
+          "prerequisiteBridge": "默认情况下后一个节点返回的状态会覆盖前一个；Reducer 就是告诉 LangGraph“遇到列表别覆盖，要追加合并”。"
+        },
+        {
+          "lesson": 3,
+          "title": "Lesson 03 · Nodes 编写：节点职责拆分、自动重试、并行执行与可测试设计",
+          "concept": "学会把每个节点写成纯函数风格的独立单元，并配置失败重试与并行分支",
+          "url": "https://www.skakarh.com/blog/langgraph-nodes",
+          "nbCode": "NB-1",
+          "prerequisiteBridge": "一个好 Node 只干一件事：接收当前 State，返回它负责修改的那一小块字段增量，这样才能脱离大模型轻松写单元测试。"
+        },
+        {
+          "lesson": 4,
+          "title": "Lesson 04 · Checkpointing：SQLite 持久化、故障断点续跑与时间旅行（Time-Travel）",
+          "concept": "用 Checkpointer + thread_id 保存每步快照，体验崩溃恢复与回滚历史步骤",
+          "url": "https://www.skakarh.com/blog/langgraph-checkpointing",
+          "nbCode": "NB-1",
+          "sourceId": "932bac1d-f55e-453f-95e6-2386d3342112",
+          "prerequisiteBridge": "Checkpointer 就是游戏里的“每关自动存档”：thread_id 是存档槽位，每跑完一个 Node 自动落盘，挂了可续跑、走错了可回档。"
+        },
+        {
+          "lesson": 5,
+          "title": "Lesson 05 · Human-in-the-Loop：interrupt() 人工审批暂停与恢复执行",
+          "concept": "在敏感操作前用 interrupt() 暂停图执行，等待人工确认后从原检查点无缝继续",
+          "url": "https://www.skakarh.com/blog/langgraph-human-in-the-loop",
+          "nbCode": "NB-2",
+          "prerequisiteBridge": "有了 Lesson 04 的检查点存档，Agent 执行到发邮件/改生产库前就可以暂停挂起，等你点“批准”后再原地唤醒。"
+        },
+        {
+          "lesson": 6,
+          "title": "Lesson 06 · Conditional Edges：条件路由、循环纠错与动态分流",
+          "concept": "用条件边实现“校验不通过就循环回去重做，通过才走向终点”的真正 Agent 闭环",
+          "url": "https://www.skakarh.com/blog/langgraph-conditional-edges",
+          "nbCode": "NB-2",
+          "prerequisiteBridge": "普通 Edge 是单行道，Conditional Edge 是路口红绿灯：根据 State 里的校验结果动态决定走哪条分支或打回重做。"
+        },
+        {
+          "lesson": 7,
+          "title": "Lesson 07 · Tool Calling Agents：ToolNode、工具报错兜底与测试",
+          "concept": "用标准 ToolNode 把外部函数/API 接进图循环，并安全捕获工具异常避免整图崩溃",
+          "url": "https://www.skakarh.com/blog/langgraph-tool-calling-agents",
+          "nbCode": "NB-2",
+          "prerequisiteBridge": "ToolNode 就是一个统一的工具调度员：模型说要调哪个工具，它负责执行并把结果（或报错信息）安全塞回消息列表。"
+        },
+        {
+          "lesson": 8,
+          "title": "Lesson 08 · Subgraphs：模块化子图拆解与上下文隔离",
+          "concept": "把复杂大流程拆成可复用的独立 Subgraph，各子图维护独立私有状态避免上下文污染",
+          "url": "https://www.skakarh.com/blog/langgraph-subgraphs",
+          "nbCode": "NB-2",
+          "prerequisiteBridge": "就像把 500 行大函数拆成模块，Subgraph 让每个专职模块拥有自己的局部草稿纸，只把最终结论交回主图。"
+        },
+        {
+          "lesson": 9,
+          "title": "Lesson 09 · Supervisor Pattern 与多智能体协同（Multi-Agent Collaboration）",
+          "concept": "用主管节点（Supervisor）按任务类型把工作派发给专职子代理并汇总验收",
+          "url": "https://www.skakarh.com/blog/langgraph-supervisor-pattern",
+          "nbCode": "NB-2",
+          "prerequisiteBridge": "Supervisor 就像项目经理：不亲自写代码或查文献，只负责看进度、把任务转给最合适的专家代理并判断何时完工。"
+        },
+        {
+          "lesson": 10,
+          "title": "Lesson 10 · Command & Send API：动态并行 Fan-out（Map-Reduce）与灵活跳转",
+          "concept": "掌握 Send API 动态并发处理 N 条子任务，以及用 Command 在节点内同时更新状态并指定下一跳",
+          "url": "https://www.skakarh.com/blog/langgraph-send-api",
+          "nbCode": "NB-2",
+          "prerequisiteBridge": "如果运行前不知道要并发处理多少篇文章，Send API 可以按列表长度动态派发 N 个并行分支，最后用 Reducer 汇总。"
+        },
+        {
+          "lesson": 11,
+          "title": "Lesson 11 · Research Agents + Retry Policies & Reducers 避坑实战",
+          "concept": "综合串起检索-分析-总结研究型代理，掌握退避重试策略与并行状态防冲突写法",
+          "url": "https://www.skakarh.com/blog/langgraph-research-agents",
+          "nbCode": "NB-2",
+          "prerequisiteBridge": "把前面学的条件循环、ToolNode 与并行 Send 串起来，做出一个真正能自主检索并交叉核验的研究 Agent。"
+        },
+        {
+          "lesson": 12,
+          "title": "Lesson 12 · 生产级架构收官：Runtime Context、Checkpoints 审批与系统测试",
+          "concept": "用 context_schema 注入运行时配置（用户ID/模型/权限），完成可部署、可单测的生产级图架构",
+          "url": "https://www.skakarh.com/blog/langgraph-production-architecture",
+          "nbCode": "NB-2",
+          "prerequisiteBridge": "把会变的配置（谁在调用、用什么权限）和业务状态分离，就能让同一套图安全服务多个用户且易于本地离线测试。"
+        }
+      ]
+    },
+    {
+      "id": "ai-coding-tools-sdd",
+      "title": "AI 编程主力工具进阶（Claude Code / Antigravity / Codex + 规范驱动开发）",
+      "track": "coding",
+      "focusNotebook": "NB-4",
+      "sourceSite": "https://www.skakarh.com/series/claude-code-tutorial",
+      "companionSite": "https://www.skakarh.com/series/openai-codex-zero-to-hero",
+      "estimatedDays": 6,
+      "lessons": [
+        { "lesson": 1, "title": "Claude Code 零基础核心工作流与 CLAUDE.md 规范配置", "url": "https://www.skakarh.com/series/claude-code-tutorial", "nbCode": "NB-4" },
+        { "lesson": 2, "title": "Plan Mode 与 Spec-Driven Development（先写 SPEC 再执行）", "url": "https://www.youtube.com/watch?v=FaF__CALVzE", "nbCode": "NB-4" },
+        { "lesson": 3, "title": "Google Antigravity SDLC 编排与多子智能体协作", "url": "https://www.youtube.com/watch?v=K3YYr6yauAw", "nbCode": "NB-4" },
+        { "lesson": 4, "title": "OpenAI Codex CLI 与 Git Worktree 并行改码", "url": "https://www.skakarh.com/series/openai-codex-zero-to-hero", "nbCode": "NB-4" },
+        { "lesson": 5, "title": "Hooks 自动化质检与自定义 SKILL.md 封装", "url": "https://www.youtube.com/watch?v=-zeUl3-Onl4", "nbCode": "NB-4" },
+        { "lesson": 6, "title": "阶段综合交付：用 SDD 从 0 到 1 交付带自动测试的小工具", "url": "https://notebook.google.com/notebook/17fcb19e-a781-4572-aeb9-3e0b9aafebef", "nbCode": "NB-4" }
+      ]
+    },
+    {
+      "id": "mcp-and-evals-zero-to-hero",
+      "title": "Learn MCP Zero to Hero + Agentic Evals 系统课程",
+      "track": "coding",
+      "focusNotebook": "NB-2",
+      "sourceSite": "https://www.skakarh.com/series/mcp-zero-to-hero",
+      "companionSite": "https://huggingface.co/learn",
+      "estimatedDays": 6,
+      "lessons": [
+        { "lesson": 1, "title": "MCP 协议零基础：Host / Client / Server 与 Tools/Resources/Prompts", "url": "https://www.skakarh.com/series/mcp-zero-to-hero", "nbCode": "NB-2" },
+        { "lesson": 2, "title": "用 FastMCP 亲手写第 1 个本地 Python MCP Server 并挂载测试", "url": "https://www.skakarh.com/series/mcp-zero-to-hero", "nbCode": "NB-2" },
+        { "lesson": 3, "title": "企业级 RAG 混合检索（BM25 + Vector）与长上下文边界", "url": "https://notebook.google.com/notebook/d3cee6b8-d043-4218-9ede-518e282d2280", "nbCode": "NB-3" },
+        { "lesson": 4, "title": "AI Evals 零基础入门（Hamel Husain + Agentic QA 完结系列）", "url": "https://www.skakarh.com/series/agentic-qa-llm-testing", "nbCode": "NB-3" },
+        { "lesson": 5, "title": "给自己的 Agent 建最小自动化评测集与错误分析闭环", "url": "https://hamel.dev/", "nbCode": "NB-3" },
+        { "lesson": 6, "title": "阶段交付：带自定义 MCP + 自动 Evals 的本地 Agent 模板仓库", "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709", "nbCode": "NB-2" }
+      ]
+    },
+    {
+      "id": "ai-bio-medical-track",
+      "title": "AI 医疗与生物研发系统路线（从零基础前置桥接起步）",
+      "track": "bio",
+      "focusNotebook": "NB-7",
+      "sourceSite": "https://teachopencadd.readthedocs.io/",
+      "companionSite": "https://github.com/PatWalters/practical_cheminformatics_tutorials",
+      "estimatedDays": 12,
+      "lessons": [
+        { "lesson": 1, "title": "零基础前置：蛋白质/小分子 SMILES 表示与 RDKit 入门", "url": "https://teachopencadd.readthedocs.io/", "nbCode": "NB-7" },
+        { "lesson": 2, "title": "从序列比对到扩散共折叠：AlphaFold 3 / Boltz-2 / Chai-1 对比", "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1", "nbCode": "NB-7" },
+        { "lesson": 3, "title": "开源复现 Chai-1 / Boltz 蛋白-配体预测与 3D 可视化", "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1", "nbCode": "NB-7" },
+        { "lesson": 4, "title": "MedGemma 2 端侧医学多模态与 HL7 FHIR R4 病历数据结构基础", "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/", "nbCode": "NB-7" },
+        { "lesson": 5, "title": "FDA AI/ML SaMD 合规与模拟 FHIR 临床摘要 MCP Agent 实战", "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1", "nbCode": "NB-7" }
+      ]
+    },
+    {
+      "id": "aiot-sports-hardware-track",
+      "title": "AIoT与AI硬件系统路线（ESP32 + Edge Impulse + 运动视觉）",
+      "track": "hardware",
+      "focusNotebook": "NB-8",
+      "sourceSite": "https://randomnerdtutorials.com/",
+      "companionSite": "https://docs.edgeimpulse.com/",
+      "estimatedDays": 12,
+      "lessons": [
+        { "lesson": 1, "title": "零基础前置：ESP32-S3 / S31 / RPi5+Hailo / Jetson 硬件分层选型", "url": "https://randomnerdtutorials.com/", "nbCode": "NB-8" },
+        { "lesson": 2, "title": "Edge Impulse TinyML 端到端：6 轴 IMU 采集与挥拍动作识别原理", "url": "https://docs.edgeimpulse.com/", "nbCode": "NB-8" },
+        { "lesson": 3, "title": "端侧模型量化（INT8/FP4）与 PyTorch ExecuTorch 导出实战", "url": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html", "nbCode": "NB-6" },
+        { "lesson": 4, "title": "网球/羽毛球 AI 硬件拆解与 TrackNet 高速小球追踪算法精读", "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b", "nbCode": "NB-8" },
+        { "lesson": 5, "title": "端到端运动视频分析 Demo + 球拍尾盖 IMU 硬件原型方案", "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b", "nbCode": "NB-8" }
+      ]
+    }
+  ]
+}

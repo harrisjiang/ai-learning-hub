@@ -1,13 +1,14 @@
 {
   "meta": {
-    "title": "AI Mastery Hub · 2个月深度进阶计划",
+    "title": "AI Mastery Hub · 无期限循序渐进实战路线",
     "subtitle": "AI 编程 Agent × AI 医疗生物研发 × AIoT与AI硬件",
     "startDate": "2026-12-20",
     "endDate": "2027-02-17",
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 448
+    "totalSources": 448,
+    "paceMode": "continuous_atomic_with_systematic_courses"
   },
   "tracks": [
     {
@@ -156,113 +157,122 @@
   "weeks": [
     {
       "week": 1,
-      "phase": "第一阶段 · AI 编程底座",
+      "phase": "阶段 1 · 上下文工程与 LangGraph 系统通关",
       "track": "coding",
-      "title": "吃透 Claude Code / Antigravity / Codex 进阶工作流",
+      "title": "上下文工程底座 + LangGraph Zero-to-Hero 逐课通关（Lesson 01 → 12）",
       "notebooks": [
         "NB-1",
-        "NB-4"
+        "NB-2"
       ],
-      "milestone": "用 Spec-Driven Development 交付 1 个带自动测试的工具 + 封装 1 个自定义 SKILL.md",
+      "milestone": "从 Lesson 01 线性吃透 LangGraph（State/Node/Checkpointer/HITL/Supervisor）并跑通零 API Key 本地状态图实战",
       "tasks": [
         {
           "days": [
-            1,
-            2
+            1
           ],
-          "label": "Day 1–2",
-          "title": "上下文工程、Prompt Caching 与结构化输出",
-          "detail": "精读 Anthropic 上下文工程指南，用 Pydantic + Instructor 跑通 100% 校验通过的 JSON 提取流水线。",
+          "label": "模块 1",
+          "title": "上下文工程、Prompt Caching 与 Pydantic Re-ask",
+          "detail": "精读 Anthropic 上下文工程指南，跑通零 API Key 的静态前置缓存与 Pydantic 自动纠错重问流水线。",
           "link": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
           "linkLabel": "打开 NB-1 上下文工程"
         },
         {
           "days": [
+            2,
             3,
             4
           ],
-          "label": "Day 3–4",
-          "title": "Antigravity SDLC + Claude Code 全流程实战",
-          "detail": "观看核验 YouTube 课程，配置 CLAUDE.md / AGENTS.md / Rules，演练 Plan Mode 与规范驱动开发（SDD）。",
-          "link": "https://www.youtube.com/watch?v=FaF__CALVzE",
-          "linkLabel": "YouTube: Claude Code 2026 完整实战"
+          "label": "模块 2",
+          "title": "LangGraph Zero-to-Hero（Lesson 01–04）：图、State/Reducer、Nodes 与 Checkpointer",
+          "detail": "按 skakarh.com 系统课程从 Lesson 01 零基础顺着学：先懂 State/Node/Edge 最小闭环，再学 Reducer 状态合并、节点单测与 SQLite Checkpointer 持久化。",
+          "link": "https://www.skakarh.com/series/langgraph-zero-to-hero",
+          "linkLabel": "skakarh: LangGraph Zero to Hero"
         },
         {
           "days": [
             5,
-            6
+            6,
+            7,
+            8
           ],
-          "label": "Day 5–6",
-          "title": "多 Agent 协同、Git Worktree 与自动化 Hooks",
-          "detail": "用 Antigravity 做架构规划与并行子代理，用 Claude Code / Codex 做 Worktree 并行改码与提交前 Hooks 质检。",
-          "link": "https://www.youtube.com/watch?v=-zeUl3-Onl4",
-          "linkLabel": "YouTube: 三大 Agent 协同配置"
+          "label": "模块 3",
+          "title": "LangGraph Zero-to-Hero（Lesson 05–08）：人工审批、条件循环、ToolNode 与子图",
+          "detail": "逐课掌握 interrupt() 人工审批暂停恢复、Conditional Edges 循环路由、ToolNode 工具报错兜底与 Subgraphs 上下文隔离。",
+          "link": "https://www.skakarh.com/blog/langgraph-human-in-the-loop",
+          "linkLabel": "Lesson 05: Human-in-the-Loop"
         },
         {
           "days": [
-            7
+            9,
+            10,
+            11,
+            12
           ],
-          "label": "Day 7",
-          "title": "周里程碑交付与复盘",
-          "detail": "先写 SPEC.md 再由 Agent 交付带单测的小工具，将 SOP 沉淀为可复用 SKILL.md。",
-          "link": "https://notebook.google.com/notebook/17fcb19e-a781-4572-aeb9-3e0b9aafebef",
-          "linkLabel": "打开 NB-4 AI原生软件工程"
+          "label": "模块 4",
+          "title": "LangGraph Zero-to-Hero（Lesson 09–12）：Supervisor、Send 并行与生产架构",
+          "detail": "学会 Supervisor 主从多智能体编排、Send/Command 动态并行与 context_schema 生产架构测试，完成 LangGraph 完整体系通关。",
+          "link": "https://www.skakarh.com/blog/langgraph-supervisor-pattern",
+          "linkLabel": "Lesson 09: Supervisor Pattern"
         }
       ]
     },
     {
       "week": 2,
-      "phase": "第一阶段 · AI 编程底座",
+      "phase": "阶段 2 · AI 编程主力工具、MCP 与 Evals",
       "track": "coding",
-      "title": "MCP 协议开发、多 Agent 编排与评测（RAG & Evals）",
+      "title": "Claude Code / Antigravity / Codex + MCP Zero-to-Hero 与 AI Evals",
       "notebooks": [
+        "NB-4",
         "NB-2",
         "NB-3"
       ],
-      "milestone": "交付带自定义 FastMCP Server + 自动化 Evals 评测脚本的 Agent 模板仓库",
+      "milestone": "用规范驱动开发（SDD）交付带自定义 FastMCP Server + 最小自动化 Evals 的 Agent 模板仓库",
       "tasks": [
         {
           "days": [
-            8,
-            9
+            13,
+            14,
+            15
           ],
-          "label": "Day 8–9",
-          "title": "FastMCP 开发自定义 Python MCP Server",
-          "detail": "吃透 MCP Tools / Resources / Prompts 协议规范，亲手编写并挂载 1 个本地业务 MCP 服务。",
-          "link": "https://github.com/PrefectHQ/fastmcp",
-          "linkLabel": "GitHub: FastMCP 官方仓库"
+          "label": "模块 1",
+          "title": "Claude Code / Antigravity / Codex 系统工作流与规范驱动开发（SDD）",
+          "detail": "按 skakarh Claude Code / Codex 系列与核验 YouTube 课程，配置 CLAUDE.md / AGENTS.md、Git Worktree 并行改码与自定义 SKILL.md。",
+          "link": "https://www.skakarh.com/series/claude-code-tutorial",
+          "linkLabel": "skakarh: Claude Code Zero to Hero"
         },
         {
           "days": [
-            10,
-            11
+            16,
+            17,
+            18
           ],
-          "label": "Day 10–11",
-          "title": "多智能体编排框架实战",
-          "detail": "实操 LangGraph Supervisor / Google ADK / OpenAI Agents SDK 至少 1 套多 Agent 路由与协作 Demo。",
-          "link": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
-          "linkLabel": "打开 NB-2 智能体与MCP"
+          "label": "模块 2",
+          "title": "Learn MCP - Zero to Hero & Hugging Face MCP 课程",
+          "detail": "从协议零基础开始系统掌握 Host/Client/Server 架构，亲手用 FastMCP 编写并挂载自己的 Python MCP Server。",
+          "link": "https://www.skakarh.com/series/mcp-zero-to-hero",
+          "linkLabel": "skakarh: Learn MCP Zero to Hero"
         },
         {
           "days": [
-            12,
-            13
+            19,
+            20
           ],
-          "label": "Day 12–13",
-          "title": "生产 RAG、ACL 权限与 OpenTelemetry 追踪",
-          "detail": "厘清混合检索 vs 长上下文边界，用 Ragas 与 OTel GenAI 搭建最小评测集与调用追踪。",
+          "label": "模块 3",
+          "title": "企业级混合检索 RAG（BM25 + Vector）与长上下文边界",
+          "detail": "结合 NB-3 理清何时用长上下文、何时上混合检索 + Rerank 与文档级 ACL 权限隔离。",
           "link": "https://notebook.google.com/notebook/d3cee6b8-d043-4218-9ede-518e282d2280",
-          "linkLabel": "打开 NB-3 RAG与Evals"
+          "linkLabel": "打开 NB-3 RAG 与 Evals"
         },
         {
           "days": [
-            14
+            21,
+            22
           ],
-          "label": "Day 14",
-          "title": "周里程碑交付与复盘",
-          "detail": "封装可复用的 Agent + MCP + Evals 工程脚手架，供医疗与硬件项目直接复用。",
-          "link": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
-          "linkLabel": "打开 NB-2 智能体与MCP"
+          "label": "模块 4",
+          "title": "Agentic QA & AI Evals 系统评测闭环",
+          "detail": "对照 skakarh 已完结系列 Agentic QA & LLMs (18/18) 与 Hamel Husain 评测指南，为自己的 Agent 建立最小自动化测试集。",
+          "link": "https://www.skakarh.com/series/agentic-qa-llm-testing",
+          "linkLabel": "skakarh: Agentic QA (18/18 完结)"
         }
       ]
     },
