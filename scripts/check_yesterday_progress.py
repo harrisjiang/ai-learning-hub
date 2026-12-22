@@ -1,27 +1,44 @@
 #!/usr/bin/env python3
 """
-Check whether yesterday's (latest brief's) 3 daily mission tasks (input40, practice60, review20)
-were all completed by reading the user's GitHub Private Gist cloud sync file (via `gh api`)
-and falling back to local progress.json.
+Check whether a specific user's previous daily mission tasks (input40, practice60, review20)
+were all completed by reading that user's GitHub Private Gist cloud sync file:
+  ai-learning-hub-progress-<user_id>.json
+and falling back to data/users/<user_id>/progress.json (or legacy root progress.json).
 
-Outputs a JSON decision object for Daily AI Learning Coach:
-  - advance_next_topic: bool (True ONLY when all 3 tasks of latest brief are done)
+Usage:
+  python3 scripts/check_yesterday_progress.py --user harris
+
+Outputs a JSON decision object:
+  - user_id: str
+  - gist_filename: str
+  - advance_next_topic: bool
   - prev_date: str
+  - completed_days: list[str]
   - completed_slots: list[str]
   - remaining_slots: list[str]
+  - next_day_number: int
   - source: "github_gist" | "local_progress"
 """
+import argparse
 import json
+import re
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DAILY_PATH = ROOT / "data" / "daily-updates.json"
-PROGRESS_PATH = ROOT / "progress.json"
+SHARED_DAILY_PATH = ROOT / "data" / "daily-updates.json"
+LEGACY_PROGRESS_PATH = ROOT / "progress.json"
+USERS_DIR = ROOT / "data" / "users"
 SLOTS = ["input40", "practice60", "review20"]
 
 
-def load_cloud_progress() -> tuple[dict | None, str]:
+def normalize_user_id(raw: str) -> str:
+    cleaned = re.sub(r"[^a-zA-Z0-9_-]+", "-", (raw or "harris").strip().lower()).strip("-")
+    return cleaned or "harris"
+
+
+def load_cloud_progress(user_id: str) -> tuple[dict | None, str]:
+    target_filename = f"ai-learning-hub-progress-{user_id}.json"
     try:
         out = subprocess.check_output(
             ["gh", "api", "gists?per_page=100"],
@@ -30,15 +47,13 @@ def load_cloud_progress() -> tuple[dict | None, str]:
             stderr=subprocess.DEVNULL,
         )
         gists = json.loads(out)
-        # Prefer newest updated Private Gist containing ai-learning-hub-progress-*.json
         candidates = []
         for g in gists:
             files = g.get("files") or {}
-            for fname in files:
-                if fname.startswith("ai-learning-hub-progress-") and fname.endswith(".json"):
-                    candidates.append((g.get("updated_at") or "", g["id"], fname))
+            if target_filename in files:
+                candidates.append((g.get("updated_at") or "", g["id"], target_filename))
         if not candidates:
-            return None, "no_gist_found"
+            return None, f"no_gist_found:{target_filename}"
         candidates.sort(reverse=True)
         _, gid, fname = candidates[0]
         detail_out = subprocess.check_output(
@@ -54,58 +69,87 @@ def load_cloud_progress() -> tuple[dict | None, str]:
         return None, f"gist_unavailable:{e}"
 
 
+def derive_completed_days(cloud: dict) -> list[str]:
+    done_dates = set(cloud.get("completed_days") or [])
+    for d, slot_map in (cloud.get("missions_done") or {}).items():
+        if isinstance(slot_map, dict) and all(bool(slot_map.get(s)) for s in SLOTS):
+            done_dates.add(d)
+    return sorted(done_dates)
+
+
 def main():
-    daily = json.loads(DAILY_PATH.read_text(encoding="utf-8"))
-    progress = json.loads(PROGRESS_PATH.read_text(encoding="utf-8"))
+    parser = argparse.ArgumentParser(description="Check per-user completion progress from GitHub Private Gist or local user dir.")
+    parser.add_argument("--user", default="harris", help="User ID (matches ai-learning-hub-progress-<user>.json)")
+    args = parser.parse_args()
+
+    user_id = normalize_user_id(args.user)
+    user_dir = USERS_DIR / user_id
+    user_daily_path = user_dir / "daily-updates.json"
+    user_progress_path = user_dir / "progress.json"
+
+    daily_path = user_daily_path if user_daily_path.exists() else SHARED_DAILY_PATH
+    progress_path = user_progress_path if user_progress_path.exists() else LEGACY_PROGRESS_PATH
+
+    daily = json.loads(daily_path.read_text(encoding="utf-8")) if daily_path.exists() else {"entries": []}
+    progress = json.loads(progress_path.read_text(encoding="utf-8")) if progress_path.exists() else {"current_day": 1, "completed_days": []}
     entries = daily.get("entries") or []
     prev_entry = entries[0] if entries else None
     prev_date = prev_entry.get("date") if prev_entry else ""
     prev_day_num = prev_entry.get("dayNumber", progress.get("current_day", 1)) if prev_entry else progress.get("current_day", 1)
     prev_nb = prev_entry.get("focusNotebook", "NB-1") if prev_entry else "NB-1"
 
-    cloud, cloud_info = load_cloud_progress()
+    cloud, cloud_info = load_cloud_progress(user_id)
     if cloud and prev_date:
         m_done = (cloud.get("missions_done") or {}).get(prev_date) or {}
         completed = [s for s in SLOTS if bool(m_done.get(s))]
         remaining = [s for s in SLOTS if not bool(m_done.get(s))]
         day_rec = (cloud.get("daily_records") or {}).get(prev_date) or {}
         day_mins = sum(int(it.get("minutes") or 0) for it in (day_rec.get("items") or []))
+        completed_days = derive_completed_days(cloud)
         advance = len(remaining) == 0
+        next_day_num = len(completed_days) + 1
         result = {
+            "user_id": user_id,
+            "gist_filename": f"ai-learning-hub-progress-{user_id}.json",
             "source": "github_gist",
             "source_detail": cloud_info,
             "prev_date": prev_date,
             "prev_day_number": prev_day_num,
             "prev_focus_notebook": prev_nb,
+            "completed_days": completed_days,
             "completed_slots": completed,
             "remaining_slots": remaining,
             "prev_day_logged_minutes": day_mins,
             "advance_next_topic": advance,
-            "next_day_number": prev_day_num + 1 if advance else prev_day_num,
+            "next_day_number": next_day_num,
             "policy": (
-                "All 3 missions completed — advance to next topic."
+                f"User '{user_id}' completed all 3 missions on {prev_date} — advance to Day {next_day_num}."
                 if advance
-                else f"Incomplete previous missions ({', '.join(remaining)}) — HOLD on current topic ({prev_nb}) and carry forward unfinished tasks."
+                else f"User '{user_id}' has incomplete missions on {prev_date} ({', '.join(remaining)}) — HOLD on Day {prev_day_num}."
             ),
         }
     else:
-        completed_days = set(progress.get("completed_days") or [])
+        completed_days = sorted(set(progress.get("completed_days") or []))
         advance = bool(prev_date and prev_date in completed_days)
+        next_day_num = len(completed_days) + 1
         result = {
+            "user_id": user_id,
+            "gist_filename": f"ai-learning-hub-progress-{user_id}.json",
             "source": "local_progress",
             "source_detail": cloud_info,
             "prev_date": prev_date,
             "prev_day_number": prev_day_num,
             "prev_focus_notebook": prev_nb,
+            "completed_days": completed_days,
             "completed_slots": SLOTS if advance else [],
             "remaining_slots": [] if advance else SLOTS,
             "prev_day_logged_minutes": 0,
             "advance_next_topic": advance,
-            "next_day_number": prev_day_num + 1 if advance else prev_day_num,
+            "next_day_number": next_day_num,
             "policy": (
-                "Marked complete in local progress.json — advance to next topic."
+                f"User '{user_id}' marked complete in {progress_path.relative_to(ROOT)} — advance to Day {next_day_num}."
                 if advance
-                else f"Previous day ({prev_date}) not confirmed complete (cloud Gist: {cloud_info}) — HOLD on current topic ({prev_nb}), do NOT force-jump."
+                else f"User '{user_id}' previous day ({prev_date}) not confirmed complete ({cloud_info}) — HOLD on Day {prev_day_num}."
             ),
         }
 

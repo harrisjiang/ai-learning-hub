@@ -500,6 +500,27 @@ button, input, select, textarea { font-family: inherit; }
   align-items: start;
 }
 .daily-panel, .timer-panel { padding: 24px; }
+.daily-badge-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.daily-badge-row .badge-live { margin-bottom: 0; }
+.daily-user-course-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  background: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  color: var(--emerald);
+}
 .badge-live {
   display: inline-block;
   padding: 4px 10px;

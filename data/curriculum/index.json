@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "lastUpdated": "2026-12-22",
+  "totalDays": 30,
+  "catalog": [
+    {
+      "dayNumber": 1,
+      "courseId": "context-engineering-foundations",
+      "lessonNumber": 1,
+      "badge": "Day 1 · 正式启航 · 周日刷新",
+      "headline": "上下文工程与 Prompt Caching 实战启动 · NB-4 周日新增 9 份来源",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-1",
+      "starterFilename": "day01_pipeline.py"
+    },
+    {
+      "dayNumber": 2,
+      "courseId": "context-engineering-foundations",
+      "lessonNumber": 2,
+      "badge": "Day 2 · 记忆与状态持久化",
+      "headline": "Agent 长短期记忆、LangGraph Checkpointer 与上下文压缩实战",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-1",
+      "starterFilename": "day02_memory_agent.py"
+    },
+    {
+      "dayNumber": 3,
+      "courseId": "langgraph-zero-to-hero",
+      "lessonNumber": 1,
+      "badge": "Day 3 · LangGraph 零基础 Lesson 01",
+      "headline": "LangGraph 零基础第 1 课：亲手搭出第一张 StateGraph 条件循环图",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-1",
+      "starterFilename": "day03_langgraph_l01.py"
+    },
+    {
+      "dayNumber": 4,
+      "courseId": "langgraph-zero-to-hero",
+      "lessonNumber": 2,
+      "badge": "Day 4 · LangGraph Lesson 02",
+      "headline": "LangGraph Lesson 02：State Management、Schemas 与 Reducer 防覆盖",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-1",
+      "starterFilename": "day04_state_reducers.py"
+    },
+    {
+      "dayNumber": 5,
+      "courseId": "langgraph-zero-to-hero",
+      "lessonNumber": 3,
+      "badge": "Day 5 · LangGraph Lesson 03",
+      "headline": "LangGraph Lesson 03：Nodes 职责拆分、失败重试与单元测试",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-1",
+      "starterFilename": "day05_nodes_retry_test.py"
+    },
+    {
+      "dayNumber": 6,
+      "courseId": "langgraph-zero-to-hero",
+      "lessonNumber": 4,
+      "badge": "Day 6 · LangGraph Lesson 04",
+      "headline": "LangGraph Lesson 04：Checkpointing 容错存档与时间旅行分叉",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-1",
+      "starterFilename": "day06_checkpoint_fork.py"
+    },
+    {
+      "dayNumber": 7,
+      "courseId": "langgraph-zero-to-hero",
+      "lessonNumber": 5,
+      "badge": "Day 7 · LangGraph Lesson 05",
+      "headline": "LangGraph Lesson 05：Human-in-the-Loop（interrupt() 人工审批与恢复）",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-2",
+      "starterFilename": "day07_hitl_interrupt.py"
+    },
+    {
+      "dayNumber": 8,
+      "courseId": "langgraph-zero-to-hero",
+      "lessonNumber": 6,
+      "badge": "Day 8 · LangGraph Lesson 06",
+      "headline": "LangGraph Lesson 06：Conditional Edges 条件路由与防死循环设计",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-2",
+      "starterFilename": "day08_conditional_router.py"
+    },
+    {
+      "dayNumber": 9,
+      "courseId": "langgraph-zero-to-hero",
+      "lessonNumber": 7,
+      "badge": "Day 9 · LangGraph Lesson 07",
+      "headline": "LangGraph Lesson 07：Tool Calling Agents、ToolNode 与工具异常兜底",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-2",
+      "starterFilename": "day09_toolnode_agent.py"
+    },
+    {
+      "dayNumber": 10,
+      "courseId": "langgraph-zero-to-hero",
+      "lessonNumber": 8,
+      "badge": "Day 10 · LangGraph Lesson 08",
+      "headline": "LangGraph Lesson 08：Subgraphs 模块化子图与私有上下文隔离",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-2",
+      "starterFilename": "day10_subgraphs_isolation.py"
+    },
+    {
+      "dayNumber": 11,
+      "courseId": "langgraph-zero-to-hero",
+      "lessonNumber": 9,
+      "badge": "Day 11 · LangGraph Lesson 09",
+      "headline": "LangGraph Lesson 09：Supervisor Pattern 主从多智能体编排",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-2",
+      "starterFilename": "day11_supervisor_team.py"
+    },
+    {
+      "dayNumber": 12,
+      "courseId": "langgraph-zero-to-hero",
+      "lessonNumber": 10,
+      "badge": "Day 12 · LangGraph Lesson 10",
+      "headline": "LangGraph Lesson 10：Send API 与 Command 动态并行（Map-Reduce）",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-2",
+      "starterFilename": "day12_send_mapreduce.py"
+    },
+    {
+      "dayNumber": 13,
+      "courseId": "langgraph-zero-to-hero",
+      "lessonNumber": 11,
+      "badge": "Day 13 · LangGraph Lesson 11",
+      "headline": "LangGraph Lesson 11：Research Agents 端到端串联与并行 Reducer 避坑",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-2",
+      "starterFilename": "day13_research_agent.py"
+    },
+    {
+      "dayNumber": 14,
+      "courseId": "langgraph-zero-to-hero",
+      "lessonNumber": 12,
+      "badge": "Day 14 · LangGraph Lesson 12 收官",
+      "headline": "LangGraph Lesson 12：生产架构、Runtime Context（context_schema）与测试",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-2",
+      "starterFilename": "day14_runtime_context.py"
+    },
+    {
+      "dayNumber": 15,
+      "courseId": "ai-coding-tools-sdd",
+      "lessonNumber": 1,
+      "badge": "Day 15 · AI 编程主力工具 01",
+      "headline": "Claude Code 核心工作流与项目级 CLAUDE.md / AGENTS.md 规范设计",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-4",
+      "starterFilename": "day15_agents_md_linter.py"
+    },
+    {
+      "dayNumber": 16,
+      "courseId": "ai-coding-tools-sdd",
+      "lessonNumber": 2,
+      "badge": "Day 16 · AI 编程主力工具 02",
+      "headline": "Plan Mode 与规范驱动开发（Spec-Driven Development）：先写 SPEC 再改码",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-4",
+      "starterFilename": "day16_spec_verifier.py"
+    },
+    {
+      "dayNumber": 17,
+      "courseId": "ai-coding-tools-sdd",
+      "lessonNumber": 3,
+      "badge": "Day 17 · AI 编程主力工具 03",
+      "headline": "Google Antigravity SDLC 编排与多子智能体（Subagents）并行分工",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-4",
+      "starterFilename": "day17_subagent_orchestrator.py"
+    },
+    {
+      "dayNumber": 18,
+      "courseId": "ai-coding-tools-sdd",
+      "lessonNumber": 4,
+      "badge": "Day 18 · AI 编程主力工具 04",
+      "headline": "OpenAI Codex CLI 与 Git Worktree 多分支并行改码工作流",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-4",
+      "starterFilename": "day18_worktree_sim.py"
+    },
+    {
+      "dayNumber": 19,
+      "courseId": "ai-coding-tools-sdd",
+      "lessonNumber": 5,
+      "badge": "Day 19 · AI 编程主力工具 05",
+      "headline": "生命周期 Hooks 自动化质检与自定义 SKILL.md 能力封装",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-4",
+      "starterFilename": "day19_precommit_hook_guard.py"
+    },
+    {
+      "dayNumber": 20,
+      "courseId": "ai-coding-tools-sdd",
+      "lessonNumber": 6,
+      "badge": "Day 20 · 阶段里程碑交付",
+      "headline": "阶段交付：从 SPEC.md 到可复用的自定义 SKILL.md + 自动测试套件",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-4",
+      "starterFilename": "day20_skill_scaffolder.py"
+    },
+    {
+      "dayNumber": 21,
+      "courseId": "mcp-and-evals-zero-to-hero",
+      "lessonNumber": 1,
+      "badge": "Day 21 · MCP 零基础 Lesson 01",
+      "headline": "MCP 协议零基础：Host / Client / Server 与 JSON-RPC 2.0 通信原理",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-2",
+      "starterFilename": "day21_mcp_jsonrpc_sim.py"
+    },
+    {
+      "dayNumber": 22,
+      "courseId": "mcp-and-evals-zero-to-hero",
+      "lessonNumber": 2,
+      "badge": "Day 22 · MCP 零基础 Lesson 02",
+      "headline": "亲手编写第 1 个本地 Python MCP Server（FastMCP 思路与渐进式披露）",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-2",
+      "starterFilename": "day22_local_mcp_server.py"
+    },
+    {
+      "dayNumber": 23,
+      "courseId": "mcp-and-evals-zero-to-hero",
+      "lessonNumber": 3,
+      "badge": "Day 23 · 企业级 RAG 实战",
+      "headline": "企业级混合检索 RAG（BM25 关键词 + 向量语义 + RRF 融合）与 ACL 权限",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-3",
+      "starterFilename": "day23_hybrid_rag_rrf.py"
+    },
+    {
+      "dayNumber": 24,
+      "courseId": "mcp-and-evals-zero-to-hero",
+      "lessonNumber": 4,
+      "badge": "Day 24 · AI Evals 评测入门",
+      "headline": "AI Evals 零基础：从“凭感觉试两句”升级为数据驱动评测体系",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-3",
+      "starterFilename": "day24_eval_harness.py"
+    },
+    {
+      "dayNumber": 25,
+      "courseId": "mcp-and-evals-zero-to-hero",
+      "lessonNumber": 5,
+      "badge": "Day 25 · 错误分析与可观测性",
+      "headline": "错误分析（Error Analysis）与 OpenTelemetry 风格的 Agent 全链路追踪",
+      "focusTrack": "coding",
+      "focusNotebook": "NB-3",
+      "starterFilename": "day25_agent_tracer.py"
+    },
+    {
+      "dayNumber": 26,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 1,
+      "badge": "Day 26 · AI 医疗生物 01",
+      "headline": "零基础前置：小分子 SMILES 字符串、类药五规则与计算化学入门",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "starterFilename": "day26_smiles_lipinski.py"
+    },
+    {
+      "dayNumber": 27,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 2,
+      "badge": "Day 27 · AI 医疗生物 02",
+      "headline": "结构生物学共折叠全景：AlphaFold 3 / Boltz-2 / Chai-1 工程选型与输入构造",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "starterFilename": "day27_cofold_job_builder.py"
+    },
+    {
+      "dayNumber": 28,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 3,
+      "badge": "Day 28 · AI 医疗生物 03",
+      "headline": "临床 AI 工程底座：MedGemma 2 与 HL7 FHIR R4 病历脱敏摘要实战",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "starterFilename": "day28_fhir_deid_summary.py"
+    },
+    {
+      "dayNumber": 29,
+      "courseId": "aiot-sports-hardware-track",
+      "lessonNumber": 1,
+      "badge": "Day 29 · AIoT与AI硬件 01",
+      "headline": "零基础前置：ESP32-S3/S31 vs RPi5+Hailo vs Jetson 端侧硬件分层选型",
+      "focusTrack": "hardware",
+      "focusNotebook": "NB-8",
+      "starterFilename": "day29_edge_bom_estimator.py"
+    },
+    {
+      "dayNumber": 30,
+      "courseId": "aiot-sports-hardware-track",
+      "lessonNumber": 2,
+      "badge": "Day 30 · AIoT与AI硬件 02",
+      "headline": "Edge Impulse TinyML 思路：6 轴 IMU 羽毛球/网球挥拍检测与特征提取",
+      "focusTrack": "hardware",
+      "focusNotebook": "NB-8",
+      "starterFilename": "day30_imu_swing_detector.py"
+    }
+  ]
+}

@@ -11,6 +11,8 @@ const DELETED_ITEMS_KEY = 'ai_mastery_hub_deleted_items_v1';
 const ACTIVE_USER_KEY = 'ai_mastery_hub_active_user_v1';
 const USERS_REGISTRY_KEY = 'ai_mastery_hub_users_v1';
 const PLAYBOOK_STEPS_KEY = 'ai_mastery_hub_playbook_steps_v1';
+const COMPLETED_DAYS_KEY = 'ai_mastery_hub_completed_days_v1';
+const DAY_LESSON_MAP_KEY = 'ai_mastery_hub_day_lesson_map_v1';
 const THEME_KEY = 'ai_mastery_hub_theme_v1';
 const DAILY_GOAL_MINUTES = 120;
 
@@ -25,7 +27,10 @@ const TODAY_STR = getLocalDateStr();
 
 const state = {
   plan: null,
-  dailyData: null,
+  dailyData: null, // Shared daily 3-track intel feed (data/daily-updates.json)
+  curriculum: null, // Shared static curriculum library Day 1 -> Day N (data/curriculum/days.json)
+  userDailyData: null, // Optional per-user static brief (data/users/<uid>/daily-updates.json)
+  userServerProgress: null, // Optional per-user server progress (data/users/<uid>/progress.json)
   kbIndex: null,
   kbCache: {}, // { 'NB-1': perNotebookDoc }
   kbSourcesCache: {}, // { 'NB-1': perNotebookSourcesPayload }
@@ -69,6 +74,8 @@ const state = {
   completedTasks: {}, // { 'w1-t0': { date, completedAt } }
   completedResources: {}, // { resId: { date, completedAt } }
   missionsDone: {}, // { 'YYYY-MM-DD': { input40: true } }
+  completedDays: [], // ['YYYY-MM-DD', ...] dates where all 3 missions completed for active user
+  dayLessonMap: {}, // { 'YYYY-MM-DD': dayNumber } per-user lesson assignment history
   lastChosenMinutes: null,
   lastChosenMinutesByCategory: {}, // { 'mission:input40': 40, 'resource:bilibili': 30, ... }
   lastChosenMinutesMeta: {}, // { 'mission:input40': isoTimestamp }
@@ -278,6 +285,8 @@ function loadLocalState() {
     state.completedTasks = JSON.parse(localStorage.getItem(storageKeyForUser(TASKS_DONE_KEY, uid)) || '{}');
     state.completedResources = JSON.parse(localStorage.getItem(storageKeyForUser(RESOURCES_KEY, uid)) || '{}');
     state.missionsDone = JSON.parse(localStorage.getItem(storageKeyForUser(MISSIONS_KEY, uid)) || '{}');
+    state.completedDays = JSON.parse(localStorage.getItem(storageKeyForUser(COMPLETED_DAYS_KEY, uid)) || '[]');
+    state.dayLessonMap = JSON.parse(localStorage.getItem(storageKeyForUser(DAY_LESSON_MAP_KEY, uid)) || '{}');
     state.kbNotes = JSON.parse(localStorage.getItem(storageKeyForUser(KB_NOTES_KEY, uid)) || '{}');
     state.kbNotesMeta = JSON.parse(localStorage.getItem(storageKeyForUser(KB_NOTES_META_KEY, uid)) || '{}');
     state.deletedItems = JSON.parse(localStorage.getItem(storageKeyForUser(DELETED_ITEMS_KEY, uid)) || '{}');
@@ -302,6 +311,8 @@ function loadLocalState() {
     state.completedTasks = {};
     state.completedResources = {};
     state.missionsDone = {};
+    state.completedDays = [];
+    state.dayLessonMap = {};
     state.kbNotes = {};
     state.kbNotesMeta = {};
     state.deletedItems = {};
@@ -310,12 +321,28 @@ function loadLocalState() {
   }
 }
 
+function recomputeCompletedDays() {
+  const slots = ['input40', 'practice60', 'review20'];
+  const set = new Set((Array.isArray(state.completedDays) ? state.completedDays : []).filter(Boolean));
+  Object.entries(state.missionsDone || {}).forEach(([d, map]) => {
+    if (!map || typeof map !== 'object') return;
+    const allDone = slots.every((s) => Boolean(map[s]));
+    if (allDone) set.add(d);
+    else set.delete(d);
+  });
+  state.completedDays = Array.from(set).sort();
+  return state.completedDays;
+}
+
 function saveLocalState(skipCloudSync = false) {
   const uid = state.sync.activeUserId || 'default';
+  recomputeCompletedDays();
   localStorage.setItem(storageKeyForUser(DAILY_RECORDS_KEY, uid), JSON.stringify(state.dailyRecords));
   localStorage.setItem(storageKeyForUser(TASKS_DONE_KEY, uid), JSON.stringify(state.completedTasks));
   localStorage.setItem(storageKeyForUser(RESOURCES_KEY, uid), JSON.stringify(state.completedResources));
   localStorage.setItem(storageKeyForUser(MISSIONS_KEY, uid), JSON.stringify(state.missionsDone));
+  localStorage.setItem(storageKeyForUser(COMPLETED_DAYS_KEY, uid), JSON.stringify(state.completedDays));
+  localStorage.setItem(storageKeyForUser(DAY_LESSON_MAP_KEY, uid), JSON.stringify(state.dayLessonMap || {}));
   localStorage.setItem(storageKeyForUser(KB_NOTES_KEY, uid), JSON.stringify(state.kbNotes));
   localStorage.setItem(storageKeyForUser(KB_NOTES_META_KEY, uid), JSON.stringify(state.kbNotesMeta));
   localStorage.setItem(storageKeyForUser(DELETED_ITEMS_KEY, uid), JSON.stringify(state.deletedItems));
@@ -350,6 +377,8 @@ function buildProgressPayload() {
     completed_tasks: state.completedTasks,
     completed_resources: state.completedResources,
     missions_done: state.missionsDone,
+    completed_days: recomputeCompletedDays(),
+    day_lesson_map: state.dayLessonMap || {},
     kb_notes: state.kbNotes,
     kb_notes_meta: state.kbNotesMeta,
     deleted_items: state.deletedItems,
@@ -501,6 +530,22 @@ function mergeProgressPayloads(local, remote) {
     }
   });
 
+  // 8. Merge completed_days & day_lesson_map per user
+  const mergedCompletedSet = new Set([
+    ...(Array.isArray(local.completed_days) ? local.completed_days : []),
+    ...(Array.isArray(remote.completed_days) ? remote.completed_days : []),
+  ]);
+  const slots = ['input40', 'practice60', 'review20'];
+  Object.entries(missions).forEach(([d, m]) => {
+    if (!m || typeof m !== 'object') return;
+    if (slots.every((s) => Boolean(m[s]))) mergedCompletedSet.add(d);
+    else mergedCompletedSet.delete(d);
+  });
+  const mergedDayLessonMap = {
+    ...(remote.day_lesson_map || {}),
+    ...(local.day_lesson_map || {}),
+  };
+
   return {
     schema_version: 3,
     username: local.username || remote.username || 'default',
@@ -509,6 +554,8 @@ function mergeProgressPayloads(local, remote) {
     completed_tasks: tasks,
     completed_resources: resources,
     missions_done: missions,
+    completed_days: Array.from(mergedCompletedSet).sort(),
+    day_lesson_map: mergedDayLessonMap,
     kb_notes: kbNotes,
     kb_notes_meta: kbNotesMeta,
     deleted_items: deleted,
@@ -536,6 +583,10 @@ function applyProgressPayload(payload) {
   state.completedTasks = payload.completed_tasks || {};
   state.completedResources = payload.completed_resources || {};
   state.missionsDone = payload.missions_done || {};
+  state.completedDays = Array.isArray(payload.completed_days) ? [...payload.completed_days] : [];
+  state.dayLessonMap =
+    payload.day_lesson_map && typeof payload.day_lesson_map === 'object' ? { ...payload.day_lesson_map } : {};
+  recomputeCompletedDays();
   state.kbNotes = payload.kb_notes || {};
   state.kbNotesMeta = payload.kb_notes_meta || {};
   state.deletedItems = payload.deleted_items || {};
@@ -790,7 +841,7 @@ function consumeSyncHashFromUrl() {
   }
 }
 
-function switchActiveUser(userId) {
+async function switchActiveUser(userId) {
   if (!state.sync.users[userId]) return;
   clearTimeout(state.sync.debounceTimer);
   state.sync.activeUserId = userId;
@@ -798,6 +849,7 @@ function switchActiveUser(userId) {
   state.sync.lastError = '';
   saveUsersRegistry();
   loadLocalState();
+  await loadUserWorkspaceData(false);
   rerenderAllProgressViews();
   renderSyncPill();
   renderSyncModal();
@@ -1130,15 +1182,43 @@ async function fetchJSON(path, bust = false) {
   return res.json();
 }
 
+async function loadUserWorkspaceData(bust = false) {
+  const profile = getActiveUserProfile();
+  const uname = normalizeUsername(profile?.username || profile?.id || 'default');
+  if (!uname || uname === 'default') {
+    state.userDailyData = null;
+    state.userServerProgress = null;
+    return;
+  }
+  const [uDaily, uProg] = await Promise.all([
+    fetchJSON(`./data/users/${uname}/daily-updates.json`, bust).catch(() => null),
+    fetchJSON(`./data/users/${uname}/progress.json`, bust).catch(() => null),
+  ]);
+  state.userDailyData = uDaily;
+  state.userServerProgress = uProg;
+  if (uProg) {
+    // Seed dayLessonMap & completedDays from server user progress only when local hasn't recorded them yet
+    const mergedMap = { ...(uProg.day_lesson_map || {}), ...(state.dayLessonMap || {}) };
+    state.dayLessonMap = mergedMap;
+    if (!state.completedDays.length && Array.isArray(uProg.completed_days) && uProg.completed_days.length) {
+      state.completedDays = [...uProg.completed_days];
+    }
+    recomputeCompletedDays();
+  }
+}
+
 async function loadAllData(bust = false) {
-  const [plan, daily, kbIndex] = await Promise.all([
+  const [plan, daily, curriculum, kbIndex] = await Promise.all([
     fetchJSON('./data/plan.json', bust),
     fetchJSON('./data/daily-updates.json', bust),
+    fetchJSON('./data/curriculum/days.json', bust).catch(() => null),
     fetchJSON('./data/kb/index.json', bust).catch(() => null),
   ]);
   state.plan = plan;
   state.dailyData = daily;
+  state.curriculum = curriculum;
   state.kbIndex = kbIndex;
+  await loadUserWorkspaceData(bust);
   if (bust) {
     state.kbCache = {};
     state.kbSourcesCache = {};
@@ -1466,8 +1546,73 @@ function buildDetailRingHTML(minutes) {
     </div>`;
 }
 
+function getCurriculumLessonByDay(dayNum) {
+  const days = state.curriculum?.days;
+  if (!Array.isArray(days) || !days.length) return null;
+  const clamped = Math.max(1, Math.min(days.length, Number(dayNum) || 1));
+  return days.find((d) => Number(d.dayNumber) === clamped) || days[clamped - 1] || null;
+}
+
+function resolvePersonalizedBriefEntry(dateStr) {
+  const sharedEntries = state.dailyData?.entries || [];
+  const sharedEntry = sharedEntries.find((e) => e.date === dateStr) || sharedEntries[0];
+  if (!sharedEntry) return null;
+
+  const targetDate = sharedEntry.date;
+  const todayStr = getLocalDateStr();
+  const userEntry = (state.userDailyData?.entries || []).find((e) => e.date === targetDate) || null;
+  const totalCurrDays = state.curriculum?.days?.length || 0;
+
+  if (!totalCurrDays) {
+    return userEntry ? { ...userEntry, news: sharedEntry.news || userEntry.news || [] } : sharedEntry;
+  }
+
+  const completedDays = recomputeCompletedDays();
+  let assignedDay;
+  if (targetDate >= todayStr) {
+    // Active / today brief: strictly advance by how many earlier dates this user completed all 3 tasks!
+    const doneBefore = completedDays.filter((d) => d < targetDate).length;
+    assignedDay = Math.min(totalCurrDays, doneBefore + 1);
+    state.dayLessonMap = state.dayLessonMap || {};
+    state.dayLessonMap[targetDate] = assignedDay;
+  } else {
+    // Historical date: respect this user's own historical lesson assignment
+    const mapped = Number(state.dayLessonMap?.[targetDate] || userEntry?.dayNumber);
+    if (Number.isFinite(mapped) && mapped >= 1) {
+      assignedDay = Math.min(totalCurrDays, mapped);
+    } else if (completedDays.includes(targetDate)) {
+      assignedDay = Math.min(totalCurrDays, completedDays.indexOf(targetDate) + 1);
+    } else {
+      const doneBefore = completedDays.filter((d) => d < targetDate).length;
+      assignedDay = Math.min(totalCurrDays, doneBefore + 1);
+    }
+  }
+
+  const lesson = getCurriculumLessonByDay(assignedDay);
+  if (!lesson) {
+    return userEntry ? { ...userEntry, news: sharedEntry.news || userEntry.news || [] } : sharedEntry;
+  }
+
+  return {
+    date: targetDate,
+    dayNumber: lesson.dayNumber,
+    courseId: lesson.courseId || '',
+    lessonNumber: lesson.lessonNumber || lesson.dayNumber,
+    badge: lesson.badge,
+    headline: `${lesson.headline} · 3 赛道前沿速递`,
+    focusNotebook: lesson.focusNotebook,
+    focusTrack: lesson.focusTrack,
+    mission: lesson.mission,
+    missionLinks: lesson.missionLinks,
+    // Shared layer: global 3-track news intel (1 fetch serves all users!)
+    news: sharedEntry.news || [],
+    studyTips: lesson.studyTips,
+    practicePlaybook: lesson.practicePlaybook,
+  };
+}
+
 function getMissionLinksFor(dateStr, mKey) {
-  const entry = state.dailyData?.entries?.find((e) => e.date === dateStr);
+  const entry = resolvePersonalizedBriefEntry(dateStr);
   const cfg = entry?.missionLinks?.[mKey];
   if (!cfg) return null;
   if (Array.isArray(cfg.links) && cfg.links.length) return cfg.links;
@@ -1886,13 +2031,23 @@ function renderDailyBrief() {
     });
   });
 
-  const entry = data.entries.find((e) => e.date === state.selectedBriefDate) || data.entries[0];
+  const entry = resolvePersonalizedBriefEntry(state.selectedBriefDate);
+  if (!entry) return;
   const todayStr = getLocalDateStr();
   const isPastBrief = isPastDailyBriefDate(entry.date, todayStr);
   const badgeEl = $('#daily-badge');
   const rawBadge = entry.badge || '今日简报';
   badgeEl.textContent = isPastBrief ? `🔒 历史只读 · ${rawBadge}` : rawBadge;
   badgeEl.classList.toggle('readonly', isPastBrief);
+
+  const userPill = $('#daily-user-course-pill');
+  if (userPill) {
+    const profile = getActiveUserProfile();
+    const uname = profile?.username || profile?.id || 'default';
+    const totalCurr = state.curriculum?.days?.length || 30;
+    const doneCnt = recomputeCompletedDays().length;
+    userPill.textContent = `👤 ${uname} · 个人进度 Day ${entry.dayNumber} / ${totalCurr} 课（已通关 ${doneCnt} 天）`;
+  }
   $('#daily-headline').textContent = entry.headline;
 
   const nbMap = Object.fromEntries(state.plan.notebooks.map((n) => [n.code, n]));
@@ -3770,23 +3925,25 @@ function bindEvents() {
 
 /* ---------- Hands-On Practice Playbook Modal ---------- */
 function loadPlaybookStepsMap() {
+  const uid = state.sync.activeUserId || 'default';
   try {
-    return JSON.parse(localStorage.getItem(PLAYBOOK_STEPS_KEY) || '{}') || {};
+    return JSON.parse(localStorage.getItem(storageKeyForUser(PLAYBOOK_STEPS_KEY, uid)) || '{}') || {};
   } catch {
     return {};
   }
 }
 
 function savePlaybookStepsMap(map) {
+  const uid = state.sync.activeUserId || 'default';
   try {
-    localStorage.setItem(PLAYBOOK_STEPS_KEY, JSON.stringify(map));
+    localStorage.setItem(storageKeyForUser(PLAYBOOK_STEPS_KEY, uid), JSON.stringify(map));
   } catch {
     // ignore storage quota errors
   }
 }
 
 function openPracticePlaybook(dateStr) {
-  const entry = state.dailyData?.entries?.find((e) => e.date === dateStr);
+  const entry = resolvePersonalizedBriefEntry(dateStr);
   if (!entry?.practicePlaybook) {
     showToast('该日期暂未配置分步实战手册');
     return;
@@ -3806,7 +3963,7 @@ function closePracticePlaybook() {
 }
 
 function renderPracticePlaybook() {
-  const entry = state.dailyData?.entries?.find((e) => e.date === state.playbook.date);
+  const entry = resolvePersonalizedBriefEntry(state.playbook.date);
   const pb = entry?.practicePlaybook;
   if (!pb) return;
 
