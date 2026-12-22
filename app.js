@@ -7,6 +7,7 @@ const LAST_DURATION_BY_CAT_KEY = 'ai_mastery_hub_last_duration_by_cat_v1';
 const LAST_DURATION_META_KEY = 'ai_mastery_hub_last_duration_meta_v1';
 const KB_NOTES_KEY = 'ai_mastery_hub_kb_notes_v1';
 const KB_NOTES_META_KEY = 'ai_mastery_hub_kb_notes_meta_v1';
+const KB_SCROLL_KEY = 'ai_mastery_hub_kb_scroll_v1';
 const DELETED_ITEMS_KEY = 'ai_mastery_hub_deleted_items_v1';
 const ACTIVE_USER_KEY = 'ai_mastery_hub_active_user_v1';
 const USERS_REGISTRY_KEY = 'ai_mastery_hub_users_v1';
@@ -147,6 +148,9 @@ const state = {
     sourceKindFilter: 'all', // 'all' | 'youtube' | 'doc'
     sideSearch: '',
     largeText: false,
+    activeScrollKey: null,
+    restoringScroll: false,
+    scrollSaveTimer: null,
   },
   playbook: {
     open: false,
@@ -162,6 +166,7 @@ const state = {
   },
   kbNotes: {}, // { 'NB-1': '...' }
   kbNotesMeta: {}, // { 'NB-1': isoTimestamp }
+  kbScrollProgress: {}, // { 'article::NB-1::<sid>' | 'guide::NB-1': { ratio, top, updatedAt } }
   deletedItems: {}, // { itemId: isoTimestamp }
   sync: {
     activeUserId: 'default',
@@ -394,6 +399,7 @@ function loadLocalState() {
     state.dayLessonMap = JSON.parse(localStorage.getItem(storageKeyForUser(DAY_LESSON_MAP_KEY, uid)) || '{}');
     state.kbNotes = JSON.parse(localStorage.getItem(storageKeyForUser(KB_NOTES_KEY, uid)) || '{}');
     state.kbNotesMeta = JSON.parse(localStorage.getItem(storageKeyForUser(KB_NOTES_META_KEY, uid)) || '{}');
+    state.kbScrollProgress = JSON.parse(localStorage.getItem(storageKeyForUser(KB_SCROLL_KEY, uid)) || '{}');
     state.deletedItems = JSON.parse(localStorage.getItem(storageKeyForUser(DELETED_ITEMS_KEY, uid)) || '{}');
     const savedDur = Number(localStorage.getItem(storageKeyForUser(LAST_DURATION_KEY, uid)));
     state.lastChosenMinutes = Number.isFinite(savedDur) && savedDur >= 10 ? savedDur : null;
@@ -420,6 +426,7 @@ function loadLocalState() {
     state.dayLessonMap = {};
     state.kbNotes = {};
     state.kbNotesMeta = {};
+    state.kbScrollProgress = {};
     state.deletedItems = {};
     state.lastChosenMinutesByCategory = {};
     state.lastChosenMinutesMeta = {};
@@ -450,6 +457,7 @@ function saveLocalState(skipCloudSync = false) {
   localStorage.setItem(storageKeyForUser(DAY_LESSON_MAP_KEY, uid), JSON.stringify(state.dayLessonMap || {}));
   localStorage.setItem(storageKeyForUser(KB_NOTES_KEY, uid), JSON.stringify(state.kbNotes));
   localStorage.setItem(storageKeyForUser(KB_NOTES_META_KEY, uid), JSON.stringify(state.kbNotesMeta));
+  localStorage.setItem(storageKeyForUser(KB_SCROLL_KEY, uid), JSON.stringify(state.kbScrollProgress || {}));
   localStorage.setItem(storageKeyForUser(DELETED_ITEMS_KEY, uid), JSON.stringify(state.deletedItems));
   if (state.lastChosenMinutes != null) {
     localStorage.setItem(storageKeyForUser(LAST_DURATION_KEY, uid), String(state.lastChosenMinutes));
@@ -486,6 +494,7 @@ function buildProgressPayload() {
     day_lesson_map: state.dayLessonMap || {},
     kb_notes: state.kbNotes,
     kb_notes_meta: state.kbNotesMeta,
+    kb_scroll_progress: state.kbScrollProgress || {},
     deleted_items: state.deletedItems,
     last_chosen_minutes: state.lastChosenMinutes,
     last_chosen_minutes_by_category: state.lastChosenMinutesByCategory,
@@ -651,6 +660,21 @@ function mergeProgressPayloads(local, remote) {
     ...(local.day_lesson_map || {}),
   };
 
+  // 9. Merge per-page KB reading scroll progress (keep newest updatedAt per page key, cap 200)
+  const mergedScroll = {};
+  const allScrollKeys = new Set([
+    ...Object.keys(local.kb_scroll_progress || {}),
+    ...Object.keys(remote.kb_scroll_progress || {}),
+  ]);
+  allScrollKeys.forEach((k) => {
+    const lObj = local.kb_scroll_progress?.[k];
+    const rObj = remote.kb_scroll_progress?.[k];
+    const lTs = lObj?.updatedAt || '';
+    const rTs = rObj?.updatedAt || '';
+    if (rObj && (!lObj || (rTs && rTs > lTs))) mergedScroll[k] = rObj;
+    else if (lObj) mergedScroll[k] = lObj;
+  });
+
   return {
     schema_version: 3,
     username: local.username || remote.username || 'default',
@@ -663,6 +687,7 @@ function mergeProgressPayloads(local, remote) {
     day_lesson_map: mergedDayLessonMap,
     kb_notes: kbNotes,
     kb_notes_meta: kbNotesMeta,
+    kb_scroll_progress: mergedScroll,
     deleted_items: deleted,
     last_chosen_minutes: local.last_chosen_minutes ?? remote.last_chosen_minutes ?? null,
     last_chosen_minutes_by_category: durByCat,
@@ -703,6 +728,9 @@ function applyProgressPayload(payload) {
   }
   if (payload.last_chosen_minutes_meta && typeof payload.last_chosen_minutes_meta === 'object') {
     state.lastChosenMinutesMeta = { ...payload.last_chosen_minutes_meta };
+  }
+  if (payload.kb_scroll_progress && typeof payload.kb_scroll_progress === 'object') {
+    state.kbScrollProgress = { ...payload.kb_scroll_progress };
   }
   saveLocalState(true);
   rerenderAllProgressViews();
@@ -2882,13 +2910,86 @@ function renderNotebooks() {
   });
 }
 
+function saveCurrentKbScrollPosition(triggerCloud = false) {
+  const key = state.kbReader.activeScrollKey;
+  if (!key || !state.kbReader.open || state.kbReader.restoringScroll) return;
+  const body = $('#kb-reader-body');
+  if (!body) return;
+  const maxScroll = Math.max(0, body.scrollHeight - body.clientHeight);
+  if (maxScroll < 80) return;
+  const top = Math.max(0, Math.round(body.scrollTop));
+  const ratio = Math.max(0, Math.min(1, top / maxScroll));
+  state.kbScrollProgress = state.kbScrollProgress || {};
+  if (top <= 16 || ratio < 0.015) {
+    if (state.kbScrollProgress[key]) {
+      delete state.kbScrollProgress[key];
+      saveLocalState(!triggerCloud);
+    }
+    return;
+  }
+  state.kbScrollProgress[key] = {
+    ratio: Number(ratio.toFixed(4)),
+    top,
+    updatedAt: new Date().toISOString(),
+  };
+  // Cap history at newest 200 pages to keep localStorage & Gist lean
+  const keys = Object.keys(state.kbScrollProgress);
+  if (keys.length > 200) {
+    keys
+      .sort((a, b) => String(state.kbScrollProgress[a]?.updatedAt || '').localeCompare(String(state.kbScrollProgress[b]?.updatedAt || '')))
+      .slice(0, keys.length - 200)
+      .forEach((oldKey) => delete state.kbScrollProgress[oldKey]);
+  }
+  saveLocalState(!triggerCloud);
+}
+
+function restoreKbScrollPosition(pageKey, opts = {}) {
+  const body = $('#kb-reader-body');
+  if (!body) return;
+  const prevKey = state.kbReader.activeScrollKey;
+  state.kbReader.activeScrollKey = pageKey || null;
+  state.kbReader.restoringScroll = true;
+  // Immediately reset to top so a brand-new page NEVER flashes at the previous page's bottom
+  body.scrollTop = 0;
+
+  const saved = pageKey ? state.kbScrollProgress?.[pageKey] : null;
+  if (!saved || !(Number(saved.ratio) > 0.015 || Number(saved.top) > 16)) {
+    requestAnimationFrame(() => {
+      body.scrollTop = 0;
+      state.kbReader.restoringScroll = false;
+    });
+    return;
+  }
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const maxScroll = Math.max(0, body.scrollHeight - body.clientHeight);
+      if (maxScroll > 40) {
+        const targetTop =
+          Number.isFinite(Number(saved.ratio)) && saved.ratio > 0
+            ? Math.round(Math.min(1, Math.max(0, saved.ratio)) * maxScroll)
+            : Math.min(maxScroll, Number(saved.top) || 0);
+        body.scrollTop = targetTop;
+        if (opts.showHint && prevKey !== pageKey && saved.ratio >= 0.08) {
+          showToast(`📖 已定位到上次阅读进度（${Math.round(saved.ratio * 100)}%）`);
+        }
+      } else {
+        body.scrollTop = 0;
+      }
+      state.kbReader.restoringScroll = false;
+    });
+  });
+}
+
 function openKbReader(code, tab = 'guide', articleId = null) {
   if (!state.plan?.notebooks) return;
+  if (state.kbReader.open) saveCurrentKbScrollPosition(false);
   const exists = state.plan.notebooks.some((n) => n.code === code);
   state.kbReader.code = exists ? code : state.plan.notebooks[0].code;
   state.kbReader.tab = tab;
   state.kbReader.articleId = articleId;
   state.kbReader.sourceSearch = '';
+  state.kbReader.activeScrollKey = null;
   state.kbReader.open = true;
   const modal = $('#kb-reader-modal');
   modal.classList.remove('hidden');
@@ -2897,6 +2998,8 @@ function openKbReader(code, tab = 'guide', articleId = null) {
 }
 
 function closeKbReader() {
+  saveCurrentKbScrollPosition(true);
+  state.kbReader.activeScrollKey = null;
   state.kbReader.open = false;
   $('#kb-reader-modal').classList.add('hidden');
   document.body.style.overflow = '';
@@ -2949,13 +3052,13 @@ async function renderKbReader() {
 
   $$('#kb-switcher .kb-nav-item').forEach((btn) => {
     btn.addEventListener('click', () => {
+      saveCurrentKbScrollPosition(true);
       state.kbReader.code = btn.dataset.nb;
       state.kbReader.articleId = null;
       state.kbReader.sourceSearch = '';
       state.kbReader.sourceKindFilter = 'all';
       state.kbReader.sideSearch = '';
       renderKbReader();
-      $('#kb-reader-body').scrollTop = 0;
     });
   });
 
@@ -3123,10 +3226,10 @@ async function renderKbReader() {
     const jumpArtsBtn = body.querySelector('#kb-jump-articles-btn');
     if (jumpArtsBtn) {
       jumpArtsBtn.addEventListener('click', () => {
+        saveCurrentKbScrollPosition(true);
         state.kbReader.tab = 'articles';
         state.kbReader.articleId = fullTextSources[0]?.id || null;
         renderKbReader();
-        body.scrollTop = 0;
       });
     }
 
@@ -3156,6 +3259,7 @@ async function renderKbReader() {
         showToast(`✅ 已记入今日学习 +${chosenMins}m`);
       });
     }
+    restoreKbScrollPosition(`guide::${nb.code}`, { showHint: true });
   } else if (state.kbReader.tab === 'articles') {
     if (!fullTextSources.length) {
       sideSub.innerHTML = '';
@@ -3207,9 +3311,9 @@ async function renderKbReader() {
       sideSub.querySelectorAll('[data-jump-src]').forEach((a) => {
         a.addEventListener('click', (e) => {
           e.preventDefault();
+          saveCurrentKbScrollPosition(true);
           state.kbReader.articleId = a.dataset.jumpSrc;
           renderKbReader();
-          body.scrollTop = 0;
         });
       });
     };
@@ -3368,15 +3472,16 @@ async function renderKbReader() {
       btn.addEventListener('click', () => {
         const nextMode = btn.dataset.langMode;
         if (nextMode === state.kbReader.articleLangMode) return;
+        saveCurrentKbScrollPosition(false);
         state.kbReader.articleLangMode = nextMode;
         renderKbReader();
       });
     });
 
     body.querySelector('#kb-back-sources-btn')?.addEventListener('click', () => {
+      saveCurrentKbScrollPosition(true);
       state.kbReader.tab = 'sources';
       renderKbReader();
-      body.scrollTop = 0;
     });
 
     const logArtBtn = body.querySelector('#kb-log-art-btn');
@@ -3410,6 +3515,7 @@ async function renderKbReader() {
         showToast(`✅ 已记入今日学习 +${chosenMins}m`);
       });
     }
+    restoreKbScrollPosition(`article::${nb.code}::${activeMeta.id}`, { showHint: true });
   } else if (state.kbReader.tab === 'sources') {
     sideSub.innerHTML = `<div class="kb-toc"><span class="kb-toc-label">站内阅读说明</span><p class="mono-muted" style="padding:0 8px;margin:0;line-height:1.6">点击任意文献即可在站内直接阅读全文；YouTube 视频支持站内嵌入播放 + 完整字幕对照。右侧 ↗ 按钮可一键直达原网页。</p></div>`;
 
@@ -3470,7 +3576,6 @@ async function renderKbReader() {
           state.kbReader.tab = 'articles';
           state.kbReader.articleId = btn.dataset.readInpage;
           renderKbReader();
-          body.scrollTop = 0;
         });
       });
     };
@@ -3507,6 +3612,7 @@ async function renderKbReader() {
       state.kbReader.sourceSearch = e.target.value;
       renderSourcesList();
     });
+    restoreKbScrollPosition(null);
   } else {
     sideSub.innerHTML = `<div class="kb-toc"><span class="kb-toc-label">个人笔记提示</span><p class="mono-muted" style="padding:0 8px;margin:0;line-height:1.6">每个知识库拥有独立笔记空间，输入即自动保存到本地，并随 JSON 备份一起导出。</p></div>`;
     const artifactsHtml = doc.studioArtifacts?.length
@@ -3564,21 +3670,36 @@ async function renderKbReader() {
       saveLocalState();
       body.querySelector('#kb-note-save-state').textContent = '✓ 已自动保存';
     });
+    restoreKbScrollPosition(null);
   }
 }
 
 function initKbReader() {
   const modal = $('#kb-reader-modal');
   const sheet = $('#kb-sheet');
+  const readerBody = $('#kb-reader-body');
+  if (readerBody) {
+    readerBody.addEventListener(
+      'scroll',
+      () => {
+        if (!state.kbReader.open || state.kbReader.restoringScroll || !state.kbReader.activeScrollKey) return;
+        clearTimeout(state.kbReader.scrollSaveTimer);
+        state.kbReader.scrollSaveTimer = setTimeout(() => {
+          saveCurrentKbScrollPosition(false);
+        }, 220);
+      },
+      { passive: true }
+    );
+  }
   $('#kb-close-btn').addEventListener('click', closeKbReader);
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeKbReader();
   });
   $$('#kb-tabs .kb-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
+      saveCurrentKbScrollPosition(true);
       state.kbReader.tab = btn.dataset.tab;
       renderKbReader();
-      $('#kb-reader-body').scrollTop = 0;
     });
   });
   $('#kb-font-toggle').addEventListener('click', () => {

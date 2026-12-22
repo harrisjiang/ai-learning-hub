@@ -112,6 +112,7 @@ flowchart LR
   - 打开含中文翻译数据的原文（覆盖 `NB-1` 63 篇、`NB-2` 10 篇、`NB-3` 3 篇、`NB-4` 6 篇、`NB-7` 3 篇、`NB-8` 3 篇）时，顶部固定展示可折叠的 **`🧭 中文实战分析`** 卡片（TL;DR、关键技术要点、动手实践步骤、工程避坑与适用边界）；
   - 正文支持 **`中文版` / `英文原文` / `双语对照`** 一键切换，完整保留代码块、表格与标题层级；课程文章（30 篇可直抓原站/GitHub 课程）通过 [scripts/fetch_clean_en_markdown.py](../scripts/fetch_clean_en_markdown.py) 直接从原网页 `<article>`/`<main>` DOM、官方 `.md` 或 GitHub 原始 `README.md` 无损提取原生 Markdown（标记 `format: "markdown"`，1:1 还原 `h1–h4`、`<pre><code>`、`<ul>/<ol>`、`<table>`、`**bold**` 并彻底剥离导航栏与分享按钮），其余非课程纯文本来源由前端 `cleanRawEnglishForReader` 兜底清洗重排。
 - **YouTube 来源处理**：站内展示视频元数据、直达链接与 NotebookLM 抽取的字幕/全文文本，方便边看边精读。
+- **按用户 × 按页面独立阅读进度记忆**：对每个登录用户的每篇精读原文（`article::<NB>::<sourceId>`）与每本讲义（`guide::<NB>`）独立记录滚动比例（本地按账号隔离存储 + 同步至个人 Private Gist `kb_scroll_progress`）；打开新页面默认从顶部（`scrollTop = 0`）开始，重新打开同一篇历史未读完页面时自动恢复到上次阅读百分比并轻提示，切换中/英/双语模式时也按比例保持当前阅读位置。
 
 ### FR-08 · 精选资源库与多渠道管理（`#resources`）
 - **5 大渠道标签**：`YouTube 严选`（标题无尾随 `✅` 勾号）、`Bilibili 实战`（严禁显示“召回”字样）、`官方深度博客`、`X 趋势与热帖`、`微信公众号精选`。
@@ -189,4 +190,5 @@ flowchart LR
 | 2026-12-22 | v1.3 | 修复英文原文与双语对照模式下的排版混乱：新增前端 `cleanRawEnglishForReader` 自动剔除 NotebookLM 抓回的网页导航栏/面包屑/页脚/裸链，重排为带标题层级与内联超链接的整洁 Markdown，并加固双栏 `overflow-wrap` 防溢出 | `14652f9` |
 | 2026-12-22 | v1.4 | 升级英文原文结构还原器：保留原始缩进并自动识别重构 Python/Bash/JSON/Env 代码块、ASCII 箭头流程图代码块（`User Prompt ↓ LLM ↓ Response` 等）及冒号引导的无序列表；同步修复代码块顶部 `复制代码` 按钮因 `flex: 1` 异常拉宽的样式问题 | `7a00bfb` |
 | 2026-12-22 | v1.5 | 从根源解决英文原文排版差异：新增 `scripts/fetch_clean_en_markdown.py` 直接从原站 HTML DOM / 官方 `.md` / GitHub 原始 `README.md` 无损提取原生 Markdown，升级 30 篇课程原文为 `format: "markdown"`（1:1 还原标题层级/加粗/列表/表格/代码块并彻底去除分享链与误判标题） | `fc89c07` |
-| 2026-12-22 | v1.6 | 修复站内精读阅读器内点击「记入今日原文/讲义精读」时时长选择弹窗被阅读器遮罩（`z-index: 300 < 320`）挡住导致看似无响应的 Bug（提升 `#duration-modal` 至 `z-index: 380`、`#playbook-modal` 至 `340`），并为按钮增加 `✅ 今日已记入 (+XXm) · 修改时长` 即时状态反馈 | 本次提交 |
+| 2026-12-22 | v1.6 | 修复站内精读阅读器内点击「记入今日原文/讲义精读」时时长选择弹窗被阅读器遮罩（`z-index: 300 < 320`）挡住导致看似无响应的 Bug（提升 `#duration-modal` 至 `z-index: 380`、`#playbook-modal` 至 `340`），并为按钮增加 `✅ 今日已记入 (+XXm) · 修改时长` 即时状态反馈 | `6439b65` |
+| 2026-12-22 | v1.7 | 新增按用户 × 按页面独立的精读阅读进度记忆（`kbScrollProgress`，支持本地按账号隔离 + Gist 云同步）：打开新页面始终回到顶部，重新打开同一篇页面自动按滚动比例恢复上次阅读位置，并修复切换文章/关闭重开残留上次底部滚动位置的 Bug | 本次提交 |
