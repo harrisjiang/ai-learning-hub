@@ -3,12 +3,13 @@
   "pace_mode": "continuous_atomic_with_systematic_courses",
   "plan_start_date": "2026-12-20",
   "daily_hours": 2,
-  "current_day": 2,
+  "current_day": 3,
   "current_week": 1,
   "active_course": "langgraph-zero-to-hero",
   "active_lesson": 1,
   "completed_days": [
-    "2026-12-20"
+    "2026-12-20",
+    "2026-12-21"
   ],
   "completed_lessons": {},
   "weekly_milestones": {
