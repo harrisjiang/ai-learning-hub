@@ -143,6 +143,42 @@
         ],
         "realModelUpgrade": "完全跑通原理后，如果你想零成本升级成真实大模型：(1) 本地免费模型：安装 Ollama 后执行 `ollama run qwen2.5:7b`（兼容 OpenAI SDK，base_url 填 http://localhost:11434/v1）；(2) 云端免费额度：在 Google AI Studio 申请免费 Gemini API Key，只替换 MockCachedLLM.complete() 内部调用，外层静态前缀、Pydantic 校验器与 agent_notes.md 落盘代码一行不用改。",
         "bonusChallenge": "给 PolicyExtract 再新增一个字段 `invoice_required: bool`，并增加一条自定义校验规则：如果 `max_limit_cny >= 2000` 且 `requires_approval` 为 False，则自动报错触发 Re-ask，验证你的自定义业务风控防线！"
+      },
+      "reviewGuide": {
+        "question": "上下文工程 3 条核心工程原则，以及第 1/2 次请求 Prompt Caching 命中对比要点",
+        "referenceAnswer": [
+          "1. 上下文是稀缺注意力预算，不是垃圾桶：按“最精简、最高信噪比 Token 集合”组织上下文，宁可外部检索/按需加载，也不要把整本手册或冗长工具输出一次性塞进窗口。",
+          "2. Prompt Caching 的核心是“前缀完全一致”：把静态不变的内容（系统提示词、工具 Schema、长期规范）放在最前面，把每次都会变的动态内容（当前时间、实时对话、临时检索结果）放最后，否则哪怕改了第 1 行也会让整段缓存失效。",
+          "3. 实测命中对比怎么看：第 1 次请求（冷启动）只建立缓存前缀，延迟和 Token 成本最高；第 2 次在相同静态前缀后追加新问题时，命中缓存（Gemini 4 隐式缓存门槛约 4,096 tokens，Anthropic/OpenAI 同理），首字延迟（TTFT）与输入成本都会明显下降。"
+        ],
+        "summaryTemplate": "【Day 1 复盘】1) 上下文追求最小高信噪比集合；2) Prompt Caching 必须严格遵守“静态前置、动态后置”，避免前缀漂移导致缓存失效；3) 对比第 1/2 次请求可见缓存命中显著降低输入成本与延迟。",
+        "sourceRefs": [
+          {
+            "label": "📖 Anthropic: Context Engineering 原文",
+            "nbCode": "NB-4",
+            "sourceId": "06bfe64f-64a5-4c4a-b5cb-be8a3b2b58ed"
+          },
+          {
+            "label": "⚡ Gemini API: Prompt Caching 规则",
+            "nbCode": "NB-1",
+            "sourceId": "e456ac6f-8b78-4643-ae76-18dfa73dfb39"
+          },
+          {
+            "label": "⚡ OpenAI: Prompt Caching 指南",
+            "nbCode": "NB-1",
+            "sourceId": "bbd31c21-c1c3-4b58-8a7c-55fe982e92ab"
+          },
+          {
+            "label": "🛠️ Instructor Pydantic Re-ask 文档",
+            "nbCode": "NB-1",
+            "sourceId": "e7bcb816-f197-4728-9a94-58a75e48ac4a"
+          },
+          {
+            "label": "📄 Python 100% JSON 输出三套实现对比",
+            "nbCode": "NB-1",
+            "sourceId": "19847398-f6b8-4873-8668-7bab5f9df2c1"
+          }
+        ]
       }
     },
     {
@@ -281,6 +317,42 @@
         ],
         "realModelUpgrade": "理解底层原理后，若要零成本对接真实框架与免费模型：安装 `pip install langgraph langgraph-checkpoint-sqlite`，把本脚本的 `SQLiteCheckpointer` 换成官方 `SqliteSaver`，再把 `compact_messages` 里的规则摘要换成 Ollama 本地模型（如 `qwen2.5:7b`）或 Google AI Studio 免费 Gemini 生成摘要，架构思路完全一致。",
         "bonusChallenge": "基于 Step 2 的 Time-Travel 快照分叉出一个新分支 `session-day2-branch`：从 Step 2 状态出发喂入一条完全不同的新指令（例如改为研究网球追踪相机选型），验证原主线 `session-day2-a` 与新分支互不污染！"
+      },
+      "reviewGuide": {
+        "question": "短期摘要压缩、外部长期 Store、Checkpointer 回滚三条记忆选型准则",
+        "referenceAnswer": [
+          "1. 何时用「短期摘要压缩」：单次会话轮次过长、上下文快撞窗口上限或出现“上下文腐烂（Context Rot）”时，把早期对话/冗长工具输出压缩成结构化摘要，只保留决策结论与当前待办。",
+          "2. 何时用「外部长期 Store」：需要跨会话、跨天持久记住用户偏好、历史项目约定、经验规则（语义记忆/情景记忆/程序性记忆）时，存入外部键值或向量 Store，按需检索注入而不是硬塞进聊天记录。",
+          "3. 何时用「Checkpointer 回滚」：工作流跑到一半崩溃、模型走歪需要退回上一个安全状态，或人工审批暂停后恢复时，用 Checkpointer 按 thread_id + checkpoint_id 做状态快照和回滚/分叉。"
+        ],
+        "summaryTemplate": "【Day 2 复盘】记忆三选型：1) 单会话太长→短期摘要压缩；2) 跨会话持久偏好/经验→外部长期 Store；3) 容错续跑、状态回滚与人工暂停→Checkpointer 快照。",
+        "sourceRefs": [
+          {
+            "label": "📖 LangChain: Deep Agents 如何记忆（含中文精读）",
+            "nbCode": "NB-1",
+            "sourceId": "00137d07-70e3-46a0-b647-db821b78d7d7"
+          },
+          {
+            "label": "⚡ LangGraph Persistence 检查点持久化（含中文精读）",
+            "nbCode": "NB-1",
+            "sourceId": "567dc19e-ca91-4d3e-ae96-9afb2304450f"
+          },
+          {
+            "label": "🗜️ LangChain Short-Term Memory 裁剪与压缩（含中文精读）",
+            "nbCode": "NB-1",
+            "sourceId": "4f2ad9f0-76c8-4b54-93e5-cb0e9e9c4a06"
+          },
+          {
+            "label": "🛠️ LangGraph SQLite Checkpointer + Store 参考（含中文精读）",
+            "nbCode": "NB-1",
+            "sourceId": "90ad7ec4-048b-43d3-a255-f5142dff1492"
+          },
+          {
+            "label": "📄 LangGraph Checkpointing 容错指南（含中文精读）",
+            "nbCode": "NB-1",
+            "sourceId": "932bac1d-f55e-453f-95e6-2386d3342112"
+          }
+        ]
       }
     },
     {
@@ -423,6 +495,32 @@
         ],
         "realModelUpgrade": "装好官方 `langgraph` 后，只需把 `draft_node` 里的几行模拟字符串替换成调用免费本地 Ollama（`ollama run qwen2.5:7b`）或 Google AI Studio 免费 Gemini API，整张 StateGraph 的节点连线、条件回环与质检逻辑完全不用改！",
         "bonusChallenge": "在 `build_graph()` 里再加第 4 个节点 `format_markdown_node`：只有 `review` 通过（PASS）后先进入 `format_markdown` 把结果整理成 Markdown 卡片，再走向 `END`（画出 `review --PASS--> format_markdown --> END`）！"
+      },
+      "reviewGuide": {
+        "question": "为什么节点只返回增量字典，以及条件循环边为什么必须设最大重试次数",
+        "referenceAnswer": [
+          "1. 为什么节点只返回“增量字典”：每个节点就像接力赛里的一位专职选手，只交回自己新算出来的那一两个字段，由图引擎统一合并进共享 State——这样节点之间不会互相误覆盖别的字段，代码解耦好单测，未来多节点并行执行时也不会打架。",
+          "2. 为什么条件循环边必须设“最大重试次数”：大模型的输出是不确定的，如果质检条件一直不通过（例如格式总缺字段或外部接口一直超时），没有 `retries < max_retries` 兜底就会进入无限死循环，把 Token 预算和响应时间瞬间烧光。",
+          "3. 工程实战准则：每条回环边（Conditional Edge Loop）都要同时配好“状态计数器（如 `retries`）+ 上限阈值 + 超限后的兜底出口（降级输出或转人工）”。"
+        ],
+        "summaryTemplate": "【Day 3 复盘】1) 节点只返回增量字典可避免误覆盖他人字段、方便并发合并与单元测试；2) 条件循环边因 LLM 输出不确定，必须配重试计数与最大上限，防止无限死循环烧光 Token；3) 超限时要有明确的降级或人工兜底出口。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 01：零基础入门（从第 1 课开始）",
+            "nbCode": "NB-1",
+            "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
+          },
+          {
+            "label": "🗺️ LangGraph Zero to Hero 完整 18 课目录",
+            "nbCode": "NB-1",
+            "sourceId": "948e6cb5-c612-41e7-bace-fcae0cd20c01"
+          },
+          {
+            "label": "🎓 LangChain Academy 官方免费入门课（选看对照）",
+            "nbCode": "NB-1",
+            "sourceId": "c92f7bb0-2c8f-42ea-9efe-baf73451a439"
+          }
+        ]
       }
     },
     {
@@ -541,6 +639,27 @@
           {
             "fix": "这是因为你用了 `list(set(left + right))`，而 Python 的 set 是无序的。请改用遍历追加并判断 `if item not in result:`，才能在去重的同时严格保留标签首次出现的顺序。",
             "issue": "标签去重后顺序乱了，导致验收 `标签保序去重 (5个) : FAIL`"
+          }
+        ]
+      },
+      "reviewGuide": {
+        "question": "State Schema 与 Reducer 概念复述，以及“当前错误状态”和“历史工具调用记录”该用覆盖还是 Reducer",
+        "referenceAnswer": [
+          "1. 三个核心概念串联：State Schema 是全图共享的“结构化黑板”；默认没有 Reducer 时，节点返回同名字段会直接覆盖旧值；`Annotated[T, reducer]` 给字段贴上“合并策略贴纸”，告诉引擎按追加、去重还是累加来更新。",
+          "2. 「当前错误状态（current_error）」→ 用默认覆盖：因为我们只关心最新一次执行是正常（`None`）还是报了什么错，上一次已修复的旧错误应当被新状态直接替换掉。",
+          "3. 「历史工具调用记录（tool_history）」→ 必须用追加 Reducer（如 `operator.add` 或自定义去重追加）：因为多个节点或多次循环都会产生新的工具调用记录，如果用覆盖就会把前面所有的调用轨迹全弄丢，无法追溯和排错。"
+        ],
+        "summaryTemplate": "【Day 4 复盘】State Schema 是共享黑板，默认同名字段覆盖，`Annotated[T, reducer]` 定义合并策略。选型：current_error 用覆盖（只看最新状态），tool_history 用追加 Reducer（保留完整轨迹）。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 02：State Management & Reducers",
+            "nbCode": "NB-1",
+            "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
+          },
+          {
+            "label": "📘 NB-1 本专题系统精读讲义",
+            "nbCode": "NB-1",
+            "sourceId": ""
           }
         ]
       }
@@ -663,6 +782,27 @@
             "issue": "Test 3 发现 ValueError 被重试了 3 次，浪费时间"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "增量字典优势、指数退避为什么只捕获瞬态异常、本地纯函数 Node 如何映射到真实 LangGraph RetryPolicy",
+        "referenceAnswer": [
+          "1. 增量字典为什么更适合并发与调试：如果每个节点都原地修改并返回整份 State，并行分支 A 和 B 会把彼此的改动覆盖掉，出 Bug 时也看不出是哪个节点改坏了哪一格；只返回 `{改动的字段: 新值}` 既能清晰打印每步 diff，又能配合 Reducer 安全并发合并。",
+          "2. 为什么只重试瞬态异常（`TimeoutError` / `ConnectionError`）而不重试 `ValueError`：网络抖动、限流（429）等瞬态故障过几秒可能自动恢复；而 `ValueError` / `KeyError` 是代码逻辑或入参格式错误，重试 100 次结果都一样，只会白白拖慢响应并掩盖真 Bug。",
+          "3. 映射到真实 LangGraph：今天写的纯函数节点可直接 `builder.add_node('fetch', fetch_node, retry_policy=RetryPolicy(max_attempts=3, retry_on=(TimeoutError, ConnectionError)))`，单元测试时只需传入假 State 字典就能 0 依赖断言返回的增量字典。"
+        ],
+        "summaryTemplate": "【Day 5 复盘】1) 节点返回增量字典利于 diff 调试与多分支并发合并；2) 指数退避只抓瞬态异常（Timeout/Connection），不抓逻辑错误（ValueError）；3) 纯函数 Node 可直接对接 LangGraph RetryPolicy 与零依赖单元测试。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 03：Nodes 编写、重试与单测",
+            "nbCode": "NB-1",
+            "sourceId": "b480412a-592c-4dbf-a249-ae9265127032"
+          },
+          {
+            "label": "📘 NB-1 本专题系统精读讲义",
+            "nbCode": "NB-1",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -781,6 +921,27 @@
           {
             "fix": "不要把 Python dict 直接塞给内存列表复用（容易原地篡改历史快照）。本脚本通过 json.dumps / json.loads 序列化落盘，天然做了深拷贝隔离，保证分叉后互不污染。",
             "issue": "修改 branch-fun 的 state 时，意外把 main-thread 的历史内容也改掉了。"
+          }
+        ]
+      },
+      "reviewGuide": {
+        "question": "内存变量为何无法故障恢复、`parent_id` 链表的作用、“时间旅行分叉”的实战用途",
+        "referenceAnswer": [
+          "1. 为什么只靠内存变量无法节点级恢复：Python 进程一旦崩溃、重启或容器扩缩容，内存里的变量瞬间清零，只能从第 1 个节点重头再跑（既浪费前面昂贵的 LLM Token，又可能重复执行发邮件/扣款等副作用）。Checkpointer 每走完一步就把 State 落盘，重启后能从中断节点原地接着跑。",
+          "2. 为什么 `checkpoint_id` 要记录 `parent_id` 形成链表而不是覆盖同一行：覆盖写只能看到“最后一帧”，一旦发现第 3 步开始推理跑偏，就回不去了；保留 `parent_id` 链就像 Git 提交历史，任意历史快照都可完整回溯与审计。",
+          "3. 「时间旅行分叉（Time-Travel Fork）」的实战场景：在线上排错或做 Prompt/模型 A/B 测试时，直接从第 2 步的 Checkpoint 修改某个 State 字段（或换新 Prompt）分叉出一条新分支重跑后半段，无需重复花钱重跑前半段检索和清洗。"
+        ],
+        "summaryTemplate": "【Day 6 复盘】1) 进程重启内存会清零，必须靠 Checkpointer 持久化实现节点级续跑；2) parent_id 形成类似 Git 的快照链表支持随时回溯；3) 时间旅行分叉可用于跳过前半段直接复现 Bug 或做后半段 A/B 对比。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 04：Checkpointing 容错与持久化（含站内中文精读）",
+            "nbCode": "NB-1",
+            "sourceId": "932bac1d-f55e-453f-95e6-2386d3342112"
+          },
+          {
+            "label": "📘 NB-1 本专题系统精读讲义",
+            "nbCode": "NB-1",
+            "sourceId": ""
           }
         ]
       }
@@ -903,6 +1064,27 @@
             "issue": "传入 `Command(resume=...)` 后提示“没有待恢复的中断快照”？"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "为什么 `interrupt()` 必须依赖 Checkpointer，以及审批通过后为什么从 `execute_sensitive` 本身重入",
+        "referenceAnswer": [
+          "1. 为什么 `interrupt()` 必须依赖 Checkpointer：人工审批可能等几分钟甚至几天，期间服务进程可能早已释放或重启；如果没有 Checkpointer 把当前 `thread_id` 的完整 State 和中断位置持久化存下来，人类点“批准”时系统根本不知道该恢复哪条任务、停在哪一步。",
+          "2. 为什么审批通过后从 `execute_sensitive` 节点重入而非重跑 `draft_action`：`draft_action` 的输出已经稳稳保存在上一个 Checkpoint 里，重跑不仅浪费 Token，还可能因为 LLM 随机性生成一份与人类刚刚审批内容不一致的新方案！重入当前节点时，`interrupt()` 直接返回人类传入的审批决策，安全衔接后续执行。",
+          "3. 避坑要点：正因为节点会从头重入执行到 `interrupt()`，任何不可重复的副作用（如真实转账、发邮件、删库）必须写在 `interrupt()` 返回批准之后，绝对不要写在它前面。"
+        ],
+        "summaryTemplate": "【Day 7 复盘】1) interrupt() 靠 Checkpointer 跨重启保存中断现场与 thread_id 状态；2) 恢复时直接重入当前节点避免重跑前置 LLM 产生不一致方案；3) 真实副作用必须放在 interrupt() 批准之后执行。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 05：Human-in-the-Loop 审批暂停与恢复",
+            "nbCode": "NB-2",
+            "sourceId": "9a9b22ae-0a99-40f9-bc01-a1995aafd612"
+          },
+          {
+            "label": "📘 NB-2 本专题系统精读讲义",
+            "nbCode": "NB-2",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -1023,6 +1205,27 @@
             "issue": "报 `KeyError` 找不到节点名？"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "普通 Edge 与 Conditional Edge 本质区别、为什么必须配 `max_loops` + `max_steps` 双保险、LLM 质检节点返回结构",
+        "referenceAnswer": [
+          "1. 普通 Edge vs Conditional Edge：普通 Edge 是写死的固定轨道（A 做完永远去 B）；Conditional Edge 在运行期读取当前 State（如质检分数、意图分类、重试次数），由路由函数动态决定下一步去返工、走分支还是直接结束。",
+          "2. 为什么必须配 `max_loops` + `max_steps` 双重保险：`max_loops` 管单条业务回环（比如某段文案最多润色 2 次），`max_steps`（等价 LangGraph `recursion_limit`）是全图总步数熔断器——即使未来多条条件边意外形成跨节点环形死循环，总步数保险也能强制刹停止损。",
+          "3. 换成 LLM 质检节点的返回结构：用结构化输出（Pydantic / JSON Schema）强制返回 `{\"pass\": bool, \"score\": int, \"reason\": str, \"fix_hint\": str}`，路由函数只读布尔字段 `pass` 做确定性跳转，把 `fix_hint` 写进 State 喂给下一轮生成节点精准改错。"
+        ],
+        "summaryTemplate": "【Day 8 复盘】1) 普通 Edge 固定顺序，Conditional Edge 按运行期 State 动态路由；2) 生产回环必须配 max_loops（业务上限）+ max_steps（全局熔断）双保险；3) LLM 质检节点应输出结构化 JSON {pass, reason, fix_hint} 供确定性路由与定向返工。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 06：Conditional Edges 路由与循环",
+            "nbCode": "NB-2",
+            "sourceId": "7a107165-e354-4a2c-a373-80e063dad92d"
+          },
+          {
+            "label": "📘 NB-2 本专题系统精读讲义",
+            "nbCode": "NB-2",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -1136,6 +1339,27 @@
             "issue": "补全后依然打印「流程中止」，自愈次数为 0"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "工具异常为何要转成 ToolMessage、错误回传的最小必要信息、ReAct 循环为何设 `max_steps`",
+        "referenceAnswer": [
+          "1. 为什么把异常转成 `ToolMessage` 而不是直接 `raise`：直接抛异常会把整个 Agent 图直接炸死、让用户看到 500 报错；转成带 `status='error'` 的 `ToolMessage` 喂回给 LLM 后，模型能看懂“参数错/服务不可用”，自主修正参数或改调备用工具实现自愈。",
+          "2. 错误回传的最小必要信息：包含三要素即可——① 错误类型（如 `TimeoutError` / `InvalidParam`）、② 简明原因（如“日期需 YYYY-MM-DD 格式”）、③ 可行替代建议（如“可改用 `search_cache` 工具”），切忌把几十行内部堆栈和敏感配置直接塞给模型。",
+          "3. ReAct 循环为何必须设 `max_steps`：如果所有工具都故障或模型陷入“反复传错同一个参数”的死胡同，没有 `max_steps` 就会无限自我循环；到达上限后强制跳出并返回友好降级提示或转人工。"
+        ],
+        "summaryTemplate": "【Day 9 复盘】1) 工具异常应封装为可读 ToolMessage 让模型自愈，而不是直接 raise 崩溃全图；2) 错误消息只给“错误类型+简明原因+替代建议”，不泄内部堆栈；3) ReAct 循环必须配 max_steps 兜底防反复撞墙。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 07：ToolNode 工具调度与异常测试",
+            "nbCode": "NB-2",
+            "sourceId": "c5b6ade1-1df2-4421-8a91-66af5872cce4"
+          },
+          {
+            "label": "📘 NB-2 本专题系统精读讲义",
+            "nbCode": "NB-2",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -1247,6 +1471,27 @@
           {
             "fix": "把 allowed_keys 定义为模块级常量 ALLOWED_PARENT_KEYS 并与主图文档同步更新；若新增合法输出字段，先改白名单再在 wrapper 中显式映射。",
             "issue": "新增业务字段后 audit_state_isolation 报出「泄露私有字段」。"
+          }
+        ]
+      },
+      "reviewGuide": {
+        "question": "一句话解释 Subgraph 私有状态隔离、项目里应放进子图私有的 2 类中间数据、8 字段→4 字段对比结论",
+        "referenceAnswer": [
+          "1. 大白话解释 Subgraph 私有状态隔离：就像把报销审批外包给财务部——主流程只交“申请单”，最后只收回“批准/驳回+结论”，财务部内部草稿、中间核对表全留在部门内部，不把老板的桌面弄乱。",
+          "2. 最适合放进子图私有的 2 类中间数据：① 原始检索噪声与草稿（如 20 条粗排网页片段、多轮重写查询词、临时抓取 HTML）；② 局部重试/质检中间变量（如 `sub_retries`、`raw_sql_error`、`draft_v1/v2`）。",
+          "3. 基线 8 字段 vs 验收 4 字段的工程价值：主图状态体积与字段数减半后，既防止不同子模块因同名临时字段互相覆盖，又能大幅减少主控 Agent 后续推理时看到的无关上下文，降低 Context Rot 和 Token 消耗。"
+        ],
+        "summaryTemplate": "【Day 10 复盘】Subgraph 私有状态隔离就是“只进出干净接口、内部草稿不外泄”。原始检索片段与局部重试计数都应留在子图私有状态，将主图从 8 字段精简至 4 个干净字段，彻底消除字段污染与注意力稀释。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 08：Subgraphs 模块化与上下文隔离",
+            "nbCode": "NB-2",
+            "sourceId": "37370859-9ae7-411f-b71e-3cef20a4cffd"
+          },
+          {
+            "label": "📘 NB-2 本专题系统精读讲义",
+            "nbCode": "NB-2",
+            "sourceId": ""
           }
         ]
       }
@@ -1369,6 +1614,27 @@
             "issue": "运行时报错 KeyError: 'FINISH' 或找不到对应 Worker"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "Supervisor 与 Worker 职责边界、多智能体图为何必须设 `max_steps`、替换真实 LLM 时改哪里",
+        "referenceAnswer": [
+          "1. Supervisor vs Worker 职责边界：Supervisor 是“项目经理”，只负责读当前进展、决定下一棒派给谁以及判断何时验收收工，自己不下场写长文或查库；Worker 是“专业执行者”，专注单一领域（检索/编码/审校），只交付结构化结果给主黑板。",
+          "2. 为什么多智能体必须设 `max_steps`（`recursion_limit`）：多智能体比单 Agent 更容易出现“踢皮球死循环”（例如 Supervisor 觉得写作不够好→退回研究员→研究员交回同样资料→再次退回），`max_steps` 确保系统在可控成本内收敛或优雅降级。",
+          "3. 接入真实 LLM 时动哪里：编排骨架（State Schema、Supervisor 路由框架、步数熔断、消息汇总）完全不动！只需要把 Supervisor 的路由决策和各 Worker 节点内部的函数体替换成具体的 LLM / 工具调用，并保持输入输出 Schema 一致即可。"
+        ],
+        "summaryTemplate": "【Day 11 复盘】1) Supervisor 只管拆解派单与验收，Worker 专注单领域执行；2) 多智能体易互相踢皮球，必须配 max_steps/recursion_limit；3) 升级真实 LLM 只需替换节点内部实现，编排骨架零改动。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 09：Supervisor Pattern 多智能体编排",
+            "nbCode": "NB-2",
+            "sourceId": "d7838858-9f1d-4780-b3c4-8393f91afcc4"
+          },
+          {
+            "label": "📘 NB-2 本专题系统精读讲义",
+            "nbCode": "NB-2",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -1487,6 +1753,27 @@
           {
             "fix": "Python 里的多线程受 GIL 限制，只适合 I/O 密集型任务（如等待大模型 API、网页抓取）。本实战用 `time.sleep` 模拟网络等待，所以加速明显；如果把 Worker 改成纯 CPU 密集型循环，应换用 `ProcessPoolExecutor`。",
             "issue": "为什么用了 ThreadPoolExecutor 并发，如果换成纯计算逻辑却没有变快？"
+          }
+        ]
+      },
+      "reviewGuide": {
+        "question": "Send API 与固定并行边的区别、Map-Reduce 为何必须配 Reducer、单分支报错怎么处理",
+        "referenceAnswer": [
+          "1. `Send` API vs 固定并行边（Static Fan-out）：固定并行边必须在写代码建图时就把分支数写死（比如永远 3 路）；`Send` API 允许在运行期根据动态列表长度（今天搜出 2 个维度就派 2 个 worker，明天 7 个就派 7 个）实时动态派发任务，实现真正的动态 Map-Reduce。",
+          "2. 为什么汇总字段必须配 Reducer（如 `operator.add`）：多个并行分支几乎同时把结果写回同一个 State 字段，如果不配 Reducer，默认覆盖机制会让“最后跑完的那个分支”把前面所有分支的成果全部抹掉，只剩 1 条结果。",
+          "3. 单分支超时或报错的最佳实践：不要让单个分支的异常直接把整张 Map-Reduce 图炸毁！应该在分支内部捕获异常，返回带 `status='failed'` 和 `error` 字段的局部对象，由汇总节点（Reduce）做部分成功降级（Partial Success）并在最终报告里诚实标注缺失维度。"
+        ],
+        "summaryTemplate": "【Day 12 复盘】1) Send API 支持运行期按数据量动态派发分支，突破固定边限制；2) 并行汇总字段必配追加/合并 Reducer 防互相覆盖；3) 单分支故障应收敛为局部失败对象，由 Reduce 层做部分成功降级而非全图崩溃。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 10：Send API 动态并行工作流",
+            "nbCode": "NB-2",
+            "sourceId": "6bc85777-0eb8-4aa8-9fc6-4ad3c4e4b9c7"
+          },
+          {
+            "label": "📘 NB-2 本专题系统精读讲义",
+            "nbCode": "NB-2",
+            "sourceId": ""
           }
         ]
       }
@@ -1609,6 +1896,27 @@
             "issue": "条件循环补查在某些永远查不到的维度上无限运行"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "并行 S2 去重核对、缺维度自动二轮补查验证、`Annotated[list[dict], reducer]` 为何比手动覆盖更安全",
+        "referenceAnswer": [
+          "1. 并行来源去重（S2 只留 1 份）：在 Research Agent 中，多个子查询经常召回同一篇高频文献（如 S2）；自定义按 `source_id` / `url` 去重的 Reducer 能在合并瞬间自动去重，避免把重复资料喂给综合写作节点造成偏置和 Token 浪费。",
+          "2. 缺口驱动的循环补查（Coverage Gate）：第 1 轮检索结束后，评估节点检查必查维度清单，发现缺失“循环补查”维度就生成定向补查 query 回环执行第 2 轮把 S4 补齐，直到覆盖达标或触达 `max_rounds` 才进入写报告。",
+          "3. 为什么 `Annotated[list[dict], dedup_reducer]` 比节点内手动 `state['docs'] + new_docs` 更安全：并行执行时两个 Worker 看到的都是合并前的旧 `state['docs']`，如果各自手动拼接再覆盖写回，会产生竞态丢数据；交由引擎在汇总屏障处统一调用 Reducer 才是并发安全的。"
+        ],
+        "summaryTemplate": "【Day 13 复盘】1) 多路并行检索必须用按 ID/URL 去重的 Reducer 消除重复证据；2) 覆盖率门禁发现缺口时定向回环补查；3) 并行场景下声明式 Annotated Reducer 由引擎统一合并，彻底避免手动拼接的并发竞态丢数据。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 11：Research Agents 检索-分析-推理实战",
+            "nbCode": "NB-2",
+            "sourceId": "46f37a10-6a84-4dbd-9ed3-09a89ec86561"
+          },
+          {
+            "label": "📘 NB-2 本专题系统精读讲义",
+            "nbCode": "NB-2",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -1722,6 +2030,27 @@
             "issue": "运行报错 `ModuleNotFoundError` 或语法不支持类型注解"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "`RuntimeContext` 为何设 `frozen=True`、`node(state, ctx)` 对单测的好处、灰度切换模型只需改哪一层",
+        "referenceAnswer": [
+          "1. 为什么 `RuntimeContext` 建议设为 `frozen=True`（不可变）：RuntimeContext 放的是本次运行的“环境配置与依赖”（如 `user_id`、`model_name`、数据库连接、超时阈值、权限角色），绝不应该被某个节点在运行中途偷偷篡改，也无需被 Checkpointer 当成业务状态反复序列化存档。",
+          "2. `node(state, ctx)` 让单元测试省掉了什么麻烦：以前节点内部直接读全局环境变量或硬编码实例化真实客户端，单测必须写复杂的 `monkeypatch`；现在只需在测试里构造一个轻量 `FakeContext(model='mock', db=in_memory_db)` 传进去，几毫秒就能无副作用测完所有分支。",
+          "3. 灰度发布 / A-B 切换模型只需改哪一层：只需在调用入口构造 `RuntimeContext` 的配置层按用户 ID / 流量比例注入不同的 `model_name` 或 `prompt_version`，整张图的节点代码与拓扑结构一行都不用改。"
+        ],
+        "summaryTemplate": "【Day 14 复盘】1) RuntimeContext 存运行期依赖且 frozen=True 防节点篡改、免进 Checkpoint；2) node(state, ctx) 依赖注入让单测零 monkeypatch；3) 灰度/A-B 切模型只需改入口注入层，图代码零改动。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 12：生产级架构与 Runtime Context",
+            "nbCode": "NB-2",
+            "sourceId": "b0227ff1-a5df-4659-bdc1-c5a5de57b950"
+          },
+          {
+            "label": "📘 NB-2 本专题系统精读讲义",
+            "nbCode": "NB-2",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -1833,6 +2162,26 @@
           {
             "fix": "不同项目对 `CLAUDE.md` 的叫法可能不同（如 `AGENTS.md`、`.cursorrules` 或纯英文标题）。可以先用 `REQUIRED_SECTIONS` 里的正则补充你团队的专属词汇（如 `make`、`pnpm`、`forbidden`），避免误报缺失章节。",
             "issue": "拿真实英文项目的 `AGENTS.md` 体检时出现误报缺失章节"
+          }
+        ]
+      },
+      "reviewGuide": {
+        "question": "为什么把 300 行团队 Wiki 原样塞进 `CLAUDE.md` 会让 AI 变笨，以及 3 行高信噪比检查清单",
+        "referenceAnswer": [
+          "1. 为什么 300 行 Wiki 塞进 `CLAUDE.md` 反而降智：`CLAUDE.md` / `AGENTS.md` 会在每次对话启动时强制注入系统上下文——塞满历史背景、过时流程和琐碎废话会造成**注意力稀释**与 **Context Rot（上下文腐烂）**，把真正致命的构建命令和架构红线淹没在低信噪比噪音里，导致模型更频繁忽略关键规则。",
+          "2. 高信噪比 3 行黄金检查清单：\n   - ① **命令可直接复制运行**：给出精确的测试、Lint、构建命令（如 `pytest -q`、`npm run typecheck`）；\n   - ② **边界与目录清晰**：用几行指明核心入口目录、禁止触碰的文件或生成目录；\n   - ③ **红线醒目且总长 < 60 行**：只写 AI 靠读代码猜不到的团队硬约定，长文档改用渐进式披露（写清“遇到某场景再读 `docs/xxx.md`”）。"
+        ],
+        "summaryTemplate": "【Day 15 复盘】CLAUDE.md 塞 300 行 Wiki 会导致注意力稀释与 Context Rot。规范三原则：1) 测试/构建命令可直接复制；2) 核心目录与禁改边界清晰；3) 只留高信噪比红线（<60 行），长文档按需引用。",
+        "sourceRefs": [
+          {
+            "label": "🧠 skakarh: Claude Code Zero to Hero",
+            "nbCode": "NB-4",
+            "sourceId": "d23edc9b-eace-400d-920c-52840354de7d"
+          },
+          {
+            "label": "📘 NB-4 本专题系统精读讲义",
+            "nbCode": "NB-4",
+            "sourceId": ""
           }
         ]
       }
@@ -1955,6 +2304,27 @@
             "issue": "SPEC-04 超重续重在整公斤边界（如 3.0kg）偶发多算 5 元"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "新增 `SPEC-06` 漏测能否被拦截、过往返工反思、可复用的 5 行 `SPEC.md` 最小模板",
+        "referenceAnswer": [
+          "1. 为什么规范驱动（Spec-Driven）能防漏测：每条需求都有编号（`SPEC-01` ~ `SPEC-06`）并与自动化测试用例一一映射；一旦新增 `SPEC-06` 却忘了补对应测试，脚本立即打印 `[MISS] SPEC-06` 并返回非零退出码阻止合并，把“靠肉眼回忆”变成“机械化门禁”。",
+          "2. AI 编程最常见的返工根源：直接让 AI “帮我写个 XX 功能”却不写清边界条件（空输入、并发冲突、权限拒绝、历史只读态），导致 AI 按自己的臆测写完 300 行后才发现逻辑全偏，返工成本比先花 3 分钟写 Spec 高 5 倍。",
+          "3. 明天直接复用的 5 行 `SPEC.md` 最小模板：\n   - **目标**：一句话说清解决什么问题\n   - **输入/输出**：精确数据结构与接口签名\n   - **边界条件**：空值、超限、异常与权限处理\n   - **验收清单**：3–5 条可执行/可断言的 `[SPEC-01..N]` 检查项\n   - **非目标（Out of Scope）**：明确本次**不改**哪些模块，防 AI 越界乱改。"
+        ],
+        "summaryTemplate": "【Day 16 复盘】先写 SPEC 再让 AI 改码可把边界歧义消灭在写代码前，并用编号→测试映射自动抓 `[MISS]` 漏测。最小模板 5 要素：目标 / 输入输出 / 边界条件 / 验收清单 / 非目标。",
+        "sourceRefs": [
+          {
+            "label": "🎬 YouTube: Claude Code 2026 完整实战（8万+播放）",
+            "nbCode": "NB-4",
+            "sourceId": "4ec40cfb-eb2b-4730-b8bc-bad55b61b5a5"
+          },
+          {
+            "label": "📘 NB-4 本专题系统精读讲义",
+            "nbCode": "NB-4",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -2073,6 +2443,27 @@
           {
             "fix": "若 `elapsed` 波动或并发打印顺序调换（如代码生成先于需求拆解打印），这属于操作系统线程调度的正常现象；关键验收标准是 `ok == True`、`rounds == 2` 以及 `total_ctx_tokens < 150`。",
             "issue": "每次运行耗时略有差异或两行并行日志顺序互换"
+          }
+        ]
+      },
+      "reviewGuide": {
+        "question": "主控协调者为何只收摘要、SDLC 哪些阶段适合并行/必须串行、评审代理为何必须隔离干净上下文",
+        "referenceAnswer": [
+          "1. 为什么主控协调者只收摘要不转发完整聊天历史：每个子代理探索代码、跑报错日志可能消耗数万 Token；如果全塞回主控窗口，协调者很快就会上下文溢出并丢失全局目标。子代理自己消化脏过程，只把“改了什么、测试结果、风险点”的精炼摘要交回主控。",
+          "2. SDLC 并行 vs 串行划分：**适合并行**——独立模块的前后端/多文件调研、多个无关 Bug 修复、同步撰写文档与单元测试；**必须串行**——需求 Spec 定稿 → 公共接口/Schema 定义 → 依赖该接口的下游实现 → 集成回归与最终合入。",
+          "3. 为什么评审代理（Reviewer）必须用独立干净上下文：编码代理已经对自己刚写的代码产生“确认偏误”（沉浸在自己的一堆解释和局部假设里），很容易放过自己埋的坑；用干净上下文只看 `SPEC.md` + `git diff` + 测试输出，评审代理才能以客观第三方视角抓出边界漏洞和过度设计。"
+        ],
+        "summaryTemplate": "【Day 17 复盘】1) 主控只收子代理摘要，隔离脏过程防上下文爆炸；2) 独立模块调研/多文件开发可并行，Schema 定稿与集成回归须串行；3) 评审代理必须用干净上下文只看 Spec+Diff，消除编码确认偏误。",
+        "sourceRefs": [
+          {
+            "label": "🎬 Google 官方：用 Antigravity 自动化全 SDLC",
+            "nbCode": "NB-4",
+            "sourceId": "eec67ed3-8164-4791-96f1-229d826cde3b"
+          },
+          {
+            "label": "📘 NB-4 本专题系统精读讲义",
+            "nbCode": "NB-4",
+            "sourceId": ""
           }
         ]
       }
@@ -2195,6 +2586,27 @@
             "issue": "报错 fatal: '...' contains modified or untracked files"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "Worktree 与 `git clone` 的本质区别、合并前 `diff --name-only` 冲突预检意义、适合拆给多 Agent 并行的模块",
+        "referenceAnswer": [
+          "1. `git worktree` vs `git clone` 的本质区别：`git clone` 会把整个 `.git` 历史对象库完整复制一份，既占磁盘又互相不同步本地分支；`git worktree` 共享同一份 `.git` 仓库存储，秒级检出多个物理隔离的目录（各自切不同分支），两个 Codex Agent 同时跑测试/改文件完全不会互相踩踏工作区。",
+          "2. 为什么合并前要做 `git diff --name-only` 冲突预检：提前列出分支 A 和分支 B 各自修改过的文件集合求交集——交集为空即可放心无痛快进合并；一旦发现共同修改了核心文件（如 `app.js` 同一段），就能在冲突扩散前先人工协调接口边界。",
+          "3. 日常项目最适合拆给双 Agent 并行的模块：彼此文件边界清晰的任务，例如「数据抓取脚本 + 对应单测」与「前端 UI 样式/弹窗组件」，或「文档/翻译批次 1」与「批次 2」，避免让两个 Agent 同时改同一个核心状态文件。"
+        ],
+        "summaryTemplate": "【Day 18 复盘】1) git worktree 共享 .git 对象库且目录物理隔离，比 clone 更轻更快；2) 合并前用 diff --name-only 求交集预检文件冲突；3) 优先把文件边界清晰的独立模块拆给多 Agent 并行。",
+        "sourceRefs": [
+          {
+            "label": "💻 skakarh: OpenAI Codex Zero to Hero",
+            "nbCode": "NB-4",
+            "sourceId": "7e8dbd56-c665-4816-875b-136b8f289111"
+          },
+          {
+            "label": "📘 NB-4 本专题系统精读讲义",
+            "nbCode": "NB-4",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -2315,6 +2727,27 @@
             "issue": "接入真实 Agent 工具后 Hook 打印了报错，但没有阻断后续执行"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "Prompt 提醒为何不能替代生命周期 Hook、退出码 `2` 的核心优势、最适合封装成 `SKILL.md` + Hook 的质检规则",
+        "referenceAnswer": [
+          "1. 为什么“在 Prompt 里提醒跑检查”不能替代 Hook：Prompt 指令是**概率性遵守**的（上下文一长、任务一赶，模型很容易忘记或偷懒跳过）；而生命周期 Hook（如 `PreToolUse` / `PostToolUse` / `Stop`）由宿主引擎在关键节点**100% 确定性强制触发**，属于硬性护栏。",
+          "2. 退出码 `2` 在 Hook 里的独特优势：普通 `exit 1` 往往只是报错中断或被当成工具失败日志；在 Claude Code 等 Agent 规范中，`exit 2` 表示“明确阻断本次动作，并将 stderr 里的整改说明直接喂回给 Agent”，驱动 Agent 无需人类介入就自动看懂错因并完成自愈修复。",
+          "3. 最高价值封装候选：把团队最容易遗忘且可机械判定的检查做成 Hook + `SKILL.md`——例如“改完代码自动跑 `node --check` / `pytest` / JSON Schema 校验”、“禁止把密钥/硬编码绝对路径提交进仓库”、“修改功能必同步更新 PRD/测试文档”。"
+        ],
+        "summaryTemplate": "【Day 19 复盘】1) Prompt 只是概率提醒，生命周期 Hook 是 100% 确定性硬护栏；2) Hook 退出码 2 能阻断动作并把 stderr 反馈喂给 Agent 触发自动修复；3) 将语法/测试/密钥扫描等机械质检封装为 SKILL.md + Hook 最省心。",
+        "sourceRefs": [
+          {
+            "label": "🎬 三大 Agent 协同：Hooks / Worktree / Skills 配置",
+            "nbCode": "NB-4",
+            "sourceId": "1c233559-49d1-4437-9fa6-811cdd2cfeb2"
+          },
+          {
+            "label": "📘 NB-4 本专题系统精读讲义",
+            "nbCode": "NB-4",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -2422,6 +2855,21 @@
           {
             "fix": "这说明校验器在正常工作！只需在 `description` 里补齐“什么时候触发”（如“当用户需要……时使用”）并把长度写够 15 个字以上，避免“帮助处理/通用助手”等空泛词。",
             "issue": "为什么我自己的 SKILL.md 被提示“description 触发条件不清晰”？"
+          }
+        ]
+      },
+      "reviewGuide": {
+        "question": "为什么 `SKILL.md` 的 `description` 决定 Agent 会不会主动调用它，以及阶段交付自检要点",
+        "referenceAnswer": [
+          "1. 为什么 `SKILL.md` 的 `description` 决定触发率：为了省 Token，Agent 启动时不会把几十个技能的完整正文全读进上下文，只会先扫描每个技能的 `name + description` 索引（渐进式披露）。如果 `description` 写得含糊（如“实用工具”），模型根本不知道何时该加载它；只有写清**具体触发场景、关键词和反例（Don't use for...）**，Agent 才会在对的时机精准命中。",
+          "2. 一份可复用生产级技能的交付自检三件套：① 清晰的 `SPEC.md` 边界约定；② 结构精炼、触发描述精准的 `SKILL.md`；③ 能一键本地跑通的自动化校验脚本与通过证据，确保交接给任何人或任何 Agent 都能稳定复现。"
+        ],
+        "summaryTemplate": "【Day 20 复盘】Agent 启动时靠 SKILL.md 的 description 做路由匹配（渐进式披露），因此 description 必须写清具体触发场景与适用边界；阶段交付要配齐 SPEC.md + SKILL.md + 一键自检脚本。",
+        "sourceRefs": [
+          {
+            "label": "📖 NB-4 站内精读讲义（核心心智模型与自测）",
+            "nbCode": "NB-4",
+            "sourceId": ""
           }
         ]
       }
@@ -2544,6 +2992,27 @@
             "issue": "补全 TODO 后依然显示 2/3 或 KeyError: 'content'"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "MCP 为何采用 JSON-RPC 2.0、`id` 字段解决什么问题、Tools 与 Resources 的区别",
+        "referenceAnswer": [
+          "1. 为什么 MCP 用 JSON-RPC 2.0 而不造私有协议：JSON-RPC 2.0 是久经考验的轻量级标准（类似 LSP 语言服务器协议），与传输层解耦（同一套报文既能跑本地 `stdio`，也能跑远程 Streamable HTTP），生态里所有语言都有成熟解析库，让 MCP 成为 AI 连接外部工具的“USB-C 统一接口”。",
+          "2. `id` 字段解决了什么问题：在异步并发通信中，Client 可能连续发出多个请求（查文件、查库、调 API），Server 返回顺序未必和发送顺序一致；`id` 用来把每一条 `response` 精确配对回当初那条 `request`（而不需要回复的单向通知 Notification 则故意省略 `id`）。",
+          "3. `Tools` vs `Resources` 的区别：**Tools** 是“模型主动调用的可执行动作”（可能有副作用，如写文件、发请求、查动态 SQL）；**Resources** 是“只读上下文数据源”（类似按 URI 暴露的文件/表结构/配置，供宿主或模型按需安全读取，不产生副作用）。"
+        ],
+        "summaryTemplate": "【Day 21 复盘】1) MCP 选 JSON-RPC 2.0 实现跨语言跨传输层统一标准；2) id 字段解决异步并发下请求与响应的精确配对；3) Tools 是可执行动作（可有副作用），Resources 是只读上下文数据。",
+        "sourceRefs": [
+          {
+            "label": "🔗 skakarh: Learn MCP - Zero to Hero",
+            "nbCode": "NB-2",
+            "sourceId": "4d5d3722-5be4-48f6-adb4-f0fa006cce01"
+          },
+          {
+            "label": "📘 NB-2 本专题系统精读讲义",
+            "nbCode": "NB-2",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -2664,6 +3133,27 @@
             "issue": "运行 python3 day22_local_mcp_server.py 时卡住无输出（死锁）"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "stdio 模式下日志为何必须写到 stderr、“摘要 + ID”省多少上下文、清晰 `isError` 如何帮 Agent 自愈",
+        "referenceAnswer": [
+          "1. 为什么 stdio 通信时普通 `print()` 必须改写到 `stderr`：在 MCP stdio 传输模式下，`stdout` 是专用的 JSON-RPC 协议通道，只要你随手 `print('debug...')` 打印了一行非 JSON 文本，Client 解析器就会立刻报语法错误甚至断开连接；所有诊断日志必须输出到 `sys.stderr`。",
+          "2. 「搜索返回摘要 + ID，按需再调详情」为什么大幅省上下文：如果一次搜索返回 10 篇 5,000 字全文，瞬间吃掉 50,000 字上下文（且 9 篇可能是无关噪声）；先只返标题+100 字摘要+ID（仅约 1,000 字，省掉 **90%+** 上下文），模型挑中 1–2 篇再精确拉全文，既省钱又大幅提升回答准确度。",
+          "3. 清晰的 `isError: true` 如何帮 Agent 自愈：当模型传入 `limit=-5` 或空关键词时，工具返回结构化错误并明确告诉模型“合法范围是 `1..20`、关键词不可为空”，模型下一轮会自动把参数改成合法值重试，而不是傻傻失败。"
+        ],
+        "summaryTemplate": "【Day 22 复盘】1) MCP stdio 模式下 stdout 专走 JSON-RPC，所有日志必须打到 stderr；2) 先返“摘要+ID”再按需取全文（渐进式披露）可省 90%+ 上下文；3) 清晰的 isError 提示范围与修复方式，能让模型自动纠参重试。",
+        "sourceRefs": [
+          {
+            "label": "🎓 Hugging Face Learn: MCP & Agents 免费课程",
+            "nbCode": "NB-2",
+            "sourceId": "3d63e3b3-c7ae-431c-bc92-45a52684f1f6"
+          },
+          {
+            "label": "📘 NB-2 本专题系统精读讲义",
+            "nbCode": "NB-2",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -2771,6 +3261,22 @@
           {
             "fix": "这通常发生在“先检索 Top-K 再过滤权限”的错误实现里。务必把 `filter_by_acl(DOCS, user_role)` 放在 `bm25_search` 和 `vector_search` 之前，这样既杜绝泄露又保证返回的数量是当前用户真正可读的 Top-K。",
             "issue": "普通用户检索时 Top-3 总是包含无权文档，或过滤后只剩 0 条结果"
+          }
+        ]
+      },
+      "reviewGuide": {
+        "question": "RRF 公式与平滑常数 `k=60` 作用、为何不能“先检索再过滤权限”、BM25 与向量权重在 `AIoT与AI硬件` 的分工",
+        "referenceAnswer": [
+          "1. RRF（倒数排名融合）公式与 `k=60`：`score(d) = Σ 1 / (k + rank(d))`。不同检索器（BM25 分数无上限，向量余弦在 0~1）的原始分数尺度没法直接相加，RRF 只看各自排第几名；常数 `k=60` 用来平滑头部排名差异，防止某一路里排第 1 的偶然噪声过度碾压两路都稳定排前 5 的高质量文档。",
+          "2. 为什么绝不能“先取 Top-K 再按 ACL 权限过滤”：一是**安全风险**（未授权文档已经进入候选集甚至可能泄露元信息）；二是**召回塌陷**（如果 Top-10 里恰好有 9 篇是管理员专属文档，过滤完只剩 1 篇甚至 0 篇，用户看到空结果）。正确做法是把 `user_roles / tenant_id` 作为前置过滤条件（Pre-filter）下推到检索引擎内部。",
+          "3. `AIoT与AI硬件` 手册里的权重分工：**加大 BM25 关键词权重**→精确芯片型号（`ESP32-S31`）、GPIO 引脚号、十六进制寄存器、具体报错码；**加大向量语义权重**→模糊故障现象描述（“球拍传感器挥拍时偶尔丢帧”）、跨平台硬件选型建议。"
+        ],
+        "summaryTemplate": "【Day 23 复盘】1) RRF 用 Σ1/(60+rank) 消除 BM25 与向量分数尺度差异，k=60 平滑排名防单一噪声霸榜；2) 权限必须 Pre-filter 前置过滤防越权与 Top-K 变空；3) 型号/引脚/报错码靠 BM25，故障描述/选型靠向量。",
+        "sourceRefs": [
+          {
+            "label": "📖 NB-3 站内精读讲义（核心心智模型与自测）",
+            "nbCode": "NB-3",
+            "sourceId": ""
           }
         ]
       }
@@ -2893,6 +3399,26 @@
             "issue": "错误分类表加总数量与失败用例数对不上"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "黄金测试集怎么构造，以及硬规则确定性代码断言 vs LLM-as-a-Judge 的分层分工",
+        "referenceAnswer": [
+          "1. 黄金测试集（Golden Dataset）的构造套路：别拍脑袋编造简单问答，直接从真实业务里挑出最怕改坏的 5–20 条高价值样本（含常见正常问法、容易幻觉的边界问法、必须拒答或必须引用来源的问法），每条配齐「输入 + 期望结构字段 + 必含事实点 + 禁出现词」。",
+          "2. 两层评测金字塔分工：**第一层（确定性代码断言）**——放所有能用代码 100% 稳定判定的硬规则（JSON 格式合法、字段齐全、价格/数值准确、必含引用 ID、未泄露禁用词、耗时 < 阈值），零成本、零抖动、每次提交必跑；**第二层（LLM-as-a-Judge）**——只留给代码写不出的主观维度（语气是否礼貌专业、解释是否通俗易懂、摘要是否覆盖核心论点），并配明确 1–5 分评分量表（Rubric）与人工校准集。"
+        ],
+        "summaryTemplate": "【Day 24 复盘】评测分层：第一层用确定性代码测格式/硬规则/禁词/数值（快且稳），第二层只把语气、通俗度等主观维度交给带明确 Rubric 的 LLM-as-a-Judge，用真实易错样本持续沉淀黄金测试集。",
+        "sourceRefs": [
+          {
+            "label": "🤖 skakarh: Agentic QA & LLMs（18/18 完结系列）",
+            "nbCode": "NB-3",
+            "sourceId": "b24d1760-7152-4022-b14b-df6060959cdc"
+          },
+          {
+            "label": "📘 NB-3 本专题系统精读讲义",
+            "nbCode": "NB-3",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -3011,6 +3537,26 @@
           {
             "fix": "先检查 `record_usage()` 中是否写回了 `s.cost_usd`，再用 `sum(s.cost_usd ...)` 汇总。因为单次成本只有 `0.000180` 量级，格式化时不要用 `:.2f`，否则会被四舍五入显示成 `$0.00`。",
             "issue": "总成本始终显示为 $0.00"
+          }
+        ]
+      },
+      "reviewGuide": {
+        "question": "如何顺着 `trace_id` 一眼区分 `retrieval_miss`、`tool_timeout` 与 `reasoning_drift` 及定位耗时瓶颈 Span",
+        "referenceAnswer": [
+          "1. 按 `trace_id` 快速定责三步排障清单：\n   - **看检索 Span（`retrieval_miss`）**：检查 `retriever` 返回的 `top_k_docs` 列表里压根有没有包含正确答案证据——如果证据没召回，别去瞎调 Prompt，先修切块/混合检索/查询改写；\n   - **看工具 Span（`tool_timeout`）**：检查 `tool_call` Span 的 `status`、`error_type` 和 `duration_ms`——超时或返回空就是外部依赖/超时配置问题，该加缓存、熔断或降级；\n   - **看推理 Span（`reasoning_drift`）**：如果检索证据和工具结果明明都正确且完整，但最终 `llm_generate` 仍答非所问或编造结论，才是 Prompt 约束不足或模型推理偏航。",
+          "2. 定位耗时瓶颈 Span：把同一条 `trace_id` 下所有 Span 按 `duration_ms` 倒序排（或看瀑布图），重点盯占比 > 60% 的那一个 Span（通常是串联的大模型长输出或未并行的慢工具调用），优先优化最大木桶短板。"
+        ],
+        "summaryTemplate": "【Day 25 复盘】顺着 trace_id 分层定责：证据没搜到=retrieval_miss（修检索）；工具报错/超时=tool_timeout（修接口/降级）；证据齐全却答错=reasoning_drift（修 Prompt/模型）。优化延迟先砍耗时占比最高的瓶颈 Span。",
+        "sourceRefs": [
+          {
+            "label": "📊 Hamel Husain: Your AI Product Needs Evals",
+            "nbCode": "NB-3",
+            "sourceId": "6ba4b233-27eb-4ac6-a410-0435f11f2599"
+          },
+          {
+            "label": "📘 NB-3 本专题系统精读讲义",
+            "nbCode": "NB-3",
+            "sourceId": ""
           }
         ]
       }
@@ -3133,6 +3679,27 @@
             "issue": "运行报错 `SyntaxError` 或 `ModuleNotFoundError`"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "一行 SMILES 为何能表达三维分子、隐式氢为何影响分子量与 HBD、Lipinski 为何允许 1 条违例",
+        "referenceAnswer": [
+          "1. 为什么一行 SMILES 字符串能表达复杂分子：SMILES 本质是把分子的“原子+化学键拓扑图”按深度优先遍历压成 ASCII 文本（字母代表原子、`=`/`#` 代表双/三键、括号代表支链、数字配对代表成环），像 `@`/`@@` 和 `/`/`\\` 还能编码手性和顺反立体构型，计算机可据此精准重建分子图乃至 3D 构象。",
+          "2. 为什么隐式氢（Implicit Hydrogens）会直接影响分子量和氢键供体（HBD）：SMILES 为简洁通常省略碳/氮/氧上按化合价自动补全的氢原子（如乙醇只写 `CCO` 而非 `CH3-CH2-OH`）；如果不先按价态补齐隐式氢，算分子量会少算一堆 H（误差十几道尔顿），连 `-OH` / `-NH` 这些氢键供体数量也会全算错。",
+          "3. 为什么 Lipinski 类药五规则允许 1 条违例：五规则只是基于历史口服小分子统计出来的**经验过滤启发式**，并非自然界绝对物理定律（例如全球药王阿托伐他汀 MW=558.65 > 500、不少大环/PROTAC 现代新药也超标），留出“最多允许 1 条违例”能在淘汰明显难成药垃圾分子的同时，避免错杀真正优秀的候选药。"
+        ],
+        "summaryTemplate": "【Day 26 复盘】1) SMILES 用深度优先遍历+括号支链+数字闭环把分子拓扑编码成字符串；2) 必须按价态补全隐式氢才能算准分子量与 HBD；3) Lipinski 是经验过滤器而非绝对定律，允许 1 条违例防错杀重磅药物。",
+        "sourceRefs": [
+          {
+            "label": "🧬 TeachOpenCADD 开源药物发现模块化教程",
+            "nbCode": "NB-7",
+            "sourceId": "26a34653-0295-42cb-9b4a-f4e72e570d88"
+          },
+          {
+            "label": "📘 NB-7 本专题系统精读讲义",
+            "nbCode": "NB-7",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -3240,6 +3807,22 @@
           {
             "fix": "不要只做 `s.count('(') == s.count(')')`，必须逐字符累加并在每次循环检查 `paren < 0 or bracket < 0`；否则像 `\")(\"` 或 `C)C(` 这种总个数相等但顺序错误的坏 SMILES 会漏网。",
             "issue": "SMILES 括号数量相等，却没拦住顺序错误的字符串"
+          }
+        ]
+      },
+      "reviewGuide": {
+        "question": "商业化小分子虚拟筛选怎么选 AF3 / Boltz-2 / Chai-1、推理前为何必做 FASTA/SMILES 前置校验、`pLDDT=89.2, ipTM=0.41` 该送湿实验还是退回",
+        "referenceAnswer": [
+          "1. 商业化小分子筛选选型（AF3 vs Boltz-2 vs Chai-1）：**AlphaFold 3** 学术标杆但权重受严格非商业许可限制，商业药企不可直接用于生产筛选；**Boltz-2**（MIT 开源协议，且支持结合亲和力预测）适合商业化私有部署与高通量小分子筛选；**Chai-1** 开源易用且支持多模态约束输入，常与 Boltz-2 做交叉验证（具体商业条款仍需核对最新 License）。",
+          "2. 为什么推理前必须做 FASTA / SMILES 前置校验：GPU 跑一次全原子共折叠耗时几分钟到数十分钟、算力昂贵；如果在 CPU 端用 10 毫秒先拦掉非法氨基酸字符、断链/价态错误的 SMILES 或超长序列，就能避免排队半小时后在 GPU 上白白炸掉（Fail Fast）。",
+          "3. `pLDDT=89.2` 但 `ipTM=0.41` 该怎么办：**坚决退回重筛，不要送湿实验！** `pLDDT=89.2` 只说明蛋白质**自身局部骨架折叠得很稳**，而 `ipTM=0.41`（通常需 `>= 0.7~0.8` 才较可信）说明**蛋白与小分子之间的结合界面几乎没把握、对接位置很可能是错的**，直接送湿实验大概率白花钱。"
+        ],
+        "summaryTemplate": "【Day 27 复盘】1) 商业小分子筛选优先选 MIT 开源的 Boltz-2（避开 AF3 非商限），可配 Chai-1 交叉验证；2) CPU 前置校验 FASTA/SMILES 实现 Fail Fast 省 GPU；3) pLDDT 高仅代表单体稳，ipTM=0.41 说明结合界面不可信，必须退回重筛。",
+        "sourceRefs": [
+          {
+            "label": "📖 NB-7 站内精读讲义（核心心智模型与自测）",
+            "nbCode": "NB-7",
+            "sourceId": ""
           }
         ]
       }
@@ -3362,6 +3945,27 @@
             "issue": "补全 TODO 1 后仍提示“发现未脱敏 PHI”"
           }
         ]
+      },
+      "reviewGuide": {
+        "question": "只删 `Patient.telecom` 脱敏够不够、高危临床规则为何必须写进 Python 硬逻辑、如何安全把脱敏 JSON 喂给本地 MedGemma 2",
+        "referenceAnswer": [
+          "1. 单删 `Patient.telecom` 远远不够：真实医院的 HL7 FHIR 病历里，非结构化自由文本字段（如 `Observation.note`、出院小结、医嘱备注）经常夹带患者姓名、手机号、身份证号、住址等敏感 PHI；必须同时做“结构化字段移除 + 自由文本正则/NER 扫描替换”双重脱敏。",
+          "2. 为什么 `eGFR < 30 禁用二甲双胍`、`华法林+阿司匹林出血风险` 必须写成 Python 确定性硬规则：临床用药禁忌属于零容忍生命安全红线，大模型存在概率性漏报或幻觉风险；用确定性规则引擎做 100% 必检警示，再让大模型负责把结构化检查结果翻译成医生易读的临床摘要，各司其职。",
+          "3. 安全接入本地 Ollama / MedGemma 2 流程：在医院内网隔离环境中，只把**脱敏后的干净 JSON + 规则引擎生成的红线告警列表**通过本地 Loopback API 发给私有部署的 MedGemma 2，确保原始 PHI 绝不离院、不经公网第三方 API，同时要求输出附带原始字段溯源供医生最终签字把关。"
+        ],
+        "summaryTemplate": "【Day 28 复盘】1) 病历脱敏必须兼顾结构化字段清理与自由文本 PHI 扫描，单删 telecom 不够；2) 用药禁忌等安全红线用 Python 确定性规则 100% 兜底，LLM 只做摘要表达；3) 脱敏 JSON 仅在本地内网喂给私有 MedGemma 2/Ollama 且保留医生复核。",
+        "sourceRefs": [
+          {
+            "label": "🏥 Google Research: MedGemma 2 端侧临床模型",
+            "nbCode": "NB-7",
+            "sourceId": "9af29e81-8fd8-4946-b799-d82392bda570"
+          },
+          {
+            "label": "📘 NB-7 本专题系统精读讲义",
+            "nbCode": "NB-7",
+            "sourceId": ""
+          }
+        ]
       }
     },
     {
@@ -3473,6 +4077,27 @@
           {
             "fix": "注意区分 `mAh` 与 `Wh`：`battery_wh = (battery_mah * battery_v) / 1000.0`，漏除以 1000 会导致算出的续航时间虚高 1000 倍。",
             "issue": "电池续航算出来动辄几千小时，明显不符合常识"
+          }
+        ]
+      },
+      "reviewGuide": {
+        "question": "250mAh 球拍尾盖为何只能上 ESP32-S3、纸面 TOPS 为何要打折、场边 60fps 目标检测第一步先查什么",
+        "referenceAnswer": [
+          "1. 为什么 250mAh 球拍尾盖只能选 ESP32-S3 而非 RPi5 / Jetson：250mAh 锂电池能量不到 1Wh，且尾盖对重量（几克级）和发热极度敏感；RPi5/Jetson 动辄 5W–25W 功耗加散热片，几分钟就耗光电量还根本塞不进球拍；ESP32-S3 毫瓦级功耗、几克模组重量、带低功耗蓝牙/Wi-Fi 和 SIMD 矢量指令，正好贴合轻量 IMU 信号与 TinyML 推理。",
+          "2. 为什么纸面 TOPS 必须打折（如 ×0.35 有效利用率）：芯片宣传的峰值 TOPS 通常是理想 INT8/稀疏矩阵连续满载的理论上限，真实跑模型时会受限于**内存带宽瓶颈、不支持的算子回退到 CPU、批大小 Batch=1 无法填满计算单元、数据搬运与前后处理开销**，按 30%–40% 有效算力估算才不会上线翻车。",
+          "3. 3M 参数目标检测要跑 60fps 第一步先查什么：**优先查算力延迟预算（单帧必须在 `16.6ms` 内完成含前后处理）并同时核对内存/带宽**——3M 参数 INT8 权重仅约 3MB（内存通常不是首要门槛），但检测模型的高分辨率特征图（如 640×640）计算量（GFLOPs）与内存带宽才是能否稳住 60fps 的第一决胜点，场边接固定供电则功耗排在后面。"
+        ],
+        "summaryTemplate": "【Day 29 复盘】1) 250mAh 球拍尾盖受功耗(<1Wh)与克级重量约束只能用 ESP32-S3；2) 受内存带宽与 Batch=1 限制，纸面 TOPS 需按约 ×0.35 估算真实有效算力；3) 场边 60fps 检测第一步先算单帧 16.6ms 算力与带宽预算。",
+        "sourceRefs": [
+          {
+            "label": "🔧 Random Nerd Tutorials: ESP32 系统教程站",
+            "nbCode": "NB-8",
+            "sourceId": "a165033d-7722-4fdf-ad04-467dde43fa09"
+          },
+          {
+            "label": "📘 NB-8 本专题系统精读讲义",
+            "nbCode": "NB-8",
+            "sourceId": ""
           }
         ]
       }
@@ -3593,6 +4218,27 @@
           {
             "fix": "把 `cooldown` 从默认的 `0` 改成 `30`（对应 100Hz 下的 300ms），并确保找到的是 `range(i, min(n, i + WINDOW_HALF))` 内的最高峰后再把索引 `i` 推进到 `peak_idx + cooldown`。",
             "issue": "一次挥拍打印出 5~10 条重复的击球记录"
+          }
+        ]
+      },
+      "reviewGuide": {
+        "question": "为何先算合加速度、不做 cooldown 会发生什么、先提 peak/energy/zcr 特征对 ESP32 的好处",
+        "referenceAnswer": [
+          "1. 为什么先算合加速度 `sqrt(x²+y²+z²)` 而不是只盯 `az` 轴：打网球/羽毛球时球拍在空中高速旋转，正手、反手、杀球、挑球每个动作的握拍朝向都不同，单纯看 `az` 会因为球拍转了 90° 就完全漏检；合加速度具有**旋转不变性**，无论球拍怎么歪，只要发力挥拍，合加速度峰值都会清晰凸起。",
+          "2. 120ms 挥拍在 100Hz 采样下不做 `cooldown` 冷却期会发生什么：120ms 对应连续 **12 个采样点**，且击球瞬间的震动还会产生多次抖动尖峰；没有冷却期（例如 300–500ms）的话，同一次挥拍会被反复触发成 5–12 次假挥拍，计数和后续分类窗口全乱套。",
+          "3. 提取 `peak / energy / zcr` 等手工特征再进轻量模型的好处：把 144 维原始浮点序列压缩成几个物理意义明确的统计特征，能让模型参数量、RAM 占用和推理耗时暴降 1–2 个数量级——几美元、只有几百 KB SRAM 的 ESP32 在几毫秒内就能跑完，还极省电、且小样本下比硬上深度神经网络更抗过拟合。"
+        ],
+        "summaryTemplate": "【Day 30 复盘】1) 合加速度具备旋转不变性，不受握拍朝向变化影响；2) 无 cooldown 冷却期会把单次 120ms 挥拍及击球抖动误触发成多次计数；3) 提取 peak/energy/zcr 特征大幅压缩维度与算力，让 ESP32 毫秒级省电推理且小样本更稳。",
+        "sourceRefs": [
+          {
+            "label": "🏸 Edge Impulse Docs: IMU 运动识别全流程",
+            "nbCode": "NB-8",
+            "sourceId": "777ff50f-183f-4209-a786-654236786213"
+          },
+          {
+            "label": "📘 NB-8 本专题系统精读讲义",
+            "nbCode": "NB-8",
+            "sourceId": ""
           }
         ]
       }

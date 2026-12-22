@@ -188,6 +188,32 @@
         ],
         "realModelUpgrade": "装好官方 `langgraph` 后，只需把 `draft_node` 里的几行模拟字符串替换成调用免费本地 Ollama（`ollama run qwen2.5:7b`）或 Google AI Studio 免费 Gemini API，整张 StateGraph 的节点连线、条件回环与质检逻辑完全不用改！",
         "bonusChallenge": "在 `build_graph()` 里再加第 4 个节点 `format_markdown_node`：只有 `review` 通过（PASS）后先进入 `format_markdown` 把结果整理成 Markdown 卡片，再走向 `END`（画出 `review --PASS--> format_markdown --> END`）！"
+      },
+      "reviewGuide": {
+        "question": "为什么节点只返回增量字典，以及条件循环边为什么必须设最大重试次数",
+        "referenceAnswer": [
+          "1. 为什么节点只返回“增量字典”：每个节点就像接力赛里的一位专职选手，只交回自己新算出来的那一两个字段，由图引擎统一合并进共享 State——这样节点之间不会互相误覆盖别的字段，代码解耦好单测，未来多节点并行执行时也不会打架。",
+          "2. 为什么条件循环边必须设“最大重试次数”：大模型的输出是不确定的，如果质检条件一直不通过（例如格式总缺字段或外部接口一直超时），没有 `retries < max_retries` 兜底就会进入无限死循环，把 Token 预算和响应时间瞬间烧光。",
+          "3. 工程实战准则：每条回环边（Conditional Edge Loop）都要同时配好“状态计数器（如 `retries`）+ 上限阈值 + 超限后的兜底出口（降级输出或转人工）”。"
+        ],
+        "summaryTemplate": "【Day 3 复盘】1) 节点只返回增量字典可避免误覆盖他人字段、方便并发合并与单元测试；2) 条件循环边因 LLM 输出不确定，必须配重试计数与最大上限，防止无限死循环烧光 Token；3) 超限时要有明确的降级或人工兜底出口。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 01：零基础入门（从第 1 课开始）",
+            "nbCode": "NB-1",
+            "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
+          },
+          {
+            "label": "🗺️ LangGraph Zero to Hero 完整 18 课目录",
+            "nbCode": "NB-1",
+            "sourceId": "948e6cb5-c612-41e7-bace-fcae0cd20c01"
+          },
+          {
+            "label": "🎓 LangChain Academy 官方免费入门课（选看对照）",
+            "nbCode": "NB-1",
+            "sourceId": "c92f7bb0-2c8f-42ea-9efe-baf73451a439"
+          }
+        ]
       }
     },
     {
@@ -371,6 +397,42 @@
         ],
         "realModelUpgrade": "理解底层原理后，若要零成本对接真实框架与免费模型：安装 `pip install langgraph langgraph-checkpoint-sqlite`，把本脚本的 `SQLiteCheckpointer` 换成官方 `SqliteSaver`，再把 `compact_messages` 里的规则摘要换成 Ollama 本地模型（如 `qwen2.5:7b`）或 Google AI Studio 免费 Gemini 生成摘要，架构思路完全一致。",
         "bonusChallenge": "基于 Step 2 的 Time-Travel 快照分叉出一个新分支 `session-day2-branch`：从 Step 2 状态出发喂入一条完全不同的新指令（例如改为研究网球追踪相机选型），验证原主线 `session-day2-a` 与新分支互不污染！"
+      },
+      "reviewGuide": {
+        "question": "短期摘要压缩、外部长期 Store、Checkpointer 回滚三条记忆选型准则",
+        "referenceAnswer": [
+          "1. 何时用「短期摘要压缩」：单次会话轮次过长、上下文快撞窗口上限或出现“上下文腐烂（Context Rot）”时，把早期对话/冗长工具输出压缩成结构化摘要，只保留决策结论与当前待办。",
+          "2. 何时用「外部长期 Store」：需要跨会话、跨天持久记住用户偏好、历史项目约定、经验规则（语义记忆/情景记忆/程序性记忆）时，存入外部键值或向量 Store，按需检索注入而不是硬塞进聊天记录。",
+          "3. 何时用「Checkpointer 回滚」：工作流跑到一半崩溃、模型走歪需要退回上一个安全状态，或人工审批暂停后恢复时，用 Checkpointer 按 thread_id + checkpoint_id 做状态快照和回滚/分叉。"
+        ],
+        "summaryTemplate": "【Day 2 复盘】记忆三选型：1) 单会话太长→短期摘要压缩；2) 跨会话持久偏好/经验→外部长期 Store；3) 容错续跑、状态回滚与人工暂停→Checkpointer 快照。",
+        "sourceRefs": [
+          {
+            "label": "📖 LangChain: Deep Agents 如何记忆（含中文精读）",
+            "nbCode": "NB-1",
+            "sourceId": "00137d07-70e3-46a0-b647-db821b78d7d7"
+          },
+          {
+            "label": "⚡ LangGraph Persistence 检查点持久化（含中文精读）",
+            "nbCode": "NB-1",
+            "sourceId": "567dc19e-ca91-4d3e-ae96-9afb2304450f"
+          },
+          {
+            "label": "🗜️ LangChain Short-Term Memory 裁剪与压缩（含中文精读）",
+            "nbCode": "NB-1",
+            "sourceId": "4f2ad9f0-76c8-4b54-93e5-cb0e9e9c4a06"
+          },
+          {
+            "label": "🛠️ LangGraph SQLite Checkpointer + Store 参考（含中文精读）",
+            "nbCode": "NB-1",
+            "sourceId": "90ad7ec4-048b-43d3-a255-f5142dff1492"
+          },
+          {
+            "label": "📄 LangGraph Checkpointing 容错指南（含中文精读）",
+            "nbCode": "NB-1",
+            "sourceId": "932bac1d-f55e-453f-95e6-2386d3342112"
+          }
+        ]
       }
     },
     {
@@ -558,6 +620,42 @@
         ],
         "realModelUpgrade": "完全跑通原理后，如果你想零成本升级成真实大模型：(1) 本地免费模型：安装 Ollama 后执行 `ollama run qwen2.5:7b`（兼容 OpenAI SDK，base_url 填 http://localhost:11434/v1）；(2) 云端免费额度：在 Google AI Studio 申请免费 Gemini API Key，只替换 MockCachedLLM.complete() 内部调用，外层静态前缀、Pydantic 校验器与 agent_notes.md 落盘代码一行不用改。",
         "bonusChallenge": "给 PolicyExtract 再新增一个字段 `invoice_required: bool`，并增加一条自定义校验规则：如果 `max_limit_cny >= 2000` 且 `requires_approval` 为 False，则自动报错触发 Re-ask，验证你的自定义业务风控防线！"
+      },
+      "reviewGuide": {
+        "question": "上下文工程 3 条核心工程原则，以及第 1/2 次请求 Prompt Caching 命中对比要点",
+        "referenceAnswer": [
+          "1. 上下文是稀缺注意力预算，不是垃圾桶：按“最精简、最高信噪比 Token 集合”组织上下文，宁可外部检索/按需加载，也不要把整本手册或冗长工具输出一次性塞进窗口。",
+          "2. Prompt Caching 的核心是“前缀完全一致”：把静态不变的内容（系统提示词、工具 Schema、长期规范）放在最前面，把每次都会变的动态内容（当前时间、实时对话、临时检索结果）放最后，否则哪怕改了第 1 行也会让整段缓存失效。",
+          "3. 实测命中对比怎么看：第 1 次请求（冷启动）只建立缓存前缀，延迟和 Token 成本最高；第 2 次在相同静态前缀后追加新问题时，命中缓存（Gemini 4 隐式缓存门槛约 4,096 tokens，Anthropic/OpenAI 同理），首字延迟（TTFT）与输入成本都会明显下降。"
+        ],
+        "summaryTemplate": "【Day 1 复盘】1) 上下文追求最小高信噪比集合；2) Prompt Caching 必须严格遵守“静态前置、动态后置”，避免前缀漂移导致缓存失效；3) 对比第 1/2 次请求可见缓存命中显著降低输入成本与延迟。",
+        "sourceRefs": [
+          {
+            "label": "📖 Anthropic: Context Engineering 原文",
+            "nbCode": "NB-4",
+            "sourceId": "06bfe64f-64a5-4c4a-b5cb-be8a3b2b58ed"
+          },
+          {
+            "label": "⚡ Gemini API: Prompt Caching 规则",
+            "nbCode": "NB-1",
+            "sourceId": "e456ac6f-8b78-4643-ae76-18dfa73dfb39"
+          },
+          {
+            "label": "⚡ OpenAI: Prompt Caching 指南",
+            "nbCode": "NB-1",
+            "sourceId": "bbd31c21-c1c3-4b58-8a7c-55fe982e92ab"
+          },
+          {
+            "label": "🛠️ Instructor Pydantic Re-ask 文档",
+            "nbCode": "NB-1",
+            "sourceId": "e7bcb816-f197-4728-9a94-58a75e48ac4a"
+          },
+          {
+            "label": "📄 Python 100% JSON 输出三套实现对比",
+            "nbCode": "NB-1",
+            "sourceId": "19847398-f6b8-4873-8668-7bab5f9df2c1"
+          }
+        ]
       }
     }
   ]

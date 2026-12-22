@@ -1,6 +1,6 @@
 # AI Mastery Hub · 产品需求规格说明书（PRD）
 
-> **文档版本**：v1.0  
+> **文档版本**：v1.8  
 > **最后更新**：2026-12-22  
 > **线上地址**：https://harrisjiang.github.io/ai-learning-hub/  
 > **维护约定**：每次新增、修改或删除功能需求/配置项时，**必须**在同一次提交中同步更新本文件（含文末变更日志）与 [TEST_PLAN.md](./TEST_PLAN.md)。
@@ -52,7 +52,7 @@ flowchart LR
 - **40 + 60 + 20 每日结构**：
   - `input40`：40 分钟输入精读（零基础前置桥接 + 1 个原子概念）
   - `practice60`：60 分钟动手实战（配备零 API Key Playbook）
-  - `review20`：20 分钟复盘沉淀
+  - `review20`：20 分钟复盘沉淀（每课内置**默认折叠的参考答案与出处抽屉 `reviewGuide`**，含大白话要点解析、可点击直达站内精读的原文/讲义出处芯片，以及「一键填入当日学习总结」与「复制复盘模板」按钮，鼓励先独立思考再对照自查）
 - **交互分离规则**：
   - 点击任务卡片/标题/子链接 → **直接跳转对应资料**（若命中站内 NotebookLM 来源，则优先打开站内精读；若一项任务提及多篇资料，渲染 `missionLinks.<slot>.links` 多链接按钮，确保无缺失阅读材料）。
   - **仅点击最左侧复选框** → 触发学习时长选择弹窗并标记完成/取消完成。
@@ -79,7 +79,7 @@ flowchart LR
 ### FR-04 · 总体课程计划与逐日课表（`#curriculum-modal`）
 - **全景总纲**：基于 `data/course-tracks.json` 展示全部 8 大阶段、**95 课**完整路线图，显示各阶段及全局的“已导入 / 总课时”百分比。
 - **两态区分**：
-  - **已导入可学（当前 Day 1 – Day 30，后续每日 +1 课）**：可点击进入弹窗内 **Lesson Viewer（课程讲义视图）**，查看 40+60+20 任务、学习要点、全部直链，并一键启动该课的 **动手实战 Playbook**。
+  - **已导入可学（当前 Day 1 – Day 30，后续每日 +1 课）**：可点击进入弹窗内 **Lesson Viewer（课程讲义视图）**，查看 40+60+20 任务、学习要点、全部直链、默认折叠的复盘参考答案与出处（`reviewGuide`），并一键启动该课的 **动手实战 Playbook**。
   - **未导入课程（Day 31 – Day 95）**：统一展示 `⏳ Coming Soon` 状态徽章，不可点击空页。
 - **双维度筛选**：支持按状态（`全部 / 已导入可学 / Coming Soon`）与按赛道（`全部 / AI 编程 / AI 医疗生物 / AIoT与AI硬件`）组合筛选。
 
@@ -148,7 +148,7 @@ flowchart LR
   1. 联网检索近 24–48 小时 3 赛道 4–6 条权威动态写入 `data/daily-updates.json` 与 `daily-log/<YYYY-MM-DD>.md`；
   2. 执行 `scripts/discover_daily_feeds.py`（从 `data/config.json` 读取关键词与黑名单，走 **Hacker News Algolia + 6 条无 `OR` GitHub Code Search + `api.fxtwitter.com` + 微信 HTML `create_time`**），不足 3 条时强制用 `search_web` + `weixin-reader` MCP 兜底，每日补充 **3–5 条 X + 3–5 条微信公众号** 至 `data/plan.json`（写入 `addedDate`）；
   3. 将新增 YouTube / 官方博客 / 微信公众号全文同步到对应赛道 NotebookLM（`NB-4` / `NB-7` / `NB-8`，立即清理任何 `http` 原始链接无效源），并执行 `python3 scripts/sync_kb_notebooks.py --incremental` 增量更新 `data/kb/`；
-  4. 向 `data/curriculum/days.json` 增量追加 **+1 课静态讲义**（纯 Python 零 API Key 可运行验证通过）；
+  4. 向 `data/curriculum/days.json` 增量追加 **+1 课静态讲义**（纯 Python 零 API Key 可运行 `practicePlaybook` 验证通过，且必须配齐 `review20` 折叠参考答案 `reviewGuide`）；
   5. 周日额外执行 1 次高优笔记本 Deep Research 快速增量刷新（`topics.json`）。
 - **个人层（零 AI Token 成本）**：运行 `scripts/check_yesterday_progress.py --user <uid>` 与 `scripts/sync_user_workspace.py --all` 同步各用户进度目录。
 - **自动部署**：分步执行 `git status` → `git add` → `git commit` → `git push origin main` 自动刷新 GitHub Pages。
@@ -191,4 +191,5 @@ flowchart LR
 | 2026-12-22 | v1.4 | 升级英文原文结构还原器：保留原始缩进并自动识别重构 Python/Bash/JSON/Env 代码块、ASCII 箭头流程图代码块（`User Prompt ↓ LLM ↓ Response` 等）及冒号引导的无序列表；同步修复代码块顶部 `复制代码` 按钮因 `flex: 1` 异常拉宽的样式问题 | `7a00bfb` |
 | 2026-12-22 | v1.5 | 从根源解决英文原文排版差异：新增 `scripts/fetch_clean_en_markdown.py` 直接从原站 HTML DOM / 官方 `.md` / GitHub 原始 `README.md` 无损提取原生 Markdown，升级 30 篇课程原文为 `format: "markdown"`（1:1 还原标题层级/加粗/列表/表格/代码块并彻底去除分享链与误判标题） | `fc89c07` |
 | 2026-12-22 | v1.6 | 修复站内精读阅读器内点击「记入今日原文/讲义精读」时时长选择弹窗被阅读器遮罩（`z-index: 300 < 320`）挡住导致看似无响应的 Bug（提升 `#duration-modal` 至 `z-index: 380`、`#playbook-modal` 至 `340`），并为按钮增加 `✅ 今日已记入 (+XXm) · 修改时长` 即时状态反馈 | `6439b65` |
-| 2026-12-22 | v1.7 | 新增按用户 × 按页面独立的精读阅读进度记忆（`kbScrollProgress`，支持本地按账号隔离 + Gist 云同步）：打开新页面始终回到顶部，重新打开同一篇页面自动按滚动比例恢复上次阅读位置，并修复切换文章/关闭重开残留上次底部滚动位置的 Bug | 本次提交 |
+| 2026-12-22 | v1.7 | 新增按用户 × 按页面独立的精读阅读进度记忆（`kbScrollProgress`，支持本地按账号隔离 + Gist 云同步）：打开新页面始终回到顶部，重新打开同一篇页面自动按滚动比例恢复上次阅读位置，并修复切换文章/关闭重开残留上次底部滚动位置的 Bug | `ff72a19` |
+| 2026-12-22 | v1.8 | 为全部 30 课静态课程与每日简报的 `review20` 复盘任务补齐默认折叠的参考答案与出处抽屉（`reviewGuide`：大白话分点解析 + 站内精读出处直达 + 一键填入今日/当日学习总结），并更新每日增量自动化规则强制未来每一课同步生成 `reviewGuide` | 本次提交 |

@@ -160,6 +160,7 @@ def sync_one_user(user_id: str, shared_daily: dict, curriculum_by_day: dict[int,
                 "news": se.get("news", []),
                 "studyTips": lesson["studyTips"],
                 "practicePlaybook": lesson["practicePlaybook"],
+                "reviewGuide": lesson.get("reviewGuide"),
             }
         else:
             merged_entry = {**se, "dayNumber": dn}

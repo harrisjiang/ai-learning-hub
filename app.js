@@ -2110,6 +2110,7 @@ function resolvePersonalizedBriefEntry(dateStr) {
     news: sharedEntry.news || [],
     studyTips: lesson.studyTips,
     practicePlaybook: lesson.practicePlaybook,
+    reviewGuide: lesson.reviewGuide || sharedEntry.reviewGuide || null,
   };
 }
 
@@ -2515,6 +2516,130 @@ function isPastDailyBriefDate(dateStr, todayStr = getLocalDateStr()) {
   return Boolean(dateStr && todayStr && String(dateStr) < String(todayStr));
 }
 
+function formatReviewAnswerHtml(text) {
+  return escapeHtml(String(text || ''))
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\n/g, '<br>');
+}
+
+function renderReviewGuideHtml(guide, { context = 'brief', dateStr = '' } = {}) {
+  if (!guide || !Array.isArray(guide.referenceAnswer) || !guide.referenceAnswer.length) return '';
+  const todayStr = getLocalDateStr();
+  const targetDate = dateStr || todayStr;
+  const fillLabel =
+    context === 'brief'
+      ? `📋 一键填入${targetDate === todayStr ? '今日' : '当日'}学习总结`
+      : '📝 填入今日学习总结';
+
+  const answersHtml = guide.referenceAnswer
+    .map((ans) => `<li class="review-guide-item">${formatReviewAnswerHtml(ans)}</li>`)
+    .join('');
+
+  const refs = Array.isArray(guide.sourceRefs) ? guide.sourceRefs : [];
+  const refsHtml = refs.length
+    ? `
+      <div class="review-guide-refs">
+        <span class="review-guide-refs-label">📚 对应原文与讲义出处</span>
+        <div class="review-guide-refs-chips">
+          ${refs
+            .map((rf) => {
+              if (rf.nbCode) {
+                const tab = rf.sourceId ? 'articles' : 'guide';
+                return `<button type="button" class="mission-link-chip compact" data-rg-kb-code="${escapeHtml(rf.nbCode)}" data-rg-kb-tab="${tab}" data-rg-kb-src="${escapeHtml(rf.sourceId || '')}" title="打开站内精读原文/讲义">${escapeHtml(rf.label || rf.nbCode)}</button>`;
+              }
+              if (rf.url) {
+                return `<a class="mission-link-chip compact" href="${escapeHtml(rf.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(rf.label || '查看资料')} ↗</a>`;
+              }
+              return '';
+            })
+            .join('')}
+        </div>
+      </div>`
+    : '';
+
+  const actionsHtml = guide.summaryTemplate
+    ? `
+      <div class="review-guide-actions">
+        <button type="button" class="review-guide-btn primary" data-rg-fill-summary="${escapeHtml(targetDate)}">${fillLabel}</button>
+        <button type="button" class="review-guide-btn" data-rg-copy-template="1">📄 复制复盘模板</button>
+      </div>`
+    : '';
+
+  return `
+    <details class="review-guide-box">
+      <summary class="review-guide-summary">
+        <span class="review-guide-summary-title">💡 查看参考答案与原文出处</span>
+        <span class="review-guide-hint">建议先独立思考 1 分钟</span>
+      </summary>
+      <div class="review-guide-body">
+        ${guide.question ? `<div class="review-guide-q">🎯 核心自测：${formatReviewAnswerHtml(guide.question)}</div>` : ''}
+        <ul class="review-guide-list">${answersHtml}</ul>
+        ${refsHtml}
+        ${actionsHtml}
+      </div>
+    </details>`;
+}
+
+function bindReviewGuideActions(container, guide, { dateStr = '' } = {}) {
+  if (!container || !guide) return;
+
+  container.querySelectorAll('[data-rg-kb-code]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openKbReader(btn.dataset.rgKbCode, btn.dataset.rgKbTab || 'guide', btn.dataset.rgKbSrc || null);
+    });
+  });
+
+  container.querySelectorAll('[data-rg-fill-summary]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const tpl = String(guide.summaryTemplate || '').trim();
+      if (!tpl) return;
+      const todayStr = getLocalDateStr();
+      const targetDate = btn.dataset.rgFillSummary || dateStr || todayStr;
+      if (targetDate > todayStr) {
+        showToast('⚠️ 未来日期暂不支持写入总结');
+        return;
+      }
+      const rec = ensureDayRecord(targetDate);
+      const existing = String(rec.summary || '').trim();
+      if (existing.includes(tpl)) {
+        showToast('ℹ️ 该复盘模板已在学习总结中，可直接编辑补充');
+      } else {
+        rec.summary = existing ? `${existing}\n\n${tpl}` : tpl;
+        rec.summaryUpdatedAt = new Date().toISOString();
+        saveLocalState();
+        if (targetDate === todayStr) {
+          const noteEl = $('#daily-note-input');
+          if (noteEl) noteEl.value = rec.summary;
+        }
+        if (state.selectedCalDate === targetDate) {
+          const detailEl = $('#detail-summary-input');
+          if (detailEl) detailEl.value = rec.summary;
+          const saveStateEl = $('#detail-save-state');
+          if (saveStateEl) saveStateEl.textContent = '✓ 已自动保存';
+        }
+        showToast(`✅ 已填入 ${targetDate} 学习总结，建议按自己的话再润色`);
+      }
+    });
+  });
+
+  container.querySelectorAll('[data-rg-copy-template]').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const tpl = String(guide.summaryTemplate || '').trim();
+      if (!tpl) return;
+      try {
+        await navigator.clipboard.writeText(tpl);
+        showToast('📋 已复制复盘模板到剪贴板');
+      } catch {
+        showToast('⚠️ 复制失败，请手动选中复制');
+      }
+    });
+  });
+}
+
 function renderDailyBrief() {
   const data = state.dailyData;
   const updated = new Date(data.lastUpdated);
@@ -2613,7 +2738,8 @@ function renderDailyBrief() {
       .map((b) => {
         const done = Boolean(dayMissions[b.key]);
         const hasPlaybook = b.key === 'practice60' && Boolean(entry.practicePlaybook);
-        const hasMulti = b.links.length > 1 || hasPlaybook;
+        const hasReviewGuide = b.key === 'review20' && Boolean(entry.reviewGuide?.referenceAnswer?.length);
+        const hasMulti = b.links.length > 1 || hasPlaybook || hasReviewGuide;
         const itemCls = `mission-item ${done ? 'done' : ''} ${isPastBrief ? 'locked' : ''}`;
         const checkCls = `mission-check ${isPastBrief ? 'locked' : ''}`;
         const checkIcon = done ? '✓' : isPastBrief ? '🔒' : '';
@@ -2651,20 +2777,26 @@ function renderDailyBrief() {
               return `<a class="mission-link-chip" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} ↗</a>`;
             })
             .join('');
+        const reviewGuideHtml = hasReviewGuide
+          ? renderReviewGuideHtml(entry.reviewGuide, { context: 'brief', dateStr: entry.date })
+          : '';
         return `
           <div class="${itemCls}">
             <button type="button" class="${checkCls}" data-mkey="${b.key}" aria-label="${checkTitle}：${b.label}" title="${checkTitle}" ${disabledAttr}>${checkIcon}</button>
             <div class="mission-body">
               <div class="mission-head-line">
                 <span class="mission-head-left">${renderTrackBadge(b.track, true)}<span class="mission-tag">${b.label}</span></span>
-                <span class="item-link-hint">${hasPlaybook ? '含分步实操手册 · ' : ''}${b.links.length} 份参考资料</span>
+                <span class="item-link-hint">${hasPlaybook ? '含分步实操手册 · ' : ''}${hasReviewGuide ? '含折叠参考答案 · ' : ''}${b.links.length} 份参考资料</span>
               </div>
               <div class="mission-text">${b.text}</div>
               <div class="mission-links-row">${chipsHtml}</div>
+              ${reviewGuideHtml}
             </div>
           </div>`;
       })
       .join('');
+
+  bindReviewGuideActions($('#mission-blocks'), entry.reviewGuide, { dateStr: entry.date });
 
   $$('#mission-blocks [data-open-playbook]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
@@ -5009,9 +5141,12 @@ function renderCurriculumModal() {
           </div>
           <p>${escapeHtml(lesson.mission?.review20 || '')}</p>
           <div class="mission-links-row">${renderLinkChips(mLinks.review20)}</div>
+          ${renderReviewGuideHtml(lesson.reviewGuide, { context: 'curriculum', dateStr: getLocalDateStr() })}
         </div>
       </div>
     `;
+
+    bindReviewGuideActions(modalBody, lesson.reviewGuide, { dateStr: getLocalDateStr() });
 
     modalBody.querySelector('#curr-back-catalog-btn')?.addEventListener('click', () => {
       state.curriculumModal.selectedDay = null;
