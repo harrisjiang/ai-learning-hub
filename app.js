@@ -188,6 +188,7 @@ const state = {
     lastError: '',
     debounceTimer: null,
     inFlight: false,
+    dirtyWhileInFlight: false,
     lastPullAt: 0,
   },
   calYear: new Date().getFullYear(),
@@ -486,7 +487,7 @@ function loadLocalState() {
     if (uid === 'default') {
       const legacyNotes = JSON.parse(localStorage.getItem('ai_mastery_hub_notes_v1') || '{}');
       Object.entries(legacyNotes).forEach(([d, txt]) => {
-        if (txt && !state.dailyRecords[d]?.summary) {
+        if (txt && !state.dailyRecords[d]?.summary && !state.dailyRecords[d]?.summaryUpdatedAt) {
           ensureDayRecord(d).summary = txt;
         }
       });
@@ -670,9 +671,9 @@ function mergeProgressPayloads(local, remote) {
     if (rTs && (!lTs || rTs > lTs)) {
       summary = rRec.summary || '';
       summaryUpdatedAt = rTs;
-    } else if (!summary && rRec.summary) {
+    } else if (!lTs && !summary && rRec.summary) {
       summary = rRec.summary;
-      summaryUpdatedAt = rTs || lTs;
+      summaryUpdatedAt = rTs || '';
     }
     daily[d] = summaryUpdatedAt ? { items, summary, summaryUpdatedAt } : { items, summary };
   });
@@ -692,9 +693,9 @@ function mergeProgressPayloads(local, remote) {
     if (rTs && (!lTs || rTs > lTs)) {
       kbNotes[code] = rTxt;
       kbNotesMeta[code] = rTs;
-    } else if (!lTxt && rTxt) {
+    } else if (!lTs && !lTxt && rTxt) {
       kbNotes[code] = rTxt;
-      kbNotesMeta[code] = rTs || lTs;
+      kbNotesMeta[code] = rTs || '';
     } else {
       kbNotes[code] = lTxt;
       if (lTs) kbNotesMeta[code] = lTs;
@@ -904,6 +905,9 @@ function renderSyncPill() {
 function scheduleCloudSync() {
   const profile = getActiveUserProfile();
   if (!profile.gistToken) return;
+  if (state.sync.inFlight) {
+    state.sync.dirtyWhileInFlight = true;
+  }
   state.sync.status = 'pending';
   renderSyncPill();
   clearTimeout(state.sync.debounceTimer);
@@ -919,9 +923,13 @@ async function syncWithCloud({ silent = false, forceFind = false } = {}) {
     renderSyncPill();
     return false;
   }
-  if (state.sync.inFlight) return false;
+  if (state.sync.inFlight) {
+    state.sync.dirtyWhileInFlight = true;
+    return false;
+  }
 
   state.sync.inFlight = true;
+  state.sync.dirtyWhileInFlight = false;
   state.sync.status = 'syncing';
   state.sync.lastError = '';
   renderSyncPill();
@@ -942,8 +950,6 @@ async function syncWithCloud({ silent = false, forceFind = false } = {}) {
     if (!gistId) {
       gistId = await findExistingUserGist(token, uname);
     }
-
-    const localPayload = buildProgressPayload();
 
     if (gistId) {
       let gistData;
@@ -974,7 +980,8 @@ async function syncWithCloud({ silent = false, forceFind = false } = {}) {
           }
         }
 
-        const merged = mergeProgressPayloads(localPayload, remotePayload);
+        const freshLocalPayload = buildProgressPayload();
+        const merged = mergeProgressPayloads(freshLocalPayload, remotePayload);
         applyProgressPayload(merged);
 
         await githubApi(`/gists/${gistId}`, token, {
@@ -991,13 +998,14 @@ async function syncWithCloud({ silent = false, forceFind = false } = {}) {
     }
 
     if (!profile.gistId) {
+      const freshLocalPayload = buildProgressPayload();
       const created = await githubApi('/gists', token, {
         method: 'POST',
         body: {
           description: `AI Mastery Hub Cloud Sync (user: ${uname})`,
           public: false,
           files: {
-            [filename]: { content: JSON.stringify(localPayload, null, 2) },
+            [filename]: { content: JSON.stringify(freshLocalPayload, null, 2) },
           },
         },
       });
@@ -1022,6 +1030,10 @@ async function syncWithCloud({ silent = false, forceFind = false } = {}) {
     return false;
   } finally {
     state.sync.inFlight = false;
+    if (state.sync.dirtyWhileInFlight) {
+      state.sync.dirtyWhileInFlight = false;
+      scheduleCloudSync();
+    }
   }
 }
 
@@ -2608,7 +2620,9 @@ function renderDayDetail() {
   }
 
   const summaryInput = $('#detail-summary-input');
-  summaryInput.value = rec.summary || '';
+  if (summaryInput && document.activeElement !== summaryInput) {
+    summaryInput.value = rec.summary || '';
+  }
   $('#detail-save-state').textContent = '可编辑 · 自动保存';
 }
 
@@ -2988,7 +3002,10 @@ function renderDailyBrief() {
   `;
 
   // Sync top right Today's summary input with today's calendar summary
-  $('#daily-note-input').value = state.dailyRecords[getLocalDateStr()]?.summary || '';
+  const dailyNoteEl = $('#daily-note-input');
+  if (dailyNoteEl && document.activeElement !== dailyNoteEl) {
+    dailyNoteEl.value = state.dailyRecords[getLocalDateStr()]?.summary || '';
+  }
 }
 
 /* ---------- Roadmap ---------- */
