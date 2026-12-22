@@ -14,7 +14,102 @@ const PLAYBOOK_STEPS_KEY = 'ai_mastery_hub_playbook_steps_v1';
 const COMPLETED_DAYS_KEY = 'ai_mastery_hub_completed_days_v1';
 const DAY_LESSON_MAP_KEY = 'ai_mastery_hub_day_lesson_map_v1';
 const THEME_KEY = 'ai_mastery_hub_theme_v1';
+const CONFIG_OVERRIDES_KEY = 'ai_mastery_hub_config_overrides_v1';
 const DAILY_GOAL_MINUTES = 120;
+
+const DEFAULT_APP_CONFIG = {
+  schemaVersion: 1,
+  study: {
+    dailyGoalMinutes: 120,
+    durationStepMinutes: 10,
+    strictNoForceAdvance: true,
+    lockPastBriefCheckboxes: true,
+    defaultDurations: {
+      'mission:input40': 40,
+      'mission:practice60': 60,
+      'mission:review20': 20,
+      'roadmap:task': 40,
+      'kb:guide': 30,
+      'kb:article': 20,
+      'kb:youtube': 30,
+      'resource:youtube': 30,
+      'resource:bilibili': 30,
+      'resource:blogs': 20,
+      'resource:x': 10,
+      'resource:wechat': 20,
+    },
+  },
+  resources: {
+    newBadgeDays: 1,
+    newBadgeDateField: 'addedDate',
+    doneRetentionDays: 7,
+    lockDoneAfterSameDay: true,
+    pageSize: 9,
+    freshnessMaxDays: 183,
+  },
+  reader: {
+    defaultArticleLangMode: 'zh',
+    defaultLargeText: false,
+    defaultAnalysisCollapsed: false,
+  },
+};
+
+function mergeConfigSection(base, remote, local) {
+  return { ...(base || {}), ...(remote || {}), ...(local || {}) };
+}
+
+function loadLocalConfigOverrides() {
+  try {
+    return JSON.parse(localStorage.getItem(CONFIG_OVERRIDES_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+function getAppConfig() {
+  const remote = state.config || {};
+  const local = state.configOverrides || {};
+  return {
+    ...DEFAULT_APP_CONFIG,
+    ...remote,
+    ...local,
+    study: {
+      ...mergeConfigSection(DEFAULT_APP_CONFIG.study, remote.study, local.study),
+      defaultDurations: mergeConfigSection(
+        DEFAULT_APP_CONFIG.study.defaultDurations,
+        remote.study?.defaultDurations,
+        local.study?.defaultDurations
+      ),
+    },
+    resources: mergeConfigSection(DEFAULT_APP_CONFIG.resources, remote.resources, local.resources),
+    reader: mergeConfigSection(DEFAULT_APP_CONFIG.reader, remote.reader, local.reader),
+  };
+}
+
+function getDailyGoalMinutes() {
+  const n = Number(getAppConfig().study?.dailyGoalMinutes);
+  return Number.isFinite(n) && n >= 10 ? n : DAILY_GOAL_MINUTES;
+}
+
+function getDurationStepMinutes() {
+  const n = Number(getAppConfig().study?.durationStepMinutes);
+  return Number.isFinite(n) && n >= 1 && n <= 60 ? Math.round(n) : 10;
+}
+
+function getNewBadgeDays() {
+  const n = Number(getAppConfig().resources?.newBadgeDays);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 1;
+}
+
+function getResourceDoneRetentionDays() {
+  const n = Number(getAppConfig().resources?.doneRetentionDays);
+  return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 7;
+}
+
+function getResourceLockAfterSameDay() {
+  const v = getAppConfig().resources?.lockDoneAfterSameDay;
+  return v !== false;
+}
 
 function getLocalDateStr(d = new Date()) {
   const y = d.getFullYear();
@@ -26,6 +121,8 @@ function getLocalDateStr(d = new Date()) {
 const TODAY_STR = getLocalDateStr();
 
 const state = {
+  config: null, // Unified config from data/config.json
+  configOverrides: loadLocalConfigOverrides(), // Optional per-browser overrides (ready for future Settings UI)
   plan: null,
   dailyData: null, // Shared daily 3-track intel feed (data/daily-updates.json)
   curriculum: null, // Shared static curriculum library Day 1 -> Day N (data/curriculum/days.json)
@@ -1066,8 +1163,9 @@ let durationResolve = null;
 let activeDurationCategory = 'default';
 
 function snapToStep10(val) {
-  const n = Math.round(Number(val) / 10) * 10;
-  return Math.max(10, Math.min(360, Number.isFinite(n) && n >= 10 ? n : 10));
+  const step = getDurationStepMinutes();
+  const n = Math.round(Number(val) / step) * step;
+  return Math.max(step, Math.min(360, Number.isFinite(n) && n >= step ? n : step));
 }
 
 function getDefaultDurationForCategory(categoryKey, fallbackDefaultMins) {
@@ -1075,10 +1173,14 @@ function getDefaultDurationForCategory(categoryKey, fallbackDefaultMins) {
   const meta = DURATION_CATEGORY_META[key];
   const label = meta?.label || '该分类';
   const saved = Number(state.lastChosenMinutesByCategory?.[key]);
-  if (Number.isFinite(saved) && saved >= 10) {
+  if (Number.isFinite(saved) && saved >= getDurationStepMinutes()) {
     return { minutes: snapToStep10(saved), fromHistory: true, label };
   }
-  const base = fallbackDefaultMins ?? meta?.defaultMins ?? 30;
+  const cfgDefault = Number(getAppConfig().study?.defaultDurations?.[key]);
+  const base =
+    fallbackDefaultMins ??
+    (Number.isFinite(cfgDefault) && cfgDefault > 0 ? cfgDefault : meta?.defaultMins) ??
+    30;
   return { minutes: snapToStep10(base), fromHistory: false, label };
 }
 
@@ -1216,13 +1318,24 @@ async function loadUserWorkspaceData(bust = false) {
 }
 
 async function loadAllData(bust = false) {
-  const [plan, daily, curriculum, courseTracks, kbIndex] = await Promise.all([
+  const [config, plan, daily, curriculum, courseTracks, kbIndex] = await Promise.all([
+    fetchJSON('./data/config.json', bust).catch(() => null),
     fetchJSON('./data/plan.json', bust),
     fetchJSON('./data/daily-updates.json', bust),
     fetchJSON('./data/curriculum/days.json', bust).catch(() => null),
     fetchJSON('./data/course-tracks.json', bust).catch(() => null),
     fetchJSON('./data/kb/index.json', bust).catch(() => null),
   ]);
+  state.config = config;
+  const effCfg = getAppConfig();
+  if (Number.isFinite(Number(effCfg.resources?.pageSize)) && Number(effCfg.resources.pageSize) >= 3) {
+    state.resourcePageSize = Math.floor(Number(effCfg.resources.pageSize));
+  }
+  if (effCfg.reader?.defaultArticleLangMode) {
+    state.kbReader.articleLangMode = effCfg.reader.defaultArticleLangMode;
+  }
+  state.kbReader.largeText = Boolean(effCfg.reader?.defaultLargeText);
+  state.kbReader.analysisCollapsed = Boolean(effCfg.reader?.defaultAnalysisCollapsed);
   state.plan = plan;
   state.dailyData = daily;
   state.curriculum = curriculum;
@@ -1520,12 +1633,13 @@ function calcCalendarStreak() {
 
 /* ---------- Minimal Activity Ring SVG Generator ---------- */
 function buildCalendarRingHTML(day, minutes) {
-  const ratio = Math.min(1, Math.max(0, minutes / DAILY_GOAL_MINUTES));
+  const goal = getDailyGoalMinutes();
+  const ratio = Math.min(1, Math.max(0, minutes / goal));
   const r = 17;
   const C = 2 * Math.PI * r;
   const dashOffset = C * (1 - ratio);
   const strokeColor =
-    minutes >= DAILY_GOAL_MINUTES ? '#34D399' : minutes > 0 ? '#818CF8' : 'transparent';
+    minutes >= goal ? '#34D399' : minutes > 0 ? '#818CF8' : 'transparent';
 
   return `
     <div class="cal-ring-wrap">
@@ -1538,13 +1652,14 @@ function buildCalendarRingHTML(day, minutes) {
 }
 
 function buildDetailRingHTML(minutes) {
-  const ratio = Math.min(1, Math.max(0, minutes / DAILY_GOAL_MINUTES));
+  const goal = getDailyGoalMinutes();
+  const ratio = Math.min(1, Math.max(0, minutes / goal));
   const pct = Math.round(ratio * 100);
   const r = 25;
   const C = 2 * Math.PI * r;
   const dashOffset = C * (1 - ratio);
   const strokeColor =
-    minutes >= DAILY_GOAL_MINUTES ? '#34D399' : minutes > 0 ? '#818CF8' : 'transparent';
+    minutes >= goal ? '#34D399' : minutes > 0 ? '#818CF8' : 'transparent';
 
   return `
     <div class="detail-ring-wrap">
@@ -1800,8 +1915,9 @@ function renderHeroTracks() {
 
 function renderProgressUI() {
   const today = getLocalDateStr();
+  const goal = getDailyGoalMinutes();
   const todayMins = getDayMinutes(today);
-  const todayPct = Math.min(100, Math.round((todayMins / DAILY_GOAL_MINUTES) * 100));
+  const todayPct = Math.min(100, Math.round((todayMins / goal) * 100));
 
   const activeDates = Object.keys(state.dailyRecords).filter((d) => getDayMinutes(d) > 0 && d <= today);
   const totalMins = activeDates.reduce((s, d) => s + getDayMinutes(d), 0);
@@ -1809,11 +1925,11 @@ function renderProgressUI() {
   const totalItems = Object.values(state.dailyRecords).reduce((s, r) => s + (r.items?.length || 0), 0);
   const streak = calcCalendarStreak();
 
-  // Hero Ring shows Today's 120-min Clock Progress
+  // Hero Ring shows Today's Goal Clock Progress
   const C = 2 * Math.PI * 58;
   $('#overall-ring').style.strokeDashoffset = C * (1 - todayPct / 100);
   $('#overall-percent').textContent = formatDurationBadge(todayMins);
-  $('#overall-days-sub').textContent = `今日 ${todayPct}% · 目标 2h`;
+  $('#overall-days-sub').textContent = `今日 ${todayPct}% · 目标 ${formatDurationBadge(goal)}`;
   $('#kpi-days').textContent = activeDates.length;
   $('#kpi-hours').textContent = totalHours;
   $('#kpi-items').textContent = totalItems;
@@ -1881,6 +1997,7 @@ function renderCalendar() {
     const isSelected = dateStr === state.selectedCalDate;
     const mins = getDayMinutes(dateStr);
 
+    const goal = getDailyGoalMinutes();
     const cell = document.createElement('button');
     cell.type = 'button';
     cell.className = [
@@ -1889,7 +2006,7 @@ function renderCalendar() {
       isToday ? 'today' : '',
       isSelected ? 'selected' : '',
       mins > 0 ? 'has-study' : '',
-      mins >= DAILY_GOAL_MINUTES ? 'goal-met' : '',
+      mins >= goal ? 'goal-met' : '',
     ]
       .filter(Boolean)
       .join(' ');
@@ -1907,7 +2024,7 @@ function renderCalendar() {
       });
     }
 
-    const label = isFuture ? '' : mins >= DAILY_GOAL_MINUTES ? `${formatDurationBadge(mins)} ✓` : mins > 0 ? formatDurationBadge(mins) : '·';
+    const label = isFuture ? '' : mins >= goal ? `${formatDurationBadge(mins)} ✓` : mins > 0 ? formatDurationBadge(mins) : '·';
     cell.innerHTML = `
       ${isToday ? '<span class="cal-today-tag">今</span>' : ''}
       ${buildCalendarRingHTML(day, mins)}
@@ -1922,7 +2039,7 @@ function renderDayDetail() {
   const today = getLocalDateStr();
   const rec = state.dailyRecords[dateStr] || { items: [], summary: '' };
   const mins = getDayMinutes(dateStr);
-  const pct = Math.min(100, Math.round((mins / DAILY_GOAL_MINUTES) * 100));
+  const pct = Math.min(100, Math.round((mins / getDailyGoalMinutes()) * 100));
 
   $('#detail-date-badge').textContent = dateStr === today ? 'TODAY · 今日记录' : 'HISTORY · 历史学习日';
   $('#detail-date-title').textContent = `${dateStr} 学习详情`;
@@ -3245,6 +3362,8 @@ function diffCalendarDays(fromDateStr, toDateStr) {
 }
 
 function getResourceCompletionState(resId, todayStr = getLocalDateStr()) {
+  const retentionDays = getResourceDoneRetentionDays();
+  const lockAfterSameDay = getResourceLockAfterSameDay();
   const rec = state.completedResources[resId];
   if (!rec) {
     return {
@@ -3254,7 +3373,7 @@ function getResourceCompletionState(resId, todayStr = getLocalDateStr()) {
       daysElapsed: 0,
       isLocked: false,
       isArchived: false,
-      daysLeft: RESOURCE_DONE_RETENTION_DAYS,
+      daysLeft: retentionDays,
     };
   }
   const doneDate = rec.date || (rec.completedAt ? getLocalDateStr(new Date(rec.completedAt)) : todayStr);
@@ -3264,9 +3383,9 @@ function getResourceCompletionState(resId, todayStr = getLocalDateStr()) {
     rec,
     doneDate,
     daysElapsed,
-    isLocked: daysElapsed > 0,
-    isArchived: daysElapsed >= RESOURCE_DONE_RETENTION_DAYS,
-    daysLeft: Math.max(0, RESOURCE_DONE_RETENTION_DAYS - daysElapsed),
+    isLocked: lockAfterSameDay && daysElapsed > 0,
+    isArchived: daysElapsed >= retentionDays,
+    daysLeft: Math.max(0, retentionDays - daysElapsed),
   };
 }
 
@@ -3312,9 +3431,16 @@ async function toggleResourceDone(item) {
 
 function isResourceNewToday(item, todayStr = getLocalDateStr()) {
   if (!item || !todayStr) return false;
-  const added = String(item.addedDate || '').trim();
-  const pub = String(item.dateLabel || '').trim();
-  return added === todayStr || pub === todayStr;
+  const daysWindow = getNewBadgeDays();
+  if (daysWindow <= 0) return false;
+  const cfgField = getAppConfig().resources?.newBadgeDateField || 'addedDate';
+  const rawDate = String(
+    (cfgField === 'publishDate' ? item.dateLabel : item.addedDate) || item.dateLabel || ''
+  ).trim();
+  const m = rawDate.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (!m) return false;
+  const diff = diffCalendarDays(m[1], todayStr);
+  return diff >= 0 && diff < daysWindow;
 }
 
 function parseResourceSortDate(label) {
@@ -3492,8 +3618,10 @@ function renderResources() {
       const isDone = cs.isDone;
       const isLocked = cs.isLocked;
       const isNewToday = isResourceNewToday(it, today);
+      const newDays = getNewBadgeDays();
+      const newTitle = newDays <= 1 ? '今日新更新入库' : `近 ${newDays} 天内新更新入库`;
       const newBadgeHtml = isNewToday
-        ? '<span class="res-badge new-today" title="今日新更新入库">NEW</span>'
+        ? `<span class="res-badge new-today" title="${newTitle}">NEW</span>`
         : '';
       const rec = cs.rec;
       const doneStamp = isDone

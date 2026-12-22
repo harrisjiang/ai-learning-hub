@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-22",
+  "description": "AI Mastery Hub 统一配置文件（前端展示规则、打卡缺省时长、精选资源 NEW/保留规则、三赛道权重与抓源关键字统一管理；后期可直接映射为网页统一配置界面）",
+  "study": {
+    "dailyGoalMinutes": 120,
+    "durationStepMinutes": 10,
+    "strictNoForceAdvance": true,
+    "lockPastBriefCheckboxes": true,
+    "defaultDurations": {
+      "mission:input40": 40,
+      "mission:practice60": 60,
+      "mission:review20": 20,
+      "roadmap:task": 40,
+      "kb:guide": 30,
+      "kb:article": 20,
+      "kb:youtube": 30,
+      "resource:youtube": 30,
+      "resource:bilibili": 30,
+      "resource:blogs": 20,
+      "resource:x": 10,
+      "resource:wechat": 20
+    }
+  },
+  "resources": {
+    "newBadgeDays": 1,
+    "newBadgeDateField": "addedDate",
+    "doneRetentionDays": 7,
+    "lockDoneAfterSameDay": true,
+    "pageSize": 9,
+    "freshnessMaxDays": 183,
+    "youtubeMinViews": 10000,
+    "dailyTargetPerChannel": {
+      "x": { "min": 3, "max": 5 },
+      "wechat": { "min": 3, "max": 5 }
+    }
+  },
+  "tracks": {
+    "weights": {
+      "coding": 40,
+      "bio": 30,
+      "hardware": 30
+    },
+    "labels": {
+      "coding": "AI 编程",
+      "bio": "AI 医疗生物",
+      "hardware": "AIoT与AI硬件"
+    },
+    "notebookMapping": {
+      "coding": {
+        "code": "NB-4",
+        "id": "17fcb19e-a781-4572-aeb9-3e0b9aafebef"
+      },
+      "bio": {
+        "code": "NB-7",
+        "id": "e95b4325-594b-4b0d-88a9-f39597bac0c1"
+      },
+      "hardware": {
+        "code": "NB-8",
+        "id": "eb181c5a-438c-4010-a376-858a554f311b"
+      }
+    }
+  },
+  "reader": {
+    "defaultArticleLangMode": "zh",
+    "defaultLargeText": false,
+    "defaultAnalysisCollapsed": false
+  },
+  "automation": {
+    "scheduleCron": "30 0 * * *",
+    "timezone": "Asia/Shanghai",
+    "displaySchedule": "每日 00:30 (Asia/Shanghai)",
+    "dailyNewLessonsCount": 1,
+    "maxDailyBriefHistory": 365
+  },
+  "feedDiscovery": {
+    "maxPerTrack": 4,
+    "defaultOutputPath": "/tmp/daily_feed_candidates.json",
+    "trackKeywords": {
+      "coding": [
+        "claude", "codex", "cursor", "antigravity", "langgraph", "langchain", "mcp",
+        "agent", "agentic", "llm", "prompt", "harness", "eval", "rag", "coding",
+        "swe", "openai", "anthropic", "gemini", "skill", "subagent", "编程", "智能体", "大模型"
+      ],
+      "bio": [
+        "alphafold", "medgemma", "boltz", "chai", "evo 2", "evo2", "protein", "peptide",
+        "drug", "clinical", "medical", "fhir", "biotech", "genomic", "biology", "molecule",
+        "kinase", "cell", "wet lab", "制药", "医疗", "蛋白", "环肽", "生物", "基因", "临床", "湿实验"
+      ],
+      "hardware": [
+        "esp32", "espressif", "jetson", "hailo", "raspberry", "executorch", "tinyml",
+        "robot", "robotics", "embodied", "vla", "imu", "edge ai", "mcu", "risc-v",
+        "arduino", "sensor", "tennis", "badminton", "rk3588", "hardware", "物理",
+        "机器人", "具身", "端侧", "硬件", "嵌入式", "乐鑫", "芯片", "树莓派"
+      ]
+    },
+    "noiseKeywords": [
+      "nemesiis", "webshell", "iis2bleed", "ransomware", "cobalt strike",
+      "快递", "投资策略", "镜片", "股票", "涨停", "实习费", "实习证明"
+    ],
+    "hnQueries": [
+      { "track": "coding", "query": "x.com AnthropicAI" },
+      { "track": "coding", "query": "x.com claudeai" },
+      { "track": "coding", "query": "x.com OpenAIDevs" },
+      { "track": "coding", "query": "x.com LangChainAI" },
+      { "track": "coding", "query": "x.com cursor_ai" },
+      { "track": "coding", "query": "x.com karpathy" },
+      { "track": "coding", "query": "x.com simonw" },
+      { "track": "coding", "query": "x.com swyx" },
+      { "track": "bio", "query": "x.com GoogleDeepMind" },
+      { "track": "bio", "query": "x.com AlphaFold" },
+      { "track": "bio", "query": "x.com IsomorphicLabs" },
+      { "track": "bio", "query": "x.com ArcInstitute" },
+      { "track": "bio", "query": "x.com protein" },
+      { "track": "bio", "query": "x.com biotech" },
+      { "track": "bio", "query": "x.com medical AI" },
+      { "track": "hardware", "query": "x.com EspressifSystem" },
+      { "track": "hardware", "query": "x.com ESP32" },
+      { "track": "hardware", "query": "x.com physical_int" },
+      { "track": "hardware", "query": "x.com NVIDIARobotics" },
+      { "track": "hardware", "query": "x.com PyTorch" },
+      { "track": "hardware", "query": "x.com robotics" }
+    ],
+    "ghQueries": [
+      { "kind": "x", "track": "coding", "query": "\"x.com/\" \"{month}\" Anthropic" },
+      { "kind": "x", "track": "bio", "query": "\"x.com/\" \"{month}\" protein" },
+      { "kind": "x", "track": "hardware", "query": "\"x.com/\" \"{month}\" robotics" },
+      { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" Agent" },
+      { "kind": "wx", "track": "bio", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" 制药" },
+      { "kind": "wx", "track": "hardware", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" 机器人" }
+    ]
+  }
+}

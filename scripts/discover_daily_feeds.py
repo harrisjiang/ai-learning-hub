@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """
 Fast concurrent discovery & live verification of fresh X posts and WeChat articles.
+All keywords, noise filters, queries, freshness window, and defaults are loaded from:
+  data/config.json -> feedDiscovery & resources.freshnessMaxDays
+
 - Sources for X status URLs:
   1) Hacker News Algolia API (no auth, high freshness, zero rate-limit issues)
   2) GitHub Code Search (`gh api search/code`, <= 6 queries total to stay under 10 req/min limit, NO `OR` operator)
 - Sources for WeChat articles (`mp.weixin.qq.com/s/...`):
   - GitHub Code Search (`gh api search/code`, simple single-keyword queries)
-- Concurrently verifies X posts via https://publish.twitter.com/oembed (author, exact date, text).
+- Concurrently verifies X posts via https://api.fxtwitter.com (author, exact date, text, likes, views).
 - Concurrently verifies WeChat articles via mp.weixin.qq.com HTML (exact create_time, title, author, preview).
-- Enforces >= 6-month freshness, topical relevance filtering, and deduplication against data/plan.json.
-- Always saves JSON output to `--out` (default: /tmp/daily_feed_candidates.json).
+- Enforces freshness window, topical relevance filtering, and deduplication against data/plan.json.
+- Always saves JSON output to `--out` (default from data/config.json: /tmp/daily_feed_candidates.json).
 - Also supports `--verify-x` and `--verify-wechat` to live-verify candidate URLs from search_web.
 """
 import argparse
@@ -26,32 +29,54 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PLAN_PATH = ROOT / "data" / "plan.json"
-DEFAULT_OUT = "/tmp/daily_feed_candidates.json"
+CONFIG_PATH = ROOT / "data" / "config.json"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
-MONTH_MAP = {
-    "January": 1, "February": 2, "March": 3, "April": 4, "May": 5, "June": 6,
-    "July": 7, "August": 8, "September": 9, "October": 10, "November": 11, "December": 12,
+FALLBACK_CONFIG = {
+    "resources": {"freshnessMaxDays": 183},
+    "feedDiscovery": {
+        "maxPerTrack": 4,
+        "defaultOutputPath": "/tmp/daily_feed_candidates.json",
+        "trackKeywords": {
+            "coding": ["claude", "codex", "cursor", "antigravity", "langgraph", "mcp", "agent", "llm", "编程", "智能体"],
+            "bio": ["alphafold", "medgemma", "boltz", "chai", "protein", "peptide", "drug", "clinical", "制药", "医疗", "蛋白"],
+            "hardware": ["esp32", "jetson", "hailo", "executorch", "robot", "robotics", "embodied", "机器人", "具身", "端侧", "硬件"],
+        },
+        "noiseKeywords": ["nemesiis", "webshell", "ransomware", "快递", "投资策略", "镜片"],
+        "hnQueries": [
+            {"track": "coding", "query": "x.com AnthropicAI"},
+            {"track": "bio", "query": "x.com GoogleDeepMind"},
+            {"track": "hardware", "query": "x.com EspressifSystem"},
+        ],
+        "ghQueries": [
+            {"kind": "x", "track": "coding", "query": '"x.com/" "{month}" Anthropic'},
+            {"kind": "x", "track": "bio", "query": '"x.com/" "{month}" protein'},
+            {"kind": "x", "track": "hardware", "query": '"x.com/" "{month}" robotics'},
+            {"kind": "wx", "track": "coding", "query": '"mp.weixin.qq.com/s/" "{month}" Agent'},
+            {"kind": "wx", "track": "bio", "query": '"mp.weixin.qq.com/s/" "{month}" 制药'},
+            {"kind": "wx", "track": "hardware", "query": '"mp.weixin.qq.com/s/" "{month}" 机器人'},
+        ],
+    },
 }
 
-TRACK_KEYWORDS = {
-    "coding": [
-        "claude", "codex", "cursor", "antigravity", "langgraph", "langchain", "mcp",
-        "agent", "agentic", "llm", "prompt", "harness", "eval", "rag", "coding",
-        "swe", "openai", "anthropic", "gemini", "skill", "subagent", "编程", "智能体", "大模型",
-    ],
-    "bio": [
-        "alphafold", "medgemma", "boltz", "chai", "evo 2", "evo2", "protein", "peptide",
-        "drug", "clinical", "medical", "fhir", "biotech", "genomic", "biology", "molecule",
-        "kinase", "cell", "wet lab", "制药", "医疗", "蛋白", "环肽", "生物", "基因", "临床", "湿实验",
-    ],
-    "hardware": [
-        "esp32", "espressif", "jetson", "hailo", "raspberry", "executorch", "tinyml",
-        "robot", "robotics", "embodied", "vla", "imu", "edge ai", "mcu", "risc-v",
-        "arduino", "sensor", "tennis", "badminton", "rk3588", "hardware", "物理",
-        "机器人", "具身", "端侧", "硬件", "嵌入式", "乐鑫", "芯片", "树莓派",
-    ],
-}
+
+def load_config() -> dict:
+    if CONFIG_PATH.exists():
+        try:
+            return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return FALLBACK_CONFIG
+
+
+CONFIG = load_config()
+FEED_CFG = CONFIG.get("feedDiscovery") or FALLBACK_CONFIG["feedDiscovery"]
+RES_CFG = CONFIG.get("resources") or FALLBACK_CONFIG["resources"]
+DEFAULT_OUT = FEED_CFG.get("defaultOutputPath") or "/tmp/daily_feed_candidates.json"
+DEFAULT_MAX_PER_TRACK = int(FEED_CFG.get("maxPerTrack") or 4)
+FRESHNESS_MAX_DAYS = int(RES_CFG.get("freshnessMaxDays") or 183)
+TRACK_KEYWORDS: dict[str, list[str]] = FEED_CFG.get("trackKeywords") or FALLBACK_CONFIG["feedDiscovery"]["trackKeywords"]
+NOISE_KEYWORDS: list[str] = [k.lower() for k in (FEED_CFG.get("noiseKeywords") or [])]
 
 
 def http_get(url: str, timeout: int = 8) -> str:
@@ -60,17 +85,11 @@ def http_get(url: str, timeout: int = 8) -> str:
         return r.read().decode("utf-8", errors="ignore")
 
 
-NOISE_KEYWORDS = [
-    "nemesiis", "webshell", "iis2bleed", "ransomware", "cobalt strike",
-    "快递", "投资策略", "镜片", "股票", "涨停", "实习费", "实习证明",
-]
-
-
 def classify_track(text: str, default_track: str) -> str | None:
     low = text.lower()
     if any(nk in low for nk in NOISE_KEYWORDS):
         return None
-    scores = {tr: sum(1 for kw in kws if kw in low) for tr, kws in TRACK_KEYWORDS.items()}
+    scores = {tr: sum(1 for kw in kws if kw.lower() in low) for tr, kws in TRACK_KEYWORDS.items()}
     best_tr, best_score = max(scores.items(), key=lambda kv: kv[1])
     if best_score == 0:
         return None
@@ -125,9 +144,7 @@ def verify_x_post(url: str, cutoff: str) -> dict | None:
     if not handle_m:
         return None
     user, sid = handle_m.group(1), handle_m.group(2)
-    canonical = f"https://x.com/{user}/status/{sid}"
 
-    # Primary: api.fxtwitter.com (fast, reliable, returns full text + exact timestamp + engagement)
     try:
         fx_api = f"https://api.fxtwitter.com/{user}/status/{sid}"
         data = json.loads(http_get(fx_api, timeout=7))
@@ -203,16 +220,18 @@ def verify_wechat_article(url: str, cutoff: str) -> dict | None:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--month", default=datetime.date.today().strftime("%Y-%m"))
-    parser.add_argument("--max-per-track", type=int, default=4)
+    parser.add_argument("--max-per-track", type=int, default=DEFAULT_MAX_PER_TRACK)
     parser.add_argument("--out", default=DEFAULT_OUT)
     parser.add_argument("--verify-x", nargs="*", default=[], help="Explicit X status URLs (track:url or url)")
     parser.add_argument("--verify-wechat", nargs="*", default=[], help="Explicit WeChat URLs (track:url or url)")
     args = parser.parse_args()
 
     today = datetime.date.today()
-    cutoff_date = today - datetime.timedelta(days=183)
+    cutoff_date = today - datetime.timedelta(days=FRESHNESS_MAX_DAYS)
     cutoff = cutoff_date.strftime("%Y-%m-%d")
-    cutoff_ts = int(datetime.datetime(cutoff_date.year, cutoff_date.month, cutoff_date.day, tzinfo=datetime.timezone.utc).timestamp())
+    cutoff_ts = int(
+        datetime.datetime(cutoff_date.year, cutoff_date.month, cutoff_date.day, tzinfo=datetime.timezone.utc).timestamp()
+    )
 
     plan = json.loads(PLAN_PATH.read_text(encoding="utf-8"))
     existing_x = {it["url"].rstrip("/") for it in plan["resources"].get("x", [])}
@@ -238,29 +257,11 @@ def main():
                 seen_wx.add(norm.split("?")[0])
                 wx_cands.append((tr, norm))
     else:
-        # 1) Fast Hacker News Algolia discovery for X status posts (high-signal accounts & topics)
+        # 1) Fast Hacker News Algolia discovery for X status posts (loaded from data/config.json)
         hn_queries = [
-            ("coding", "x.com AnthropicAI"),
-            ("coding", "x.com claudeai"),
-            ("coding", "x.com OpenAIDevs"),
-            ("coding", "x.com LangChainAI"),
-            ("coding", "x.com cursor_ai"),
-            ("coding", "x.com karpathy"),
-            ("coding", "x.com simonw"),
-            ("coding", "x.com swyx"),
-            ("bio", "x.com GoogleDeepMind"),
-            ("bio", "x.com AlphaFold"),
-            ("bio", "x.com IsomorphicLabs"),
-            ("bio", "x.com ArcInstitute"),
-            ("bio", "x.com protein"),
-            ("bio", "x.com biotech"),
-            ("bio", "x.com medical AI"),
-            ("hardware", "x.com EspressifSystem"),
-            ("hardware", "x.com ESP32"),
-            ("hardware", "x.com physical_int"),
-            ("hardware", "x.com NVIDIARobotics"),
-            ("hardware", "x.com PyTorch"),
-            ("hardware", "x.com robotics"),
+            (q_obj["track"], q_obj["query"])
+            for q_obj in (FEED_CFG.get("hnQueries") or [])
+            if q_obj.get("track") and q_obj.get("query")
         ]
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
             futs = {ex.submit(hn_search_x_urls, q, cutoff_ts, 35): tr for tr, q in hn_queries}
@@ -271,14 +272,11 @@ def main():
                         seen_x.add(u)
                         x_cands.append((tr, u))
 
-        # 2) GitHub Code Search (ONLY 6 simple single-keyword queries — NO `OR` — safely under 10 req/min!)
+        # 2) GitHub Code Search (loaded from data/config.json; keep <= 8 single-keyword queries without OR)
         gh_queries = [
-            ("x", "coding", f'"x.com/" "{args.month}" Anthropic'),
-            ("x", "bio", f'"x.com/" "{args.month}" protein'),
-            ("x", "hardware", f'"x.com/" "{args.month}" robotics'),
-            ("wx", "coding", f'"mp.weixin.qq.com/s/" "{args.month}" Agent'),
-            ("wx", "bio", f'"mp.weixin.qq.com/s/" "{args.month}" 制药'),
-            ("wx", "hardware", f'"mp.weixin.qq.com/s/" "{args.month}" 机器人'),
+            (q_obj["kind"], q_obj["track"], q_obj["query"].replace("{month}", args.month))
+            for q_obj in (FEED_CFG.get("ghQueries") or [])
+            if q_obj.get("kind") and q_obj.get("track") and q_obj.get("query")
         ]
         raw_by_bucket: dict[tuple[str, str], list[str]] = {}
         for idx, (kind, tr, q) in enumerate(gh_queries):
@@ -319,7 +317,6 @@ def main():
             for u in bucket[:16]:
                 wx_cands.append((tr, u))
 
-    # Cap total verification workload per track so no track is starved
     def cap_per_track(items: list[tuple[str, str]], limit: int = 20) -> list[tuple[str, str]]:
         counts_t: dict[str, int] = {}
         out_t: list[tuple[str, str]] = []
@@ -357,7 +354,6 @@ def main():
                 res["track"] = final_tr
                 verified_wx[final_tr].append(res)
 
-    # Sort newest first inside each track
     for bucket in (verified_x, verified_wx):
         for tr in bucket:
             bucket[tr].sort(key=lambda it: it.get("publishDate", ""), reverse=True)
@@ -365,6 +361,7 @@ def main():
     result = {
         "date": today.strftime("%Y-%m-%d"),
         "cutoff": cutoff,
+        "configSource": str(CONFIG_PATH),
         "x": verified_x,
         "wechat": verified_wx,
     }
@@ -376,6 +373,7 @@ def main():
         "x": {k: len(v) for k, v in verified_x.items()},
         "wechat": {k: len(v) for k, v in verified_wx.items()},
     }
+    print("CONFIG:", str(CONFIG_PATH))
     print("OUT_FILE:", str(out_path))
     print("DISCOVERY_DONE:", json.dumps(counts))
 
