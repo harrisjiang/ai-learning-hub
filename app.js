@@ -2409,21 +2409,112 @@ function renderProgressUI() {
   const goal = getDailyGoalMinutes();
   const todayMins = getDayMinutes(today);
   const todayPct = Math.min(100, Math.round((todayMins / goal) * 100));
+  const goalMet = todayMins >= goal;
 
   const activeDates = Object.keys(state.dailyRecords).filter((d) => getDayMinutes(d) > 0 && d <= today);
+  const goalMetDays = activeDates.filter((d) => getDayMinutes(d) >= goal).length;
   const totalMins = activeDates.reduce((s, d) => s + getDayMinutes(d), 0);
   const totalHours = (totalMins / 60).toFixed(1);
-  const totalItems = Object.values(state.dailyRecords).reduce((s, r) => s + (r.items?.length || 0), 0);
+  const avgMins = activeDates.length ? Math.round(totalMins / activeDates.length) : 0;
+
+  // Categorized completed item counts across all daily records
+  const catCounts = { mission: 0, kb: 0, resource: 0, task: 0, focus: 0, other: 0 };
+  let totalItems = 0;
+  Object.values(state.dailyRecords).forEach((r) => {
+    (r.items || []).forEach((it) => {
+      totalItems += 1;
+      const t = it.type || 'other';
+      if (Object.prototype.hasOwnProperty.call(catCounts, t)) catCounts[t] += 1;
+      else catCounts.other += 1;
+    });
+  });
+  const todayItemsCount = (state.dailyRecords[today]?.items || []).length;
+  const completedLessonsCount = recomputeCompletedDays().length;
   const streak = calcCalendarStreak();
 
-  // Hero Ring shows Today's Goal Clock Progress
-  const C = 2 * Math.PI * 58;
-  $('#overall-ring').style.strokeDashoffset = C * (1 - todayPct / 100);
+  // Hero Ring shows Today's Goal Progress (spacious inner label + clear caption below)
+  const C = 2 * Math.PI * 66;
+  const ringEl = $('#overall-ring');
+  if (ringEl) ringEl.style.strokeDashoffset = C * (1 - todayPct / 100);
   $('#overall-percent').textContent = formatDurationBadge(todayMins);
-  $('#overall-days-sub').textContent = `今日 ${todayPct}% · 目标 ${formatDurationBadge(goal)}`;
+
+  const pctPill = $('#overall-pct-pill');
+  if (pctPill) {
+    pctPill.textContent = `${todayPct}%`;
+    pctPill.classList.toggle('met', goalMet);
+  }
+  const captionEl = $('#overall-days-sub');
+  if (captionEl) {
+    const remainMins = Math.max(0, goal - todayMins);
+    captionEl.textContent = goalMet
+      ? `✅ 已达今日目标 ${formatDurationBadge(goal)}`
+      : `目标 ${formatDurationBadge(goal)} · 还差 ${formatDurationBadge(remainMins)}`;
+    captionEl.classList.toggle('met', goalMet);
+  }
+
+  // Card 1: Cumulative Study Days & Hours
   $('#kpi-days').textContent = activeDates.length;
   $('#kpi-hours').textContent = totalHours;
+  const avgBadge = $('#kpi-avg-badge');
+  if (avgBadge) avgBadge.textContent = activeDates.length ? `日均 ${formatDurationBadge(avgMins)}` : '今日起步';
+  const studyMetaEl = $('#kpi-study-meta');
+  if (studyMetaEl) {
+    studyMetaEl.innerHTML = `
+      <span class="kpi-micro-chip">🎓 已通关 <strong>${completedLessonsCount}</strong> 课</span>
+      <span class="kpi-micro-chip">🏅 达标 <strong>${goalMetDays}</strong> 天</span>
+      ${todayItemsCount ? `<span class="kpi-micro-chip">⚡ 今日 <strong>+${todayItemsCount}</strong> 项</span>` : ''}
+    `;
+  }
+
+  // Card 2: Categorized Completed Items Breakdown
   $('#kpi-items').textContent = totalItems;
+  const breakdownEl = $('#kpi-items-breakdown');
+  if (breakdownEl) {
+    const pills = [
+      { cls: 'mission', icon: '🎯', label: '每日任务', count: catCounts.mission, always: true },
+      { cls: 'kb', icon: '📖', label: '站内精读', count: catCounts.kb, always: true },
+      { cls: 'resource', icon: '⭐', label: '精选资源', count: catCounts.resource, always: true },
+      { cls: 'task', icon: '🗺️', label: '路线任务', count: catCounts.task, always: false },
+      { cls: 'focus', icon: '⏱️', label: '专注计时', count: catCounts.focus, always: false },
+    ].filter((p) => p.always || p.count > 0);
+    breakdownEl.innerHTML = pills
+      .map(
+        (p) =>
+          `<span class="kpi-cat-pill ${p.cls}">${p.icon} ${p.label} <strong>${p.count}</strong></span>`
+      )
+      .join('');
+  }
+
+  // Card 3: Live Knowledge Base Source & Track Breakdown
+  const notebooks = state.plan?.notebooks || [];
+  const kbIdxMap = state.kbIndex?.notebooks || {};
+  let totalKbSources = 0;
+  let totalZhDocs = 0;
+  const trackKb = { coding: 0, bio: 0, hardware: 0 };
+  notebooks.forEach((nb) => {
+    const meta = kbIdxMap[nb.code];
+    const cnt = Number(meta?.fullTextCount || meta?.sourceCount || nb.sources || 0);
+    totalKbSources += cnt;
+    totalZhDocs += Number(meta?.zhCount || 0);
+    if (Object.prototype.hasOwnProperty.call(trackKb, nb.track)) {
+      trackKb[nb.track] += cnt;
+    }
+  });
+  const kbSrcEl = $('#kpi-kb-sources');
+  if (kbSrcEl && totalKbSources > 0) kbSrcEl.textContent = totalKbSources;
+  const kbZhBadge = $('#kpi-kb-zh-badge');
+  if (kbZhBadge) {
+    kbZhBadge.textContent = totalZhDocs ? `🇨🇳 ${totalZhDocs} 篇中文精读` : `${notebooks.length || 8} 大知识库`;
+  }
+  const kbBreakEl = $('#kpi-kb-breakdown');
+  if (kbBreakEl && totalKbSources > 0) {
+    kbBreakEl.innerHTML = `
+      <span class="kpi-micro-chip"><i class="kpi-dot indigo"></i>编程 <strong>${trackKb.coding}</strong></span>
+      <span class="kpi-micro-chip"><i class="kpi-dot emerald"></i>医疗生物 <strong>${trackKb.bio}</strong></span>
+      <span class="kpi-micro-chip"><i class="kpi-dot amber"></i>AIoT硬件 <strong>${trackKb.hardware}</strong></span>
+    `;
+  }
+
   $('#streak-badge').textContent = `🔥 连续 ${streak} 天`;
 
   // Track Curriculum Progress Bars

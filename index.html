@@ -102,36 +102,59 @@
           </div>
 
           <div class="ring-layout">
-            <div class="progress-ring-wrap">
-              <svg class="progress-ring" viewBox="0 0 140 140">
-                <defs>
-                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#818CF8"/>
-                    <stop offset="50%" stop-color="#34D399"/>
-                    <stop offset="100%" stop-color="#FBBF24"/>
-                  </linearGradient>
-                </defs>
-                <circle class="ring-track" cx="70" cy="70" r="58" />
-                <circle class="ring-fill" id="overall-ring" cx="70" cy="70" r="58" stroke="url(#ringGrad)" />
-              </svg>
-              <div class="ring-center">
-                <span class="ring-percent" id="overall-percent">0m</span>
-                <span class="ring-sub" id="overall-days-sub">今日 / 120m</span>
+            <div class="ring-col">
+              <div class="progress-ring-wrap">
+                <svg class="progress-ring" viewBox="0 0 160 160">
+                  <defs>
+                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#818CF8"/>
+                      <stop offset="50%" stop-color="#34D399"/>
+                      <stop offset="100%" stop-color="#FBBF24"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-track" cx="80" cy="80" r="66" />
+                  <circle class="ring-fill" id="overall-ring" cx="80" cy="80" r="66" stroke="url(#ringGrad)" />
+                </svg>
+                <div class="ring-center">
+                  <span class="ring-eyebrow">今日学习</span>
+                  <span class="ring-percent" id="overall-percent">0m</span>
+                  <span class="ring-pct-pill" id="overall-pct-pill">0%</span>
+                </div>
               </div>
+              <div class="ring-caption" id="overall-days-sub">目标 2h · 距达标还差 2h</div>
             </div>
 
             <div class="kpi-stack">
-              <div class="kpi-box">
-                <span class="kpi-label">累计学习天数 / 时长</span>
-                <strong class="kpi-val"><span id="kpi-days">0</span><small> 天 · </small><span id="kpi-hours">0.0</span><small>h</small></strong>
+              <div class="kpi-box kpi-study">
+                <div class="kpi-head">
+                  <span class="kpi-label"><i class="kpi-dot indigo"></i>累计学习</span>
+                  <span class="kpi-badge" id="kpi-avg-badge">日均 0m</span>
+                </div>
+                <div class="kpi-val-row">
+                  <strong class="kpi-val"><span id="kpi-days">0</span><small> 天</small></strong>
+                  <span class="kpi-sep">·</span>
+                  <strong class="kpi-val accent-indigo"><span id="kpi-hours">0.0</span><small> h</small></strong>
+                </div>
+                <div class="kpi-sub-chips" id="kpi-study-meta"></div>
               </div>
-              <div class="kpi-box">
-                <span class="kpi-label">已完成内容项</span>
-                <strong class="kpi-val"><span id="kpi-items">0</span><small> 项（任务+资源）</small></strong>
+
+              <div class="kpi-box kpi-completed">
+                <div class="kpi-head">
+                  <span class="kpi-label"><i class="kpi-dot emerald"></i>已完成内容明细</span>
+                  <span class="kpi-total-pill">共 <strong id="kpi-items">0</strong> 项</span>
+                </div>
+                <div class="kpi-breakdown-grid" id="kpi-items-breakdown"></div>
               </div>
-              <div class="kpi-box">
-                <span class="kpi-label">知识库权威来源</span>
-                <strong class="kpi-val">425<small> 篇</small></strong>
+
+              <div class="kpi-box kpi-kb">
+                <div class="kpi-head">
+                  <span class="kpi-label"><i class="kpi-dot amber"></i>知识库权威来源</span>
+                  <span class="kpi-badge zh" id="kpi-kb-zh-badge">8 大知识库</span>
+                </div>
+                <div class="kpi-val-row">
+                  <strong class="kpi-val accent-amber"><span id="kpi-kb-sources">478</span><small> 篇全文</small></strong>
+                </div>
+                <div class="kpi-sub-chips" id="kpi-kb-breakdown"></div>
               </div>
             </div>
           </div>
