@@ -188,4 +188,5 @@ flowchart LR
 | 2026-12-22 | v1.2 | 为全部 30 篇新增及已有课程来源批量生成 `🧭 中文实战分析 + 中文/英文/双语三模译文`（新增 `nb-2/3/4/7/8-zh.json` 并补全 `nb-1-zh.json` 至 63/63，全站 88 篇中文精读，Day 1–30 课程 100% 覆盖） | `1d24eb9` |
 | 2026-12-22 | v1.3 | 修复英文原文与双语对照模式下的排版混乱：新增前端 `cleanRawEnglishForReader` 自动剔除 NotebookLM 抓回的网页导航栏/面包屑/页脚/裸链，重排为带标题层级与内联超链接的整洁 Markdown，并加固双栏 `overflow-wrap` 防溢出 | `14652f9` |
 | 2026-12-22 | v1.4 | 升级英文原文结构还原器：保留原始缩进并自动识别重构 Python/Bash/JSON/Env 代码块、ASCII 箭头流程图代码块（`User Prompt ↓ LLM ↓ Response` 等）及冒号引导的无序列表；同步修复代码块顶部 `复制代码` 按钮因 `flex: 1` 异常拉宽的样式问题 | `7a00bfb` |
-| 2026-12-22 | v1.5 | 从根源解决英文原文排版差异：新增 `scripts/fetch_clean_en_markdown.py` 直接从原站 HTML DOM / 官方 `.md` / GitHub 原始 `README.md` 无损提取原生 Markdown，升级 30 篇课程原文为 `format: "markdown"`（1:1 还原标题层级/加粗/列表/表格/代码块并彻底去除分享链与误判标题） | 本次提交 |
+| 2026-12-22 | v1.5 | 从根源解决英文原文排版差异：新增 `scripts/fetch_clean_en_markdown.py` 直接从原站 HTML DOM / 官方 `.md` / GitHub 原始 `README.md` 无损提取原生 Markdown，升级 30 篇课程原文为 `format: "markdown"`（1:1 还原标题层级/加粗/列表/表格/代码块并彻底去除分享链与误判标题） | `fc89c07` |
+| 2026-12-22 | v1.6 | 修复站内精读阅读器内点击「记入今日原文/讲义精读」时时长选择弹窗被阅读器遮罩（`z-index: 300 < 320`）挡住导致看似无响应的 Bug（提升 `#duration-modal` 至 `z-index: 380`、`#playbook-modal` 至 `340`），并为按钮增加 `✅ 今日已记入 (+XXm) · 修改时长` 即时状态反馈 | 本次提交 |

@@ -90,6 +90,7 @@ python3 -m http.server 8765
 | `TC-07.2` | P1 | 左侧紧凑导航 & 笔记持久化 | 左侧切换 `NB-1` → `NB-8`，在「图谱 & 笔记」写入笔记并刷新 | 左侧无大面积留白，笔记按笔记本独立保存并支持云同步 | ✅ 已验 |
 | `TC-07.3` | P0 | 已上线课程资源全量入库、站内直达与中文三模精读 | 在今日简报或总课程计划（Day 1–30）点击任意 `skakarh.com` / LangChain Academy / Hamel Evals / TeachOpenCADD / Evo 2 / MedGemma 2 / Random Nerd / Edge Impulse 课程芯片，切换 `中文版 / 英文原文 / 双语对照` | 命中绑定 `nbCode` + `sourceId`，直接弹出 `#kb-reader-modal` 展示顶部 `🧭 中文实战分析` 与完整三模译文（Day 1–30 课程中文覆盖率 100%，全库 478/478 有效来源、88 篇中文精读） | ✅ 已验 |
 | `TC-07.4` | P0 | 英文原文无损原生 Markdown 与双语 1:1 排版 | 打开 `skakarh.com` LangGraph Lesson 01 / Series 目录 / GitHub 课程仓库 / LangChain 官方文档，切换 `英文原文` 与 `双语对照` 模式 | `format: "markdown"` 课程原文直接以原站 HTML/GitHub 无损 Markdown 渲染：无 `linkedin/twitter` 分享链、无 `What You Will Learn` 误判标题，真实还原 `h1–h3`、`**bold**`、`<ul><li>`、`<pre><code>` 与流程图代码块，左右双语结构 1:1 对应 | ✅ 已验 |
+| `TC-07.5` | P0 | 站内精读弹窗内打卡层级与状态反馈 | 在 `#kb-reader-modal` 讲义页或原文页底部点击「✓ 记入今日原文精读 / 精读打卡」→ 选择时长确认 | `#duration-modal`（`z-index: 380`）正确浮现在 `#kb-reader-modal`（`320`）之上，确认后按钮立即变为 `✅ 今日已记入 (+XXm) · 修改时长`，同步更新今日进度环、日历详情清单并触发彩带 + Toast | ✅ 已验 |
 
 ### TC-08 · 精选资源库、`NEW` 微胶囊与 7 日保留锁（对应 FR-08）
 | 用例 ID | 优先级 | 测试场景 | 操作步骤 | 预期结果 | 最近状态 |
@@ -135,3 +136,4 @@ python3 -m http.server 8765
 | 2026-12-22 | 英文原文清洗重排与双语布局修复（TC-07.4 + 门禁） | **全部通过** | 实测 `skakarh`、`Anthropic`、`GitHub` 4 篇原文导航/页脚/裸链清洗断言通过，`node --check app.js` 与全量 JSON 回归门禁全绿 |
 | 2026-12-22 | 英文代码块/ASCII 流程图/列表重构 + 复制按钮样式修复（TC-07.4 + 门禁） | **全部通过** | 实测 LangGraph Lesson 01 精准还原 27 个代码块/流程图（保留 4 空格缩进）与全部无序列表边界，`复制代码` 按钮样式修复，全量回归门禁全绿 |
 | 2026-12-22 | 课程英文原文升级为原站 HTML/GitHub 无损原生 Markdown（TC-07.4 + 门禁） | **全部通过** | 30 篇课程原文通过 `scripts/fetch_clean_en_markdown.py` 升级为 `format: "markdown"`，实测 `skakarh` Lesson 01 与 Series 目录零分享链/零误判标题/真实 `h1-h3`+列表+代码块，全量回归门禁全绿 |
+| 2026-12-22 | 修复站内精读「记入今日精读」弹窗层级被遮挡（TC-07.5 + 门禁） | **全部通过** | 修复 `#duration-modal` (`z-index: 380`) > `#playbook-modal` (`340`) > `#kb-reader-modal` (`320`) 层级关系并补充已记入即时按钮态，`node --check app.js` 通过 |

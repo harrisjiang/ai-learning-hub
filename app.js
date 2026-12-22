@@ -3086,6 +3086,13 @@ async function renderKbReader() {
         </div>`
       : '';
 
+    const todayGuideStr = getLocalDateStr();
+    const existingGuideRec = (state.dailyRecords[todayGuideStr]?.items || []).find(
+      (x) => x.id === `kb::${nb.code}::${todayGuideStr}`
+    );
+    const guideBtnLabel = existingGuideRec
+      ? `✅ 今日已记入 (+${existingGuideRec.minutes}m) · 修改时长`
+      : '✓ 记入今日精读打卡';
     body.innerHTML = `
       <div class="kb-guide-layout">
         <article class="kb-prose">
@@ -3106,7 +3113,7 @@ async function renderKbReader() {
               <strong>读完这份精读讲义了吗？</strong>
               <div class="mono-muted">点击右侧按钮选择实际精读时长，直接记入今日打卡圆盘与完成清单。</div>
             </div>
-            <button type="button" class="btn btn-success btn-sm" id="kb-log-study-btn">✓ 记入今日精读打卡</button>
+            <button type="button" class="btn btn-success btn-sm" id="kb-log-study-btn">${guideBtnLabel}</button>
           </div>
         </article>
       </div>`;
@@ -3142,6 +3149,7 @@ async function renderKbReader() {
           today
         );
         fireConfetti();
+        logBtn.textContent = `✅ 今日已记入 (+${chosenMins}m) · 修改时长`;
         renderProgressUI();
         renderCalendar();
         renderDayDetail();
@@ -3338,7 +3346,11 @@ async function renderKbReader() {
             <strong>${isYt ? '看完并精读完这个视频了吗？' : '精读完这篇原文了吗？'}</strong>
             <div class="mono-muted">点击记录实际学习时长，直接计入今日打卡圆盘与完成清单。</div>
           </div>
-          <button type="button" class="btn btn-success btn-sm" id="kb-log-art-btn">✓ 记入今日${isYt ? '视频' : '原文'}精读</button>
+          <button type="button" class="btn btn-success btn-sm" id="kb-log-art-btn">${(() => {
+            const td = getLocalDateStr();
+            const ex = (state.dailyRecords[td]?.items || []).find((x) => x.id === `kb-art::${activeMeta.id}::${td}`);
+            return ex ? `✅ 今日已记入 (+${ex.minutes}m) · 修改时长` : `✓ 记入今日${isYt ? '视频' : '原文'}精读`;
+          })()}</button>
         </div>
       </div>`;
 
@@ -3391,6 +3403,7 @@ async function renderKbReader() {
           today
         );
         fireConfetti();
+        logArtBtn.textContent = `✅ 今日已记入 (+${chosenMins}m) · 修改时长`;
         renderProgressUI();
         renderCalendar();
         renderDayDetail();
