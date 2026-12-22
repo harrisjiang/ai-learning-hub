@@ -91,8 +91,8 @@
     }
   ],
   "studioArtifacts": [],
-  "sourceCount": 65,
-  "fullTextCount": 65,
+  "sourceCount": 67,
+  "fullTextCount": 67,
   "youtubeCount": 6,
   "lastSynced": "2026-12-22",
   "sources": [
@@ -405,6 +405,17 @@
       "readingMinutes": 1
     },
     {
+      "id": "cf7627ab-a339-41fd-a6da-b6e9149d8e20",
+      "title": "GitHub - ArcInstitute/evo2: Genome modeling and design across all domains of life · GitHub",
+      "url": "https://github.com/ArcInstitute/evo2",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 26004,
+      "readingMinutes": 14
+    },
+    {
       "id": "65c92a17-481d-493d-b08e-0220803951c3",
       "title": "GitHub - beda-software/fhir-py: FHIR Client for python",
       "url": "https://github.com/beda-software/fhir-py",
@@ -425,6 +436,17 @@
       "hasContent": true,
       "charCount": 33912,
       "readingMinutes": 19
+    },
+    {
+      "id": "26a34653-0295-42cb-9b4a-f4e72e570d88",
+      "title": "GitHub - volkamerlab/teachopencadd: TeachOpenCADD: a teaching platform for computer-aided drug design (CADD) using open source packages and data · GitHub",
+      "url": "https://github.com/volkamerlab/teachopencadd",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 24571,
+      "readingMinutes": 14
     },
     {
       "id": "5c647eb1-2e9b-4e56-953b-478b0431cc54",

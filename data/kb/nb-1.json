@@ -108,10 +108,10 @@
       "title": "Production AI Blueprint"
     }
   ],
-  "sourceCount": 58,
-  "fullTextCount": 58,
+  "sourceCount": 63,
+  "fullTextCount": 63,
   "youtubeCount": 1,
-  "lastSynced": "2026-12-20",
+  "lastSynced": "2026-12-22",
   "sources": [
     {
       "id": "19847398-f6b8-4873-8668-7bab5f9df2c1",
@@ -477,6 +477,17 @@
       "readingMinutes": 20
     },
     {
+      "id": "c92f7bb0-2c8f-42ea-9efe-baf73451a439",
+      "title": "LangChain Academy",
+      "url": "https://academy.langchain.com",
+      "domain": "academy.langchain.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 6590,
+      "readingMinutes": 4
+    },
+    {
       "id": "4f2ad9f0-76c8-4b54-93e5-cb0e9e9c4a06",
       "title": "LangChain_Short_Term_Memory.md",
       "url": "https://docs.langchain.com/oss/python/langchain/short-term-memory.md",
@@ -508,6 +519,50 @@
       "hasContent": true,
       "charCount": 53949,
       "readingMinutes": 30
+    },
+    {
+      "id": "b480412a-592c-4dbf-a249-ae9265127032",
+      "title": "LangGraph Nodes: 5 Proven Steps With Real Code and Tests",
+      "url": "https://www.skakarh.com/blog/langgraph-nodes",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 31585,
+      "readingMinutes": 18
+    },
+    {
+      "id": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34",
+      "title": "LangGraph State Management: Schemas and Reducers (2026)",
+      "url": "https://www.skakarh.com/blog/langgraph-state-management",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 38146,
+      "readingMinutes": 21
+    },
+    {
+      "id": "1b78972a-d851-478e-a55d-35fb108613b7",
+      "title": "LangGraph Tutorial: The Ultimate Guide to Building AI Agents (2026) - QAPulse by SK",
+      "url": "https://www.skakarh.com/blog/langgraph-tutorial",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 44610,
+      "readingMinutes": 25
+    },
+    {
+      "id": "948e6cb5-c612-41e7-bace-fcae0cd20c01",
+      "title": "LangGraph: Complete Zero to Hero — QAPulse by SK",
+      "url": "https://www.skakarh.com/series/langgraph-zero-to-hero",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 13242,
+      "readingMinutes": 7
     },
     {
       "id": "567dc19e-ca91-4d3e-ae96-9afb2304450f",

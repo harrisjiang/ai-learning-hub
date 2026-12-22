@@ -4460,7 +4460,7 @@ function renderCurriculumModal() {
       const list = Array.isArray(cfg?.links) && cfg.links.length
         ? cfg.links
         : cfg?.url
-          ? [{ label: cfg.label || '查看资料', url: cfg.url }]
+          ? [{ label: cfg.label || '查看资料', url: cfg.url, nbCode: cfg.nbCode, sourceId: cfg.sourceId }]
           : [];
       return list
         .map((lk) => {

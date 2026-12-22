@@ -131,8 +131,8 @@
     }
   ],
   "studioArtifacts": [],
-  "sourceCount": 63,
-  "fullTextCount": 63,
+  "sourceCount": 66,
+  "fullTextCount": 66,
   "youtubeCount": 5,
   "lastSynced": "2026-12-22",
   "sources": [
@@ -346,6 +346,28 @@
       "readingMinutes": 44
     },
     {
+      "id": "6796ffa4-dbcb-49ef-afe5-1e110978ee52",
+      "title": "GitHub - ArtLabss/tennis-tracking: Open-source Monocular Python HawkEye for Tennis · GitHub",
+      "url": "https://github.com/ArtLabss/tennis-tracking",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 24670,
+      "readingMinutes": 14
+    },
+    {
+      "id": "777ff50f-183f-4209-a786-654236786213",
+      "title": "GitHub - edgeimpulse/example-standalone-inferencing-espressif-esp32: Builds and runs an exported impulse locally (ESP IDF) · GitHub",
+      "url": "https://github.com/edgeimpulse/example-standalone-inferencing-espressif-esp32",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 14675,
+      "readingMinutes": 8
+    },
+    {
       "id": "c30dd1b0-528a-4cfe-8ef8-9054bd930fda",
       "title": "Give an agent a phone: ESP32-S3 as AirPlay eyes and USB HID hands on a stock iPhone · Developer Portal",
       "url": "https://developer.espressif.com/blog/2026/12/esp32-s3-usb-hid-iphone-agent/",
@@ -553,6 +575,17 @@
       "hasContent": true,
       "charCount": 5858,
       "readingMinutes": 3
+    },
+    {
+      "id": "a165033d-7722-4fdf-ad04-467dde43fa09",
+      "title": "Random Nerd Tutorials | Learn ESP32, ESP8266, Arduino, and Raspberry Pi",
+      "url": "https://randomnerdtutorials.com",
+      "domain": "randomnerdtutorials.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 10671,
+      "readingMinutes": 6
     },
     {
       "id": "1d06e832-538f-413e-983b-fb69edbf38f7",

@@ -25,8 +25,8 @@
             {
               "label": "📖 Anthropic: Context Engineering 原文",
               "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
-              "nbCode": "NB-1",
-              "sourceId": "5677c0b4-57ed-4a8b-b69d-4c615ea80ae2"
+              "nbCode": "NB-4",
+              "sourceId": "06bfe64f-64a5-4c4a-b5cb-be8a3b2b58ed"
             },
             {
               "label": "⚡ Gemini API: Prompt Caching 规则",
@@ -45,7 +45,9 @@
               "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
               "nbCode": "NB-1"
             }
-          ]
+          ],
+          "nbCode": "NB-4",
+          "sourceId": "06bfe64f-64a5-4c4a-b5cb-be8a3b2b58ed"
         },
         "practice60": {
           "url": "https://python.useinstructor.com/concepts/reask_validation/",
@@ -64,7 +66,9 @@
               "nbCode": "NB-1",
               "sourceId": "19847398-f6b8-4873-8668-7bab5f9df2c1"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "e7bcb816-f197-4728-9a94-58a75e48ac4a"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
@@ -183,7 +187,9 @@
               "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
               "nbCode": "NB-1"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "00137d07-70e3-46a0-b647-db821b78d7d7"
         },
         "practice60": {
           "url": "https://github.com/MartinCastroAlvarez/langgraph-short-long-term-memory",
@@ -202,7 +208,9 @@
               "nbCode": "NB-1",
               "sourceId": "932bac1d-f55e-453f-95e6-2386d3342112"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "90ad7ec4-048b-43d3-a255-f5142dff1492"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
@@ -296,22 +304,30 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 01：零基础入门（从第 1 课开始）",
-              "url": "https://www.skakarh.com/blog/langgraph-tutorial"
+              "url": "https://www.skakarh.com/blog/langgraph-tutorial",
+              "nbCode": "NB-1",
+              "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
             },
             {
               "label": "🗺️ LangGraph Zero to Hero 完整 18 课目录",
-              "url": "https://www.skakarh.com/series/langgraph-zero-to-hero"
+              "url": "https://www.skakarh.com/series/langgraph-zero-to-hero",
+              "nbCode": "NB-1",
+              "sourceId": "948e6cb5-c612-41e7-bace-fcae0cd20c01"
             },
             {
               "label": "🎓 LangChain Academy 官方免费入门课（选看对照）",
-              "url": "https://academy.langchain.com/"
+              "url": "https://academy.langchain.com/",
+              "nbCode": "NB-1",
+              "sourceId": "c92f7bb0-2c8f-42ea-9efe-baf73451a439"
             },
             {
               "label": "📚 NB-1 站内中文精读讲义（先看第 4 节概念总览）",
               "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
               "nbCode": "NB-1"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
         },
         "practice60": {
           "url": "https://www.skakarh.com/blog/langgraph-tutorial",
@@ -320,13 +336,19 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 01：从零搭建第一张 StateGraph",
-              "url": "https://www.skakarh.com/blog/langgraph-tutorial"
+              "url": "https://www.skakarh.com/blog/langgraph-tutorial",
+              "nbCode": "NB-1",
+              "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
             },
             {
               "label": "🗺️ LangGraph Zero to Hero 完整 18 课目录",
-              "url": "https://www.skakarh.com/series/langgraph-zero-to-hero"
+              "url": "https://www.skakarh.com/series/langgraph-zero-to-hero",
+              "nbCode": "NB-1",
+              "sourceId": "948e6cb5-c612-41e7-bace-fcae0cd20c01"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
@@ -424,14 +446,18 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 02：State Management & Reducers",
-              "url": "https://www.skakarh.com/blog/langgraph-state-management"
+              "url": "https://www.skakarh.com/blog/langgraph-state-management",
+              "nbCode": "NB-1",
+              "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
             },
             {
               "label": "📚 打开 NB-1 站内精读讲义",
               "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
               "nbCode": "NB-1"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
         },
         "practice60": {
           "url": "https://www.skakarh.com/blog/langgraph-state-management",
@@ -440,9 +466,13 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 02：State Management & Reducers",
-              "url": "https://www.skakarh.com/blog/langgraph-state-management"
+              "url": "https://www.skakarh.com/blog/langgraph-state-management",
+              "nbCode": "NB-1",
+              "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
@@ -536,14 +566,18 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 03：Nodes 编写、重试与单测",
-              "url": "https://www.skakarh.com/blog/langgraph-nodes"
+              "url": "https://www.skakarh.com/blog/langgraph-nodes",
+              "nbCode": "NB-1",
+              "sourceId": "b480412a-592c-4dbf-a249-ae9265127032"
             },
             {
               "label": "📚 打开 NB-1 站内精读讲义",
               "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
               "nbCode": "NB-1"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "b480412a-592c-4dbf-a249-ae9265127032"
         },
         "practice60": {
           "url": "https://www.skakarh.com/blog/langgraph-nodes",
@@ -552,9 +586,13 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 03：Nodes 编写、重试与单测",
-              "url": "https://www.skakarh.com/blog/langgraph-nodes"
+              "url": "https://www.skakarh.com/blog/langgraph-nodes",
+              "nbCode": "NB-1",
+              "sourceId": "b480412a-592c-4dbf-a249-ae9265127032"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "b480412a-592c-4dbf-a249-ae9265127032"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
@@ -657,7 +695,9 @@
               "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
               "nbCode": "NB-1"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "932bac1d-f55e-453f-95e6-2386d3342112"
         },
         "practice60": {
           "url": "https://www.skakarh.com/blog/langgraph-checkpointing",
@@ -670,7 +710,9 @@
               "nbCode": "NB-1",
               "sourceId": "932bac1d-f55e-453f-95e6-2386d3342112"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "932bac1d-f55e-453f-95e6-2386d3342112"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
@@ -764,14 +806,18 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 05：Human-in-the-Loop 审批暂停与恢复",
-              "url": "https://www.skakarh.com/blog/langgraph-human-in-the-loop"
+              "url": "https://www.skakarh.com/blog/langgraph-human-in-the-loop",
+              "nbCode": "NB-2",
+              "sourceId": "9a9b22ae-0a99-40f9-bc01-a1995aafd612"
             },
             {
               "label": "📚 打开 NB-2 站内精读讲义",
               "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
               "nbCode": "NB-2"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "9a9b22ae-0a99-40f9-bc01-a1995aafd612"
         },
         "practice60": {
           "url": "https://www.skakarh.com/blog/langgraph-human-in-the-loop",
@@ -780,9 +826,13 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 05：Human-in-the-Loop 审批暂停与恢复",
-              "url": "https://www.skakarh.com/blog/langgraph-human-in-the-loop"
+              "url": "https://www.skakarh.com/blog/langgraph-human-in-the-loop",
+              "nbCode": "NB-2",
+              "sourceId": "9a9b22ae-0a99-40f9-bc01-a1995aafd612"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "9a9b22ae-0a99-40f9-bc01-a1995aafd612"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
@@ -876,14 +926,18 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 06：Conditional Edges 路由与循环",
-              "url": "https://www.skakarh.com/blog/langgraph-conditional-edges"
+              "url": "https://www.skakarh.com/blog/langgraph-conditional-edges",
+              "nbCode": "NB-2",
+              "sourceId": "7a107165-e354-4a2c-a373-80e063dad92d"
             },
             {
               "label": "📚 打开 NB-2 站内精读讲义",
               "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
               "nbCode": "NB-2"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "7a107165-e354-4a2c-a373-80e063dad92d"
         },
         "practice60": {
           "url": "https://www.skakarh.com/blog/langgraph-conditional-edges",
@@ -892,9 +946,13 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 06：Conditional Edges 路由与循环",
-              "url": "https://www.skakarh.com/blog/langgraph-conditional-edges"
+              "url": "https://www.skakarh.com/blog/langgraph-conditional-edges",
+              "nbCode": "NB-2",
+              "sourceId": "7a107165-e354-4a2c-a373-80e063dad92d"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "7a107165-e354-4a2c-a373-80e063dad92d"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
@@ -988,14 +1046,18 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 07：ToolNode 工具调度与异常测试",
-              "url": "https://www.skakarh.com/blog/langgraph-tool-calling-agents"
+              "url": "https://www.skakarh.com/blog/langgraph-tool-calling-agents",
+              "nbCode": "NB-2",
+              "sourceId": "c5b6ade1-1df2-4421-8a91-66af5872cce4"
             },
             {
               "label": "📚 打开 NB-2 站内精读讲义",
               "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
               "nbCode": "NB-2"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "c5b6ade1-1df2-4421-8a91-66af5872cce4"
         },
         "practice60": {
           "url": "https://www.skakarh.com/blog/langgraph-tool-calling-agents",
@@ -1004,9 +1066,13 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 07：ToolNode 工具调度与异常测试",
-              "url": "https://www.skakarh.com/blog/langgraph-tool-calling-agents"
+              "url": "https://www.skakarh.com/blog/langgraph-tool-calling-agents",
+              "nbCode": "NB-2",
+              "sourceId": "c5b6ade1-1df2-4421-8a91-66af5872cce4"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "c5b6ade1-1df2-4421-8a91-66af5872cce4"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
@@ -1093,14 +1159,18 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 08：Subgraphs 模块化与上下文隔离",
-              "url": "https://www.skakarh.com/blog/langgraph-subgraphs"
+              "url": "https://www.skakarh.com/blog/langgraph-subgraphs",
+              "nbCode": "NB-2",
+              "sourceId": "37370859-9ae7-411f-b71e-3cef20a4cffd"
             },
             {
               "label": "📚 打开 NB-2 站内精读讲义",
               "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
               "nbCode": "NB-2"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "37370859-9ae7-411f-b71e-3cef20a4cffd"
         },
         "practice60": {
           "url": "https://www.skakarh.com/blog/langgraph-subgraphs",
@@ -1109,9 +1179,13 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 08：Subgraphs 模块化与上下文隔离",
-              "url": "https://www.skakarh.com/blog/langgraph-subgraphs"
+              "url": "https://www.skakarh.com/blog/langgraph-subgraphs",
+              "nbCode": "NB-2",
+              "sourceId": "37370859-9ae7-411f-b71e-3cef20a4cffd"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "37370859-9ae7-411f-b71e-3cef20a4cffd"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
@@ -1198,14 +1272,18 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 09：Supervisor Pattern 多智能体编排",
-              "url": "https://www.skakarh.com/blog/langgraph-supervisor-pattern"
+              "url": "https://www.skakarh.com/blog/langgraph-supervisor-pattern",
+              "nbCode": "NB-2",
+              "sourceId": "d7838858-9f1d-4780-b3c4-8393f91afcc4"
             },
             {
               "label": "📚 打开 NB-2 站内精读讲义",
               "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
               "nbCode": "NB-2"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "d7838858-9f1d-4780-b3c4-8393f91afcc4"
         },
         "practice60": {
           "url": "https://www.skakarh.com/blog/langgraph-supervisor-pattern",
@@ -1214,9 +1292,13 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 09：Supervisor Pattern 多智能体编排",
-              "url": "https://www.skakarh.com/blog/langgraph-supervisor-pattern"
+              "url": "https://www.skakarh.com/blog/langgraph-supervisor-pattern",
+              "nbCode": "NB-2",
+              "sourceId": "d7838858-9f1d-4780-b3c4-8393f91afcc4"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "d7838858-9f1d-4780-b3c4-8393f91afcc4"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
@@ -1310,14 +1392,18 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 10：Send API 动态并行工作流",
-              "url": "https://www.skakarh.com/blog/langgraph-send-api"
+              "url": "https://www.skakarh.com/blog/langgraph-send-api",
+              "nbCode": "NB-2",
+              "sourceId": "6bc85777-0eb8-4aa8-9fc6-4ad3c4e4b9c7"
             },
             {
               "label": "📚 打开 NB-2 站内精读讲义",
               "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
               "nbCode": "NB-2"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "6bc85777-0eb8-4aa8-9fc6-4ad3c4e4b9c7"
         },
         "practice60": {
           "url": "https://www.skakarh.com/blog/langgraph-send-api",
@@ -1326,9 +1412,13 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 10：Send API 动态并行工作流",
-              "url": "https://www.skakarh.com/blog/langgraph-send-api"
+              "url": "https://www.skakarh.com/blog/langgraph-send-api",
+              "nbCode": "NB-2",
+              "sourceId": "6bc85777-0eb8-4aa8-9fc6-4ad3c4e4b9c7"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "6bc85777-0eb8-4aa8-9fc6-4ad3c4e4b9c7"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
@@ -1422,14 +1512,18 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 11：Research Agents 检索-分析-推理实战",
-              "url": "https://www.skakarh.com/blog/langgraph-research-agents"
+              "url": "https://www.skakarh.com/blog/langgraph-research-agents",
+              "nbCode": "NB-2",
+              "sourceId": "46f37a10-6a84-4dbd-9ed3-09a89ec86561"
             },
             {
               "label": "📚 打开 NB-2 站内精读讲义",
               "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
               "nbCode": "NB-2"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "46f37a10-6a84-4dbd-9ed3-09a89ec86561"
         },
         "practice60": {
           "url": "https://www.skakarh.com/blog/langgraph-research-agents",
@@ -1438,9 +1532,13 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 11：Research Agents 检索-分析-推理实战",
-              "url": "https://www.skakarh.com/blog/langgraph-research-agents"
+              "url": "https://www.skakarh.com/blog/langgraph-research-agents",
+              "nbCode": "NB-2",
+              "sourceId": "46f37a10-6a84-4dbd-9ed3-09a89ec86561"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "46f37a10-6a84-4dbd-9ed3-09a89ec86561"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
@@ -1534,14 +1632,18 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 12：生产级架构与 Runtime Context",
-              "url": "https://www.skakarh.com/blog/langgraph-production-architecture"
+              "url": "https://www.skakarh.com/blog/langgraph-production-architecture",
+              "nbCode": "NB-2",
+              "sourceId": "b0227ff1-a5df-4659-bdc1-c5a5de57b950"
             },
             {
               "label": "📚 打开 NB-2 站内精读讲义",
               "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
               "nbCode": "NB-2"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "b0227ff1-a5df-4659-bdc1-c5a5de57b950"
         },
         "practice60": {
           "url": "https://www.skakarh.com/blog/langgraph-production-architecture",
@@ -1550,9 +1652,13 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 12：生产级架构与 Runtime Context",
-              "url": "https://www.skakarh.com/blog/langgraph-production-architecture"
+              "url": "https://www.skakarh.com/blog/langgraph-production-architecture",
+              "nbCode": "NB-2",
+              "sourceId": "b0227ff1-a5df-4659-bdc1-c5a5de57b950"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "b0227ff1-a5df-4659-bdc1-c5a5de57b950"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
@@ -1639,14 +1745,18 @@
           "links": [
             {
               "label": "🧠 skakarh: Claude Code Zero to Hero",
-              "url": "https://www.skakarh.com/series/claude-code-tutorial"
+              "url": "https://www.skakarh.com/series/claude-code-tutorial",
+              "nbCode": "NB-4",
+              "sourceId": "d23edc9b-eace-400d-920c-52840354de7d"
             },
             {
               "label": "📚 打开 NB-4 站内精读讲义",
               "url": "https://notebook.google.com/notebook/17fcb19e-a781-4572-aeb9-3e0b9aafebef",
               "nbCode": "NB-4"
             }
-          ]
+          ],
+          "nbCode": "NB-4",
+          "sourceId": "d23edc9b-eace-400d-920c-52840354de7d"
         },
         "practice60": {
           "url": "https://www.skakarh.com/series/claude-code-tutorial",
@@ -1655,9 +1765,13 @@
           "links": [
             {
               "label": "🧠 skakarh: Claude Code Zero to Hero",
-              "url": "https://www.skakarh.com/series/claude-code-tutorial"
+              "url": "https://www.skakarh.com/series/claude-code-tutorial",
+              "nbCode": "NB-4",
+              "sourceId": "d23edc9b-eace-400d-920c-52840354de7d"
             }
-          ]
+          ],
+          "nbCode": "NB-4",
+          "sourceId": "d23edc9b-eace-400d-920c-52840354de7d"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/17fcb19e-a781-4572-aeb9-3e0b9aafebef",
@@ -1744,14 +1858,18 @@
           "links": [
             {
               "label": "🎬 YouTube: Claude Code 2026 完整实战（8万+播放）",
-              "url": "https://www.youtube.com/watch?v=FaF__CALVzE"
+              "url": "https://www.youtube.com/watch?v=FaF__CALVzE",
+              "nbCode": "NB-4",
+              "sourceId": "4ec40cfb-eb2b-4730-b8bc-bad55b61b5a5"
             },
             {
               "label": "📚 打开 NB-4 站内精读讲义",
               "url": "https://notebook.google.com/notebook/17fcb19e-a781-4572-aeb9-3e0b9aafebef",
               "nbCode": "NB-4"
             }
-          ]
+          ],
+          "nbCode": "NB-4",
+          "sourceId": "4ec40cfb-eb2b-4730-b8bc-bad55b61b5a5"
         },
         "practice60": {
           "url": "https://www.youtube.com/watch?v=FaF__CALVzE",
@@ -1760,9 +1878,13 @@
           "links": [
             {
               "label": "🎬 YouTube: Claude Code 2026 完整实战（8万+播放）",
-              "url": "https://www.youtube.com/watch?v=FaF__CALVzE"
+              "url": "https://www.youtube.com/watch?v=FaF__CALVzE",
+              "nbCode": "NB-4",
+              "sourceId": "4ec40cfb-eb2b-4730-b8bc-bad55b61b5a5"
             }
-          ]
+          ],
+          "nbCode": "NB-4",
+          "sourceId": "4ec40cfb-eb2b-4730-b8bc-bad55b61b5a5"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/17fcb19e-a781-4572-aeb9-3e0b9aafebef",
@@ -1856,14 +1978,18 @@
           "links": [
             {
               "label": "🎬 Google 官方：用 Antigravity 自动化全 SDLC",
-              "url": "https://www.youtube.com/watch?v=K3YYr6yauAw"
+              "url": "https://www.youtube.com/watch?v=K3YYr6yauAw",
+              "nbCode": "NB-4",
+              "sourceId": "eec67ed3-8164-4791-96f1-229d826cde3b"
             },
             {
               "label": "📚 打开 NB-4 站内精读讲义",
               "url": "https://notebook.google.com/notebook/17fcb19e-a781-4572-aeb9-3e0b9aafebef",
               "nbCode": "NB-4"
             }
-          ]
+          ],
+          "nbCode": "NB-4",
+          "sourceId": "eec67ed3-8164-4791-96f1-229d826cde3b"
         },
         "practice60": {
           "url": "https://www.youtube.com/watch?v=K3YYr6yauAw",
@@ -1872,9 +1998,13 @@
           "links": [
             {
               "label": "🎬 Google 官方：用 Antigravity 自动化全 SDLC",
-              "url": "https://www.youtube.com/watch?v=K3YYr6yauAw"
+              "url": "https://www.youtube.com/watch?v=K3YYr6yauAw",
+              "nbCode": "NB-4",
+              "sourceId": "eec67ed3-8164-4791-96f1-229d826cde3b"
             }
-          ]
+          ],
+          "nbCode": "NB-4",
+          "sourceId": "eec67ed3-8164-4791-96f1-229d826cde3b"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/17fcb19e-a781-4572-aeb9-3e0b9aafebef",
@@ -1968,14 +2098,18 @@
           "links": [
             {
               "label": "💻 skakarh: OpenAI Codex Zero to Hero",
-              "url": "https://www.skakarh.com/series/openai-codex-zero-to-hero"
+              "url": "https://www.skakarh.com/series/openai-codex-zero-to-hero",
+              "nbCode": "NB-4",
+              "sourceId": "7e8dbd56-c665-4816-875b-136b8f289111"
             },
             {
               "label": "📚 打开 NB-4 站内精读讲义",
               "url": "https://notebook.google.com/notebook/17fcb19e-a781-4572-aeb9-3e0b9aafebef",
               "nbCode": "NB-4"
             }
-          ]
+          ],
+          "nbCode": "NB-4",
+          "sourceId": "7e8dbd56-c665-4816-875b-136b8f289111"
         },
         "practice60": {
           "url": "https://www.skakarh.com/series/openai-codex-zero-to-hero",
@@ -1984,9 +2118,13 @@
           "links": [
             {
               "label": "💻 skakarh: OpenAI Codex Zero to Hero",
-              "url": "https://www.skakarh.com/series/openai-codex-zero-to-hero"
+              "url": "https://www.skakarh.com/series/openai-codex-zero-to-hero",
+              "nbCode": "NB-4",
+              "sourceId": "7e8dbd56-c665-4816-875b-136b8f289111"
             }
-          ]
+          ],
+          "nbCode": "NB-4",
+          "sourceId": "7e8dbd56-c665-4816-875b-136b8f289111"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/17fcb19e-a781-4572-aeb9-3e0b9aafebef",
@@ -2080,14 +2218,18 @@
           "links": [
             {
               "label": "🎬 三大 Agent 协同：Hooks / Worktree / Skills 配置",
-              "url": "https://www.youtube.com/watch?v=-zeUl3-Onl4"
+              "url": "https://www.youtube.com/watch?v=-zeUl3-Onl4",
+              "nbCode": "NB-4",
+              "sourceId": "1c233559-49d1-4437-9fa6-811cdd2cfeb2"
             },
             {
               "label": "📚 打开 NB-4 站内精读讲义",
               "url": "https://notebook.google.com/notebook/17fcb19e-a781-4572-aeb9-3e0b9aafebef",
               "nbCode": "NB-4"
             }
-          ]
+          ],
+          "nbCode": "NB-4",
+          "sourceId": "1c233559-49d1-4437-9fa6-811cdd2cfeb2"
         },
         "practice60": {
           "url": "https://www.youtube.com/watch?v=-zeUl3-Onl4",
@@ -2096,9 +2238,13 @@
           "links": [
             {
               "label": "🎬 三大 Agent 协同：Hooks / Worktree / Skills 配置",
-              "url": "https://www.youtube.com/watch?v=-zeUl3-Onl4"
+              "url": "https://www.youtube.com/watch?v=-zeUl3-Onl4",
+              "nbCode": "NB-4",
+              "sourceId": "1c233559-49d1-4437-9fa6-811cdd2cfeb2"
             }
-          ]
+          ],
+          "nbCode": "NB-4",
+          "sourceId": "1c233559-49d1-4437-9fa6-811cdd2cfeb2"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/17fcb19e-a781-4572-aeb9-3e0b9aafebef",
@@ -2301,14 +2447,18 @@
           "links": [
             {
               "label": "🔗 skakarh: Learn MCP - Zero to Hero",
-              "url": "https://www.skakarh.com/series/mcp-zero-to-hero"
+              "url": "https://www.skakarh.com/series/mcp-zero-to-hero",
+              "nbCode": "NB-2",
+              "sourceId": "4d5d3722-5be4-48f6-adb4-f0fa006cce01"
             },
             {
               "label": "📚 打开 NB-2 站内精读讲义",
               "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
               "nbCode": "NB-2"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "4d5d3722-5be4-48f6-adb4-f0fa006cce01"
         },
         "practice60": {
           "url": "https://www.skakarh.com/series/mcp-zero-to-hero",
@@ -2317,9 +2467,13 @@
           "links": [
             {
               "label": "🔗 skakarh: Learn MCP - Zero to Hero",
-              "url": "https://www.skakarh.com/series/mcp-zero-to-hero"
+              "url": "https://www.skakarh.com/series/mcp-zero-to-hero",
+              "nbCode": "NB-2",
+              "sourceId": "4d5d3722-5be4-48f6-adb4-f0fa006cce01"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "4d5d3722-5be4-48f6-adb4-f0fa006cce01"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
@@ -2413,14 +2567,18 @@
           "links": [
             {
               "label": "🎓 Hugging Face Learn: MCP & Agents 免费课程",
-              "url": "https://huggingface.co/learn"
+              "url": "https://huggingface.co/learn",
+              "nbCode": "NB-2",
+              "sourceId": "3d63e3b3-c7ae-431c-bc92-45a52684f1f6"
             },
             {
               "label": "📚 打开 NB-2 站内精读讲义",
               "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
               "nbCode": "NB-2"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "3d63e3b3-c7ae-431c-bc92-45a52684f1f6"
         },
         "practice60": {
           "url": "https://huggingface.co/learn",
@@ -2429,9 +2587,13 @@
           "links": [
             {
               "label": "🎓 Hugging Face Learn: MCP & Agents 免费课程",
-              "url": "https://huggingface.co/learn"
+              "url": "https://huggingface.co/learn",
+              "nbCode": "NB-2",
+              "sourceId": "3d63e3b3-c7ae-431c-bc92-45a52684f1f6"
             }
-          ]
+          ],
+          "nbCode": "NB-2",
+          "sourceId": "3d63e3b3-c7ae-431c-bc92-45a52684f1f6"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/356aa072-83d2-41a6-8747-1381e7be1709",
@@ -2634,14 +2796,18 @@
           "links": [
             {
               "label": "🤖 skakarh: Agentic QA & LLMs（18/18 完结系列）",
-              "url": "https://www.skakarh.com/series/agentic-qa-llm-testing"
+              "url": "https://www.skakarh.com/series/agentic-qa-llm-testing",
+              "nbCode": "NB-3",
+              "sourceId": "b24d1760-7152-4022-b14b-df6060959cdc"
             },
             {
               "label": "📚 打开 NB-3 站内精读讲义",
               "url": "https://notebook.google.com/notebook/d3cee6b8-d043-4218-9ede-518e282d2280",
               "nbCode": "NB-3"
             }
-          ]
+          ],
+          "nbCode": "NB-3",
+          "sourceId": "b24d1760-7152-4022-b14b-df6060959cdc"
         },
         "practice60": {
           "url": "https://www.skakarh.com/series/agentic-qa-llm-testing",
@@ -2650,9 +2816,13 @@
           "links": [
             {
               "label": "🤖 skakarh: Agentic QA & LLMs（18/18 完结系列）",
-              "url": "https://www.skakarh.com/series/agentic-qa-llm-testing"
+              "url": "https://www.skakarh.com/series/agentic-qa-llm-testing",
+              "nbCode": "NB-3",
+              "sourceId": "b24d1760-7152-4022-b14b-df6060959cdc"
             }
-          ]
+          ],
+          "nbCode": "NB-3",
+          "sourceId": "b24d1760-7152-4022-b14b-df6060959cdc"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/d3cee6b8-d043-4218-9ede-518e282d2280",
@@ -2740,31 +2910,39 @@
       },
       "missionLinks": {
         "input40": {
-          "url": "https://hamel.dev/",
+          "url": "https://hamel.dev/blog/posts/evals",
           "label": "📊 Hamel Husain: Your AI Product Needs Evals",
           "track": "coding",
           "links": [
             {
               "label": "📊 Hamel Husain: Your AI Product Needs Evals",
-              "url": "https://hamel.dev/"
+              "url": "https://hamel.dev/blog/posts/evals",
+              "nbCode": "NB-3",
+              "sourceId": "6ba4b233-27eb-4ac6-a410-0435f11f2599"
             },
             {
               "label": "📚 打开 NB-3 站内精读讲义",
               "url": "https://notebook.google.com/notebook/d3cee6b8-d043-4218-9ede-518e282d2280",
               "nbCode": "NB-3"
             }
-          ]
+          ],
+          "nbCode": "NB-3",
+          "sourceId": "6ba4b233-27eb-4ac6-a410-0435f11f2599"
         },
         "practice60": {
-          "url": "https://hamel.dev/",
+          "url": "https://hamel.dev/blog/posts/evals",
           "label": "参考文档 · Day 25 · 错误分析与可观测性",
           "track": "coding",
           "links": [
             {
               "label": "📊 Hamel Husain: Your AI Product Needs Evals",
-              "url": "https://hamel.dev/"
+              "url": "https://hamel.dev/blog/posts/evals",
+              "nbCode": "NB-3",
+              "sourceId": "6ba4b233-27eb-4ac6-a410-0435f11f2599"
             }
-          ]
+          ],
+          "nbCode": "NB-3",
+          "sourceId": "6ba4b233-27eb-4ac6-a410-0435f11f2599"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/d3cee6b8-d043-4218-9ede-518e282d2280",
@@ -2852,31 +3030,39 @@
       },
       "missionLinks": {
         "input40": {
-          "url": "https://teachopencadd.readthedocs.io/",
+          "url": "https://github.com/volkamerlab/teachopencadd",
           "label": "🧬 TeachOpenCADD 开源药物发现模块化教程",
           "track": "bio",
           "links": [
             {
               "label": "🧬 TeachOpenCADD 开源药物发现模块化教程",
-              "url": "https://teachopencadd.readthedocs.io/"
+              "url": "https://github.com/volkamerlab/teachopencadd",
+              "nbCode": "NB-7",
+              "sourceId": "26a34653-0295-42cb-9b4a-f4e72e570d88"
             },
             {
               "label": "📚 打开 NB-7 站内精读讲义",
               "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
               "nbCode": "NB-7"
             }
-          ]
+          ],
+          "nbCode": "NB-7",
+          "sourceId": "26a34653-0295-42cb-9b4a-f4e72e570d88"
         },
         "practice60": {
-          "url": "https://teachopencadd.readthedocs.io/",
+          "url": "https://github.com/volkamerlab/teachopencadd",
           "label": "参考文档 · Day 26 · AI 医疗生物 01",
           "track": "bio",
           "links": [
             {
               "label": "🧬 TeachOpenCADD 开源药物发现模块化教程",
-              "url": "https://teachopencadd.readthedocs.io/"
+              "url": "https://github.com/volkamerlab/teachopencadd",
+              "nbCode": "NB-7",
+              "sourceId": "26a34653-0295-42cb-9b4a-f4e72e570d88"
             }
-          ]
+          ],
+          "nbCode": "NB-7",
+          "sourceId": "26a34653-0295-42cb-9b4a-f4e72e570d88"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
@@ -3079,14 +3265,18 @@
           "links": [
             {
               "label": "🏥 Google Research: MedGemma 2 端侧临床模型",
-              "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/"
+              "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+              "nbCode": "NB-7",
+              "sourceId": "9af29e81-8fd8-4946-b799-d82392bda570"
             },
             {
               "label": "📚 打开 NB-7 站内精读讲义",
               "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
               "nbCode": "NB-7"
             }
-          ]
+          ],
+          "nbCode": "NB-7",
+          "sourceId": "9af29e81-8fd8-4946-b799-d82392bda570"
         },
         "practice60": {
           "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
@@ -3095,9 +3285,13 @@
           "links": [
             {
               "label": "🏥 Google Research: MedGemma 2 端侧临床模型",
-              "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/"
+              "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+              "nbCode": "NB-7",
+              "sourceId": "9af29e81-8fd8-4946-b799-d82392bda570"
             }
-          ]
+          ],
+          "nbCode": "NB-7",
+          "sourceId": "9af29e81-8fd8-4946-b799-d82392bda570"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
@@ -3191,14 +3385,18 @@
           "links": [
             {
               "label": "🔧 Random Nerd Tutorials: ESP32 系统教程站",
-              "url": "https://randomnerdtutorials.com/"
+              "url": "https://randomnerdtutorials.com/",
+              "nbCode": "NB-8",
+              "sourceId": "a165033d-7722-4fdf-ad04-467dde43fa09"
             },
             {
               "label": "📚 打开 NB-8 站内精读讲义",
               "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",
               "nbCode": "NB-8"
             }
-          ]
+          ],
+          "nbCode": "NB-8",
+          "sourceId": "a165033d-7722-4fdf-ad04-467dde43fa09"
         },
         "practice60": {
           "url": "https://randomnerdtutorials.com/",
@@ -3207,9 +3405,13 @@
           "links": [
             {
               "label": "🔧 Random Nerd Tutorials: ESP32 系统教程站",
-              "url": "https://randomnerdtutorials.com/"
+              "url": "https://randomnerdtutorials.com/",
+              "nbCode": "NB-8",
+              "sourceId": "a165033d-7722-4fdf-ad04-467dde43fa09"
             }
-          ]
+          ],
+          "nbCode": "NB-8",
+          "sourceId": "a165033d-7722-4fdf-ad04-467dde43fa09"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",
@@ -3290,31 +3492,39 @@
       },
       "missionLinks": {
         "input40": {
-          "url": "https://docs.edgeimpulse.com/",
+          "url": "https://github.com/edgeimpulse/example-standalone-inferencing-espressif-esp32",
           "label": "🏸 Edge Impulse Docs: IMU 运动识别全流程",
           "track": "hardware",
           "links": [
             {
               "label": "🏸 Edge Impulse Docs: IMU 运动识别全流程",
-              "url": "https://docs.edgeimpulse.com/"
+              "url": "https://github.com/edgeimpulse/example-standalone-inferencing-espressif-esp32",
+              "nbCode": "NB-8",
+              "sourceId": "777ff50f-183f-4209-a786-654236786213"
             },
             {
               "label": "📚 打开 NB-8 站内精读讲义",
               "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",
               "nbCode": "NB-8"
             }
-          ]
+          ],
+          "nbCode": "NB-8",
+          "sourceId": "777ff50f-183f-4209-a786-654236786213"
         },
         "practice60": {
-          "url": "https://docs.edgeimpulse.com/",
+          "url": "https://github.com/edgeimpulse/example-standalone-inferencing-espressif-esp32",
           "label": "参考文档 · Day 30 · AIoT与AI硬件 02",
           "track": "hardware",
           "links": [
             {
               "label": "🏸 Edge Impulse Docs: IMU 运动识别全流程",
-              "url": "https://docs.edgeimpulse.com/"
+              "url": "https://github.com/edgeimpulse/example-standalone-inferencing-espressif-esp32",
+              "nbCode": "NB-8",
+              "sourceId": "777ff50f-183f-4209-a786-654236786213"
             }
-          ]
+          ],
+          "nbCode": "NB-8",
+          "sourceId": "777ff50f-183f-4209-a786-654236786213"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",

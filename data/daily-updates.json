@@ -22,22 +22,30 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 01：零基础入门（从第 1 课开始）",
-              "url": "https://www.skakarh.com/blog/langgraph-tutorial"
+              "url": "https://www.skakarh.com/blog/langgraph-tutorial",
+              "nbCode": "NB-1",
+              "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
             },
             {
               "label": "🗺️ LangGraph Zero to Hero 完整 18 课目录",
-              "url": "https://www.skakarh.com/series/langgraph-zero-to-hero"
+              "url": "https://www.skakarh.com/series/langgraph-zero-to-hero",
+              "nbCode": "NB-1",
+              "sourceId": "948e6cb5-c612-41e7-bace-fcae0cd20c01"
             },
             {
               "label": "🎓 LangChain Academy 官方免费入门课（选看对照）",
-              "url": "https://academy.langchain.com/"
+              "url": "https://academy.langchain.com/",
+              "nbCode": "NB-1",
+              "sourceId": "c92f7bb0-2c8f-42ea-9efe-baf73451a439"
             },
             {
               "label": "📚 NB-1 站内中文精读讲义（先看第 4 节概念总览）",
               "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
               "nbCode": "NB-1"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
         },
         "practice60": {
           "url": "https://www.skakarh.com/blog/langgraph-tutorial",
@@ -46,13 +54,19 @@
           "links": [
             {
               "label": "🌱 LangGraph Lesson 01：从零搭建第一张 StateGraph",
-              "url": "https://www.skakarh.com/blog/langgraph-tutorial"
+              "url": "https://www.skakarh.com/blog/langgraph-tutorial",
+              "nbCode": "NB-1",
+              "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
             },
             {
               "label": "🗺️ LangGraph Zero to Hero 完整 18 课目录",
-              "url": "https://www.skakarh.com/series/langgraph-zero-to-hero"
+              "url": "https://www.skakarh.com/series/langgraph-zero-to-hero",
+              "nbCode": "NB-1",
+              "sourceId": "948e6cb5-c612-41e7-bace-fcae0cd20c01"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
@@ -214,7 +228,9 @@
               "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
               "nbCode": "NB-1"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "00137d07-70e3-46a0-b647-db821b78d7d7"
         },
         "practice60": {
           "url": "https://github.com/MartinCastroAlvarez/langgraph-short-long-term-memory",
@@ -233,7 +249,9 @@
               "nbCode": "NB-1",
               "sourceId": "932bac1d-f55e-453f-95e6-2386d3342112"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "90ad7ec4-048b-43d3-a255-f5142dff1492"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
@@ -371,8 +389,8 @@
             {
               "label": "📖 Anthropic: Context Engineering 原文",
               "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
-              "nbCode": "NB-1",
-              "sourceId": "5677c0b4-57ed-4a8b-b69d-4c615ea80ae2"
+              "nbCode": "NB-4",
+              "sourceId": "06bfe64f-64a5-4c4a-b5cb-be8a3b2b58ed"
             },
             {
               "label": "⚡ Gemini API: Prompt Caching 规则",
@@ -391,7 +409,9 @@
               "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
               "nbCode": "NB-1"
             }
-          ]
+          ],
+          "nbCode": "NB-4",
+          "sourceId": "06bfe64f-64a5-4c4a-b5cb-be8a3b2b58ed"
         },
         "practice60": {
           "url": "https://python.useinstructor.com/concepts/reask_validation/",
@@ -410,7 +430,9 @@
               "nbCode": "NB-1",
               "sourceId": "19847398-f6b8-4873-8668-7bab5f9df2c1"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "e7bcb816-f197-4728-9a94-58a75e48ac4a"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
@@ -552,8 +574,8 @@
             {
               "label": "📖 Anthropic: Context Engineering 原文",
               "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
-              "nbCode": "NB-1",
-              "sourceId": "5677c0b4-57ed-4a8b-b69d-4c615ea80ae2"
+              "nbCode": "NB-4",
+              "sourceId": "06bfe64f-64a5-4c4a-b5cb-be8a3b2b58ed"
             },
             {
               "label": "⚡ Gemini API: Prompt Caching 规则",
@@ -572,7 +594,9 @@
               "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
               "nbCode": "NB-1"
             }
-          ]
+          ],
+          "nbCode": "NB-4",
+          "sourceId": "06bfe64f-64a5-4c4a-b5cb-be8a3b2b58ed"
         },
         "practice60": {
           "url": "https://python.useinstructor.com/concepts/reask_validation/",
@@ -591,7 +615,9 @@
               "nbCode": "NB-1",
               "sourceId": "19847398-f6b8-4873-8668-7bab5f9df2c1"
             }
-          ]
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "e7bcb816-f197-4728-9a94-58a75e48ac4a"
         },
         "review20": {
           "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",

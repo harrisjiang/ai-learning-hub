@@ -105,11 +105,22 @@
       "title": "AI 智能体工程指南"
     }
   ],
-  "sourceCount": 35,
-  "fullTextCount": 35,
+  "sourceCount": 44,
+  "fullTextCount": 44,
   "youtubeCount": 1,
-  "lastSynced": "2026-12-20",
+  "lastSynced": "2026-12-22",
   "sources": [
+    {
+      "id": "6bc85777-0eb8-4aa8-9fc6-4ad3c4e4b9c7",
+      "title": "14 Powerful LangGraph Send API Guide with Python Examples - QAPulse by SK",
+      "url": "https://www.skakarh.com/blog/langgraph-send-api",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 56154,
+      "readingMinutes": 31
+    },
     {
       "id": "dd7375ca-b448-47ea-9663-5cecb87d07b8",
       "title": "A Practical Guide to Building AI Agents - OpenAI",
@@ -276,6 +287,17 @@
       "readingMinutes": 12
     },
     {
+      "id": "3d63e3b3-c7ae-431c-bc92-45a52684f1f6",
+      "title": "Hugging Face - Learn",
+      "url": "https://huggingface.co/learn",
+      "domain": "huggingface.co",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 4173,
+      "readingMinutes": 2
+    },
+    {
       "id": "2813bcfe-a50d-452d-a7a5-aa4e3f103d95",
       "title": "Introducing the Model Context Protocol - Anthropic",
       "url": "https://www.anthropic.com/news/model-context-protocol",
@@ -298,6 +320,28 @@
       "readingMinutes": 25
     },
     {
+      "id": "7a107165-e354-4a2c-a373-80e063dad92d",
+      "title": "LangGraph Conditional Edges: 4 Routing Patterns, Tested",
+      "url": "https://www.skakarh.com/blog/langgraph-conditional-edges",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 33900,
+      "readingMinutes": 19
+    },
+    {
+      "id": "9a9b22ae-0a99-40f9-bc01-a1995aafd612",
+      "title": "LangGraph Human-in-the-Loop: 3 Easy Steps With interrupt()",
+      "url": "https://www.skakarh.com/blog/langgraph-human-in-the-loop",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 34181,
+      "readingMinutes": 19
+    },
+    {
       "id": "2858942f-ab37-4340-9bce-e16de2b185c8",
       "title": "LangGraph Multi-Agent Supervisor - LangChain Reference",
       "url": "https://reference.langchain.com/python/langgraph-supervisor",
@@ -309,6 +353,39 @@
       "readingMinutes": 10
     },
     {
+      "id": "b0227ff1-a5df-4659-bdc1-c5a5de57b950",
+      "title": "LangGraph Production Architecture: Safe, Proven (2026)",
+      "url": "https://www.skakarh.com/blog/langgraph-production-architecture",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 24749,
+      "readingMinutes": 14
+    },
+    {
+      "id": "46f37a10-6a84-4dbd-9ed3-09a89ec86561",
+      "title": "LangGraph Research Agents: Build Intelligent AI Research Systems - QAPulse by SK",
+      "url": "https://www.skakarh.com/blog/langgraph-research-agents",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 54984,
+      "readingMinutes": 31
+    },
+    {
+      "id": "37370859-9ae7-411f-b71e-3cef20a4cffd",
+      "title": "LangGraph Subgraphs: Powerful Guide to Modular AI Workflows - QAPulse by SK",
+      "url": "https://www.skakarh.com/blog/langgraph-subgraphs",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 48500,
+      "readingMinutes": 27
+    },
+    {
       "id": "d7838858-9f1d-4780-b3c4-8393f91afcc4",
       "title": "LangGraph Supervisor Pattern: Build, Run and Test a Multi-Agent Graph - skakarh.com",
       "url": "https://www.skakarh.com/blog/langgraph-supervisor-pattern",
@@ -318,6 +395,28 @@
       "hasContent": true,
       "charCount": 38044,
       "readingMinutes": 21
+    },
+    {
+      "id": "c5b6ade1-1df2-4421-8a91-66af5872cce4",
+      "title": "LangGraph Tool Calling Agents: 3 Easy Steps, Tested Code",
+      "url": "https://www.skakarh.com/blog/langgraph-tool-calling-agents",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 31197,
+      "readingMinutes": 17
+    },
+    {
+      "id": "4d5d3722-5be4-48f6-adb4-f0fa006cce01",
+      "title": "Learn MCP - Zero to Hero — QAPulse by SK",
+      "url": "https://www.skakarh.com/series/mcp-zero-to-hero",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12852,
+      "readingMinutes": 7
     },
     {
       "id": "085fd96e-6883-490e-994f-7764240d7148",

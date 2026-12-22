@@ -7,7 +7,7 @@
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 454,
+    "totalSources": 478,
     "paceMode": "continuous_atomic_with_systematic_courses"
   },
   "tracks": [
@@ -57,7 +57,7 @@
       "title": "1. 上下文工程与AI原生工作流",
       "category": "核心底座",
       "track": "coding",
-      "sources": 58,
+      "sources": 63,
       "artifacts": [
         "信息图",
         "2份PPT"
@@ -71,7 +71,7 @@
       "title": "2. AI智能体开发与MCP协议生态",
       "category": "核心底座",
       "track": "coding",
-      "sources": 35,
+      "sources": 44,
       "artifacts": [
         "信息图",
         "1份PPT"
@@ -85,7 +85,7 @@
       "title": "3. 企业级RAG、数据治理与AI评测",
       "category": "核心底座",
       "track": "coding",
-      "sources": 37,
+      "sources": 40,
       "artifacts": [
         "信息图"
       ],
@@ -98,7 +98,7 @@
       "title": "4. AI原生软件工程与全栈开发实践",
       "category": "核心底座",
       "track": "coding",
-      "sources": 121,
+      "sources": 123,
       "artifacts": [
         "信息图"
       ],
@@ -137,7 +137,7 @@
       "title": "7. AI医疗与生物研发前沿",
       "category": "垂直专攻",
       "track": "bio",
-      "sources": 65,
+      "sources": 67,
       "artifacts": [],
       "description": "AlphaFold 3 / Boltz-2 / Chai-1 分子预测、Evo 2 基因组模型、MedGemma 2、FHIR Health Agents 与 FDA 合规。",
       "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1"
@@ -148,7 +148,7 @@
       "title": "8. AIoT与AI硬件（含ESP32创新与运动硬件）",
       "category": "垂直专攻",
       "track": "hardware",
-      "sources": 63,
+      "sources": 66,
       "artifacts": [],
       "description": "ESP32-S31 跑 Linux / ESP32-P4 / ESP32-S3×MCP / ESP ZeroCode AI、RPi 5 + Hailo-8、TrackNetV3-V5 球路追踪与 IMU 运动硬件。",
       "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b"

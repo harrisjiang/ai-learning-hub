@@ -101,7 +101,8 @@ flowchart LR
 - **缺省规则**：首次记录取 `config.json` 对应分类缺省值；用户修改确认后，该分类独立记住上次时长，并随 `lastChosenMinutesByCategory` + `lastChosenMinutesMeta` 同步到云端 Gist。
 
 ### FR-07 · 站内知识库精读阅读器（`#kb-reader-modal` & `#notebooks`）
-- **分文件按需加载**：8 大 NotebookLM 知识库（`NB-1` ~ `NB-8`，共 450+ 篇有效来源）拆分为独立文件 `data/kb/nb-X.json`、`data/kb/nb-X-sources.json` 及可选中文分析译文 `data/kb/nb-X-zh.json`，配合轻量索引 `data/kb/index.json` 避免单文件膨胀。
+- **分文件按需加载**：8 大 NotebookLM 知识库（`NB-1` ~ `NB-8`，共 **478 篇**有效全文来源，含 Day 1–30 已上线全部课程资源全覆盖）拆分为独立文件 `data/kb/nb-X.json`、`data/kb/nb-X-sources.json` 及可选中文分析译文 `data/kb/nb-X-zh.json`，配合轻量索引 `data/kb/index.json` 避免单文件膨胀。
+- **已上线课程资源站内精读绑定**：所有已导入课程（Day 1–30 含 `skakarh.com` LangGraph 12 课、Claude Code / Codex / MCP / Agentic QA 系列、LangChain Academy、Hugging Face Learn、Hamel Husain Evals、TeachOpenCADD、Evo 2、Random Nerd Tutorials、Edge Impulse ESP32、Tennis Tracking 等）均已批量入库 NotebookLM 并绑定 `nbCode` + `sourceId`，在「今日简报」「总课程计划」「日历历史详情」中点击即可直接打开站内精读。
 - **布局与交互**：左侧紧凑导航栏列出 8 个知识库（带三赛道色点与来源数）及当前库目录/检索，右侧为沉浸阅读区（支持 `A+` 大字号切换与跳转 NotebookLM 原库追问）。
 - **三大标签页**：
   1. `精读讲义`：核心心智模型、知识架构图、核心技术拆解、动手实验与自测题。
@@ -183,3 +184,4 @@ flowchart LR
 | 日期 | 版本 | 变更摘要 | 关联 Commit |
 |---|---|---|---|
 | 2026-12-22 | v1.0 | 建立基线 PRD：涵盖零后端多用户隔离、30 天静态课程库、95 课总课表、零 API Key Playbook、NB-1 全量中文精读、统一配置中心 `data/config.json`、前端可配置 `NEW` 内联微胶囊、`fxtwitter`+HN 抓源引擎 | `65199cc` |
+| 2026-12-22 | v1.1 | 批量导入全部 24 篇缺失的已上线课程资源（含 `skakarh.com` LangGraph 全套 12 课与各赛道核心教程）入 NotebookLM（478/478 全文同步），并全量绑定 `nbCode` + `sourceId` 支持站内精读直达 | 本次提交 |

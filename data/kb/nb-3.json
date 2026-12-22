@@ -102,10 +102,10 @@
       "title": "2026企业级RAG全景指南"
     }
   ],
-  "sourceCount": 37,
-  "fullTextCount": 37,
+  "sourceCount": 40,
+  "fullTextCount": 40,
   "youtubeCount": 0,
-  "lastSynced": "2026-12-20",
+  "lastSynced": "2026-12-22",
   "sources": [
     {
       "id": "bc4de345-ccad-4615-86f7-90384e5f08a8",
@@ -117,6 +117,17 @@
       "hasContent": true,
       "charCount": 80066,
       "readingMinutes": 44
+    },
+    {
+      "id": "b24d1760-7152-4022-b14b-df6060959cdc",
+      "title": "Agentic QA & LLMs — AI Driven Quality Engineering — QAPulse by SK",
+      "url": "https://www.skakarh.com/series/agentic-qa-llm-testing",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12809,
+      "readingMinutes": 7
     },
     {
       "id": "4478ae5d-7d7c-4774-8ae6-6999a123ec03",
@@ -260,6 +271,17 @@
       "hasContent": true,
       "charCount": 69368,
       "readingMinutes": 39
+    },
+    {
+      "id": "a8f80b0c-c404-49c3-af04-2041005a59f5",
+      "title": "Hamel Husain's Blog – Hamel's Blog",
+      "url": "https://hamel.dev",
+      "domain": "hamel.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 4692,
+      "readingMinutes": 3
     },
     {
       "id": "ecd1feb4-708e-43b5-94c0-4672edf1d7b7",
@@ -502,6 +524,17 @@
       "hasContent": true,
       "charCount": 57335,
       "readingMinutes": 32
+    },
+    {
+      "id": "6ba4b233-27eb-4ac6-a410-0435f11f2599",
+      "title": "Your AI Product Needs Evals – Hamel's Blog",
+      "url": "https://hamel.dev/blog/posts/evals/",
+      "domain": "hamel.dev",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 29033,
+      "readingMinutes": 16
     },
     {
       "id": "1f748ca1-c706-45b7-8ca2-7adf73eb0737",

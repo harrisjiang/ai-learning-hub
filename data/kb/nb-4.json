@@ -104,8 +104,8 @@
       "title": "AI原生软件工程全景指南"
     }
   ],
-  "sourceCount": 121,
-  "fullTextCount": 121,
+  "sourceCount": 123,
+  "fullTextCount": 123,
   "youtubeCount": 7,
   "lastSynced": "2026-12-22",
   "sources": [
@@ -361,6 +361,17 @@
       "hasContent": true,
       "charCount": 26188,
       "readingMinutes": 15
+    },
+    {
+      "id": "d23edc9b-eace-400d-920c-52840354de7d",
+      "title": "Claude Code Tutorial: Complete Zero to Hero — QAPulse by SK",
+      "url": "https://www.skakarh.com/series/claude-code-tutorial",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 13161,
+      "readingMinutes": 7
     },
     {
       "id": "0f2004b9-c885-45ee-9617-f3a8d3638e1b",
@@ -911,6 +922,17 @@
       "hasContent": true,
       "charCount": 39860,
       "readingMinutes": 22
+    },
+    {
+      "id": "7e8dbd56-c665-4816-875b-136b8f289111",
+      "title": "OpenAI Codex: Complete Zero to Hero — QAPulse by SK",
+      "url": "https://www.skakarh.com/series/openai-codex-zero-to-hero",
+      "domain": "skakarh.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12379,
+      "readingMinutes": 7
     },
     {
       "id": "0911d9e0-0d7e-4860-b5c8-acb12a8d28f4",
