@@ -2718,25 +2718,20 @@ function bindReviewGuideActions(container, guide, { dateStr = '' } = {}) {
         return;
       }
       const rec = ensureDayRecord(targetDate);
-      const existing = String(rec.summary || '').trim();
-      if (existing.includes(tpl)) {
-        showToast('ℹ️ 该复盘模板已在学习总结中，可直接编辑补充');
-      } else {
-        rec.summary = existing ? `${existing}\n\n${tpl}` : tpl;
-        rec.summaryUpdatedAt = new Date().toISOString();
-        saveLocalState();
-        if (targetDate === todayStr) {
-          const noteEl = $('#daily-note-input');
-          if (noteEl) noteEl.value = rec.summary;
-        }
-        if (state.selectedCalDate === targetDate) {
-          const detailEl = $('#detail-summary-input');
-          if (detailEl) detailEl.value = rec.summary;
-          const saveStateEl = $('#detail-save-state');
-          if (saveStateEl) saveStateEl.textContent = '✓ 已自动保存';
-        }
-        showToast(`✅ 已填入 ${targetDate} 学习总结，建议按自己的话再润色`);
+      rec.summary = tpl;
+      rec.summaryUpdatedAt = new Date().toISOString();
+      saveLocalState();
+      if (targetDate === todayStr) {
+        const noteEl = $('#daily-note-input');
+        if (noteEl) noteEl.value = rec.summary;
       }
+      if (state.selectedCalDate === targetDate) {
+        const detailEl = $('#detail-summary-input');
+        if (detailEl) detailEl.value = rec.summary;
+        const saveStateEl = $('#detail-save-state');
+        if (saveStateEl) saveStateEl.textContent = '✓ 已自动保存';
+      }
+      showToast(`✅ 已覆盖填入 ${targetDate} 学习总结，建议按自己的话再润色`);
     });
   });
 
