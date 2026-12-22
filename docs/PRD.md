@@ -110,7 +110,7 @@ flowchart LR
   3. `图谱 & 笔记`：信息图展示 + 按笔记本保存并云同步的个人学习笔记。
 - **中文实战分析与三模切换（全站 88 篇已覆盖：NB-1 全量 63/63 + Day 1–30 全部已上线课程 100% 覆盖）**：
   - 打开含中文翻译数据的原文（覆盖 `NB-1` 63 篇、`NB-2` 10 篇、`NB-3` 3 篇、`NB-4` 6 篇、`NB-7` 3 篇、`NB-8` 3 篇）时，顶部固定展示可折叠的 **`🧭 中文实战分析`** 卡片（TL;DR、关键技术要点、动手实践步骤、工程避坑与适用边界）；
-  - 正文支持 **`中文版` / `英文原文` / `双语对照`** 一键切换，完整保留代码块、表格与标题层级；并对 NotebookLM 抓取的纯文本英文原文做前端自动清洗重排（`cleanRawEnglishForReader`：修复被拆散的内联短语、剔除站点导航/面包屑/页脚/分享弹窗、折叠分离的 `标题+裸链` 为内联链接、**自动还原 Python/Bash/JSON/Env 缩进代码块、ASCII 箭头流程图代码块与冒号引导的无序列表**，并修复代码块顶部 `复制代码` 按钮拉伸问题）。
+  - 正文支持 **`中文版` / `英文原文` / `双语对照`** 一键切换，完整保留代码块、表格与标题层级；课程文章（30 篇可直抓原站/GitHub 课程）通过 [scripts/fetch_clean_en_markdown.py](../scripts/fetch_clean_en_markdown.py) 直接从原网页 `<article>`/`<main>` DOM、官方 `.md` 或 GitHub 原始 `README.md` 无损提取原生 Markdown（标记 `format: "markdown"`，1:1 还原 `h1–h4`、`<pre><code>`、`<ul>/<ol>`、`<table>`、`**bold**` 并彻底剥离导航栏与分享按钮），其余非课程纯文本来源由前端 `cleanRawEnglishForReader` 兜底清洗重排。
 - **YouTube 来源处理**：站内展示视频元数据、直达链接与 NotebookLM 抽取的字幕/全文文本，方便边看边精读。
 
 ### FR-08 · 精选资源库与多渠道管理（`#resources`）
@@ -187,4 +187,5 @@ flowchart LR
 | 2026-12-22 | v1.1 | 批量导入全部 24 篇缺失的已上线课程资源（含 `skakarh.com` LangGraph 全套 12 课与各赛道核心教程）入 NotebookLM（478/478 全文同步），并全量绑定 `nbCode` + `sourceId` 支持站内精读直达 | `82707b6` |
 | 2026-12-22 | v1.2 | 为全部 30 篇新增及已有课程来源批量生成 `🧭 中文实战分析 + 中文/英文/双语三模译文`（新增 `nb-2/3/4/7/8-zh.json` 并补全 `nb-1-zh.json` 至 63/63，全站 88 篇中文精读，Day 1–30 课程 100% 覆盖） | `1d24eb9` |
 | 2026-12-22 | v1.3 | 修复英文原文与双语对照模式下的排版混乱：新增前端 `cleanRawEnglishForReader` 自动剔除 NotebookLM 抓回的网页导航栏/面包屑/页脚/裸链，重排为带标题层级与内联超链接的整洁 Markdown，并加固双栏 `overflow-wrap` 防溢出 | `14652f9` |
-| 2026-12-22 | v1.4 | 升级英文原文结构还原器：保留原始缩进并自动识别重构 Python/Bash/JSON/Env 代码块、ASCII 箭头流程图代码块（`User Prompt ↓ LLM ↓ Response` 等）及冒号引导的无序列表；同步修复代码块顶部 `复制代码` 按钮因 `flex: 1` 异常拉宽的样式问题 | 本次提交 |
+| 2026-12-22 | v1.4 | 升级英文原文结构还原器：保留原始缩进并自动识别重构 Python/Bash/JSON/Env 代码块、ASCII 箭头流程图代码块（`User Prompt ↓ LLM ↓ Response` 等）及冒号引导的无序列表；同步修复代码块顶部 `复制代码` 按钮因 `flex: 1` 异常拉宽的样式问题 | `7a00bfb` |
+| 2026-12-22 | v1.5 | 从根源解决英文原文排版差异：新增 `scripts/fetch_clean_en_markdown.py` 直接从原站 HTML DOM / 官方 `.md` / GitHub 原始 `README.md` 无损提取原生 Markdown，升级 30 篇课程原文为 `format: "markdown"`（1:1 还原标题层级/加粗/列表/表格/代码块并彻底去除分享链与误判标题） | 本次提交 |

@@ -89,7 +89,7 @@ python3 -m http.server 8765
 | `TC-07.1` | P0 | 分文件懒加载 & NB-1 中文精读 | 点击打开 `NB-1` → 切到「全部来源」→ 打开任意英文原文 → 切换 `中文版 / 英文原文 / 双语对照` → 折叠/展开顶部中文实战分析 | 仅请求 `nb-1.json` / `nb-1-sources.json` / `nb-1-zh.json`，顶部中文实战分析清晰展示，三模正文切换流畅 | ✅ 已验 (58/58) |
 | `TC-07.2` | P1 | 左侧紧凑导航 & 笔记持久化 | 左侧切换 `NB-1` → `NB-8`，在「图谱 & 笔记」写入笔记并刷新 | 左侧无大面积留白，笔记按笔记本独立保存并支持云同步 | ✅ 已验 |
 | `TC-07.3` | P0 | 已上线课程资源全量入库、站内直达与中文三模精读 | 在今日简报或总课程计划（Day 1–30）点击任意 `skakarh.com` / LangChain Academy / Hamel Evals / TeachOpenCADD / Evo 2 / MedGemma 2 / Random Nerd / Edge Impulse 课程芯片，切换 `中文版 / 英文原文 / 双语对照` | 命中绑定 `nbCode` + `sourceId`，直接弹出 `#kb-reader-modal` 展示顶部 `🧭 中文实战分析` 与完整三模译文（Day 1–30 课程中文覆盖率 100%，全库 478/478 有效来源、88 篇中文精读） | ✅ 已验 |
-| `TC-07.4` | P0 | 英文原文代码块/流程图/列表还原与双语排版 | 打开 `skakarh.com` LangGraph Lesson 01 / `github.com` / `anthropic.com` 切换 `英文原文` 与 `双语对照` 模式 | 自动剥离网页导航/页脚与裸链，正确将 `User Prompt ↓ LLM ↓ Response` 等流程图、Python/Bash/Env 缩进代码装入标准代码块，冒号引导条目还原为无序列表，且代码块顶部 `复制代码` 按钮紧凑右对齐不拉宽 | ✅ 已验 |
+| `TC-07.4` | P0 | 英文原文无损原生 Markdown 与双语 1:1 排版 | 打开 `skakarh.com` LangGraph Lesson 01 / Series 目录 / GitHub 课程仓库 / LangChain 官方文档，切换 `英文原文` 与 `双语对照` 模式 | `format: "markdown"` 课程原文直接以原站 HTML/GitHub 无损 Markdown 渲染：无 `linkedin/twitter` 分享链、无 `What You Will Learn` 误判标题，真实还原 `h1–h3`、`**bold**`、`<ul><li>`、`<pre><code>` 与流程图代码块，左右双语结构 1:1 对应 | ✅ 已验 |
 
 ### TC-08 · 精选资源库、`NEW` 微胶囊与 7 日保留锁（对应 FR-08）
 | 用例 ID | 优先级 | 测试场景 | 操作步骤 | 预期结果 | 最近状态 |
@@ -134,3 +134,4 @@ python3 -m http.server 8765
 | 2026-12-22 | 全站已上线课程中文实战分析与三模译文批量补齐（TC-07.3 + 门禁） | **全部通过** | 6 路并行生成 30 篇课程中文分析与完整译文，写入 `nb-1/2/3/4/7/8-zh.json`（总计 88 篇中文精读），断言验证 Day 1–30 课程中文覆盖率 100%（0 缺失）且回归门禁全绿 |
 | 2026-12-22 | 英文原文清洗重排与双语布局修复（TC-07.4 + 门禁） | **全部通过** | 实测 `skakarh`、`Anthropic`、`GitHub` 4 篇原文导航/页脚/裸链清洗断言通过，`node --check app.js` 与全量 JSON 回归门禁全绿 |
 | 2026-12-22 | 英文代码块/ASCII 流程图/列表重构 + 复制按钮样式修复（TC-07.4 + 门禁） | **全部通过** | 实测 LangGraph Lesson 01 精准还原 27 个代码块/流程图（保留 4 空格缩进）与全部无序列表边界，`复制代码` 按钮样式修复，全量回归门禁全绿 |
+| 2026-12-22 | 课程英文原文升级为原站 HTML/GitHub 无损原生 Markdown（TC-07.4 + 门禁） | **全部通过** | 30 篇课程原文通过 `scripts/fetch_clean_en_markdown.py` 升级为 `format: "markdown"`，实测 `skakarh` Lesson 01 与 Series 目录零分享链/零误判标题/真实 `h1-h3`+列表+代码块，全量回归门禁全绿 |

@@ -1433,9 +1433,9 @@ function cleanRawEnglishForReader(rawText, meta = {}) {
   }
 
   // 0) Repair NotebookLM's broken inline HTML tags ("building \n\nstateful...\n\n using", "LangGraph\n\n was")
-  //    Preserve 2+ space indentation so Python/JSON/YAML code blocks stay intact!
-  src = src.replace(/[ \t]+\n\n(?![ \t]{2,})/g, ' ');
-  src = src.replace(/\n\n (?![ \t])/g, ' ');
+  //    Preserve 2+ space indentation and NEVER glue URLs onto text lines!
+  src = src.replace(/[ \t]+\n\n(?![ \t]{2,}|https?:\/\/)/g, ' ');
+  src = src.replace(/\n\n (?![ \t]|https?:\/\/)/g, ' ');
 
   // Split into paragraph blocks preserving internal single newlines & code indentation
   let blocks = src
@@ -3282,7 +3282,8 @@ async function renderKbReader() {
       : '';
 
     let articleBodyHtml = '';
-    const cleanedEnText = cleanRawEnglishForReader(rawText, activeMeta);
+    const isNativeMd = activeContent?.format === 'markdown';
+    const cleanedEnText = isNativeMd ? rawText : cleanRawEnglishForReader(rawText, activeMeta);
     if (hasZh && activeLangMode === 'zh') {
       articleBodyHtml = `<article class="kb-md-article">${renderMarkdownToHtml(zhEntry.zhContent)}</article>`;
     } else if (hasZh && activeLangMode === 'bilingual') {
@@ -3293,7 +3294,7 @@ async function renderKbReader() {
             <article class="kb-md-article">${renderMarkdownToHtml(zhEntry.zhContent)}</article>
           </div>
           <div class="kb-bilingual-col">
-            <div class="kb-bilingual-col-head">🇺🇸 英文原文（已清理导航与重排）</div>
+            <div class="kb-bilingual-col-head">🇺🇸 英文原文${isNativeMd ? '（原网页结构）' : '（已清理重排）'}</div>
             <article class="kb-md-article">${renderMarkdownToHtml(cleanedEnText)}</article>
           </div>
         </div>`;
