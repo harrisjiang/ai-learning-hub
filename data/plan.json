@@ -952,6 +952,42 @@
     ],
     "x": [
       {
+        "track": "bio",
+        "title": "MIT Markus Buehler：用 Lean 形式化数学打通蛋白质序列与音乐跨模态生成",
+        "author": "Markus J. Buehler",
+        "handle": "@ProfBuehlerMIT",
+        "tag": "蛋白生成 · 6.7K赞",
+        "publishDate": "2026-12-19",
+        "addedDate": "2026-12-23",
+        "summary": "MIT 团队用 Lean 可验证形式化数学方法在“蛋白质（生命语言）”与“音乐结构”间建立跨表征映射，激发出全新蛋白质设计与结构灵感。",
+        "excerpt": "At MIT, we created \"first contact\" between proteins (the language of life) and music (an ancient expression of human creativity). Using a Lean-verified formal mathematical method for cross-translation...",
+        "url": "https://x.com/ProfBuehlerMIT/status/2134183266701725752"
+      },
+      {
+        "track": "bio",
+        "title": "OpenAI × Ligo：AI 自主编写冷冻电镜软件重建 2.03 Å 蛋白酶体，发布 CryoAnalysisBench",
+        "author": "BioAI Frontier",
+        "handle": "@BioAIFrontier",
+        "tag": "AI生物实验 · 5.2K浏览",
+        "publishDate": "2026-12-11",
+        "addedDate": "2026-12-23",
+        "summary": "不依赖 RELION，GPT-6.2 Astra 自写分析软件在约 3.5 小时内重建出 2.03 Å 分辨率 20S 蛋白酶体（接近专家 2.10 Å），同时客观展示了失败案例并发布基准 CryoAnalysisBench。",
+        "excerpt": "OpenAI × Ligo Biosciences: GPT-6.2 Astra wrote its own cryo-EM analysis software and reconstructed some molecular structures at near-expert resolution—without RELION. In one case, it reconstructed the 20S proteasome to 2.03 Å in approximately 3.5 hours...",
+        "url": "https://x.com/BioAIFrontier/status/2131237564749160787"
+      },
+      {
+        "track": "coding",
+        "title": "Anthropic 发布 2026 年 8 月风险报告两项重大更新：自动化 AI 研究与对齐风险",
+        "author": "Anthropic",
+        "handle": "@AnthropicAI",
+        "tag": "前沿模型安全 · 5.1K赞",
+        "publishDate": "2026-12-11",
+        "addedDate": "2026-12-23",
+        "summary": "Anthropic 基于最新内部模型能力重新评估自动化 AI 研发加速与对齐偏移（misalignment）两类核心风险，并公开相应的安全监测与缓解工程方案。",
+        "excerpt": "We’re publishing two updates to our August 2026 Risk Report. These updates reflect how our latest internal models have changed our assessment of two risks: automated AI research and misalignment.",
+        "url": "https://x.com/AnthropicAI/status/2131186019987063040"
+      },
+      {
         "track": "coding",
         "title": "Anthropic 更新 FlashProve 可验证推理：效率提速 30 倍，核验云端模型是否真实未降质",
         "author": "Anthropic",
@@ -1167,6 +1203,61 @@
       }
     ],
     "wechat": [
+      {
+        "track": "coding",
+        "title": "Obsidian连接器：打通跨agent的记忆共享",
+        "author": "aron厚玉",
+        "category": "跨 Agent 记忆 · MCP",
+        "publishDate": "2026-12-17",
+        "addedDate": "2026-12-23",
+        "wordCount": "6,500字",
+        "summary": "针对 Claude 与 ChatGPT 等多 Agent 记忆割裂痛点，实操 Obsidian 官方连接器将本地 Markdown 笔记变成公共记事本，附安装命令、操作指南与 4 组提示词。",
+        "url": "https://mp.weixin.qq.com/s/i7UiXc1fFd2ku1Q8cFBdHQ"
+      },
+      {
+        "track": "bio",
+        "title": "FDA发布《良好审查指南：新药申请（NDA）和生物制品许可申请（BLA）》！",
+        "author": "制药经理人",
+        "category": "医药合规 · FDA",
+        "publishDate": "2026-12-14",
+        "addedDate": "2026-12-23",
+        "wordCount": "4.0万字",
+        "summary": "全文中英对照解读 FDA CDER MAPP 5100.7：首次成文化临床药理学办公室审查 NDA/BLA 的四个关键问题、分工与基于议题的完整审查模板。",
+        "url": "https://mp.weixin.qq.com/s/LERhtW9xdHjG5pUB2BVLPw"
+      },
+      {
+        "track": "coding",
+        "title": "Super-agent 架构在企业级分布式场景下的实践",
+        "author": "阿里云 AgentCore",
+        "category": "多 Agent 架构 · 工程",
+        "publishDate": "2026-12-05",
+        "addedDate": "2026-12-23",
+        "wordCount": "9,500字",
+        "summary": "从 Coding Agent 与企业工单多会话切换痛点出发，拆解 Super-agent 主从调度与跨会话上下文同步架构（结合 AgentScope 2.1.0-beta2 落地实践）。",
+        "url": "https://mp.weixin.qq.com/s/IhRrP5xphLfeWHL8QqxGvg"
+      },
+      {
+        "track": "hardware",
+        "title": "深度｜被低估的仿真为什么“卷土重来”",
+        "author": "具身纪元",
+        "category": "具身智能 · Sim2Real",
+        "publishDate": "2026-12-03",
+        "addedDate": "2026-12-23",
+        "wordCount": "1.3万字",
+        "summary": "深度剖析大模型驱动的 Sim2Real 4.0 范式：Agentic Real2Sim2Real 如何让机器人在仿真中自主开发控制策略（含颠乒乓球/灵巧操作），以及模仿学习+物理仿真 RL 后训练。",
+        "url": "https://mp.weixin.qq.com/s/pgPyuAB3yaYDZCWeP8pCLQ"
+      },
+      {
+        "track": "coding",
+        "title": "最高13.9w星！5款免费开源神器，专治Agent并行踩坑",
+        "author": "GitHubStore",
+        "category": "并行 Agent · Worktree",
+        "publishDate": "2026-12-01",
+        "addedDate": "2026-12-23",
+        "wordCount": "1,860字",
+        "summary": "横向对比 Orca、Herdr、Paseo、Happy、Paradev 五款免费开源并行编码 Agent 工具，覆盖 Git Worktree 隔离、Rust 后台常驻终端与移动端加密指挥。",
+        "url": "https://mp.weixin.qq.com/s/fBmIMQXDnth4VdReWV3JxQ"
+      },
       {
         "track": "hardware",
         "title": "4大流派，超68亿融资，万字详解机器人皮肤！",

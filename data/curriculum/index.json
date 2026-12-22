@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-22",
-  "totalDays": 30,
+  "lastUpdated": "2026-12-23",
+  "totalDays": 31,
   "catalog": [
     {
       "dayNumber": 1,
@@ -302,6 +302,16 @@
       "focusTrack": "hardware",
       "focusNotebook": "NB-8",
       "starterFilename": "day30_imu_swing_detector.py"
+    },
+    {
+      "dayNumber": 31,
+      "courseId": "aiot-sports-hardware-track",
+      "lessonNumber": 3,
+      "badge": "Day 31 · AIoT与AI硬件 03",
+      "headline": "端侧模型量化（INT8/FP4）与 PyTorch ExecuTorch 导出实战",
+      "focusTrack": "hardware",
+      "focusNotebook": "NB-6",
+      "starterFilename": "day31_int8_quant_sim.py"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-22",
-  "totalDays": 30,
+  "lastUpdated": "2026-12-23",
+  "totalDays": 31,
   "days": [
     {
       "dayNumber": 1,
@@ -4238,6 +4238,135 @@
           {
             "label": "📘 NB-8 本专题系统精读讲义",
             "nbCode": "NB-8",
+            "sourceId": ""
+          }
+        ]
+      }
+    },
+    {
+      "dayNumber": 31,
+      "courseId": "aiot-sports-hardware-track",
+      "lessonNumber": 3,
+      "badge": "Day 31 · AIoT与AI硬件 03",
+      "headline": "端侧模型量化（INT8/FP4）与 PyTorch ExecuTorch 导出实战",
+      "focusNotebook": "NB-6",
+      "focusTrack": "hardware",
+      "mission": {
+        "input40": "精读 PyTorch ExecuTorch 官方导出文档（https://docs.pytorch.org/executorch/stable/using-executorch-export.html），重点理清三个概念：① 为什么 ESP32/树莓派等端侧硬件需要把 FP32（4 字节）权重压成 INT8（1 字节）？② 对称量化（Symmetric Quantization）的缩放因子 `scale` 怎么算？③ ExecuTorch 如何通过 `torch.export` → `.pte` 统一导出到 Cortex-M/ESP-NN 等后端。",
+        "practice60": "在本地创建 ~/ai-practice/day31 目录，运行纯 Python 零依赖脚本 day31_int8_quant_sim.py。先跑通基线观察未实现量化时的报错/误差；再按 TODO 1–3 补全对称 INT8 量化、反量化与点积误差对比，亲眼验证权重体积直降 4 倍且推理误差 < 0.01。",
+        "review20": "合上代码用 3 句话复述：对称量化 `scale = max(|w|) / 127` 的直观含义、量化为什么会导致极小精度损失，以及在羽毛球/网球拍 IMU 端侧模型上优先选择 INT8 而不是 FP32 的原因。"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html",
+          "label": "PyTorch ExecuTorch 导出文档",
+          "track": "hardware",
+          "links": [
+            {
+              "label": "⚡ PyTorch ExecuTorch 官方 Export 指南",
+              "url": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html"
+            },
+            {
+              "label": "📦 ExecuTorch GitHub 开源仓库",
+              "url": "https://github.com/pytorch/executorch"
+            },
+            {
+              "label": "📚 打开 NB-6 端侧智能与具身智能",
+              "url": "https://notebook.google.com/notebook/0aa7207c-7396-4edf-9913-96fc884e3e3c",
+              "nbCode": "NB-6"
+            }
+          ]
+        },
+        "practice60": {
+          "url": "https://github.com/pytorch/executorch",
+          "label": "ExecuTorch 开源参考",
+          "track": "hardware",
+          "links": [
+            {
+              "label": "📦 ExecuTorch 开源仓库",
+              "url": "https://github.com/pytorch/executorch"
+            },
+            {
+              "label": "⚡ ExecuTorch Export 文档",
+              "url": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html"
+            }
+          ]
+        },
+        "review20": {
+          "url": "https://notebook.google.com/notebook/0aa7207c-7396-4edf-9913-96fc884e3e3c",
+          "label": "打开 NB-6 保存 Day 31 复盘笔记",
+          "track": "hardware"
+        }
+      },
+      "studyTips": [
+        "🌱 零基础前置桥接：量化就像把“4K 原图（FP32，每个权重占 4 字节）”无感压成“高清 JPG（INT8，每个权重只占 1 字节）”。把连续小数等比例映射到 -127..127 的整数格子，模型体积直接缩小 4 倍、内存带宽节省 75%。",
+        "异常值（Outlier）是 INT8 量化的头号敌人：只要有一个权重极大，`scale = max(|w|) / 127` 就会被拉得很大，导致其他小权重被四舍五入成 0。工程上常用 Per-Channel（逐通道）量化或裁剪缓解。",
+        "ExecuTorch 的核心价值是“一次导出（`.pte`），多端运行”：同一份 PyTorch 模型可按后端委托（Delegate）分发给 Apple CoreML、Qualcomm NPU 或微控制器 ESP-NN。"
+      ],
+      "practicePlaybook": {
+        "title": "60 分钟零成本实战：手写对称 INT8 量化器与点积误差基准测试",
+        "modeBadge": "🆓 零 API Key & 零 pip 安装 · 纯 Python 标准库即可运行",
+        "estimatedMinutes": 60,
+        "goalPlain": "用白话讲清楚你在做什么：不装 PyTorch 也不用买开发板，直接用 50 行纯 Python 亲手实现深度学习端侧部署最核心的“对称 INT8 量化 + 反量化”，拿一组带非整小数的权重和输入向量对比 FP32 与 INT8 点积结果，亲眼看到体积压缩 4 倍的同时误差仅千分之几！",
+        "architectureFlow": "[FP32 权重列表 (4B/个)] ──► (计算 scale = max|w|/127) ──► [INT8 整数列表 (1B/个, 省75%空间)]\n                                                                    │\n                                                                    ▼\n[输入向量 x] ──► [FP32 点积基线]  vs  [反量化 w_hat · x] ──► [打印最大误差 & 体积压缩比]",
+        "prerequisites": [
+          {
+            "label": "1. 创建 Day 31 练习目录（纯 Python 标准库，无需 pip install）",
+            "cmd": "mkdir -p ~/ai-practice/day31 && cd ~/ai-practice/day31 && python3 --version"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "下载模板并先跑通基线（10 分钟）",
+            "explain": "把 `day31_int8_quant_sim.py` 保存到本地运行一次，观察 TODO 未完成时输出全 0 且误差明显超标。",
+            "cmd": "python3 day31_int8_quant_sim.py",
+            "expectedOutput": "输出 scale=1.0、q 全为 0，max_abs_error > 1.0（验证基线失败）。"
+          },
+          {
+            "step": 2,
+            "title": "补全 TODO 1 & TODO 2：对称 INT8 量化与反量化（25 分钟）",
+            "explain": "按 `scale = max(|w|) / 127.0` 计算缩放系数，把每个权重四舍五入并截断到 `[-127, 127]`；反量化时乘回 `scale`。",
+            "cmd": "python3 day31_int8_quant_sim.py",
+            "expectedOutput": "max_abs_error 骤降至约 0.0044，体积压缩比显示 4.00x。"
+          },
+          {
+            "step": 3,
+            "title": "补全 TODO 3：验证点积误差 & 异常值实验（25 分钟）",
+            "explain": "补齐 `max_abs_error` 并观察正常权重 vs 混入异常值 `15.0` 时误差飙升现象，体会为什么需要 Per-Channel 量化。",
+            "cmd": "python3 day31_int8_quant_sim.py",
+            "expectedOutput": "正常权重点积误差 < 0.02；加入异常值 15.0 后其他小权重误差明显放大。"
+          }
+        ],
+        "starterFilename": "day31_int8_quant_sim.py",
+        "starterCode": "#!/usr/bin/env python3\n\"\"\"Day 31 零成本实战（含 3 处 TODO）：纯 Python 对称 INT8 量化模拟器\"\"\"\nfrom __future__ import annotations\n\n\ndef quantize_symmetric_int8(weights: list[float]) -> tuple[list[int], float]:\n    # TODO 1: 计算 scale = max(abs(w)) / 127.0（全 0 时用 1.0），并将每个 w 量化截断到 [-127, 127]\n    return [0 for _ in weights], 1.0\n\n\ndef dequantize_symmetric_int8(q_weights: list[int], scale: float) -> list[float]:\n    # TODO 2: 将量化整数乘回 scale 恢复近似浮点权重\n    return [0.0 for _ in q_weights]\n\n\ndef max_abs_error(orig: list[float], restored: list[float]) -> float:\n    # TODO 3: 返回 max(abs(a - b)) 最大绝对误差\n    return 0.0\n\n\ndef main() -> None:\n    w = [-0.943, -0.417, 0.012, 0.184, 0.531, 1.268, -0.109, 0.742]\n    x = [0.5, -1.2, 0.8, 0.3, -0.4, 1.1, 0.2, -0.6]\n    q, s = quantize_symmetric_int8(w)\n    w_hat = dequantize_symmetric_int8(q, s)\n    err = max_abs_error(w, w_hat)\n    dot_fp32 = sum(a * b for a, b in zip(w, x))\n    dot_int8 = sum(a * b for a, b in zip(w_hat, x))\n    print(f\"scale={s:.6f} | q={q}\")\n    print(f\"max_abs_error={err:.6f} | size_ratio=4.00x (FP32 {len(w)*4}B -> INT8 {len(w)}B)\")\n    print(f\"dot_fp32={dot_fp32:.6f} | dot_int8={dot_int8:.6f} | diff={abs(dot_fp32 - dot_int8):.6f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "solutionCode": "#!/usr/bin/env python3\n\"\"\"Day 31 零成本实战（参考答案）：纯 Python 对称 INT8 量化模拟器\"\"\"\nfrom __future__ import annotations\n\n\ndef quantize_symmetric_int8(weights: list[float]) -> tuple[list[int], float]:\n    max_abs = max((abs(w) for w in weights), default=0.0)\n    scale = (max_abs / 127.0) if max_abs > 0 else 1.0\n    q = [max(-127, min(127, round(w / scale))) for w in weights]\n    return q, scale\n\n\ndef dequantize_symmetric_int8(q_weights: list[int], scale: float) -> list[float]:\n    return [q * scale for q in q_weights]\n\n\ndef max_abs_error(orig: list[float], restored: list[float]) -> float:\n    return max((abs(a - b) for a, b in zip(orig, restored)), default=0.0)\n\n\ndef main() -> None:\n    w = [-0.943, -0.417, 0.012, 0.184, 0.531, 1.268, -0.109, 0.742]\n    x = [0.5, -1.2, 0.8, 0.3, -0.4, 1.1, 0.2, -0.6]\n    q, s = quantize_symmetric_int8(w)\n    w_hat = dequantize_symmetric_int8(q, s)\n    err = max_abs_error(w, w_hat)\n    dot_fp32 = sum(a * b for a, b in zip(w, x))\n    dot_int8 = sum(a * b for a, b in zip(w_hat, x))\n    print(f\"scale={s:.6f} | q={q}\")\n    print(f\"max_abs_error={err:.6f} | size_ratio=4.00x (FP32 {len(w)*4}B -> INT8 {len(w)}B)\")\n    print(f\"dot_fp32={dot_fp32:.6f} | dot_int8={dot_int8:.6f} | diff={abs(dot_fp32 - dot_int8):.6f}\")\n\n    w_outlier = w + [15.0]\n    q_out, s_out = quantize_symmetric_int8(w_outlier)\n    err_out = max_abs_error(w_outlier, dequantize_symmetric_int8(q_out, s_out))\n    print(f\"[异常值测试] scale={s_out:.6f} | max_abs_error={err_out:.6f}（显著放大！）\")\n    assert err < 0.01 and abs(dot_fp32 - dot_int8) < 0.02\n    print(\"ALL CHECKS PASSED\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "expectedConsoleOutput": "scale=0.009984 | q=[-94, -42, 1, 18, 53, 127, -11, 74]\nmax_abs_error=0.004480 | size_ratio=4.00x (FP32 32B -> INT8 8B)\ndot_fp32=0.809100 | dot_int8=0.813717 | diff=0.004617\n[异常值测试] scale=0.118110 | max_abs_error=0.058559（显著放大！）\nALL CHECKS PASSED",
+        "troubleshooting": [
+          {
+            "issue": "输入全 0 权重时出现 ZeroDivisionError",
+            "fix": "计算 `scale` 时记得加上 `if max_abs > 0 else 1.0` 保护分支。"
+          },
+          {
+            "issue": "忘记 clamp 到 [-127, 127]",
+            "fix": "虽然按 `max_abs/127` 理论上不会越界，但工程上必须包一层 `max(-127, min(127, ...))` 防止浮点精度误差导致溢出 int8 范围。"
+          }
+        ],
+        "realModelUpgrade": "下一步在有 Python 环境的机器上安装 `torch` 与 `executorch`，参考官方 `using-executorch-export.html` 用 `torch.export.export()` + `to_edge()` + `to_executorch()` 生成真实 `.pte` 模型文件部署至手机或树莓派。",
+        "bonusChallenge": "尝试把本脚本改成非对称量化（Asymmetric UINT8，增加零点 `zero_point` 参数），比较权重全为正数（如 ReLU 激活输出）时对称 vs 非对称量化的误差差异！"
+      },
+      "reviewGuide": {
+        "question": "对称量化 scale 的直观含义、量化为何有轻微误差，以及球拍 IMU 端侧模型为何优先选 INT8",
+        "referenceAnswer": [
+          "1. `scale = max(|w|) / 127` 就是把权重分布中最大的绝对值对齐到 int8 的满刻度 127，算出“每 1 格整数代表多大真实小数”的刻度尺。",
+          "2. 四舍五入把连续浮点压进 255 个离散刻度时会产生舍入误差；若数据中混入极大异常值，整把刻度尺会被拉粗，小权重误差会显著放大。",
+          "3. 羽毛球/网球拍尾盖的 ESP32-S3/C3 芯片 SRAM 只有几百 KB 且电池供电，INT8 能把模型体积直降 4 倍、减少 75% 内存搬运并加速整数 MAC 指令，在精度几乎无损下换来更低延迟和更长续航。"
+        ],
+        "summaryTemplate": "【Day 31 复盘】INT8 对称量化用 scale=max(|w|)/127 把 FP32 映射到 [-127,127]，体积省 4 倍；主要误差来源是舍入与异常值拉粗刻度。球拍 IMU 端侧资源受限，优先用 INT8 兼顾低延迟与续航。",
+        "sourceRefs": [
+          {
+            "label": "📘 NB-6 端侧智能与具身智能",
+            "nbCode": "NB-6",
             "sourceId": ""
           }
         ]
