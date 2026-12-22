@@ -1420,6 +1420,200 @@ function findStageArticleByUrl(url) {
   return null;
 }
 
+function cleanRawEnglishForReader(rawText, meta = {}) {
+  let src = String(rawText || '').replace(/\r\n/g, '\n').trim();
+  if (!src) return '';
+
+  // If already well-structured Markdown (e.g. has ATX headings or fenced code) and no scraped chrome, keep as-is
+  const looksStructuredMd = /^#{1,3}\s+/m.test(src) || /```[a-zA-Z0-9_+-]*\n/.test(src);
+  const hasWebChrome =
+    /Search QAPulse by SK|QAPulse by SK logo|Skip to (?:main )?content|Navigation Menu|Footer navigation/i.test(src);
+  if (looksStructuredMd && !hasWebChrome) {
+    return src;
+  }
+
+  let lines = src.split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
+  if (lines.length < 5) return src;
+
+  const isUrlLine = (l) => /^https?:\/\/\S+$/i.test(l);
+  const isShareUrl = (l) =>
+    /^https?:\/\/(?:www\.)?(?:linkedin\.com\/shareArticle|twitter\.com\/intent\/tweet|x\.com\/intent\/tweet|reddit\.com\/submit|facebook\.com\/sharer)/i.test(
+      l
+    );
+
+  // 1) Strip site-specific top navigation chrome
+  // 1a) QAPulse / skakarh.com header + repeated breadcrumbs
+  const qaLogoIdx = lines.findIndex((l) => /QAPulse by SK logo|Search QAPulse by SK/i.test(l));
+  if (qaLogoIdx !== -1 && qaLogoIdx < 25) {
+    let lastCrumb = -1;
+    for (let k = qaLogoIdx; k < Math.min(lines.length, 65); k++) {
+      if (lines[k].startsWith('› ')) lastCrumb = k;
+    }
+    if (lastCrumb !== -1) {
+      lines = lines.slice(lastCrumb + 1);
+      // Skip optional category badge + category URL right after breadcrumb
+      if (lines.length > 2 && isUrlLine(lines[1]) && /\/category\//i.test(lines[1])) {
+        lines = lines.slice(2);
+      }
+    }
+  }
+
+  // 1b) GitHub repo chrome ("Skip to content" + "Navigation Menu" -> jump past file tree to README)
+  const ghNavIdx = lines.findIndex((l, idx) => idx < 15 && /^Navigation Menu$/i.test(l));
+  if (ghNavIdx !== -1) {
+    let startIdx = -1;
+    for (let k = ghNavIdx; k < Math.min(lines.length, 380); k++) {
+      if (/^Repository files navigation$/i.test(lines[k])) {
+        startIdx = k + 1;
+      } else if (startIdx === -1 && /^README$/i.test(lines[k]) && k > 40) {
+        startIdx = k + 1;
+      }
+    }
+    if (startIdx !== -1 && startIdx < lines.length - 5) {
+      while (
+        startIdx < Math.min(lines.length, startIdx + 16) &&
+        (/^(?:README|Code of conduct|Security|MIT license|Apache-2\.0 license|GPL-[\d.]+ license|BSD-[\d-]+ license|Contributing|Collapse)$/i.test(
+          lines[startIdx]
+        ) ||
+          isUrlLine(lines[startIdx]))
+      ) {
+        startIdx++;
+      }
+      lines = lines.slice(startIdx);
+    }
+  }
+
+  // 1c) Generic web navbar chrome (Skip to main content, short label+URL nav clusters at top)
+  let trimTop = 0;
+  if (lines.length > 10 && /^(?:Skip to (?:main )?content|Toggle navigation|Search|Menu|×|Sign in|Log in)$/i.test(lines[1] || '')) {
+    trimTop = 1;
+  }
+  while (trimTop < Math.min(lines.length - 5, 40)) {
+    const cur = lines[trimTop];
+    const nxt = lines[trimTop + 1] || '';
+    if (/^(?:Skip to (?:main )?content|×|Search|Menu|Sign in|Sign up|Log in|Try Claude|Company|News|Home|Blog|Series|Docs|Pricing|Contact)$/i.test(cur)) {
+      trimTop += isUrlLine(nxt) ? 2 : 1;
+      continue;
+    }
+    if (isUrlLine(cur)) {
+      trimTop += 1;
+      continue;
+    }
+    // Short nav item (<= 34 chars, no sentence period) immediately paired with a URL
+    if (cur.length <= 34 && !/[.!?]$/.test(cur) && isUrlLine(nxt) && trimTop < 25) {
+      trimTop += 2;
+      continue;
+    }
+    break;
+  }
+  if (trimTop > 0) lines = lines.slice(trimTop);
+
+  // 2) Strip trailing website footer / popups / share chrome (only in bottom 45% of doc)
+  const footerStartFloor = Math.floor(lines.length * 0.55);
+  let cutAt = lines.length;
+  for (let k = footerStartFloor; k < lines.length; k++) {
+    const l = lines[k];
+    if (
+      /^Leaving\?\s+Grab the QA Automation Roadmap/i.test(l) ||
+      /^Ask QAPulse$/i.test(l) ||
+      /^QAPulse Assistant$/i.test(l) ||
+      /^Available for new projects$/i.test(l) ||
+      /^Footer navigation$/i.test(l) ||
+      /^Footer$/i.test(l) ||
+      /^Our mission$/i.test(l) ||
+      /^You can't perform that action at this time\.$/i.test(l) ||
+      /^©\s*20\d{2}\s+(?:Anthropic|GitHub)/i.test(l)
+    ) {
+      cutAt = Math.min(cutAt, k);
+      break;
+    }
+  }
+  lines = lines.slice(0, cutAt);
+
+  // Trim any trailing bare share links, legal footer links, or popup openers
+  while (
+    lines.length > 0 &&
+    (isShareUrl(lines[lines.length - 1]) ||
+      /^(?:×|Free Download|Menu|QA|Caught!|Share|Copy link|Privacy|Terms|Editorial|Sitemap|RSS Feed|Log in|Claude\.ai|Claude console)$/i.test(
+        lines[lines.length - 1]
+      ) ||
+      (isUrlLine(lines[lines.length - 1]) &&
+        /\/(?:privacy-policy|terms|editorial-policy|sitemap\.xml|feed)\/?$/i.test(lines[lines.length - 1])))
+  ) {
+    lines.pop();
+  }
+
+  // 3) Remove inline social share URLs & collapse "Label" + "\nhttps://..." pairs into Markdown links
+  const merged = [];
+  for (let i = 0; i < lines.length; i++) {
+    const cur = lines[i];
+    if (isShareUrl(cur) || cur === '×' || cur === '›') continue;
+    const nxt = lines[i + 1] || '';
+    if (!isUrlLine(cur) && isUrlLine(nxt) && !isShareUrl(nxt)) {
+      // Skip duplicate TOC anchor links pointing to same page #hash right at top
+      const safeLabel = cur.replace(/\[/g, '(').replace(/\]/g, ')');
+      if (/^\d{2}\s+/.test(cur)) {
+        merged.push(`- [${safeLabel}](${nxt})`);
+      } else {
+        merged.push(`[${safeLabel}](${nxt})`);
+      }
+      i++; // consume URL line
+      continue;
+    }
+    if (isUrlLine(cur)) {
+      // Compact standalone URL so it never overflows column layout
+      const shortDisp = cur.replace(/^https?:\/\/(?:www\.)?/i, '').slice(0, 56);
+      merged.push(`[${shortDisp}${cur.length > 64 ? '…' : ''}](${cur})`);
+      continue;
+    }
+    merged.push(cur);
+  }
+
+  // 4) Promote clear title & section headings so raw English reads cleanly alongside Markdown Chinese
+  const out = [];
+  let hasTitle = false;
+  const isMetaPillLine = (l) =>
+    /^(?:📚|Zero to Hero\b|\d+\s+min read|\d+\s+of\s+\d+\s+published|Day\s+\d+\s+of\s+\d+|Previous|Next|\d+\s+lessons\s+live|\d+%|Complete|·\s*Updated)/i.test(
+      l
+    );
+  for (let i = 0; i < merged.length; i++) {
+    const cur = merged[i];
+    const nxt = merged[i + 1] || '';
+    if (cur.startsWith('#') || cur.startsWith('- ') || cur.startsWith('[')) {
+      out.push(cur);
+      continue;
+    }
+    if (isMetaPillLine(cur)) {
+      out.push(cur);
+      continue;
+    }
+    if (!hasTitle && cur.length >= 10 && cur.length <= 120 && !/[.!?]$/.test(cur)) {
+      out.push(`# ${cur}`);
+      hasTitle = true;
+      continue;
+    }
+    // Promote numbered / titled headings followed by substantial body text
+    const looksHeading =
+      cur.length >= 6 &&
+      cur.length <= 86 &&
+      !/[.!?;:,]$/.test(cur) &&
+      !/^https?:\/\//i.test(cur) &&
+      (
+        /^(?:Step\s+\d+|Lesson\s+\d+|Part\s+\d+|\d{1,2}\.\s+[A-Z]|⚡\s|What\s|Why\s|How\s|When\s|Course Lessons|Quick Answer|Summary|Conclusion|Prerequisites|Architecture|Installation|Usage|Examples|FAQ|Key Takeaways)/i.test(
+          cur
+        ) ||
+        (nxt.length >= 90 && /^[A-Z0-9⚡📌🛠️🎯]/.test(cur) && cur.split(/\s+/).length <= 12)
+      );
+    if (looksHeading) {
+      out.push(`## ${cur}`);
+      continue;
+    }
+    out.push(cur);
+  }
+
+  return out.join('\n\n');
+}
+
 function renderMarkdownToHtml(md) {
   let src = String(md || '').replace(/\r\n/g, '\n');
   // Strip empty anchor links [](url) and MkDocs pilcrow anchors [¶](#...)
@@ -2933,6 +3127,7 @@ async function renderKbReader() {
       : '';
 
     let articleBodyHtml = '';
+    const cleanedEnText = cleanRawEnglishForReader(rawText, activeMeta);
     if (hasZh && activeLangMode === 'zh') {
       articleBodyHtml = `<article class="kb-md-article">${renderMarkdownToHtml(zhEntry.zhContent)}</article>`;
     } else if (hasZh && activeLangMode === 'bilingual') {
@@ -2943,12 +3138,12 @@ async function renderKbReader() {
             <article class="kb-md-article">${renderMarkdownToHtml(zhEntry.zhContent)}</article>
           </div>
           <div class="kb-bilingual-col">
-            <div class="kb-bilingual-col-head">🇺🇸 英文原文</div>
-            <article class="kb-md-article">${renderMarkdownToHtml(rawText)}</article>
+            <div class="kb-bilingual-col-head">🇺🇸 英文原文（已清理导航与重排）</div>
+            <article class="kb-md-article">${renderMarkdownToHtml(cleanedEnText)}</article>
           </div>
         </div>`;
     } else {
-      articleBodyHtml = `<article class="kb-md-article">${renderMarkdownToHtml(rawText)}</article>`;
+      articleBodyHtml = `<article class="kb-md-article">${renderMarkdownToHtml(cleanedEnText)}</article>`;
     }
 
     const extBtnHtml = activeMeta.url

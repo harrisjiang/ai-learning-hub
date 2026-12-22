@@ -2838,6 +2838,12 @@ a.detail-item:hover {
   border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--surface-subtle);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.kb-bilingual-col .kb-md-article a {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .kb-bilingual-col-head {
   font-family: var(--font-mono);
