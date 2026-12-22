@@ -1481,16 +1481,26 @@ a.detail-item:hover {
   color: var(--text-secondary);
 }
 .res-badge.verified { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); color: var(--emerald); }
-.res-badge.new-today {
-  background: linear-gradient(135deg, #f43f5e, #fb923c);
-  border-color: transparent;
-  color: #fff;
-  font-weight: 800;
+.res-new-tag {
+  display: inline-block;
+  vertical-align: 1.5px;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.35;
   letter-spacing: 0.04em;
-  box-shadow: 0 0 12px rgba(244, 63, 94, 0.38);
+  background: rgba(244, 63, 94, 0.12);
+  border: 1px solid rgba(244, 63, 94, 0.26);
+  color: #fb7185;
+  white-space: nowrap;
 }
-.res-card.is-new {
-  border-color: rgba(244, 63, 94, 0.42);
+[data-theme="light"] .res-new-tag {
+  background: rgba(225, 29, 72, 0.08);
+  border-color: rgba(225, 29, 72, 0.22);
+  color: #e11d48;
 }
 .res-badge.yt { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.32); color: var(--rose); }
 .res-badge.bili { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.32); color: #38bdf8; }

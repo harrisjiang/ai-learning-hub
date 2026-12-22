@@ -3621,7 +3621,7 @@ function renderResources() {
       const newDays = getNewBadgeDays();
       const newTitle = newDays <= 1 ? '今日新更新入库' : `近 ${newDays} 天内新更新入库`;
       const newBadgeHtml = isNewToday
-        ? `<span class="res-badge new-today" title="${newTitle}">NEW</span>`
+        ? `<span class="res-new-tag" title="${newTitle}">NEW</span>`
         : '';
       const rec = cs.rec;
       const doneStamp = isDone
@@ -3635,8 +3635,8 @@ function renderResources() {
         ? '点击取消今日完成状态'
         : '点击复选框标记已完成';
       const bodyInner = `
-        <div class="res-badges">${newBadgeHtml}${it.badgesHtml}</div>
-        <h3 class="res-title">${it.title}</h3>
+        <div class="res-badges">${it.badgesHtml}</div>
+        <h3 class="res-title">${it.title}${newBadgeHtml}</h3>
         <div class="res-meta-row">
           <span class="res-meta">${it.meta}</span>
           ${it.dateLabel ? `<span class="res-date-chip${it.prominentDate ? ' prominent' : ''}" title="内容发布/更新时间">🕒 ${it.datePrefix || ''}${it.dateLabel}</span>` : ''}
