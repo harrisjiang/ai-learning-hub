@@ -1,0 +1,185 @@
+# AI Mastery Hub · 产品需求规格说明书（PRD）
+
+> **文档版本**：v1.0  
+> **最后更新**：2026-12-22  
+> **线上地址**：https://harrisjiang.github.io/ai-learning-hub/  
+> **维护约定**：每次新增、修改或删除功能需求/配置项时，**必须**在同一次提交中同步更新本文件（含文末变更日志）与 [TEST_PLAN.md](./TEST_PLAN.md)。
+
+---
+
+## 1. 产品定位与整体架构
+
+### 1.1 产品定位
+面向零基础到生产级实战的个人/小团队 AI 持续学习与每日情报工作台，取消固定 60 天硬期限，聚焦三大核心赛道（配比约 **40% : 30% : 30%**）：
+- **AI 编程与多智能体工程（`coding` · 40%）**：Claude Code、Google Antigravity、OpenAI Codex、Cursor、LangGraph、MCP、Skills、Evals、Agent Harness。
+- **AI 医疗与生物研发（`bio` · 30%）**：AlphaFold 3 / Kinome、Boltz-2、Chai-1、Evo 2、MedGemma 2、湿实验 RL、FHIR Agent、FDA SaMD 合规。
+- **AIoT与AI硬件（`hardware` · 30%）**：ESP32（S31 / P4 / S3 × MCP / ZeroCode AI）、RPi 5 + Hailo-8、Jetson、PyTorch ExecuTorch、具身智能/触觉硬件、网球/羽毛球运动 AI 硬件。（注：全站统一写作 `AIoT与AI硬件`，`AIoT` 与 `与` 之间无空格。）
+
+### 1.2 核心架构：“公共情报与静态课程共享 + 个人进度隔离”
+全站采用 **零后端静态部署（GitHub Pages）+ GitHub Private Gist 云同步** 架构：
+
+```mermaid
+flowchart LR
+    subgraph Shared["公共层（全员共享 · 每日 00:30 仅跑 1 次）"]
+        CFG["data/config.json\n统一配置中心"]
+        PLAN["data/plan.json\n路线/笔记本/5渠道精选资源"]
+        DAILY["data/daily-updates.json\n每日3赛道前沿新闻"]
+        CURR["data/curriculum/days.json\n静态课程库 Day 1 -> Day N"]
+        TRACKS["data/course-tracks.json\n95课总课程大纲"]
+        KB["data/kb/nb-1..8*.json\nNotebookLM 分文件知识库"]
+    end
+
+    subgraph Personal["个人层（按 user_id 隔离）"]
+        GIST["GitHub Private Gist\nai-learning-hub-progress-<uid>.json"]
+        LS["浏览器 localStorage\n按 uid 命名空间隔离"]
+        UDIR["data/users/<uid>/\nprogress.json & daily-updates.json"]
+    end
+
+    Shared --> UI["GitHub Pages 前端 (index.html + app.js + styles.css)"]
+    Personal --> UI
+```
+
+---
+
+## 2. 功能需求清单（FR-01 ~ FR-12）
+
+### FR-01 · 顶部导航、主题切换与全局搜索（`#cmdk-modal`）
+- **导航跳转**：顶部固定导航覆盖「今日简报 / 学习日历 / 分阶段路线 / 知识库 / 精选资源」，提供多用户云同步状态胶囊、一键刷新数据、深/浅主题切换、快速搜索入口。
+- **深浅主题适配**：支持 Dark / Light 主题切换并持久化至 `localStorage`；进度条轨道、微标签、弹窗背景等均按主题变量自适应，不得出现突兀的硬编码白底或黑字。
+- **命令面板（`⌘K` / `Ctrl+K`）**：全局检索课程阶段、NotebookLM 笔记本、精选资源，支持键盘 `Esc` 关闭并直达目标区域或链接。
+
+### FR-02 · 今日学习简报与三项任务打卡（`#daily-brief`）
+- **40 + 60 + 20 每日结构**：
+  - `input40`：40 分钟输入精读（零基础前置桥接 + 1 个原子概念）
+  - `practice60`：60 分钟动手实战（配备零 API Key Playbook）
+  - `review20`：20 分钟复盘沉淀
+- **交互分离规则**：
+  - 点击任务卡片/标题/子链接 → **直接跳转对应资料**（若命中站内 NotebookLM 来源，则优先打开站内精读；若一项任务提及多篇资料，渲染 `missionLinks.<slot>.links` 多链接按钮，确保无缺失阅读材料）。
+  - **仅点击最左侧复选框** → 触发学习时长选择弹窗并标记完成/取消完成。
+- **严禁强制跳课 & 按账号自动分课**：
+  - 只有当前一天三项任务（`input40` / `practice60` / `review20`）**全部勾选完成**，才记录进 `completed_days` 并推进到下一课 `Day K+1`；否则保持当前课题延续巩固。
+  - 前端根据当前登录用户各自的 `completed_days` 与 `dayLessonMap`，从共享 `data/curriculum/days.json` 自动展示属于该用户的 `Day K` 课程，同时叠加共享 `data/daily-updates.json` 的当日 3 赛道前沿新闻。
+- **历史简报只读锁**：
+  - 支持下拉切换查看往日简报；
+  - 当所选简报日期 `< today` 时，显示 `🔒 历史只读`，**禁止修改历史日任务勾选状态**，但所有阅读链接与动手实战 Playbook 仍可正常点击查看。
+- **任务与当日记录严格一致**：同一任务只能对应当日清单中的唯一一条记录，勾选与取消勾选同步增删，禁止重复记录或残留旧记录。
+- **三大赛道最新精选动态**：每条带赛道标识，点击时若已同步入 NotebookLM 且存在有效站内原文则走站内精读，否则直接打开外部原文链接。
+
+### FR-03 · 零 API Key 交互式动手实战 Playbook（`#playbook-modal`）
+- **零成本门槛**：所有每日实战（含静态课程库 30 课及后续每日新增课）必须 100% 支持**零付费 API Key、纯 Python 标准库本地离线可运行**（内置 Mock / 模拟器或零依赖引擎，如 `MiniStateGraph` 支持裸跑或 `pip install langgraph` 无缝切换）。
+- **弹窗模块构成**：
+  1. 大白话目标（`goalPlain`）与 ASCII 架构流程图（`architectureFlow`）
+  2. 前置环境检查命令（一键复制）
+  3. 分步引导卡片（带步骤解释、命令、预期输出、持久化步骤勾选进度条）
+  4. 代码工作区三标签切换：**Starter 骨架（带 2–3 处引导 TODO） / Solution 完整答案 / 预期控制台输出**，支持一键复制与一键下载 `.py` 源码文件
+  5. 常见报错排错 FAQ（`troubleshooting`）
+  6. 免费真模型升级说明（Ollama / 免费 Gemini AI Studio）与进阶挑战（`bonusChallenge`）
+- **双入口**：既可从「今日简报 `practice60`」打开，也可从「总课程计划（FR-04）」任意已导入课程的讲义页直接打开对应 `Day N` 的 Playbook。
+
+### FR-04 · 总体课程计划与逐日课表（`#curriculum-modal`）
+- **全景总纲**：基于 `data/course-tracks.json` 展示全部 8 大阶段、**95 课**完整路线图，显示各阶段及全局的“已导入 / 总课时”百分比。
+- **两态区分**：
+  - **已导入可学（当前 Day 1 – Day 30，后续每日 +1 课）**：可点击进入弹窗内 **Lesson Viewer（课程讲义视图）**，查看 40+60+20 任务、学习要点、全部直链，并一键启动该课的 **动手实战 Playbook**。
+  - **未导入课程（Day 31 – Day 95）**：统一展示 `⏳ Coming Soon` 状态徽章，不可点击空页。
+- **双维度筛选**：支持按状态（`全部 / 已导入可学 / Coming Soon`）与按赛道（`全部 / AI 编程 / AI 医疗生物 / AIoT与AI硬件`）组合筛选。
+
+### FR-05 · 真实日历打卡与历史日详情（`#tracker`）
+- **取消 60 天硬限制**：采用真实自然月日历（支持上下切换月份），长期持续记录每日学习。
+- **简洁圆环进度**：每日格子以极简圆环 SVG 展示当日学习分钟数占每日目标（默认 `120m`，读取 `config.json`）的比例，满目标呈绿色达标态；**不显示时钟指针**、**不可手动直接改进度**。
+- **历史日点击限制**：仅**今天及过去历史日**可点击查看详情，未来日期禁用。
+- **当日详情面板**：
+  - 自动汇总当日完成清单（涵盖**每日三项任务 + 路线任务 + 站内精读 + 精选资源完成项**），清单项可点击直达原链接；
+  - 提供**可编辑并自动保存/云同步的「当日学习总结」**文本框；
+  - Hero 区域与日历联动展示：今日进度环、累计学习天数、总学时、累计完成项、连续打卡天数（Streak）。
+
+### FR-06 · 自定义打卡时长与分分类/分渠道记忆（`#duration-modal`）
+- **步长与交互**：勾选任何学习项时弹出时长选择器，按配置步长（默认 `10 分钟`）支持 `+/-`、滑块、快捷胶囊与数字输入。
+- **12 分类/渠道独立记忆**：
+  - 今日任务 3 类：`mission:input40`（默认 40m）、`mission:practice60`（60m）、`mission:review20`（20m）
+  - 路线与知识库 4 类：`roadmap:task`（40m）、`kb:guide`（30m）、`kb:article`（20m）、`kb:youtube`（30m）
+  - 精选资源 5 渠道：`resource:youtube`（30m）、`resource:bilibili`（30m）、`resource:blogs`（20m）、`resource:x`（10m）、`resource:wechat`（20m）
+- **缺省规则**：首次记录取 `config.json` 对应分类缺省值；用户修改确认后，该分类独立记住上次时长，并随 `lastChosenMinutesByCategory` + `lastChosenMinutesMeta` 同步到云端 Gist。
+
+### FR-07 · 站内知识库精读阅读器（`#kb-reader-modal` & `#notebooks`）
+- **分文件按需加载**：8 大 NotebookLM 知识库（`NB-1` ~ `NB-8`，共 450+ 篇有效来源）拆分为独立文件 `data/kb/nb-X.json`、`data/kb/nb-X-sources.json` 及可选中文分析译文 `data/kb/nb-X-zh.json`，配合轻量索引 `data/kb/index.json` 避免单文件膨胀。
+- **布局与交互**：左侧紧凑导航栏列出 8 个知识库（带三赛道色点与来源数）及当前库目录/检索，右侧为沉浸阅读区（支持 `A+` 大字号切换与跳转 NotebookLM 原库追问）。
+- **三大标签页**：
+  1. `精读讲义`：核心心智模型、知识架构图、核心技术拆解、动手实验与自测题。
+  2. `全部来源`：支持关键词搜索、按文档/YouTube 过滤；点击任意来源可在站内直接阅读原文全文。
+  3. `图谱 & 笔记`：信息图展示 + 按笔记本保存并云同步的个人学习笔记。
+- **中文实战分析与三模切换（NB-1 全量 58/58 已覆盖）**：
+  - 打开含中文翻译数据的原文时，顶部固定展示可折叠的 **`🧭 中文实战分析`** 卡片（一句话核心、关键工程洞察、可操作实战步骤）；
+  - 正文支持 **`中文版` / `英文原文` / `双语对照`** 一键切换。
+- **YouTube 来源处理**：站内展示视频元数据、直达链接与 NotebookLM 抽取的字幕/全文文本，方便边看边精读。
+
+### FR-08 · 精选资源库与多渠道管理（`#resources`）
+- **5 大渠道标签**：`YouTube 严选`（标题无尾随 `✅` 勾号）、`Bilibili 实战`（严禁显示“召回”字样）、`官方深度博客`、`X 趋势与热帖`、`微信公众号精选`。
+- **三赛道标识与内容均衡**：每条资源清晰标注所属赛道（`AI 编程` / `AI 医疗生物` / `AIoT与AI硬件`），整体维持约 4:3:3 比例，并重点覆盖 ESP32 等硬件创新。
+- **内容质量红线**：
+  - 所有条目标注精确 `publishDate`（6 个月内，经典基座课除外）；
+  - **YouTube**：6 个月内且播放量 ≥ 10,000；
+  - **官方博客**：仅收单篇高质量文章直链 + 中文摘要 + 原文摘录，严禁放官网首页/列表页；
+  - **X 帖子**：仅收真实高关注单条帖子（`https://x.com/<user>/status/<id>`）+ 摘要与摘录，严禁仅放账号主页；
+  - **微信公众号**：仅收实测可访问的真实原文直链（`https://mp.weixin.qq.com/s/...`），**点击卡片直接跳转微信原文链接**，严禁放“搜一搜”链接，去掉多余“全文实测可访问”提示条。
+- **分页与状态筛选**：紧凑单行工具栏（去掉“重置已学”按钮），支持按状态（`全部 / 未完成 / 已完成`）、赛道、关键词搜索及多页分页（每页默认 9 条，可配置）。
+- **纯前端 `NEW` 微标签**：
+  - 数据仅记录客观入库日期 `addedDate`；
+  - 前端按 `config.json` 的 `resources.newBadgeDays`（默认 `1` 天，可配 `3`/`7`/`0`）动态计算天数差；
+  - 在窗口内的条目**自动置顶排序**，并在**标题末尾内联显示小巧柔和的 `.res-new-tag` 微胶囊**（无刺眼渐变与卡片红框）。
+- **已完成资源 7 日保留与次日锁定**：
+  - 完成当天（Day 0）：保留在列表，可取消勾选或修改；
+  - 次日起至第 6 天（Day 1–6）：复选框显示 `🔒` 只读锁定，不可再改状态，并提示剩余隐藏天数；
+  - 满 `doneRetentionDays`（默认第 7 天起）：自动从精选资源列表隐藏归档，**但历史日历当日完成清单中永久保留**。
+
+### FR-09 · 多用户账号体系与 GitHub Private Gist 云同步（`#sync-modal`）
+- **多用户隔离**：支持添加/切换多个账号（`user_id`），每个账号绑定独立的本地命名空间与独立的 GitHub Private Gist 文件 `ai-learning-hub-progress-<user_id>.json`。
+- **多浏览器无缝同步**：配置 GitHub Fine-grained / Classic PAT（仅需 `gist` 权限）后自动防抖上传、打开页面自动拉取合并；支持生成「一键免配置登录链接（URL Hash）」在手机/其他浏览器秒登。
+- **冲突合并与墓碑机制**：合并本地与云端记录时保留所有历史完成项，同时用 `deletedItems` 时间戳墓碑确保主动删除的项目不会被旧端同步复活；支持手动 JSON 导出/导入备份。
+
+### FR-10 · 统一配置中心（`data/config.json`）
+- 将原本散落在前端 JS 与后端脚本中的配置统一收口至 [data/config.json](file:///Users/harris/.gemini/antigravity/scratch/ai-learning-hub/data/config.json)，包含 6 大模块：`study`、`resources`、`tracks`、`reader`、`automation`、`feedDiscovery`。
+- 前端实现三层配置合并：`DEFAULT_APP_CONFIG`（内置兜底） ← `data/config.json`（全站默认） ← `localStorage['ai_mastery_hub_config_overrides_v1']`（个人覆盖），为后续上线 **⚙️ 网页统一配置界面** 预留完整读写底座。
+
+### FR-11 · 每日 00:30 自动化更新与知识库增量同步
+- **定时任务**：`Daily AI Learning Coach` 每日 `00:30 (Asia/Shanghai)` 自动运行（开启 `--reuse-conversation` 续写对话），配合宿主机 `Commands outside sandbox` 最小权限白名单实现端到端全自动。
+- **共享层（每日仅跑 1 次）**：
+  1. 联网检索近 24–48 小时 3 赛道 4–6 条权威动态写入 `data/daily-updates.json` 与 `daily-log/<YYYY-MM-DD>.md`；
+  2. 执行 `scripts/discover_daily_feeds.py`（从 `data/config.json` 读取关键词与黑名单，走 **Hacker News Algolia + 6 条无 `OR` GitHub Code Search + `api.fxtwitter.com` + 微信 HTML `create_time`**），不足 3 条时强制用 `search_web` + `weixin-reader` MCP 兜底，每日补充 **3–5 条 X + 3–5 条微信公众号** 至 `data/plan.json`（写入 `addedDate`）；
+  3. 将新增 YouTube / 官方博客 / 微信公众号全文同步到对应赛道 NotebookLM（`NB-4` / `NB-7` / `NB-8`，立即清理任何 `http` 原始链接无效源），并执行 `python3 scripts/sync_kb_notebooks.py --incremental` 增量更新 `data/kb/`；
+  4. 向 `data/curriculum/days.json` 增量追加 **+1 课静态讲义**（纯 Python 零 API Key 可运行验证通过）；
+  5. 周日额外执行 1 次高优笔记本 Deep Research 快速增量刷新（`topics.json`）。
+- **个人层（零 AI Token 成本）**：运行 `scripts/check_yesterday_progress.py --user <uid>` 与 `scripts/sync_user_workspace.py --all` 同步各用户进度目录。
+- **自动部署**：分步执行 `git status` → `git add` → `git commit` → `git push origin main` 自动刷新 GitHub Pages。
+
+### FR-12 · 番茄专注计时器（`#tracker`）
+- 内置 40 分钟（精读）/ 60 分钟（实战）/ 20 分钟（复盘）一键预设，支持开始、暂停、重置，并将专注学习时长计入当日学习统计。
+
+---
+
+## 3. 核心数据文件字典
+
+| 路径 | 职责 | 更新频率 |
+|---|---|---|
+| `data/config.json` | 统一配置中心（学习/资源/赛道/阅读器/自动化/抓源关键字） | 按需维护 |
+| `data/plan.json` | 赛道定义、8 大笔记本元数据、阶段路线、5 大渠道精选资源 | 每日增量 |
+| `data/daily-updates.json` | 公共 3 赛道每日新闻简报与最新日期（保留近 365 条） | 每日增量 |
+| `data/course-tracks.json` | 8 大阶段、95 课完整总课程目录（含 Coming Soon） | 按阶段维护 |
+| `data/curriculum/days.json` & `index.json` | 已导入的静态课程库（初始 30 天，每日 +1 课，含 Playbook） | 每日增量 |
+| `data/kb/index.json` & `nb-1..8*.json` | NotebookLM 8 大知识库分文件讲义、来源全文、NB-1 中文分析译文 | 增量同步 |
+| `data/users/<uid>/progress.json` & `daily-updates.json` | 按用户隔离的服务端进度镜像与个人简报 | 每日同步 |
+| `daily-log/<YYYY-MM-DD>.md` | 每日 Markdown 学习日志归档 | 每日新增 |
+
+---
+
+## 4. 非功能性需求
+- **性能**：知识库按笔记本懒加载，首页首屏不加载数 MB 原文；精选资源分页渲染防 DOM 过长。
+- **可靠性**：任意可选 JSON（`config.json`、`curriculum/days.json`、`course-tracks.json`、`nb-X-zh.json`）缺失时前端必须优雅降级，不得导致首页白屏或“数据加载失败”。
+- **安全性**：GitHub PAT 仅存用户本地 `localStorage` 与 Private Gist，绝不提交进 Git 仓库；`Commands outside sandbox` 严格限制到具体脚本前缀与 `git` 子命令。
+
+---
+
+## 5. 需求变更日志（Changelog）
+
+| 日期 | 版本 | 变更摘要 | 关联 Commit |
+|---|---|---|---|
+| 2026-12-22 | v1.0 | 建立基线 PRD：涵盖零后端多用户隔离、30 天静态课程库、95 课总课表、零 API Key Playbook、NB-1 全量中文精读、统一配置中心 `data/config.json`、前端可配置 `NEW` 内联微胶囊、`fxtwitter`+HN 抓源引擎 | `65199cc` |
