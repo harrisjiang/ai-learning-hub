@@ -7,7 +7,7 @@
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 448,
+    "totalSources": 454,
     "paceMode": "continuous_atomic_with_systematic_courses"
   },
   "tracks": [
@@ -98,7 +98,7 @@
       "title": "4. AI原生软件工程与全栈开发实践",
       "category": "核心底座",
       "track": "coding",
-      "sources": 117,
+      "sources": 121,
       "artifacts": [
         "信息图"
       ],
@@ -137,7 +137,7 @@
       "title": "7. AI医疗与生物研发前沿",
       "category": "垂直专攻",
       "track": "bio",
-      "sources": 64,
+      "sources": 65,
       "artifacts": [],
       "description": "AlphaFold 3 / Boltz-2 / Chai-1 分子预测、Evo 2 基因组模型、MedGemma 2、FHIR Health Agents 与 FDA 合规。",
       "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1"
@@ -148,7 +148,7 @@
       "title": "8. AIoT与AI硬件（含ESP32创新与运动硬件）",
       "category": "垂直专攻",
       "track": "hardware",
-      "sources": 62,
+      "sources": 63,
       "artifacts": [],
       "description": "ESP32-S31 跑 Linux / ESP32-P4 / ESP32-S3×MCP / ESP ZeroCode AI、RPi 5 + Hailo-8、TrackNetV3-V5 球路追踪与 IMU 运动硬件。",
       "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b"
@@ -952,6 +952,66 @@
     ],
     "x": [
       {
+        "track": "coding",
+        "title": "Anthropic 更新 FlashProve 可验证推理：效率提速 30 倍，核验云端模型是否真实未降质",
+        "author": "Anthropic",
+        "handle": "@AnthropicAI",
+        "tag": "可验证推理 · 5.2K赞",
+        "publishDate": "2026-12-19",
+        "addedDate": "2026-12-22",
+        "summary": "Anthropic 发布 FlashProve 最新进展：在不泄露模型架构隐私的前提下，用高出 30 倍的效率数学证明云端 API 确实运行着宣称的模型且安全护栏已生效，直击企业级 Agent 调用第三方模型防掺水/降质痛点。",
+        "excerpt": "We’ve updated FlashProve, our prototype for provable inference—a tool to help verify that a model provider is running the model it says it is. It’s up to 30x more efficient, can prove that safeguards were applied, and can keep model architecture private.",
+        "url": "https://x.com/AnthropicAI/status/2133985631860846733"
+      },
+      {
+        "track": "hardware",
+        "title": "UC Berkeley 开源端侧推理引擎 FreeToken：单卡跑 753B 前沿模型、游戏 PC 跑 284B 模型",
+        "author": "How To Prompt",
+        "handle": "@HowToPrompt__",
+        "tag": "端侧大模型推理 · 1.9K赞",
+        "publishDate": "2026-12-18",
+        "addedDate": "2026-12-22",
+        "summary": "引爆社区的 UC Berkeley 开源推理引擎 FreeToken：打破 400GB+ 权重受限于消费级显存与 PCIe 搬运瓶颈（传统方案仅 2 tok/s）的魔咒，实现单 GPU 运行 753B 前沿开源模型、普通游戏 PC 运行 284B 模型。",
+        "excerpt": "UC Berkeley built an open-source engine that runs a 753B frontier model on a single GPU, and a 284B model on a gaming PC. It’s called FreeToken.",
+        "url": "https://x.com/HowToPrompt__/status/2133836913081721167"
+      },
+      {
+        "track": "bio",
+        "title": "OpenAI × Ligo Biosciences：GPT-6.2 Astra 自写冷冻电镜软件，数小时重建 3D 蛋白结构图谱",
+        "author": "OpenAI",
+        "handle": "@OpenAI",
+        "tag": "AI4S 突破 · 9.2K赞",
+        "publishDate": "2026-12-11",
+        "addedDate": "2026-12-22",
+        "summary": "OpenAI 联合 Ligo Biosciences 发布 CryoAnalysisBench：GPT-6.2 Astra 自主编写分析代码，将原本耗时数周的冷冻电镜原始图像解析压缩至数小时，输出精细分子级 3D 蛋白图谱以加速药物结合分析与化合物设计。",
+        "excerpt": "GPT-6.2 Astra wrote its own software to analyze raw cryo-electron microscopy images into a 3D map of a protein in hours—an analysis that usually takes weeks... We built CryoAnalysisBench with @ligobiosciences.",
+        "url": "https://x.com/OpenAI/status/2131129311134650805"
+      },
+      {
+        "track": "coding",
+        "title": "Claude Approvals（Beta）PR 自动审批实战：策略文件 + 观察模式安全接管团队代码合入",
+        "author": "ClaudeDevs",
+        "handle": "@ClaudeDevs",
+        "tag": "PR 自动审批 · 官方",
+        "publishDate": "2026-12-11",
+        "addedDate": "2026-12-22",
+        "summary": "Anthropic 开发者官方分享 Claude Approvals 落地路径：先用策略文件定义 Claude 可审批哪些 PR 与由谁最终签核，再在 observe（观察）模式下对真实 PR 跑灰度比对，确认稳定后再切强制执行。",
+        "excerpt": "You can start with a policy file that sets which PRs Claude can approve and who signs off. Run it in observe mode to see what it would decide on real PRs before you enforce it.",
+        "url": "https://x.com/ClaudeDevs/status/2131114528100237504"
+      },
+      {
+        "track": "hardware",
+        "title": "前 Google 工程师复盘关停机器人数据公司 Eidon：谁在靠具身数据赚钱、实验室真正买什么？",
+        "author": "AUTONOMOUS",
+        "handle": "@autonomousevent",
+        "tag": "具身数据供应链",
+        "publishDate": "2026-12-05",
+        "addedDate": "2026-12-22",
+        "summary": "前 Google 工程师、Eidon 联合创始人 Sam Padilla 深度复盘两年第一视角视频与动捕机器人数据创业史：拆解月产 10 万小时采集规模从无人问津到群雄并起的演变、数据供应链变现真相与头部 VLA 实验室的真实采购标准。",
+        "excerpt": "@theSamPadilla spent two years building a robotics data company. Then he shut it down. We get into who makes money from robot data, what labs actually want, and the reality of starting again.",
+        "url": "https://x.com/autonomousevent/status/2128903303966912690"
+      },
+      {
         "track": "hardware",
         "title": "具身数据一线观察：2030 年的机器人正在用真实人类作业视频训练，谁在买、谁在供？",
         "author": "jake",
@@ -1107,6 +1167,61 @@
       }
     ],
     "wechat": [
+      {
+        "track": "hardware",
+        "title": "4大流派，超68亿融资，万字详解机器人皮肤！",
+        "author": "机器人前瞻",
+        "category": "触觉传感器 · 具身硬件",
+        "publishDate": "2026-12-21",
+        "addedDate": "2026-12-22",
+        "wordCount": "1.1万字",
+        "summary": "深度对话 7 家产业链上下游企业，万字拆解视触觉/压阻/电容/磁式 4 大触觉硬件路线 BOM 成本、漂移与空抓工程痛点，以及 LingBot-Touch、Daimon-TWM 等触觉世界模型演进。",
+        "url": "https://mp.weixin.qq.com/s/kw-0xp2DyJ2_gnkAThw2wA"
+      },
+      {
+        "track": "coding",
+        "title": "Claude Code 团队发布新版最佳实践",
+        "author": "Python开发者（译自 Lydia Hallie）",
+        "category": "Claude Code · Harness",
+        "publishDate": "2026-12-20",
+        "addedDate": "2026-12-22",
+        "wordCount": "2.9万字",
+        "summary": "Claude Code 团队重写 38 分钟官方长文完整译文：重心已从写 Prompt 转向 Harness 与确定性护栏——详解 /doctor prompt-audit、auto mode（拦截 89% 危险命令）、deny 规则、OS /sandbox、云端长会话与 Stop Hook（exit 2 重试闭环）。",
+        "url": "https://mp.weixin.qq.com/s/kCWGtcBeYFWnohMAwR-tQQ"
+      },
+      {
+        "track": "coding",
+        "title": "王云鹤首次系统拆解基元律动：Token商品化后，Agent Infra要做什么？丨@MEET2027",
+        "author": "量子位",
+        "category": "Agent Infra · Query路由",
+        "publishDate": "2026-12-19",
+        "addedDate": "2026-12-22",
+        "wordCount": "5,500字",
+        "summary": "系统拆解 Token 商品化后的 Agent Infra 架构：五重异构性下的质量防掺水、从模型/任务路由迈向 Query 级动态路由与 KV Cache 亲和，以及用多模型博弈轨迹强化学习训练原生 Agent 模型 NeoHorse 与决策模型 Jev。",
+        "url": "https://mp.weixin.qq.com/s/xSO2xkJPYHb5Uv2RyMa9HQ"
+      },
+      {
+        "track": "bio",
+        "title": "字节 Anew Labs 跑通湿实验 LLM 强化学习闭环，从头设计环肽获实测验证",
+        "author": "青稞AI",
+        "category": "AI 制药 · 湿实验 RL",
+        "publishDate": "2026-12-18",
+        "addedDate": "2026-12-22",
+        "wordCount": "5,100字",
+        "summary": "字节跳动 Anew Labs 重磅突破：将 mRNA Display 高通量湿实验重构为去噪强化学习环境，训练近 1T 参数 AnewMind 模型在科研沙盒内自主调用多款结构工具，从头设计环肽低通量实测命中率达 13%（逼近药化专家筛选池的 14%）。",
+        "url": "https://mp.weixin.qq.com/s/fCvmB1tnoe5I4ET4zFSc8w"
+      },
+      {
+        "track": "coding",
+        "title": "从0到1带你速通Google Antigravity，最新版完全攻略来了。",
+        "author": "数字生命卡兹克",
+        "category": "Antigravity 完全攻略",
+        "publishDate": "2026-12-11",
+        "addedDate": "2026-12-22",
+        "wordCount": "8,400字",
+        "summary": "8,400 字一线实战指南：覆盖 Google Antigravity + Gemini 4 Neon 避坑设置、Prompt 缓存机制拆解，以及 /grill-me、/swarm、/run-workflow、/boost、/teamwork、/automation 六大高阶斜杠命令的精准场景区分。",
+        "url": "https://mp.weixin.qq.com/s/JQ46HMbVTNYuuIWl6LHPBQ"
+      },
       {
         "track": "hardware",
         "title": "AI时代下，入门机器人该从哪里开始？",

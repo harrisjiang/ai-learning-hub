@@ -104,10 +104,10 @@
       "title": "AI原生软件工程全景指南"
     }
   ],
-  "sourceCount": 117,
-  "fullTextCount": 117,
+  "sourceCount": 121,
+  "fullTextCount": 121,
   "youtubeCount": 7,
-  "lastSynced": "2026-12-20",
+  "lastSynced": "2026-12-22",
   "sources": [
     {
       "id": "154b1e6a-b3e3-44e1-95ec-13dbfefcdd0f",
@@ -1340,6 +1340,50 @@
       "hasContent": true,
       "charCount": 25270,
       "readingMinutes": 14
+    },
+    {
+      "id": "3805348b-800b-4b35-932e-fa0ed1694e02",
+      "title": "[微信精选] Claude Code 团队新版最佳实践：从 Prompt 到 Harness 与确定性护栏（2026-12-20）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 1573,
+      "readingMinutes": 1
+    },
+    {
+      "id": "b02acd44-afdf-48de-8fac-151e84692352",
+      "title": "[微信精选] Obsidian连接器：打通跨Agent的本地共享记忆（aron厚玉 2026-12-17）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 889,
+      "readingMinutes": 1
+    },
+    {
+      "id": "d01b9a64-f79d-4250-b552-845be1ebd511",
+      "title": "[微信精选] 从0到1速通Google Antigravity最新版完全攻略（数字生命卡兹克 2026-12-11）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 1124,
+      "readingMinutes": 1
+    },
+    {
+      "id": "d7c54eb0-ee5d-4074-be69-749de33389ac",
+      "title": "[微信精选] 王云鹤拆解基元律动：Token商品化后Agent Infra与Query级路由（量子位 2026-12-19）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 756,
+      "readingMinutes": 1
     },
     {
       "id": "1498fa23-0ecd-4f95-aa2d-594ccd725952",

@@ -131,10 +131,10 @@
     }
   ],
   "studioArtifacts": [],
-  "sourceCount": 62,
-  "fullTextCount": 62,
+  "sourceCount": 63,
+  "fullTextCount": 63,
   "youtubeCount": 5,
-  "lastSynced": "2026-12-20",
+  "lastSynced": "2026-12-22",
   "sources": [
     {
       "id": "3ed896ed-271c-429e-9581-a1a9771730f1",
@@ -762,6 +762,17 @@
       "hasContent": true,
       "charCount": 54493,
       "readingMinutes": 30
+    },
+    {
+      "id": "ccfcbf68-582a-4c2b-adef-d7d8b2f55534",
+      "title": "[微信精选] 4大流派超68亿融资：万字详解机器人皮肤与触觉传感器硬件（机器人前瞻 2026-12-21）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 975,
+      "readingMinutes": 1
     },
     {
       "id": "68a1bfd9-3196-405e-97cf-65827af1c651",

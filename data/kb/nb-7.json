@@ -91,10 +91,10 @@
     }
   ],
   "studioArtifacts": [],
-  "sourceCount": 64,
-  "fullTextCount": 64,
+  "sourceCount": 65,
+  "fullTextCount": 65,
   "youtubeCount": 6,
-  "lastSynced": "2026-12-20",
+  "lastSynced": "2026-12-22",
   "sources": [
     {
       "id": "bcc6fe05-1f9f-4380-ae85-16bae46d33f4",
@@ -634,6 +634,17 @@
       "hasContent": true,
       "charCount": 13073,
       "readingMinutes": 7
+    },
+    {
+      "id": "d1390f8f-19a9-4831-b623-b27f96608145",
+      "title": "[微信精选] 字节Anew Labs跑通湿实验LLM强化学习闭环：AnewMind从头设计环肽（青稞AI 2026-12-18）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 1000,
+      "readingMinutes": 1
     },
     {
       "id": "7cd8ea48-f20c-4c12-baac-46ed8ce60203",

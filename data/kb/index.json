@@ -1,9 +1,10 @@
 {
-  "lastSynced": "2026-12-20",
+  "lastSynced": "2026-12-22",
   "totalNotebooks": 8,
-  "totalSources": 448,
-  "totalFullTextSources": 448,
+  "totalSources": 454,
+  "totalFullTextSources": 454,
   "totalYoutubeSources": 23,
+  "totalZhSources": 58,
   "notebooks": {
     "NB-1": {
       "code": "NB-1",
@@ -45,13 +46,13 @@
       "code": "NB-4",
       "id": "17fcb19e-a781-4572-aeb9-3e0b9aafebef",
       "track": "coding",
-      "sourceCount": 117,
-      "fullTextCount": 117,
+      "sourceCount": 121,
+      "fullTextCount": 121,
       "youtubeCount": 7,
+      "zhCount": 0,
       "readingMinutes": 25,
       "infographicPath": "assets/infographics/nb-4.png",
-      "lastSynced": "2026-12-20",
-      "zhCount": 0
+      "lastSynced": "2026-12-22"
     },
     "NB-5": {
       "code": "NB-5",
@@ -81,26 +82,25 @@
       "code": "NB-7",
       "id": "e95b4325-594b-4b0d-88a9-f39597bac0c1",
       "track": "bio",
-      "sourceCount": 64,
-      "fullTextCount": 64,
+      "sourceCount": 65,
+      "fullTextCount": 65,
       "youtubeCount": 6,
+      "zhCount": 0,
       "readingMinutes": 28,
       "infographicPath": "assets/infographics/nb-7.png",
-      "lastSynced": "2026-12-20",
-      "zhCount": 0
+      "lastSynced": "2026-12-22"
     },
     "NB-8": {
       "code": "NB-8",
       "id": "eb181c5a-438c-4010-a376-858a554f311b",
       "track": "hardware",
-      "sourceCount": 62,
-      "fullTextCount": 62,
+      "sourceCount": 63,
+      "fullTextCount": 63,
       "youtubeCount": 5,
+      "zhCount": 0,
       "readingMinutes": 26,
       "infographicPath": "assets/infographics/nb-8.png",
-      "lastSynced": "2026-12-20",
-      "zhCount": 0
+      "lastSynced": "2026-12-22"
     }
-  },
-  "totalZhSources": 58
+  }
 }
