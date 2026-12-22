@@ -8,6 +8,7 @@ const LAST_DURATION_META_KEY = 'ai_mastery_hub_last_duration_meta_v1';
 const KB_NOTES_KEY = 'ai_mastery_hub_kb_notes_v1';
 const KB_NOTES_META_KEY = 'ai_mastery_hub_kb_notes_meta_v1';
 const KB_SCROLL_KEY = 'ai_mastery_hub_kb_scroll_v1';
+const UI_TABS_KEY = 'ai_mastery_hub_ui_tabs_v1';
 const DELETED_ITEMS_KEY = 'ai_mastery_hub_deleted_items_v1';
 const ACTIVE_USER_KEY = 'ai_mastery_hub_active_user_v1';
 const USERS_REGISTRY_KEY = 'ai_mastery_hub_users_v1';
@@ -167,6 +168,18 @@ const state = {
   kbNotes: {}, // { 'NB-1': '...' }
   kbNotesMeta: {}, // { 'NB-1': isoTimestamp }
   kbScrollProgress: {}, // { 'article::NB-1::<sid>' | 'guide::NB-1': { ratio, top, updatedAt } }
+  uiTabs: {
+    playbookCodeTabs: {}, // { 'day-3': 'solution' }
+    kbTabByCode: {}, // { 'NB-1': 'articles' }
+    kbArticleByCode: {}, // { 'NB-1': '<sourceId>' }
+    kbArticleLangMode: '', // 'zh' | 'en' | 'bilingual'
+    kbArticleLangByKey: {}, // { 'NB-1::<sid>': 'bilingual' }
+    platformFilter: '', // 'all' | 'youtube' | 'bilibili' | 'blogs' | 'x' | 'wechat'
+    roadmapFilter: '', // 'all' | 'coding' | 'bio' | 'hardware'
+    curriculumStatusFilter: '', // 'all' | 'imported' | 'coming_soon'
+    curriculumTrackFilter: '', // 'all' | 'coding' | 'bio' | 'hardware'
+    updatedAt: '',
+  },
   deletedItems: {}, // { itemId: isoTimestamp }
   sync: {
     activeUserId: 'default',
@@ -388,6 +401,66 @@ function getActiveUserProfile() {
   return state.sync.users[id];
 }
 
+function normalizeUiTabs(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  return {
+    playbookCodeTabs: src.playbookCodeTabs && typeof src.playbookCodeTabs === 'object' ? { ...src.playbookCodeTabs } : {},
+    kbTabByCode: src.kbTabByCode && typeof src.kbTabByCode === 'object' ? { ...src.kbTabByCode } : {},
+    kbArticleByCode: src.kbArticleByCode && typeof src.kbArticleByCode === 'object' ? { ...src.kbArticleByCode } : {},
+    kbArticleLangMode: typeof src.kbArticleLangMode === 'string' ? src.kbArticleLangMode : '',
+    kbArticleLangByKey:
+      src.kbArticleLangByKey && typeof src.kbArticleLangByKey === 'object' ? { ...src.kbArticleLangByKey } : {},
+    platformFilter: typeof src.platformFilter === 'string' ? src.platformFilter : '',
+    roadmapFilter: typeof src.roadmapFilter === 'string' ? src.roadmapFilter : '',
+    curriculumStatusFilter: typeof src.curriculumStatusFilter === 'string' ? src.curriculumStatusFilter : '',
+    curriculumTrackFilter: typeof src.curriculumTrackFilter === 'string' ? src.curriculumTrackFilter : '',
+    updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : '',
+  };
+}
+
+function syncTabButtonActiveStates() {
+  $$('#platform-tabs .platform-tab').forEach((b) => {
+    b.classList.toggle('active', b.dataset.platform === state.platformFilter);
+  });
+  $$('#roadmap-filters .filter-pill').forEach((b) => {
+    b.classList.toggle('active', b.dataset.track === state.roadmapFilter);
+  });
+}
+
+function applySavedUiTabsToState() {
+  const tabs = normalizeUiTabs(state.uiTabs);
+  state.uiTabs = tabs;
+  const validPlatforms = new Set(['all', 'youtube', 'bilibili', 'blogs', 'x', 'wechat']);
+  const validTracks = new Set(['all', 'coding', 'bio', 'hardware']);
+  const validCurrStatus = new Set(['all', 'imported', 'coming_soon']);
+  const validLangs = new Set(['zh', 'en', 'bilingual']);
+
+  state.platformFilter = validPlatforms.has(tabs.platformFilter) ? tabs.platformFilter : 'all';
+  state.roadmapFilter = validTracks.has(tabs.roadmapFilter) ? tabs.roadmapFilter : 'all';
+  state.curriculumModal.statusFilter = validCurrStatus.has(tabs.curriculumStatusFilter)
+    ? tabs.curriculumStatusFilter
+    : 'all';
+  state.curriculumModal.trackFilter = validTracks.has(tabs.curriculumTrackFilter)
+    ? tabs.curriculumTrackFilter
+    : 'all';
+  if (validLangs.has(tabs.kbArticleLangMode)) {
+    state.kbReader.articleLangMode = tabs.kbArticleLangMode;
+  }
+  syncTabButtonActiveStates();
+}
+
+function persistUiTabs(triggerCloud = true) {
+  state.uiTabs = normalizeUiTabs(state.uiTabs);
+  state.uiTabs.updatedAt = new Date().toISOString();
+  const uid = state.sync.activeUserId || 'default';
+  try {
+    localStorage.setItem(storageKeyForUser(UI_TABS_KEY, uid), JSON.stringify(state.uiTabs));
+  } catch {
+    // ignore quota errors
+  }
+  if (triggerCloud) scheduleCloudSync();
+}
+
 function loadLocalState() {
   const uid = state.sync.activeUserId || 'default';
   try {
@@ -400,6 +473,7 @@ function loadLocalState() {
     state.kbNotes = JSON.parse(localStorage.getItem(storageKeyForUser(KB_NOTES_KEY, uid)) || '{}');
     state.kbNotesMeta = JSON.parse(localStorage.getItem(storageKeyForUser(KB_NOTES_META_KEY, uid)) || '{}');
     state.kbScrollProgress = JSON.parse(localStorage.getItem(storageKeyForUser(KB_SCROLL_KEY, uid)) || '{}');
+    state.uiTabs = normalizeUiTabs(JSON.parse(localStorage.getItem(storageKeyForUser(UI_TABS_KEY, uid)) || '{}'));
     state.deletedItems = JSON.parse(localStorage.getItem(storageKeyForUser(DELETED_ITEMS_KEY, uid)) || '{}');
     const savedDur = Number(localStorage.getItem(storageKeyForUser(LAST_DURATION_KEY, uid)));
     state.lastChosenMinutes = Number.isFinite(savedDur) && savedDur >= 10 ? savedDur : null;
@@ -427,10 +501,12 @@ function loadLocalState() {
     state.kbNotes = {};
     state.kbNotesMeta = {};
     state.kbScrollProgress = {};
+    state.uiTabs = normalizeUiTabs({});
     state.deletedItems = {};
     state.lastChosenMinutesByCategory = {};
     state.lastChosenMinutesMeta = {};
   }
+  applySavedUiTabsToState();
 }
 
 function recomputeCompletedDays() {
@@ -458,6 +534,7 @@ function saveLocalState(skipCloudSync = false) {
   localStorage.setItem(storageKeyForUser(KB_NOTES_KEY, uid), JSON.stringify(state.kbNotes));
   localStorage.setItem(storageKeyForUser(KB_NOTES_META_KEY, uid), JSON.stringify(state.kbNotesMeta));
   localStorage.setItem(storageKeyForUser(KB_SCROLL_KEY, uid), JSON.stringify(state.kbScrollProgress || {}));
+  localStorage.setItem(storageKeyForUser(UI_TABS_KEY, uid), JSON.stringify(normalizeUiTabs(state.uiTabs)));
   localStorage.setItem(storageKeyForUser(DELETED_ITEMS_KEY, uid), JSON.stringify(state.deletedItems));
   if (state.lastChosenMinutes != null) {
     localStorage.setItem(storageKeyForUser(LAST_DURATION_KEY, uid), String(state.lastChosenMinutes));
@@ -495,6 +572,7 @@ function buildProgressPayload() {
     kb_notes: state.kbNotes,
     kb_notes_meta: state.kbNotesMeta,
     kb_scroll_progress: state.kbScrollProgress || {},
+    ui_tabs: normalizeUiTabs(state.uiTabs),
     deleted_items: state.deletedItems,
     last_chosen_minutes: state.lastChosenMinutes,
     last_chosen_minutes_by_category: state.lastChosenMinutesByCategory,
@@ -675,6 +753,24 @@ function mergeProgressPayloads(local, remote) {
     else if (lObj) mergedScroll[k] = lObj;
   });
 
+  const lTabs = normalizeUiTabs(local.ui_tabs);
+  const rTabs = normalizeUiTabs(remote.ui_tabs);
+  const remoteTabsNewer = Boolean(rTabs.updatedAt && (!lTabs.updatedAt || rTabs.updatedAt > lTabs.updatedAt));
+  const mergeTabDict = (a, b) => (remoteTabsNewer ? { ...a, ...b } : { ...b, ...a });
+  const pickTabScalar = (a, b) => (remoteTabsNewer ? b || a : a || b);
+  const mergedUiTabs = {
+    playbookCodeTabs: mergeTabDict(lTabs.playbookCodeTabs, rTabs.playbookCodeTabs),
+    kbTabByCode: mergeTabDict(lTabs.kbTabByCode, rTabs.kbTabByCode),
+    kbArticleByCode: mergeTabDict(lTabs.kbArticleByCode, rTabs.kbArticleByCode),
+    kbArticleLangMode: pickTabScalar(lTabs.kbArticleLangMode, rTabs.kbArticleLangMode),
+    kbArticleLangByKey: mergeTabDict(lTabs.kbArticleLangByKey, rTabs.kbArticleLangByKey),
+    platformFilter: pickTabScalar(lTabs.platformFilter, rTabs.platformFilter),
+    roadmapFilter: pickTabScalar(lTabs.roadmapFilter, rTabs.roadmapFilter),
+    curriculumStatusFilter: pickTabScalar(lTabs.curriculumStatusFilter, rTabs.curriculumStatusFilter),
+    curriculumTrackFilter: pickTabScalar(lTabs.curriculumTrackFilter, rTabs.curriculumTrackFilter),
+    updatedAt: remoteTabsNewer ? rTabs.updatedAt : lTabs.updatedAt || rTabs.updatedAt || '',
+  };
+
   return {
     schema_version: 3,
     username: local.username || remote.username || 'default',
@@ -688,6 +784,7 @@ function mergeProgressPayloads(local, remote) {
     kb_notes: kbNotes,
     kb_notes_meta: kbNotesMeta,
     kb_scroll_progress: mergedScroll,
+    ui_tabs: mergedUiTabs,
     deleted_items: deleted,
     last_chosen_minutes: local.last_chosen_minutes ?? remote.last_chosen_minutes ?? null,
     last_chosen_minutes_by_category: durByCat,
@@ -731,6 +828,10 @@ function applyProgressPayload(payload) {
   }
   if (payload.kb_scroll_progress && typeof payload.kb_scroll_progress === 'object') {
     state.kbScrollProgress = { ...payload.kb_scroll_progress };
+  }
+  if (payload.ui_tabs && typeof payload.ui_tabs === 'object') {
+    state.uiTabs = normalizeUiTabs(payload.ui_tabs);
+    applySavedUiTabsToState();
   }
   saveLocalState(true);
   rerenderAllProgressViews();
@@ -1359,7 +1460,7 @@ async function loadAllData(bust = false) {
   if (Number.isFinite(Number(effCfg.resources?.pageSize)) && Number(effCfg.resources.pageSize) >= 3) {
     state.resourcePageSize = Math.floor(Number(effCfg.resources.pageSize));
   }
-  if (effCfg.reader?.defaultArticleLangMode) {
+  if (!state.uiTabs?.kbArticleLangMode && effCfg.reader?.defaultArticleLangMode) {
     state.kbReader.articleLangMode = effCfg.reader.defaultArticleLangMode;
   }
   state.kbReader.largeText = Boolean(effCfg.reader?.defaultLargeText);
@@ -3031,12 +3132,12 @@ function renderNotebooks() {
     const code = card.dataset.nbCode;
     card.addEventListener('click', (e) => {
       if (e.target.closest('[data-ext-nb]')) return;
-      openKbReader(code, 'guide');
+      openKbReader(code, null);
     });
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        openKbReader(code, 'guide');
+        openKbReader(code, null);
       }
     });
   });
@@ -3113,16 +3214,40 @@ function restoreKbScrollPosition(pageKey, opts = {}) {
   });
 }
 
-function openKbReader(code, tab = 'guide', articleId = null) {
+function getSavedKbTab(code) {
+  const valid = new Set(['guide', 'articles', 'sources', 'map']);
+  const t = state.uiTabs?.kbTabByCode?.[code];
+  return valid.has(t) ? t : 'guide';
+}
+
+function recordKbTabState(code, tab, articleId = undefined) {
+  if (!code) return;
+  state.uiTabs = normalizeUiTabs(state.uiTabs);
+  const valid = new Set(['guide', 'articles', 'sources', 'map']);
+  if (valid.has(tab)) {
+    state.uiTabs.kbTabByCode[code] = tab;
+  }
+  if (articleId !== undefined && articleId) {
+    state.uiTabs.kbArticleByCode[code] = articleId;
+  }
+  persistUiTabs(true);
+}
+
+function openKbReader(code, tab = null, articleId = null) {
   if (!state.plan?.notebooks) return;
   if (state.kbReader.open) saveCurrentKbScrollPosition(false);
   const exists = state.plan.notebooks.some((n) => n.code === code);
-  state.kbReader.code = exists ? code : state.plan.notebooks[0].code;
-  state.kbReader.tab = tab;
-  state.kbReader.articleId = articleId;
+  const targetCode = exists ? code : state.plan.notebooks[0].code;
+  const resolvedTab = tab || getSavedKbTab(targetCode);
+  const resolvedArticleId =
+    articleId || (resolvedTab === 'articles' ? state.uiTabs?.kbArticleByCode?.[targetCode] || null : null);
+  state.kbReader.code = targetCode;
+  state.kbReader.tab = resolvedTab;
+  state.kbReader.articleId = resolvedArticleId;
   state.kbReader.sourceSearch = '';
   state.kbReader.activeScrollKey = null;
   state.kbReader.open = true;
+  recordKbTabState(targetCode, resolvedTab, resolvedArticleId || undefined);
   const modal = $('#kb-reader-modal');
   modal.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
@@ -3185,11 +3310,17 @@ async function renderKbReader() {
   $$('#kb-switcher .kb-nav-item').forEach((btn) => {
     btn.addEventListener('click', () => {
       saveCurrentKbScrollPosition(true);
-      state.kbReader.code = btn.dataset.nb;
-      state.kbReader.articleId = null;
+      const nextCode = btn.dataset.nb;
+      const savedTab = state.uiTabs?.kbTabByCode?.[nextCode];
+      const nextTab = savedTab || state.kbReader.tab || 'guide';
+      state.kbReader.code = nextCode;
+      state.kbReader.tab = nextTab;
+      state.kbReader.articleId =
+        nextTab === 'articles' ? state.uiTabs?.kbArticleByCode?.[nextCode] || null : null;
       state.kbReader.sourceSearch = '';
       state.kbReader.sourceKindFilter = 'all';
       state.kbReader.sideSearch = '';
+      recordKbTabState(nextCode, nextTab, state.kbReader.articleId || undefined);
       renderKbReader();
     });
   });
@@ -3360,7 +3491,8 @@ async function renderKbReader() {
       jumpArtsBtn.addEventListener('click', () => {
         saveCurrentKbScrollPosition(true);
         state.kbReader.tab = 'articles';
-        state.kbReader.articleId = fullTextSources[0]?.id || null;
+        state.kbReader.articleId = state.uiTabs?.kbArticleByCode?.[nb.code] || fullTextSources[0]?.id || null;
+        recordKbTabState(nb.code, 'articles', state.kbReader.articleId || undefined);
         renderKbReader();
       });
     }
@@ -3415,6 +3547,9 @@ async function renderKbReader() {
 
     const activeMeta = fullTextSources.find((s) => s.id === state.kbReader.articleId) || fullTextSources[0];
     state.kbReader.articleId = activeMeta.id;
+    if (state.uiTabs?.kbArticleByCode?.[code] !== activeMeta.id) {
+      recordKbTabState(code, 'articles', activeMeta.id);
+    }
     const activeContent = srcPayload?.contents?.[activeMeta.id];
     const zhItemsMap = zhPayload?.items || {};
     const zhEntry = zhItemsMap[activeMeta.id] || null;
@@ -3445,6 +3580,7 @@ async function renderKbReader() {
           e.preventDefault();
           saveCurrentKbScrollPosition(true);
           state.kbReader.articleId = a.dataset.jumpSrc;
+          recordKbTabState(code, 'articles', state.kbReader.articleId);
           renderKbReader();
         });
       });
@@ -3475,7 +3611,17 @@ async function renderKbReader() {
 
     const rawText = activeContent?.text || '暂无已同步正文内容，请点击右上角查看原网页。';
     const hasZh = Boolean(zhEntry && zhEntry.zhContent);
-    const activeLangMode = hasZh ? state.kbReader.articleLangMode || 'zh' : 'en';
+    const articleLangKey = `${code}::${activeMeta.id}`;
+    const savedArticleLang =
+      state.uiTabs?.kbArticleLangByKey?.[articleLangKey] ||
+      state.uiTabs?.kbArticleLangMode ||
+      state.kbReader.articleLangMode ||
+      getAppConfig().reader?.defaultArticleLangMode ||
+      'zh';
+    const validLangs = new Set(['zh', 'en', 'bilingual']);
+    const resolvedLangPref = validLangs.has(savedArticleLang) ? savedArticleLang : 'zh';
+    const activeLangMode = hasZh ? resolvedLangPref : 'en';
+    if (hasZh) state.kbReader.articleLangMode = activeLangMode;
 
     const analysisHtml = zhEntry?.analysis
       ? `<section class="kb-analysis-card ${state.kbReader.analysisCollapsed ? 'collapsed' : ''}" id="kb-analysis-card">
@@ -3603,9 +3749,13 @@ async function renderKbReader() {
     body.querySelectorAll('[data-lang-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextMode = btn.dataset.langMode;
-        if (nextMode === state.kbReader.articleLangMode) return;
+        if (nextMode === activeLangMode) return;
         saveCurrentKbScrollPosition(false);
         state.kbReader.articleLangMode = nextMode;
+        state.uiTabs = normalizeUiTabs(state.uiTabs);
+        state.uiTabs.kbArticleLangMode = nextMode;
+        state.uiTabs.kbArticleLangByKey[articleLangKey] = nextMode;
+        persistUiTabs(true);
         renderKbReader();
       });
     });
@@ -3613,6 +3763,7 @@ async function renderKbReader() {
     body.querySelector('#kb-back-sources-btn')?.addEventListener('click', () => {
       saveCurrentKbScrollPosition(true);
       state.kbReader.tab = 'sources';
+      recordKbTabState(code, 'sources');
       renderKbReader();
     });
 
@@ -3707,6 +3858,7 @@ async function renderKbReader() {
         btn.addEventListener('click', () => {
           state.kbReader.tab = 'articles';
           state.kbReader.articleId = btn.dataset.readInpage;
+          recordKbTabState(code, 'articles', state.kbReader.articleId);
           renderKbReader();
         });
       });
@@ -3831,6 +3983,10 @@ function initKbReader() {
     btn.addEventListener('click', () => {
       saveCurrentKbScrollPosition(true);
       state.kbReader.tab = btn.dataset.tab;
+      if (btn.dataset.tab === 'articles' && !state.kbReader.articleId) {
+        state.kbReader.articleId = state.uiTabs?.kbArticleByCode?.[state.kbReader.code] || null;
+      }
+      recordKbTabState(state.kbReader.code, state.kbReader.tab, state.kbReader.articleId || undefined);
       renderKbReader();
     });
   });
@@ -3858,7 +4014,7 @@ function initKbReader() {
     const code = resolveNotebookCodeFromUrl(href);
     if (code) {
       e.preventDefault();
-      openKbReader(code, 'guide');
+      openKbReader(code, null);
     }
   });
 }
@@ -4464,7 +4620,7 @@ function initCommandPalette() {
       el.addEventListener('click', () => {
         const it = filtered[Number(el.dataset.i)];
         closeModal();
-        if (it.nbCode) openKbReader(it.nbCode, 'guide');
+        if (it.nbCode) openKbReader(it.nbCode, null);
         else if (it.url) window.open(it.url, '_blank', 'noopener,noreferrer');
         else if (it.anchor) document.querySelector(it.anchor)?.scrollIntoView({ behavior: 'smooth' });
       });
@@ -4644,6 +4800,9 @@ function bindEvents() {
       $$('#roadmap-filters .filter-pill').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.roadmapFilter = btn.dataset.track;
+      state.uiTabs = normalizeUiTabs(state.uiTabs);
+      state.uiTabs.roadmapFilter = state.roadmapFilter;
+      persistUiTabs(true);
       renderRoadmap();
     });
   });
@@ -4655,6 +4814,9 @@ function bindEvents() {
       btn.classList.add('active');
       state.platformFilter = btn.dataset.platform;
       state.resourcePage = 1;
+      state.uiTabs = normalizeUiTabs(state.uiTabs);
+      state.uiTabs.platformFilter = state.platformFilter;
+      persistUiTabs(true);
       renderResources();
     });
   });
@@ -4725,6 +4887,19 @@ function savePlaybookStepsMap(map) {
   }
 }
 
+function getPlaybookTabKey(entry) {
+  if (entry?.dayNumber != null && Number.isFinite(Number(entry.dayNumber))) {
+    return `day-${Number(entry.dayNumber)}`;
+  }
+  return entry?.date ? `date-${entry.date}` : 'default';
+}
+
+function getSavedPlaybookCodeTab(tabKey) {
+  const valid = new Set(['starter', 'solution', 'output']);
+  const saved = state.uiTabs?.playbookCodeTabs?.[tabKey];
+  return valid.has(saved) ? saved : 'starter';
+}
+
 function openPracticePlaybook(dateStr) {
   const entry = resolvePersonalizedBriefEntry(dateStr);
   if (!entry?.practicePlaybook) {
@@ -4734,7 +4909,7 @@ function openPracticePlaybook(dateStr) {
   state.playbook.open = true;
   state.playbook.date = dateStr;
   state.playbook.dayNumber = null;
-  state.playbook.codeTab = 'starter';
+  state.playbook.codeTab = getSavedPlaybookCodeTab(getPlaybookTabKey(entry));
   renderPracticePlaybook();
   $('#playbook-modal')?.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
@@ -4749,7 +4924,7 @@ function openPracticePlaybookByDay(dayNumber) {
   state.playbook.open = true;
   state.playbook.date = null;
   state.playbook.dayNumber = Number(dayNumber);
-  state.playbook.codeTab = 'starter';
+  state.playbook.codeTab = getSavedPlaybookCodeTab(getPlaybookTabKey(lesson));
   renderPracticePlaybook();
   $('#playbook-modal')?.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
@@ -4770,6 +4945,7 @@ function renderPracticePlaybook() {
   if (!pb) return;
 
   const stepStoreKey = isPreviewByDay ? `day-${entry.dayNumber}` : entry.date;
+  const tabStoreKey = getPlaybookTabKey(entry);
   const isPast = isPreviewByDay ? false : isPastDailyBriefDate(entry.date);
   const isDone = isPreviewByDay ? false : Boolean(state.missionsDone?.[entry.date]?.practice60);
   const stepsState = loadPlaybookStepsMap()[stepStoreKey] || {};
@@ -4954,19 +5130,27 @@ function renderPracticePlaybook() {
 
   body.querySelectorAll('[data-pb-step]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      const prevTop = body.scrollTop;
       const stepKey = String(btn.dataset.pbStep);
       const all = loadPlaybookStepsMap();
       all[stepStoreKey] = all[stepStoreKey] || {};
       all[stepStoreKey][stepKey] = !all[stepStoreKey][stepKey];
       savePlaybookStepsMap(all);
       renderPracticePlaybook();
+      body.scrollTop = prevTop;
     });
   });
 
   body.querySelectorAll('[data-pb-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.playbook.codeTab = btn.dataset.pbTab;
+      const prevTop = body.scrollTop;
+      const nextTab = btn.dataset.pbTab;
+      state.playbook.codeTab = nextTab;
+      state.uiTabs = normalizeUiTabs(state.uiTabs);
+      state.uiTabs.playbookCodeTabs[tabStoreKey] = nextTab;
+      persistUiTabs(true);
       renderPracticePlaybook();
+      body.scrollTop = prevTop;
     });
   });
 
@@ -5281,12 +5465,18 @@ function renderCurriculumModal() {
   modalBody.querySelectorAll('[data-curr-status]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.curriculumModal.statusFilter = btn.dataset.currStatus;
+      state.uiTabs = normalizeUiTabs(state.uiTabs);
+      state.uiTabs.curriculumStatusFilter = state.curriculumModal.statusFilter;
+      persistUiTabs(true);
       renderCurriculumModal();
     });
   });
   modalBody.querySelectorAll('[data-curr-track]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.curriculumModal.trackFilter = btn.dataset.currTrack;
+      state.uiTabs = normalizeUiTabs(state.uiTabs);
+      state.uiTabs.curriculumTrackFilter = state.curriculumModal.trackFilter;
+      persistUiTabs(true);
       renderCurriculumModal();
     });
   });

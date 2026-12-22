@@ -1,6 +1,6 @@
 # AI Mastery Hub · 产品需求规格说明书（PRD）
 
-> **文档版本**：v1.8  
+> **文档版本**：v1.9  
 > **最后更新**：2026-12-22  
 > **线上地址**：https://harrisjiang.github.io/ai-learning-hub/  
 > **维护约定**：每次新增、修改或删除功能需求/配置项时，**必须**在同一次提交中同步更新本文件（含文末变更日志）与 [TEST_PLAN.md](./TEST_PLAN.md)。
@@ -71,7 +71,7 @@ flowchart LR
   1. 大白话目标（`goalPlain`）与 ASCII 架构流程图（`architectureFlow`）
   2. 前置环境检查命令（一键复制）
   3. 分步引导卡片（带步骤解释、命令、预期输出、持久化步骤勾选进度条）
-  4. 代码工作区三标签切换：**Starter 骨架（带 2–3 处引导 TODO） / Solution 完整答案 / 预期控制台输出**，支持一键复制与一键下载 `.py` 源码文件
+  4. 代码工作区三标签切换：**Starter 骨架（带 2–3 处引导 TODO） / Solution 完整答案 / 预期控制台输出**，支持一键复制、一键下载 `.py` 源码文件，且**按用户 × 按课自动记住上次查看的 Tab**（切换标签或勾选步骤时同时保持当前滚动位置不回顶）
   5. 常见报错排错 FAQ（`troubleshooting`）
   6. 免费真模型升级说明（Ollama / 免费 Gemini AI Studio）与进阶挑战（`bonusChallenge`）
 - **双入口**：既可从「今日简报 `practice60`」打开，也可从「总课程计划（FR-04）」任意已导入课程的讲义页直接打开对应 `Day N` 的 Playbook。
@@ -137,6 +137,7 @@ flowchart LR
 - **多用户隔离**：支持添加/切换多个账号（`user_id`），每个账号绑定独立的本地命名空间与独立的 GitHub Private Gist 文件 `ai-learning-hub-progress-<user_id>.json`。
 - **多浏览器无缝同步**：配置 GitHub Fine-grained / Classic PAT（仅需 `gist` 权限）后自动防抖上传、打开页面自动拉取合并；支持生成「一键免配置登录链接（URL Hash）」在手机/其他浏览器秒登。
 - **冲突合并与墓碑机制**：合并本地与云端记录时保留所有历史完成项，同时用 `deletedItems` 时间戳墓碑确保主动删除的项目不会被旧端同步复活；支持手动 JSON 导出/导入备份。
+- **多标签状态记忆（`uiTabs`）**：所有多 Tab 页面与弹窗（Playbook 代码区 `Starter / Solution / Output` 按课记忆、站内精读主 Tab `精读讲义 / 全库原文 / 全部来源 / 图谱笔记` 按笔记本记忆、原文语言视图 `中文版 / 英文原文 / 双语对照` 按篇+全局记忆、精选资源渠道 Tab、分阶段路线赛道 Tab、总体课程计划筛选 Tab）均按用户隔离持久化至 `localStorage` 并同步至个人 Private Gist（`ui_tabs`），再次进入页面时自动停留在上次查看的 Tab，不重置回第一个 Tab。
 
 ### FR-10 · 统一配置中心（`data/config.json`）
 - 将原本散落在前端 JS 与后端脚本中的配置统一收口至 [data/config.json](file:///Users/harris/.gemini/antigravity/scratch/ai-learning-hub/data/config.json)，包含 6 大模块：`study`、`resources`、`tracks`、`reader`、`automation`、`feedDiscovery`。
@@ -192,4 +193,5 @@ flowchart LR
 | 2026-12-22 | v1.5 | 从根源解决英文原文排版差异：新增 `scripts/fetch_clean_en_markdown.py` 直接从原站 HTML DOM / 官方 `.md` / GitHub 原始 `README.md` 无损提取原生 Markdown，升级 30 篇课程原文为 `format: "markdown"`（1:1 还原标题层级/加粗/列表/表格/代码块并彻底去除分享链与误判标题） | `fc89c07` |
 | 2026-12-22 | v1.6 | 修复站内精读阅读器内点击「记入今日原文/讲义精读」时时长选择弹窗被阅读器遮罩（`z-index: 300 < 320`）挡住导致看似无响应的 Bug（提升 `#duration-modal` 至 `z-index: 380`、`#playbook-modal` 至 `340`），并为按钮增加 `✅ 今日已记入 (+XXm) · 修改时长` 即时状态反馈 | `6439b65` |
 | 2026-12-22 | v1.7 | 新增按用户 × 按页面独立的精读阅读进度记忆（`kbScrollProgress`，支持本地按账号隔离 + Gist 云同步）：打开新页面始终回到顶部，重新打开同一篇页面自动按滚动比例恢复上次阅读位置，并修复切换文章/关闭重开残留上次底部滚动位置的 Bug | `ff72a19` |
-| 2026-12-22 | v1.8 | 为全部 30 课静态课程与每日简报的 `review20` 复盘任务补齐默认折叠的参考答案与出处抽屉（`reviewGuide`：大白话分点解析 + 站内精读出处直达 + 一键填入今日/当日学习总结），并更新每日增量自动化规则强制未来每一课同步生成 `reviewGuide` | 本次提交 |
+| 2026-12-22 | v1.8 | 为全部 30 课静态课程与每日简报的 `review20` 复盘任务补齐默认折叠的参考答案与出处抽屉（`reviewGuide`：大白话分点解析 + 站内精读出处直达 + 一键填入今日/当日学习总结），并更新每日增量自动化规则强制未来每一课同步生成 `reviewGuide` | `657f2ad` |
+| 2026-12-22 | v1.9 | 全站多 Tab 页面统一支持按用户持久化记忆上次查看的 Tab（`uiTabs` 本地隔离 + Gist 云同步）：覆盖 Playbook 代码工作区（按课记忆 `Starter/Solution/Output` 且切换不跳顶）、站内精读主 Tab 与上次阅读原文（按笔记本记忆）、中/英/双语语言 Tab、精选资源渠道 Tab、路线与总课表筛选 Tab | 本次提交 |
