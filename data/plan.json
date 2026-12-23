@@ -7,7 +7,7 @@
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 478,
+    "totalSources": 483,
     "paceMode": "continuous_atomic_with_systematic_courses"
   },
   "tracks": [
@@ -137,7 +137,7 @@
       "title": "7. AI医疗与生物研发前沿",
       "category": "垂直专攻",
       "track": "bio",
-      "sources": 67,
+      "sources": 72,
       "artifacts": [],
       "description": "AlphaFold 3 / Boltz-2 / Chai-1 分子预测、Evo 2 基因组模型、MedGemma 2、FHIR Health Agents 与 FDA 合规。",
       "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1"
@@ -1093,6 +1093,81 @@
       }
     ],
     "blogs": [
+      {
+        "title": "AlphaFold: A Practical Guide（EMBL-EBI 官方免费零基础实战课：看懂 pLDDT / PAE / ipTM）",
+        "org": "EMBL-EBI × DeepMind",
+        "url": "https://www.ebi.ac.uk/training/online/courses/alphafold/",
+        "tag": "零基础官方课",
+        "track": "bio",
+        "publishDate": "2025-06-01",
+        "addedDate": "2026-12-23",
+        "summary": "全世界最适合零基础的 AlphaFold 官方免费教程：不讲复杂数学，用图例手把手教你看懂预测结果的置信度指标（pLDDT、PAE、ipTM）、常见误区与适用边界（已同步入 NB-7 含中文实战分析与双语精读）。",
+        "excerpt": "Proteins are essential components of life, predicting their 3D structure enables researchers to get an insight into its function and role.",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "EMBL-EBI AlphaFold practical guide（用户主动要求加入）",
+          "matchedKeywords": [
+            "alphafold",
+            "protein"
+          ],
+          "aiAnchors": [
+            "ai",
+            "alphafold"
+          ],
+          "discoveredAt": "2026-12-23",
+          "reason": "用户指定加入 AlphaFold 零基础第 2 阶段官方实用教程"
+        }
+      },
+      {
+        "title": "The Illustrated AlphaFold（AlphaFold 3 图解架构神作：Tokenization / Pairformer / Diffusion 全拆解）",
+        "org": "Elana Simon (ICLR Blog)",
+        "url": "https://elanapearl.github.io/blog/2024/the-illustrated-alphafold/",
+        "tag": "架构图解神作",
+        "track": "bio",
+        "publishDate": "2024-11-15",
+        "addedDate": "2026-12-23",
+        "summary": "对标《The Illustrated Transformer》的 AlphaFold 3 全景图文拆解：从统一分子 Tokenization、MSA 与模板检索、Pairformer 三角形更新到扩散模型（Diffusion）原子坐标生成与置信度头，彻底打通论文与代码的隔阂（已同步入 NB-7 含中文实战分析与双语精读）。",
+        "excerpt": "A visual walkthrough of the AlphaFold3 architecture, with more details and diagrams than you were probably looking for.",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "The Illustrated AlphaFold（用户主动要求加入）",
+          "matchedKeywords": [
+            "alphafold",
+            "protein"
+          ],
+          "aiAnchors": [
+            "alphafold",
+            "diffusion",
+            "transformer"
+          ],
+          "discoveredAt": "2026-12-23",
+          "reason": "用户指定加入 AlphaFold 零基础第 3 阶段图解原理教程"
+        }
+      },
+      {
+        "title": "ColabFold（Google Colab 免费开源版 AlphaFold2 / OpenFold3 零门槛动手运行指南）",
+        "org": "sokrypton / Steinegger Lab",
+        "url": "https://github.com/sokrypton/ColabFold",
+        "tag": "免费实操工具",
+        "track": "bio",
+        "publishDate": "2026-11-01",
+        "addedDate": "2026-12-23",
+        "summary": "零本地 GPU 门槛的开源蛋白质与复合物折叠利器：通过 MMseqs2 快速多序列比对与一键 Colab Notebook，几分钟内免费预测单体/多聚体结构并输出 AlphaFold 3 兼容 JSON（已同步入 NB-7 含中文实战分析与双语精读）。",
+        "excerpt": "Making Protein folding accessible to all via Google Colab!",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "ColabFold GitHub（用户主动要求加入）",
+          "matchedKeywords": [
+            "alphafold",
+            "protein"
+          ],
+          "aiAnchors": [
+            "alphafold"
+          ],
+          "discoveredAt": "2026-12-23",
+          "reason": "用户指定加入 AlphaFold 零基础第 4 阶段免费实操仓库"
+        }
+      },
       {
         "track": "coding",
         "title": "Redesigning Source Control at Anthropic：AI 编码让日合并飙升 12 倍，自研 Scion 替代 Git",

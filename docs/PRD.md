@@ -1,6 +1,6 @@
 # AI Mastery Hub · 产品需求规格说明书（PRD）
 
-> **文档版本**：v1.16  
+> **文档版本**：v1.17  
 > **最后更新**：2026-12-22  
 > **线上地址**：https://harrisjiang.github.io/ai-learning-hub/  
 > **维护约定**：每次新增、修改或删除功能需求/配置项时，**必须**在同一次提交中同步更新本文件（含文末变更日志）、[DESIGN.md](./DESIGN.md) 与 [TEST_PLAN.md](./TEST_PLAN.md)。
@@ -101,16 +101,16 @@ flowchart LR
 - **缺省规则**：首次记录取 `config.json` 对应分类缺省值；用户修改确认后，该分类独立记住上次时长，并随 `lastChosenMinutesByCategory` + `lastChosenMinutesMeta` 同步到云端 Gist。
 
 ### FR-07 · 站内知识库精读阅读器（`#kb-reader-modal` & `#notebooks`）
-- **分文件按需加载**：8 大 NotebookLM 知识库（`NB-1` ~ `NB-8`，共 **478 篇**有效全文来源，含 Day 1–30 已上线全部课程资源全覆盖）拆分为独立文件 `data/kb/nb-X.json`、`data/kb/nb-X-sources.json` 及可选中文分析译文 `data/kb/nb-X-zh.json`，配合轻量索引 `data/kb/index.json` 避免单文件膨胀。
+- **分文件按需加载**：8 大 NotebookLM 知识库（`NB-1` ~ `NB-8`，共 **483 篇**有效全文来源，含 Day 1–30 已上线全部课程资源及 AlphaFold 零基础 4 阶段入门系列全覆盖）拆分为独立文件 `data/kb/nb-X.json`、`data/kb/nb-X-sources.json` 及可选中文分析译文 `data/kb/nb-X-zh.json`，配合轻量索引 `data/kb/index.json` 避免单文件膨胀。
 - **已上线课程资源站内精读绑定**：所有已导入课程（Day 1–30 含 `skakarh.com` LangGraph 12 课、Claude Code / Codex / MCP / Agentic QA 系列、LangChain Academy、Hugging Face Learn、Hamel Husain Evals、TeachOpenCADD、Evo 2、Random Nerd Tutorials、Edge Impulse ESP32、Tennis Tracking 等）均已批量入库 NotebookLM 并绑定 `nbCode` + `sourceId`，在「今日简报」「总课程计划」「日历历史详情」中点击即可直接打开站内精读。
 - **布局与交互**：左侧紧凑导航栏列出 8 个知识库（带三赛道色点与来源数）及当前库目录/检索，右侧为沉浸阅读区（支持 `A+` 大字号切换与跳转 NotebookLM 原库追问）。
 - **三大标签页**：
   1. `精读讲义`：核心心智模型、知识架构图、核心技术拆解、动手实验与自测题。
   2. `全部来源`：支持关键词搜索、按文档/YouTube 过滤；点击任意来源可在站内直接阅读原文全文。
   3. `图谱 & 笔记`：信息图展示 + 按笔记本保存并云同步的个人学习笔记。
-- **中文实战分析与三模切换（全站 88 篇已覆盖：NB-1 全量 63/63 + Day 1–30 全部已上线课程 100% 覆盖）**：
-  - 打开含中文翻译数据的原文（覆盖 `NB-1` 63 篇、`NB-2` 10 篇、`NB-3` 3 篇、`NB-4` 6 篇、`NB-7` 3 篇、`NB-8` 3 篇）时，顶部固定展示可折叠的 **`🧭 中文实战分析`** 卡片（TL;DR、关键技术要点、动手实践步骤、工程避坑与适用边界）；
-  - 正文支持 **`中文版` / `英文原文` / `双语对照`** 一键切换，完整保留代码块、表格与标题层级；课程文章（34 篇可直抓原站/官方 `.md`/GitHub 课程）通过 [scripts/fetch_clean_en_markdown.py](../scripts/fetch_clean_en_markdown.py) 直接按真实 `Content-Type`（原生 `.md` 走直通、HTML 走无 Void-Tag 漂移的 DOM 解析器）无损提取原生 Markdown（标记 `format: "markdown"`），自动将文章作者/系列元信息、学习要点清单（`article-learn-box`）与 TL;DR 速答卡片（`qp-tldr-box` / `role="note"`）还原为标准引用块/标题/列表、紧凑化 ASCII 流程图、剥离底部作者广告与相关推荐卡片、转换 GitHub README 嵌入 HTML，并内置 `--audit` 自动化结构门禁（34/34 零异常）防排版退化。
+- **中文实战分析与三模切换（全站 92 篇已覆盖：NB-1 全量 63/63 + Day 1–30 全部已上线课程 + AlphaFold 零基础 4 站入门系列 100% 覆盖）**：
+  - 打开含中文翻译数据的原文（覆盖 `NB-1` 63 篇、`NB-2` 10 篇、`NB-3` 3 篇、`NB-4` 6 篇、`NB-7` 7 篇、`NB-8` 3 篇）时，顶部固定展示可折叠的 **`🧭 中文实战分析`** 卡片（TL;DR、关键技术要点、动手实践步骤、工程避坑与适用边界）；
+  - 正文支持 **`中文版` / `英文原文` / `双语对照`** 一键切换，完整保留代码块、表格与标题层级；课程文章（37 篇可直抓原站/官方 `.md`/GitHub 课程）通过 [scripts/fetch_clean_en_markdown.py](../scripts/fetch_clean_en_markdown.py) 直接按真实 `Content-Type`（原生 `.md` 走直通、HTML 走无 Void-Tag 漂移的 DOM 解析器）无损提取原生 Markdown（标记 `format: "markdown"`），自动将文章作者/系列元信息、学习要点清单（`article-learn-box`）与 TL;DR 速答卡片（`qp-tldr-box` / `role="note"`）还原为标准引用块/标题/列表、紧凑化 ASCII 流程图、剥离底部作者广告与相关推荐卡片、转换 GitHub README 嵌入 HTML，并内置 `--audit` 自动化结构门禁（37/37 零异常）防排版退化。
 - **YouTube 来源处理**：站内展示视频元数据、直达链接与 NotebookLM 抽取的字幕/全文文本，方便边看边精读。
 - **按用户 × 按页面独立阅读进度记忆**：对每个登录用户的每篇精读原文（`article::<NB>::<sourceId>`）与每本讲义（`guide::<NB>`）独立记录滚动比例（本地按账号隔离存储 + 同步至个人 Private Gist `kb_scroll_progress`）；打开新页面默认从顶部（`scrollTop = 0`）开始，重新打开同一篇历史未读完页面时自动恢复到上次阅读百分比并轻提示，切换中/英/双语模式时也按比例保持当前阅读位置。
 
@@ -207,4 +207,5 @@ flowchart LR
 | 2026-12-22 | v1.13 | 优化桌面端 Hero 左右对称 50%/50% 列宽与高度均衡（`minmax(0, 1fr) minmax(0, 1fr)`，收紧环区与内边距确保右侧 3 枚 KPI 芯片单行不换行）；新增全站手机竖屏响应式适配（底部毛玻璃导航栏、紧凑顶栏、7 列移动端日历、横滑筛选栏、全屏移动端精读/Playbook/课表弹窗及安全区适配） | `9715d84` |
 | 2026-12-23 | v1.14 | 对照原站实时 HTML 彻底修复英文原文提取器 5 类结构失真（Void 标签深度漂移、`Content-Type: text/markdown` 被误当 HTML 压扁成单行、`article-learn-box`/`qp-tldr-box`/`meta-row` 语义块退化为纯文本、底部作者广告与相关卡片混入、GitHub README 嵌入 HTML 标签直出），重抓升级 34 篇课程原文并新增 `--audit` 自动化结构巡检门禁（34/34 全通过） | `b2fd53b` |
 | 2026-12-23 | v1.15 | 上线「精选资源检索溯源 + 👎 不喜欢多选原因反馈 + 自动化抓源闭环优化」：全量回填 `discovery` 溯源并卡片展示；新增 `#dislike-modal`（6 项多选原因 + 排除词 + 备注 + `已屏蔽` 恢复 + Gist 云同步）；新增 `data/feedback-rules.json`、`scripts/sync_resource_feedback.py` 与 `config.json` 的 `aiRelevanceAnchors` 强相关性校验，彻底拦截非 AI 传统药政公告等跑偏内容 | `d0f10a2` |
-| 2026-12-23 | v1.16 | 禁用浏览器默认滚动恢复（`history.scrollRestoration = 'manual'`）并清除刷新时残留的站内锚点 `#hash`，同时站内锚点改为平滑滚动不污染地址栏，确保每次刷新页面都稳定回到页面顶部 | 本次提交 |
+| 2026-12-23 | v1.16 | 禁用浏览器默认滚动恢复（`history.scrollRestoration = 'manual'`）并清除刷新时残留的站内锚点 `#hash`，同时站内锚点改为平滑滚动不污染地址栏，确保每次刷新页面都稳定回到页面顶部 | `d45ddb7` |
+| 2026-12-23 | v1.17 | 面向零基础用户批量导入 AlphaFold 从浅入深 4 阶段核心资源（Veritasium 科普、EMBL-EBI 官方免费实用指南、《The Illustrated AlphaFold》图解神作、ColabFold 免费实操）入 `NB-7`（全库达 483/483 全文、92 篇中文精读、37/37 原生 Markdown 巡检通过），同步加入精选资源中心并直连 Day 27 课程讲义 | 本次提交 |

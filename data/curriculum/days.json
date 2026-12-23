@@ -3722,11 +3722,32 @@
           "track": "bio",
           "links": [
             {
-              "label": "📚 打开 NB-7 AI 医疗与生物研发精读讲义",
-              "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
-              "nbCode": "NB-7"
+              "label": "🎬 零基础第 1 站：Veritasium AlphaFold 科普（含中文精读）",
+              "url": "https://www.youtube.com/watch?v=P_fHJIYENdI",
+              "nbCode": "NB-7",
+              "sourceId": "801c562e-865d-4940-a6ae-d0f1a7ea549a"
+            },
+            {
+              "label": "🎓 零基础第 2 站：EMBL-EBI AlphaFold 实用指南（pLDDT/PAE/ipTM）",
+              "url": "https://www.ebi.ac.uk/training/online/courses/alphafold/",
+              "nbCode": "NB-7",
+              "sourceId": "f888bbd0-0a44-404b-bad0-2e7d8fe72c13"
+            },
+            {
+              "label": "🖼️ 零基础第 3 站：图解 AlphaFold 3（The Illustrated AlphaFold）",
+              "url": "https://elanapearl.github.io/blog/2024/the-illustrated-alphafold/",
+              "nbCode": "NB-7",
+              "sourceId": "2b1019e9-a622-44e5-89c1-1f6c76533725"
+            },
+            {
+              "label": "💻 零基础第 4 站：ColabFold 免费 GPU 动手跑（含中文精读）",
+              "url": "https://github.com/sokrypton/ColabFold",
+              "nbCode": "NB-7",
+              "sourceId": "5319b44b-bac9-4d41-9398-665f9aa53332"
             }
-          ]
+          ],
+          "nbCode": "NB-7",
+          "sourceId": "f888bbd0-0a44-404b-bad0-2e7d8fe72c13"
         },
         "practice60": {
           "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
@@ -3819,6 +3840,16 @@
         ],
         "summaryTemplate": "【Day 27 复盘】1) 商业小分子筛选优先选 MIT 开源的 Boltz-2（避开 AF3 非商限），可配 Chai-1 交叉验证；2) CPU 前置校验 FASTA/SMILES 实现 Fail Fast 省 GPU；3) pLDDT 高仅代表单体稳，ipTM=0.41 说明结合界面不可信，必须退回重筛。",
         "sourceRefs": [
+          {
+            "label": "🎓 EMBL-EBI AlphaFold 实用指南（pLDDT/PAE/ipTM）",
+            "nbCode": "NB-7",
+            "sourceId": "f888bbd0-0a44-404b-bad0-2e7d8fe72c13"
+          },
+          {
+            "label": "🖼️ 图解 AlphaFold 3（The Illustrated AlphaFold）",
+            "nbCode": "NB-7",
+            "sourceId": "2b1019e9-a622-44e5-89c1-1f6c76533725"
+          },
           {
             "label": "📖 NB-7 站内精读讲义（核心心智模型与自测）",
             "nbCode": "NB-7",

@@ -176,12 +176,14 @@ def main():
             if kind == "youtube":
                 yt_count += 1
 
+            prev_fmt = None
             if sid in fetched_map:
                 text, clen = fetched_map[sid]
             else:
                 prev = existing_contents.get(sid, {})
                 text = prev.get("text", "")
                 clen = len(text)
+                prev_fmt = prev.get("format")
 
             # Extract embedded WeChat URL from text header if source was uploaded as .md file
             if not url and text:
@@ -193,7 +195,7 @@ def main():
             has_content = clen >= 60
             if has_content:
                 ft_count += 1
-                new_contents[sid] = {
+                entry_obj = {
                     "id": sid,
                     "title": title,
                     "url": url,
@@ -203,6 +205,9 @@ def main():
                     "charCount": clen,
                     "text": text,
                 }
+                if prev_fmt:
+                    entry_obj["format"] = prev_fmt
+                new_contents[sid] = entry_obj
 
             est_mins = max(1, round(clen / 1800)) if has_content else 0
             new_sources_meta.append({

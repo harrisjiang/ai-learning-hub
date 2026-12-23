@@ -1,6 +1,6 @@
 # AI Mastery Hub · 功能测试与回归验收文档（TEST PLAN）
 
-> **文档版本**：v1.16  
+> **文档版本**：v1.17  
 > **最后更新**：2026-12-22  
 > **对应文档**：[PRD.md](./PRD.md) · [DESIGN.md](./DESIGN.md)  
 > **维护约定**：每次修改功能需求、架构设计或修复 Bug 时，**必须**同步补充/更新 `PRD.md`、`DESIGN.md` 与本文件中的测试用例及验证记录，并在推送前执行第 1 节快速回归门禁。
@@ -95,8 +95,8 @@ python3 -m http.server 8765
 |---|---|---|---|---|---|
 | `TC-07.1` | P0 | 分文件懒加载 & NB-1 中文精读 | 点击打开 `NB-1` → 切到「全部来源」→ 打开任意英文原文 → 切换 `中文版 / 英文原文 / 双语对照` → 折叠/展开顶部中文实战分析 | 仅请求 `nb-1.json` / `nb-1-sources.json` / `nb-1-zh.json`，顶部中文实战分析清晰展示，三模正文切换流畅 | ✅ 已验 (58/58) |
 | `TC-07.2` | P1 | 左侧紧凑导航 & 笔记持久化 | 左侧切换 `NB-1` → `NB-8`，在「图谱 & 笔记」写入笔记并刷新 | 左侧无大面积留白，笔记按笔记本独立保存并支持云同步 | ✅ 已验 |
-| `TC-07.3` | P0 | 已上线课程资源全量入库、站内直达与中文三模精读 | 在今日简报或总课程计划（Day 1–30）点击任意 `skakarh.com` / LangChain Academy / Hamel Evals / TeachOpenCADD / Evo 2 / MedGemma 2 / Random Nerd / Edge Impulse 课程芯片，切换 `中文版 / 英文原文 / 双语对照` | 命中绑定 `nbCode` + `sourceId`，直接弹出 `#kb-reader-modal` 展示顶部 `🧭 中文实战分析` 与完整三模译文（Day 1–30 课程中文覆盖率 100%，全库 478/478 有效来源、88 篇中文精读） | ✅ 已验 |
-| `TC-07.4` | P0 | 英文原文与原站结构 1:1 还原及自动化巡检门禁 | ① 打开 `skakarh.com` Lesson 01、Gemini Caching、OpenAI Prompt Caching、GitHub `tennis-tracking` 切换 `英文原文` / `双语对照`；② 运行 `python3 scripts/fetch_clean_en_markdown.py --audit` | ① 与原网页和中文版 1:1 对齐：元信息合并为单引用块、`What You Will Learn` 还原为标题+列表、`⚡ Quick Answer` 还原为引用块、ASCII 流程图紧凑无多余空行、Gemini/OpenAI 官方 `.md` 完整保留标题与代码、零残余 HTML 标签与底部广告卡片；② `--audit` 34/34 全部通过 | ✅ 已验 (34/34) |
+| `TC-07.3` | P0 | 已上线课程资源全量入库、站内直达与中文三模精读 | 在今日简报或总课程计划（Day 1–30）点击任意 `skakarh.com` / LangChain Academy / Hamel Evals / TeachOpenCADD / Evo 2 / MedGemma 2 / AlphaFold 零基础 4 站 / Random Nerd / Edge Impulse 课程芯片，切换 `中文版 / 英文原文 / 双语对照` | 命中绑定 `nbCode` + `sourceId`，直接弹出 `#kb-reader-modal` 展示顶部 `🧭 中文实战分析` 与完整三模译文（Day 1–30 课程中文覆盖率 100%，全库 483/483 有效来源、92 篇中文精读） | ✅ 已验 |
+| `TC-07.4` | P0 | 英文原文与原站结构 1:1 还原及自动化巡检门禁 | ① 打开 `skakarh.com` Lesson 01、Gemini Caching、OpenAI Prompt Caching、《The Illustrated AlphaFold》、EMBL-EBI、ColabFold 切换 `英文原文` / `双语对照`；② 运行 `python3 scripts/fetch_clean_en_markdown.py --audit` | ① 与原网页和中文版 1:1 对齐：元信息合并为单引用块、`What You Will Learn` 还原为标题+列表、`⚡ Quick Answer` 还原为引用块、ASCII 流程图紧凑无多余空行、Gemini/OpenAI 官方 `.md` 完整保留标题与代码、零残余 HTML 标签与底部广告卡片；② `--audit` 37/37 全部通过 | ✅ 已验 (37/37) |
 | `TC-07.5` | P0 | 站内精读弹窗内打卡层级与状态反馈 | 在 `#kb-reader-modal` 讲义页或原文页底部点击「✓ 记入今日原文精读 / 精读打卡」→ 选择时长确认 | `#duration-modal`（`z-index: 380`）正确浮现在 `#kb-reader-modal`（`320`）之上，确认后按钮立即变为 `✅ 今日已记入 (+XXm) · 修改时长`，同步更新今日进度环、日历详情清单并触发彩带 + Toast | ✅ 已验 |
 | `TC-07.6` | P0 | 按用户 × 按页面独立阅读进度记忆与新页置顶 | ① 打开文章 A 滚动至 60% 或底部后关闭；② 打开从未读过的文章 B；③ 重新打开文章 A；④ 切换另一用户再打开文章 A | ② 文章 B 从顶部 `0px` 开始（不残留文章 A 的底部位置）；③ 重新打开文章 A 自动滚回约 60% 并提示上次进度；④ 另一用户进度完全隔离、从顶部开始；刷新或跨端同步后进度保留 | ✅ 已验 |
 
@@ -156,3 +156,4 @@ python3 -m http.server 8765
 | 2026-12-23 | 英文原文 DOM 提取器深度修复 + 34 篇全量重抓与 `--audit` 自动化巡检（TC-07.4 + 门禁） | **全部通过** | 实测对照原站 HTML 修复 5 类结构失真，34 篇课程原文重抓升级后 `python3 scripts/fetch_clean_en_markdown.py --audit` 34/34 全通过，全量回归门禁全绿 |
 | 2026-12-23 | 精选资源检索溯源、`👎` 负反馈闭环与 AI 锚点强校验（TC-08.5 + 门禁） | **全部通过** | 回填 79 条资源 `discovery` 溯源，上线 `#dislike-modal` + `已屏蔽` + Gist 同步 + `sync_resource_feedback.py` + `feedback-rules.json`；单测验证非 AI FDA 药政文章被精准拦截且真实 AI 医疗文章通过，全量门禁全绿 |
 | 2026-12-23 | 刷新页面强制回顶与锚点防跳（TC-01.4 + 门禁） | **全部通过** | 设置 `history.scrollRestoration = 'manual'`、清理刷新时残留的站内 `#hash` 并平滑滚动站内锚点，`node --check app.js` 通过 |
+| 2026-12-23 | AlphaFold 零基础 4 站核心资源入库 NB-7、双语精读与 Day 27 直连（TC-07.3/07.4 + 门禁） | **全部通过** | 导入 Veritasium / EMBL-EBI / The Illustrated AlphaFold / ColabFold 至 NB-7 并生成 5.8 万字完整中文分析与译文（全库 483/483、92 篇中文、37/37 `--audit` 全通过），修复 `sync_kb_notebooks.py` 保留 `format: markdown`，全量门禁全绿 |

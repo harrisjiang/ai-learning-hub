@@ -91,10 +91,10 @@
     }
   ],
   "studioArtifacts": [],
-  "sourceCount": 67,
-  "fullTextCount": 67,
-  "youtubeCount": 6,
-  "lastSynced": "2026-12-22",
+  "sourceCount": 72,
+  "fullTextCount": 72,
+  "youtubeCount": 7,
+  "lastSynced": "2026-12-23",
   "sources": [
     {
       "id": "bcc6fe05-1f9f-4380-ae85-16bae46d33f4",
@@ -131,6 +131,17 @@
     },
     {
       "id": "013a9c25-97ac-4169-9295-774fb7c710d2",
+      "title": "AlphaFold - The Most Useful Thing AI Has Ever Done",
+      "url": "https://www.youtube.com/watch?v=P_fHJIYENdI",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "P_fHJIYENdI",
+      "hasContent": true,
+      "charCount": 24697,
+      "readingMinutes": 14
+    },
+    {
+      "id": "801c562e-865d-4940-a6ae-d0f1a7ea549a",
       "title": "AlphaFold - The Most Useful Thing AI Has Ever Done",
       "url": "https://www.youtube.com/watch?v=P_fHJIYENdI",
       "domain": "youtube.com",
@@ -183,6 +194,17 @@
       "hasContent": true,
       "charCount": 26420,
       "readingMinutes": 15
+    },
+    {
+      "id": "f888bbd0-0a44-404b-bad0-2e7d8fe72c13",
+      "title": "AlphaFold | EMBL-EBI Training",
+      "url": "https://www.ebi.ac.uk/training/online/courses/alphafold/",
+      "domain": "ebi.ac.uk",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 3786,
+      "readingMinutes": 2
     },
     {
       "id": "2873a21f-7c2d-48a2-951c-2678abe6e0e0",
@@ -361,6 +383,17 @@
       "readingMinutes": 30
     },
     {
+      "id": "371a4802-9a76-4a1b-8f3d-e71095459b11",
+      "title": "FDA发布《良好审查指南：NDA和BLA临床药理学审查》（MAPP 5100.7，2026-12-14）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 349,
+      "readingMinutes": 1
+    },
+    {
       "id": "64003131-8723-4f04-a602-536a37a2decf",
       "title": "FHIR-AI-Hackathon-Kit/Tutorials/5-ai/5.1-agents-and-tools.ipynb at V2 - GitHub",
       "url": "https://github.com/intersystems-community/FHIR-AI-Hackathon-Kit/blob/V2/Tutorials/5-ai/5.1-agents-and-tools.ipynb",
@@ -412,8 +445,8 @@
       "kind": "web",
       "youtubeId": null,
       "hasContent": true,
-      "charCount": 26004,
-      "readingMinutes": 14
+      "charCount": 12890,
+      "readingMinutes": 7
     },
     {
       "id": "65c92a17-481d-493d-b08e-0220803951c3",
@@ -438,6 +471,17 @@
       "readingMinutes": 19
     },
     {
+      "id": "5319b44b-bac9-4d41-9398-665f9aa53332",
+      "title": "GitHub - sokrypton/ColabFold: Making Protein folding accessible to all! · GitHub",
+      "url": "https://github.com/sokrypton/ColabFold",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 21583,
+      "readingMinutes": 12
+    },
+    {
       "id": "26a34653-0295-42cb-9b4a-f4e72e570d88",
       "title": "GitHub - volkamerlab/teachopencadd: TeachOpenCADD: a teaching platform for computer-aided drug design (CADD) using open source packages and data · GitHub",
       "url": "https://github.com/volkamerlab/teachopencadd",
@@ -445,8 +489,8 @@
       "kind": "web",
       "youtubeId": null,
       "hasContent": true,
-      "charCount": 24571,
-      "readingMinutes": 14
+      "charCount": 13597,
+      "readingMinutes": 8
     },
     {
       "id": "5c647eb1-2e9b-4e56-953b-478b0431cc54",
@@ -522,8 +566,8 @@
       "kind": "web",
       "youtubeId": null,
       "hasContent": true,
-      "charCount": 25965,
-      "readingMinutes": 14
+      "charCount": 13573,
+      "readingMinutes": 8
     },
     {
       "id": "af453bad-c39b-4f6b-af2d-74dfc3883a14",
@@ -645,6 +689,17 @@
       "hasContent": true,
       "charCount": 22601,
       "readingMinutes": 13
+    },
+    {
+      "id": "2b1019e9-a622-44e5-89c1-1f6c76533725",
+      "title": "The Illustrated AlphaFold | Elana Simon",
+      "url": "https://elanapearl.github.io/blog/2024/the-illustrated-alphafold/",
+      "domain": "elanapearl.github.io",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 67678,
+      "readingMinutes": 38
     },
     {
       "id": "c92a40b6-c83a-4680-8ab9-860a1a42a63a",

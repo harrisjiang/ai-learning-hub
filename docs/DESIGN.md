@@ -1,6 +1,6 @@
 # AI Mastery Hub · 系统架构与技术设计文档（DESIGN）
 
-> **文档版本**：v1.16  
+> **文档版本**：v1.17  
 > **最后更新**：2026-12-23  
 > **关联文档**：[PRD.md](./PRD.md)（产品需求） · [TEST_PLAN.md](./TEST_PLAN.md)（测试验收） · [AGENTS.md](../AGENTS.md)（协作规范）  
 > **维护约定**：凡涉及系统架构、数据结构/JSON Schema、同步与冲突合并协议、UI 分层/响应式布局、自动化流水线或抓取脚本设计的改动，**必须**在同一次提交中同步更新本文件（含文末设计变更日志）。
@@ -159,7 +159,7 @@ flowchart TB
    - 正确处理 HTML5 自闭合标签（`img/br/hr/input/meta` 等）不偏移 `target_depth` 与 `skip_depth`；
    - 将原站自定义语义组件无损映射为标准 Markdown：`meta-row` + `series-banner` → 单引用块；`article-learn-box` → `### What You Will Learn` + 无序列表；`qp-tldr-box` / `role="note"` → `> **⚡ Quick Answer**` 引用块；紧凑化 ASCII 箭头流程图；过滤 `article-cat-badge`、`author-box`、`clap-section`、`related-section` 等噪音区。
 3. **GitHub README 嵌入 HTML 清洗**：在保护代码块围栏的前提下，将 `<h1..h4>`、`<a href>`、`<details>/<summary>`、徽章 `<img>` 与空锚点 `<a id="..."></a>` 转为纯 Markdown。
-4. **自动化结构门禁（`--audit`）**：每次发版必跑 6 项硬校验（围栏成对、无 >2500 字压扁单行、非空标题、代码块外零残留 HTML、零未格式化语义块/广告污染、无双空行流程图），当前 **34/34 全通过**。
+4. **自动化结构门禁（`--audit`）**：每次发版必跑 6 项硬校验（围栏成对、无 >2500 字压扁单行、非空标题、代码块外零残留 HTML、零未格式化语义块/广告污染、无双空行流程图），当前 **37/37 全通过**；且 `scripts/sync_kb_notebooks.py` 增量同步时强制保留已有来源的 `format: "markdown"` 标记，避免后续同步冲刷原生 Markdown 格式。
 
 ---
 
@@ -179,4 +179,5 @@ flowchart TB
 
 | 日期 | 版本 | 架构 / 设计变更摘要 | 关联 Commit |
 |---|---|---|---|
-| 2026-12-23 | v1.16 | 建立完整技术与架构设计基线文档 `docs/DESIGN.md`，系统沉淀零后端三层架构、全量数据 Schema（含 `reviewGuide` / `discovery` / `feedback-rules`）、Gist 同步与防清空回弹合并协议、`uiTabs` 与阅读进度状态机、UI 层级栈与手机竖屏响应式规范、英文原文提取器与 `--audit` 门禁及每日 00:30 自动化流水线 | 本次提交 |
+| 2026-12-23 | v1.16 | 建立完整技术与架构设计基线文档 `docs/DESIGN.md`，系统沉淀零后端三层架构、全量数据 Schema（含 `reviewGuide` / `discovery` / `feedback-rules`）、Gist 同步与防清空回弹合并协议、`uiTabs` 与阅读进度状态机、UI 层级栈与手机竖屏响应式规范、英文原文提取器与 `--audit` 门禁及每日 00:30 自动化流水线 | `98f68fe` |
+| 2026-12-23 | v1.17 | 加固 `scripts/sync_kb_notebooks.py` 增量同步保留既有来源的 `format: "markdown"` 元数据；将 4 篇 AlphaFold 零基础从浅入深核心资源纳入 `NB-7` 知识库、`fetch_clean_en_markdown.py` 巡检白名单（37/37）与 Day 27 课程直链 | 本次提交 |

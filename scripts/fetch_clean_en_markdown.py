@@ -806,6 +806,9 @@ def main():
 
     for nb, sid, url in [
         ("NB-7", "cf7627ab-a339-41fd-a6da-b6e9149d8e20", "https://github.com/ArcInstitute/evo2"),
+        ("NB-7", "2b1019e9-a622-44e5-89c1-1f6c76533725", "https://elanapearl.github.io/blog/2024/the-illustrated-alphafold/"),
+        ("NB-7", "f888bbd0-0a44-404b-bad0-2e7d8fe72c13", "https://www.ebi.ac.uk/training/online/courses/alphafold/"),
+        ("NB-7", "5319b44b-bac9-4d41-9398-665f9aa53332", "https://github.com/sokrypton/ColabFold"),
         ("NB-8", "6796ffa4-dbcb-49ef-afe5-1e110978ee52", "https://github.com/ArtLabss/tennis-tracking"),
         ("NB-3", "a8f80b0c-c404-49c3-af04-2041005a59f5", "https://hamel.dev"),
     ]:
