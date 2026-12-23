@@ -1,8 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-24",
   "description": "由用户在网页端点击「👎 不喜欢」并云同步至 Gist 后自动聚合生成的负反馈过滤规则；scripts/discover_daily_feeds.py 与 Daily AI Learning Coach 每次检索前必须加载并严格遵守。",
-  "blockedUrls": [],
+  "blockedUrls": [
+    "https://mp.weixin.qq.com/s/LERhtW9xdHjG5pUB2BVLPw"
+  ],
   "blockedAuthors": [],
   "blockedDomains": [],
   "negativeKeywordsByTrack": {
@@ -22,13 +24,22 @@
       "title": "FDA发布《良好审查指南：新药申请（NDA）和生物制品许可申请（BLA）》！",
       "platform": "wechat",
       "track": "bio",
-      "reasons": ["off_topic_no_ai"],
-      "excludeKeywords": ["良好审查指南", "新药申请（NDA）", "生物制品许可申请（BLA）"],
+      "reasons": [
+        "off_topic_no_ai"
+      ],
+      "excludeKeywords": [
+        "良好审查指南",
+        "新药申请（NDA）",
+        "生物制品许可申请（BLA）"
+      ],
       "note": "纯传统 FDA 药政审查流程指南，与 AI 医疗/AI 生物研发完全无关；bio 赛道抓取必须同时命中 AI/算法/模型锚点词。",
       "discovery": {
         "source": "github_code_search",
         "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" 制药",
-        "matchedKeywords": ["生物", "临床"]
+        "matchedKeywords": [
+          "生物",
+          "临床"
+        ]
       },
       "dislikedAt": "2026-12-23T13:55:00Z"
     }

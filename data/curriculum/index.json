@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-23",
-  "totalDays": 31,
+  "lastUpdated": "2026-12-24",
+  "totalDays": 32,
   "catalog": [
     {
       "dayNumber": 1,
@@ -312,6 +312,16 @@
       "focusTrack": "hardware",
       "focusNotebook": "NB-6",
       "starterFilename": "day31_int8_quant_sim.py"
+    },
+    {
+      "dayNumber": 32,
+      "courseId": "aiot-sports-hardware-track",
+      "lessonNumber": 4,
+      "badge": "Day 32 · AIoT与AI硬件 04",
+      "headline": "网球/羽毛球 AI 硬件拆解与 TrackNet 高速小球追踪轨迹后处理实战",
+      "focusTrack": "hardware",
+      "focusNotebook": "NB-8",
+      "starterFilename": "day32_tracknet_interp.py"
     }
   ]
 }

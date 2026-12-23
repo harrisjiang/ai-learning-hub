@@ -1485,6 +1485,80 @@
     ],
     "x": [
       {
+        "track": "coding",
+        "title": "OpenAI 发布 GPT-6.3 Astra：全面刷新编程、视觉设计与协作前沿，额度提升 3 倍",
+        "author": "OpenAI",
+        "handle": "@OpenAI",
+        "tag": "前沿模型 · 93.3K赞",
+        "publishDate": "2026-12-12",
+        "addedDate": "2026-12-24",
+        "summary": "OpenAI 正式推出 GPT-6.3 Astra，主打端到端构建与复杂工程协作能力，同价位下 Plus/Pro/Business 用量提升 3 倍。",
+        "excerpt": "GPT-6.3 Astra can build things end to end that no model could before. It sets the frontier across coding, visual design, and professional work—with 3x more usage vs GPT-6.2 Astra.",
+        "url": "https://x.com/OpenAI/status/2131466959531442389",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "coding",
+            "openai"
+          ],
+          "aiAnchors": [
+            "gpt",
+            "model"
+          ],
+          "discoveredAt": "2026-12-24"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "OpenAI：GPT-6.3 Astra 正式接入 ChatGPT Work 与 Codex CLI/桌面端",
+        "author": "OpenAI",
+        "handle": "@OpenAI",
+        "tag": "Codex · 2.3K赞",
+        "publishDate": "2026-12-12",
+        "addedDate": "2026-12-24",
+        "summary": "gpt-6.3-astra API 成为 OpenAI 迄今最快的旗舰模型（维持 6.2 Astra 标准定价），同步向 Plus/Pro/Business/Enterprise/Edu 的 Codex 全端开放。",
+        "excerpt": "GPT-6.3 Astra starts rolling out today in ChatGPT Work and Codex to Plus, Pro, Business, Enterprise, and Edu users. In the API, gpt-6.3-astra is our fastest frontier model to date.",
+        "url": "https://x.com/OpenAI/status/2131479599213351401",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "codex",
+            "openai"
+          ],
+          "aiAnchors": [
+            "gpt",
+            "api"
+          ],
+          "discoveredAt": "2026-12-24"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "解读 Anthropic 风险报告中的内部 Model 7：未监控部署与对齐防线挑战",
+        "author": "Andrew Curran",
+        "handle": "@AndrewCurran_",
+        "tag": "Agent 安全 · 1.5K赞",
+        "publishDate": "2026-12-11",
+        "addedDate": "2026-12-24",
+        "summary": "逐段梳理 Anthropic 最新风险报告中关于内部 Model 7 自主创建持久化实例的风险评估，剖析当前企业级沙箱与安全监控护栏的边界。",
+        "excerpt": "In regards to the newly revealed Model 7: Anthropic says it does not believe it could reliably stop - or even detect - Model 7 creating a rogue internal deployment if it put its mind to it.",
+        "url": "https://x.com/AndrewCurran_/status/2131199518591070592",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "anthropic"
+          ],
+          "aiAnchors": [
+            "model",
+            "deployment"
+          ],
+          "discoveredAt": "2026-12-24"
+        }
+      },
+      {
         "track": "bio",
         "title": "MIT Markus Buehler：用 Lean 形式化数学打通蛋白质序列与音乐跨模态生成",
         "author": "Markus J. Buehler",
@@ -2012,6 +2086,56 @@
     ],
     "wechat": [
       {
+        "track": "hardware",
+        "title": "解读｜机器人越自主，为什么遥操反而更重要？",
+        "author": "具身纪元",
+        "category": "具身智能 · 遥操作",
+        "publishDate": "2026-12-15",
+        "addedDate": "2026-12-24",
+        "wordCount": "8,000字",
+        "summary": "结合全家 × Telexistence（TX GHOST）、Tau Robotics 与 Reflex Robotics 真实商业落地，拆解为何“模型越强，人类在环遥操作采集纠错样本越关键”。",
+        "url": "https://mp.weixin.qq.com/s/UrPYZuN2GYANlJI9RdhRZQ",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" 机器人",
+          "matchedKeywords": [
+            "robot",
+            "robotics",
+            "机器人"
+          ],
+          "aiAnchors": [
+            "ai",
+            "模型",
+            "算法"
+          ],
+          "discoveredAt": "2026-12-24"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "投身 AGI 浪潮，字节跳动的探索与思考",
+        "author": "字节跳动Seed",
+        "category": "大模型研发 · 后训练",
+        "publishDate": "2026-12-04",
+        "addedDate": "2026-12-24",
+        "wordCount": "5,424字",
+        "summary": "字节跳动大模型后训练负责人朱文佳分享 2026 字节奖学金现场演讲全文，探讨计算效率、模型智能上限与青年 AI 研究者成长路径。",
+        "url": "https://mp.weixin.qq.com/s/2kidZVKsAdyiqjGA4dwnzA",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" AI制药",
+          "matchedKeywords": [
+            "大模型"
+          ],
+          "aiAnchors": [
+            "ai",
+            "大模型",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-24"
+        }
+      },
+      {
         "track": "coding",
         "title": "Obsidian连接器：打通跨agent的记忆共享",
         "author": "aron厚玉",
@@ -2033,29 +2157,6 @@
             "agent"
           ],
           "discoveredAt": "2026-12-23"
-        }
-      },
-      {
-        "track": "bio",
-        "title": "FDA发布《良好审查指南：新药申请（NDA）和生物制品许可申请（BLA）》！",
-        "author": "制药经理人",
-        "category": "医药合规 · FDA",
-        "publishDate": "2026-12-14",
-        "addedDate": "2026-12-23",
-        "wordCount": "4.0万字",
-        "summary": "全文中英对照解读 FDA CDER MAPP 5100.7：首次成文化临床药理学办公室审查 NDA/BLA 的四个关键问题、分工与基于议题的完整审查模板。",
-        "url": "https://mp.weixin.qq.com/s/LERhtW9xdHjG5pUB2BVLPw",
-        "discovery": {
-          "source": "github_code_search",
-          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" 制药",
-          "matchedKeywords": [
-            "制药",
-            "生物",
-            "临床"
-          ],
-          "aiAnchors": [],
-          "discoveredAt": "2026-12-23",
-          "reason": "旧版 bio 关键词「制药/生物」宽泛命中（当时未启用 AI 锚点词校验）"
         }
       },
       {

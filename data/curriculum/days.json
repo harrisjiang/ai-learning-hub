@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-23",
-  "totalDays": 31,
+  "lastUpdated": "2026-12-24",
+  "totalDays": 32,
   "days": [
     {
       "dayNumber": 1,
@@ -4398,6 +4398,124 @@
           {
             "label": "📘 NB-6 端侧智能与具身智能",
             "nbCode": "NB-6",
+            "sourceId": ""
+          }
+        ]
+      }
+    },
+    {
+      "dayNumber": 32,
+      "courseId": "aiot-sports-hardware-track",
+      "lessonNumber": 4,
+      "badge": "Day 32 · AIoT与AI硬件 04",
+      "headline": "网球/羽毛球 AI 硬件拆解与 TrackNet 高速小球追踪轨迹后处理实战",
+      "focusNotebook": "NB-8",
+      "focusTrack": "hardware",
+      "mission": {
+        "input40": "打开 NB-8《AI硬件：AIoT物联网与网球羽毛球运动智能硬件》，梳理高速小球追踪的核心链路：① 为什么单帧目标检测（YOLO）很难跟上 200+ km/h 网球/羽毛球？② TrackNet 系列如何把连续 3 帧拼成多通道输入输出热力图（Heatmap）？③ 当球体被球拍或身体遮挡（`None` 漏检）时，工程上怎么插值恢复轨迹、估算球速并判定压线 IN/OUT？",
+        "practice60": "在本地创建 ~/ai-practice/day32 目录，运行纯 Python 零依赖脚本 day32_tracknet_interp.py。补全 TODO 1（线性插值修复漏检帧）、TODO 2（计算峰值球速 km/h）与 TODO 3（单打边线/底线 IN/OUT 司线判定），确认 4 项断言全部 PASS。",
+        "review20": "合上代码用 3 句话复述：TrackNet 为何要输入连续多帧而非单帧、漏检帧插值的物理假设是什么，以及单目手机/Swing Court 相比低成本 AI 鹰眼双目方案在帧率与视差上的取舍。"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",
+          "label": "打开 NB-8 运动 AI 硬件精读",
+          "track": "hardware",
+          "links": [
+            {
+              "label": "📚 打开 NB-8：AIoT 与网球羽毛球运动智能硬件",
+              "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",
+              "nbCode": "NB-8"
+            }
+          ]
+        },
+        "practice60": {
+          "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",
+          "label": "NB-8 TrackNet 架构参考",
+          "track": "hardware",
+          "links": [
+            {
+              "label": "📚 打开 NB-8 查看 TrackNetV3–V5 与 BST 资料",
+              "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",
+              "nbCode": "NB-8"
+            }
+          ]
+        },
+        "review20": {
+          "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",
+          "label": "打开 NB-8 保存 Day 32 复盘笔记",
+          "track": "hardware"
+        }
+      },
+      "studyTips": [
+        "🌱 零基础前置桥接：把网球/羽毛球高速飞行的视频想象成一连串“有残影的连环画”。单看 1 张画面分不清小白点是反光还是球；但把连续 3 帧叠在一起，球就变成一条有方向的清晰短划线——这就是 TrackNet 用连续多帧作为输入的核心直觉。",
+        "高帧率（120–240 fps）+ 全局快门/高速曝光比堆大模型更管用：运动模糊越少，TrackNet 漏检率越低，后处理插值也越准确。",
+        "司线判定（IN/OUT）本质是“透视单应性变换（Homography）”把像素坐标映射到标准球场米制坐标（如网球单打 8.23m × 11.885m 半场），再用几何边界判断。"
+      ],
+      "practicePlaybook": {
+        "title": "60 分钟零成本实战：TrackNet 轨迹漏检插值、球速估算与 IN/OUT 司线器",
+        "modeBadge": "🆓 零 API Key & 零 pip 安装 · 纯 Python 标准库 math 即可运行",
+        "estimatedMinutes": 60,
+        "goalPlain": "用白话讲清楚你在做什么：不用下载几 GB 的比赛视频也不用装 PyTorch/OpenCV，直接用纯 Python 复现高速小球追踪最关键的后处理流水线——给一段包含 2 帧遮挡漏检（None）的球路检测坐标，亲手写出线性插值修补轨迹、按 120 fps 计算峰值球速（km/h），并完成网球单打界内/界外司线判定！",
+        "architectureFlow": "[TrackNet 逐帧检测 (含 None 漏检)] ──► [线性插值修补缺失帧] ──► [120fps 位移差分算峰值球速]\n                                                                          │\n                                                                          ▼\n                                                          [球场米制坐标 IN / OUT 自动司线]",
+        "prerequisites": [
+          {
+            "label": "1. 创建 Day 32 练习目录（纯 Python 标准库，无需 pip install）",
+            "cmd": "mkdir -p ~/ai-practice/day32 && cd ~/ai-practice/day32 && python3 --version"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "下载模板并跑通基线（10 分钟）",
+            "explain": "保存 `day32_tracknet_interp.py` 后直接运行，观察缺失帧未修补、球速为 0、司线固定返回 UNKNOWN。",
+            "cmd": "python3 day32_tracknet_interp.py",
+            "expectedOutput": "Peak speed 为 0.00 km/h，司线显示 UNKNOWN。"
+          },
+          {
+            "step": 2,
+            "title": "补全 TODO 1：线性插值修复漏检帧（20 分钟）",
+            "explain": "找到缺失帧 t 前后最近的两个已知点 `(t0, x0, y0)` 与 `(t1, x1, y1)`，按 `ratio = (t - t0) / (t1 - t0)` 计算线性位置。",
+            "cmd": "python3 day32_tracknet_interp.py",
+            "expectedOutput": "Frame 2 插值为 (2, 136.0, 170.0)，Frame 3 为 (3, 154.0, 155.0)。"
+          },
+          {
+            "step": 3,
+            "title": "补全 TODO 2 + TODO 3：峰值球速估算 & IN/OUT 判定（30 分钟）",
+            "explain": "用 `math.hypot(x1 - x0, y1 - y0) * meters_per_px / dt * 3.6` 算 km/h，并判断落地坐标是否落在单打半场 `[0, 8.23] × [0, 11.885]` 内。",
+            "cmd": "python3 day32_tracknet_interp.py",
+            "expectedOutput": "Peak speed: 151.83 km/h，(4.2, 10.5) -> IN，(8.45, 10.5) -> OUT，ALL CHECKS PASSED。"
+          }
+        ],
+        "starterFilename": "day32_tracknet_interp.py",
+        "starterCode": "#!/usr/bin/env python3\n\"\"\"Day 32 零成本实战（含 3 处 TODO）：TrackNet 轨迹插值、球速与司线器\"\"\"\nfrom __future__ import annotations\nimport math\n\n\ndef interpolate_ball_trajectory(\n    frames: list[tuple[int, float | None, float | None]]\n) -> list[tuple[int, float, float]]:\n    # TODO 1: 对 x/y 为 None 的帧做前后最近已知帧线性插值\n    return [(t, x or 0.0, y or 0.0) for t, x, y in frames]\n\n\ndef estimate_peak_speed_kmh(\n    traj: list[tuple[int, float, float]], fps: int = 120, meters_per_px: float = 0.015\n) -> float:\n    # TODO 2: 计算相邻帧欧氏位移速度（m/s * 3.6 -> km/h），返回最大值\n    return 0.0\n\n\ndef judge_line_call(\n    landing_xy: tuple[float, float], court_w: float = 8.23, court_l: float = 11.885\n) -> str:\n    # TODO 3: 判断落点是否在 [0, court_w] x [0, court_l] 内，返回 IN 或 OUT\n    return \"UNKNOWN\"\n\n\ndef main() -> None:\n    frames = [\n        (0, 100.0, 200.0),\n        (1, 118.0, 185.0),\n        (2, None, None),\n        (3, None, None),\n        (4, 172.0, 140.0),\n        (5, 190.0, 125.0),\n    ]\n    traj = interpolate_ball_trajectory(frames)\n    peak = estimate_peak_speed_kmh(traj, fps=120, meters_per_px=0.015)\n    print(\"Frame 2 interpolated:\", traj[2])\n    print(\"Frame 3 interpolated:\", traj[3])\n    print(f\"Peak speed: {peak:.2f} km/h\")\n    print(f\"Landing (4.2, 10.5): {judge_line_call((4.2, 10.5))} | Landing (8.45, 10.5): {judge_line_call((8.45, 10.5))}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "solutionCode": "#!/usr/bin/env python3\n\"\"\"Day 32 零成本实战（参考答案）：TrackNet 轨迹插值、球速与司线器\"\"\"\nfrom __future__ import annotations\nimport math\n\n\ndef interpolate_ball_trajectory(\n    frames: list[tuple[int, float | None, float | None]]\n) -> list[tuple[int, float, float]]:\n    known = [(t, x, y) for t, x, y in frames if x is not None and y is not None]\n    if len(known) < 2:\n        raise ValueError(\"Need at least 2 detected frames\")\n    out: list[tuple[int, float, float]] = []\n    for t, x, y in frames:\n        if x is not None and y is not None:\n            out.append((t, x, y))\n        else:\n            prev_k = [k for k in known if k[0] < t]\n            next_k = [k for k in known if k[0] > t]\n            if not prev_k or not next_k:\n                ref = prev_k[-1] if prev_k else next_k[0]\n                out.append((t, ref[1], ref[2]))\n            else:\n                t0, x0, y0 = prev_k[-1]\n                t1, x1, y1 = next_k[0]\n                ratio = (t - t0) / (t1 - t0)\n                out.append((t, x0 + (x1 - x0) * ratio, y0 + (y1 - y0) * ratio))\n    return out\n\n\ndef estimate_peak_speed_kmh(\n    traj: list[tuple[int, float, float]], fps: int = 120, meters_per_px: float = 0.015\n) -> float:\n    peak = 0.0\n    for (t0, x0, y0), (t1, x1, y1) in zip(traj, traj[1:]):\n        dt = (t1 - t0) / fps\n        if dt <= 0:\n            continue\n        dist_m = math.hypot(x1 - x0, y1 - y0) * meters_per_px\n        peak = max(peak, (dist_m / dt) * 3.6)\n    return peak\n\n\ndef judge_line_call(\n    landing_xy: tuple[float, float], court_w: float = 8.23, court_l: float = 11.885\n) -> str:\n    x, y = landing_xy\n    return \"IN\" if (0.0 <= x <= court_w and 0.0 <= y <= court_l) else \"OUT\"\n\n\ndef main() -> None:\n    frames = [\n        (0, 100.0, 200.0),\n        (1, 118.0, 185.0),\n        (2, None, None),\n        (3, None, None),\n        (4, 172.0, 140.0),\n        (5, 190.0, 125.0),\n    ]\n    traj = interpolate_ball_trajectory(frames)\n    peak = estimate_peak_speed_kmh(traj, fps=120, meters_per_px=0.015)\n    call1 = judge_line_call((4.2, 10.5))\n    call2 = judge_line_call((8.45, 10.5))\n    print(\"Frame 2 interpolated:\", traj[2])\n    print(\"Frame 3 interpolated:\", traj[3])\n    print(f\"Peak speed: {peak:.2f} km/h\")\n    print(f\"Landing (4.2, 10.5): {call1} | Landing (8.45, 10.5): {call2}\")\n    assert abs(traj[2][1] - 136.0) < 1e-6 and abs(traj[3][1] - 154.0) < 1e-6\n    assert call1 == \"IN\" and call2 == \"OUT\"\n    print(\"ALL CHECKS PASSED\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "expectedConsoleOutput": "Frame 2 interpolated: (2, 136.0, 170.0)\nFrame 3 interpolated: (3, 154.0, 155.0)\nPeak speed: 151.83 km/h\nLanding (4.2, 10.5): IN | Landing (8.45, 10.5): OUT\nALL CHECKS PASSED",
+        "troubleshooting": [
+          {
+            "issue": "如果连续漏检发生在第 0 帧或最后 1 帧报错",
+            "fix": "首尾没有双侧已知帧时使用最近邻回填（`ref = prev_k[-1] if prev_k else next_k[0]`），不要强行外推。"
+          },
+          {
+            "issue": "单位换算错误导致球速只有 42 而不是 151 km/h",
+            "fix": "别忘了把米/秒（m/s）乘以 `3.6` 换算成公里/小时（km/h）！"
+          }
+        ],
+        "realModelUpgrade": "理解轨迹后处理后，可结合开源 `ArtLabss/tennis-tracking` 或 `TrackNetV3` 在一段 10 秒真实练球视频上提取 CSV 坐标，直接喂给本脚本计算真实杀球/发球速度与落点统计！",
+        "bonusChallenge": "在 `judge_line_call` 中加入球体半径容差（网球半径约 0.033m，只要球边缘压线就算 IN！），对比 (8.25, 10.5) 是否从 OUT 变为 IN。"
+      },
+      "reviewGuide": {
+        "question": "TrackNet 为何要输入连续多帧、漏检插值的物理假设是什么，以及单目 vs 双目 AI 鹰眼的取舍",
+        "referenceAnswer": [
+          "1. 单帧里高速球常出现运动模糊或与白线/灯光混淆；把连续 3 帧拼成多通道输入后，模型能直接利用帧间位移特征锁死飞行中的小球轨迹。",
+          "2. 线性插值假设短时遮挡（1–3 帧，约 8–25ms）内球体近似匀速直线运动；若漏检时间过长或恰好发生触地/击球折返，则需改用抛物线/卡尔曼滤波。",
+          "3. 单目手机方案（如 SwingVision）成本极低、免多机标定，但对远端底线深度与高速击球点有视差误差；双目/多目 AI 鹰眼精度更高且适合正式判罚，但硬件 BOM、同步触发与球场部署成本显著增加。"
+        ],
+        "summaryTemplate": "【Day 32 复盘】TrackNet 用连续多帧克服模糊与虚警；短时漏检用匀速直线插值修复（长时或折返需滤波）；单目胜在低成本易普及，多目胜在 3D 视差精度。",
+        "sourceRefs": [
+          {
+            "label": "📚 NB-8 AIoT与网球羽毛球运动智能硬件",
+            "nbCode": "NB-8",
             "sourceId": ""
           }
         ]
