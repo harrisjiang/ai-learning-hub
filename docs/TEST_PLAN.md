@@ -1,6 +1,6 @@
 # AI Mastery Hub · 功能测试与回归验收文档（TEST PLAN）
 
-> **文档版本**：v1.13  
+> **文档版本**：v1.14  
 > **最后更新**：2026-12-22  
 > **对应需求**：[PRD.md](./PRD.md)  
 > **维护约定**：每次修改功能需求或修复 Bug 时，**必须**同步补充/更新本文件中的测试用例与验证记录，并在推送前执行第 1 节快速回归门禁。
@@ -32,8 +32,9 @@ for ch in ("youtube", "bilibili", "blogs", "x", "wechat"):
 print("ALL_JSON_OK")
 '
 
-# 3) Python 脚本编译与配置加载检查
-python3 -m py_compile scripts/discover_daily_feeds.py scripts/check_yesterday_progress.py scripts/sync_user_workspace.py scripts/sync_kb_notebooks.py
+# 3) Python 脚本编译、配置加载与英文原文结构巡检门禁
+python3 -m py_compile scripts/discover_daily_feeds.py scripts/check_yesterday_progress.py scripts/sync_user_workspace.py scripts/sync_kb_notebooks.py scripts/fetch_clean_en_markdown.py
+python3 scripts/fetch_clean_en_markdown.py --audit
 
 # 4) 本地 HTTP 冒烟预览（浏览器打开 http://127.0.0.1:8765 验证无 Console 报错）
 python3 -m http.server 8765
@@ -94,7 +95,7 @@ python3 -m http.server 8765
 | `TC-07.1` | P0 | 分文件懒加载 & NB-1 中文精读 | 点击打开 `NB-1` → 切到「全部来源」→ 打开任意英文原文 → 切换 `中文版 / 英文原文 / 双语对照` → 折叠/展开顶部中文实战分析 | 仅请求 `nb-1.json` / `nb-1-sources.json` / `nb-1-zh.json`，顶部中文实战分析清晰展示，三模正文切换流畅 | ✅ 已验 (58/58) |
 | `TC-07.2` | P1 | 左侧紧凑导航 & 笔记持久化 | 左侧切换 `NB-1` → `NB-8`，在「图谱 & 笔记」写入笔记并刷新 | 左侧无大面积留白，笔记按笔记本独立保存并支持云同步 | ✅ 已验 |
 | `TC-07.3` | P0 | 已上线课程资源全量入库、站内直达与中文三模精读 | 在今日简报或总课程计划（Day 1–30）点击任意 `skakarh.com` / LangChain Academy / Hamel Evals / TeachOpenCADD / Evo 2 / MedGemma 2 / Random Nerd / Edge Impulse 课程芯片，切换 `中文版 / 英文原文 / 双语对照` | 命中绑定 `nbCode` + `sourceId`，直接弹出 `#kb-reader-modal` 展示顶部 `🧭 中文实战分析` 与完整三模译文（Day 1–30 课程中文覆盖率 100%，全库 478/478 有效来源、88 篇中文精读） | ✅ 已验 |
-| `TC-07.4` | P0 | 英文原文无损原生 Markdown 与双语 1:1 排版 | 打开 `skakarh.com` LangGraph Lesson 01 / Series 目录 / GitHub 课程仓库 / LangChain 官方文档，切换 `英文原文` 与 `双语对照` 模式 | `format: "markdown"` 课程原文直接以原站 HTML/GitHub 无损 Markdown 渲染：无 `linkedin/twitter` 分享链、无 `What You Will Learn` 误判标题，真实还原 `h1–h3`、`**bold**`、`<ul><li>`、`<pre><code>` 与流程图代码块，左右双语结构 1:1 对应 | ✅ 已验 |
+| `TC-07.4` | P0 | 英文原文与原站结构 1:1 还原及自动化巡检门禁 | ① 打开 `skakarh.com` Lesson 01、Gemini Caching、OpenAI Prompt Caching、GitHub `tennis-tracking` 切换 `英文原文` / `双语对照`；② 运行 `python3 scripts/fetch_clean_en_markdown.py --audit` | ① 与原网页和中文版 1:1 对齐：元信息合并为单引用块、`What You Will Learn` 还原为标题+列表、`⚡ Quick Answer` 还原为引用块、ASCII 流程图紧凑无多余空行、Gemini/OpenAI 官方 `.md` 完整保留标题与代码、零残余 HTML 标签与底部广告卡片；② `--audit` 34/34 全部通过 | ✅ 已验 (34/34) |
 | `TC-07.5` | P0 | 站内精读弹窗内打卡层级与状态反馈 | 在 `#kb-reader-modal` 讲义页或原文页底部点击「✓ 记入今日原文精读 / 精读打卡」→ 选择时长确认 | `#duration-modal`（`z-index: 380`）正确浮现在 `#kb-reader-modal`（`320`）之上，确认后按钮立即变为 `✅ 今日已记入 (+XXm) · 修改时长`，同步更新今日进度环、日历详情清单并触发彩带 + Toast | ✅ 已验 |
 | `TC-07.6` | P0 | 按用户 × 按页面独立阅读进度记忆与新页置顶 | ① 打开文章 A 滚动至 60% 或底部后关闭；② 打开从未读过的文章 B；③ 重新打开文章 A；④ 切换另一用户再打开文章 A | ② 文章 B 从顶部 `0px` 开始（不残留文章 A 的底部位置）；③ 重新打开文章 A 自动滚回约 60% 并提示上次进度；④ 另一用户进度完全隔离、从顶部开始；刷新或跨端同步后进度保留 | ✅ 已验 |
 
@@ -150,3 +151,4 @@ python3 -m http.server 8765
 | 2026-12-22 | `review20`「一键填入学习总结」改为覆盖写入（TC-02.6 + 门禁） | **全部通过** | 修改 `bindReviewGuideActions` 直接覆盖 `rec.summary = tpl` 并同步更新文本框与云端，`node --check app.js` 通过 |
 | 2026-12-22 | Hero 学习总览卡片视觉优化与已完成内容分类细化（TC-05.4 + 门禁） | **全部通过** | 放大圆环安全内径消除文字遮挡、重构右侧 KPI 卡片样式、细化完成项分类明细与动态知识库三赛道统计，`node --check app.js` 通过 |
 | 2026-12-22 | 桌面端 Hero 比例均衡与全站手机竖屏适配（TC-01.3 + 门禁） | **全部通过** | 调整 `.hero-grid` 拓宽右侧总览卡片压低纵向高度；补全 `<= 680px` / `<= 390px` 手机竖屏布局（底部导航栏、日历、横滑筛选栏、全屏弹窗与 `viewport-fit=cover`），回归门禁全绿 |
+| 2026-12-23 | 英文原文 DOM 提取器深度修复 + 34 篇全量重抓与 `--audit` 自动化巡检（TC-07.4 + 门禁） | **全部通过** | 实测对照原站 HTML 修复 5 类结构失真，34 篇课程原文重抓升级后 `python3 scripts/fetch_clean_en_markdown.py --audit` 34/34 全通过，全量回归门禁全绿 |
