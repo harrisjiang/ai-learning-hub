@@ -1,6 +1,6 @@
 # AI Mastery Hub · 功能测试与回归验收文档（TEST PLAN）
 
-> **文档版本**：v1.14  
+> **文档版本**：v1.15  
 > **最后更新**：2026-12-22  
 > **对应需求**：[PRD.md](./PRD.md)  
 > **维护约定**：每次修改功能需求或修复 Bug 时，**必须**同步补充/更新本文件中的测试用例与验证记录，并在推送前执行第 1 节快速回归门禁。
@@ -33,7 +33,7 @@ print("ALL_JSON_OK")
 '
 
 # 3) Python 脚本编译、配置加载与英文原文结构巡检门禁
-python3 -m py_compile scripts/discover_daily_feeds.py scripts/check_yesterday_progress.py scripts/sync_user_workspace.py scripts/sync_kb_notebooks.py scripts/fetch_clean_en_markdown.py
+python3 -m py_compile scripts/discover_daily_feeds.py scripts/check_yesterday_progress.py scripts/sync_user_workspace.py scripts/sync_kb_notebooks.py scripts/fetch_clean_en_markdown.py scripts/sync_resource_feedback.py
 python3 scripts/fetch_clean_en_markdown.py --audit
 
 # 4) 本地 HTTP 冒烟预览（浏览器打开 http://127.0.0.1:8765 验证无 Console 报错）
@@ -106,6 +106,7 @@ python3 -m http.server 8765
 | `TC-08.2` | P0 | 纯前端 `NEW` 天数窗口与内联样式 | ① 默认 `newBadgeDays: 1` 检查今日入库条目；② 边界单测 `newBadgeDays = 0 / 1 / 3` | ① 今日新增条目置顶且在标题末尾显示极简 `.res-new-tag` 微胶囊（无卡片红框）；② `diff === 0` 在 `1` 天命中、`diff < 3` 在 `3` 天命中、`0` 天全隐藏 | ✅ 已验 |
 | `TC-08.3` | P0 | 已完成 7 日保留 + 次日只读锁 | 模拟将某已完成资源的 `date` 设为：① 今天；② 昨天；③ 7 天前 | ① 今天可取消勾选；② 昨天显示 `🔒` 禁改且提示剩余 6 天隐藏；③ 7 天前自动从精选列表隐藏，但日历历史详情仍保留 | ✅ 已验 |
 | `TC-08.4` | P1 | 多页分页与组合筛选 | 切换赛道、状态、搜索关键词及翻页按钮 | 页码总数准确，筛选后页码自动复位不越界 | ✅ 已验 |
+| `TC-08.5` | P0 | 资源检索溯源展示、`👎` 多选负反馈与自动抓源闭环拦截 | ① 检查资源卡片 `🔍` 检索溯源标签；② 点击某条无关文章右上角 `👎` → 多选原因并填写排除词 → 确认屏蔽；③ 切换至「已屏蔽」查看并测试「↩ 恢复」；④ 用 `discover_daily_feeds.py` 测试非 AI FDA 药政文章 vs 真实 AI 医疗文章 | ① 每张卡片展示来源渠道与命中词，弹窗展示完整 Query；② 确认后立即隐藏、计入 `已屏蔽` 并写入 Gist `disliked_resources`；③ 恢复后走 `dislike::` 墓碑不复活；④ 非 AI 传统 FDA 文章被负向词与 `missing_ai_anchor_for_bio` 双重拦截，真实 AI 医疗文章正常通过并携带完整 `discovery` 字段 | ✅ 已验 |
 
 ### TC-09 · 多用户隔离与 GitHub Gist 云同步（对应 FR-09）
 | 用例 ID | 优先级 | 测试场景 | 操作步骤 | 预期结果 | 最近状态 |
@@ -152,3 +153,4 @@ python3 -m http.server 8765
 | 2026-12-22 | Hero 学习总览卡片视觉优化与已完成内容分类细化（TC-05.4 + 门禁） | **全部通过** | 放大圆环安全内径消除文字遮挡、重构右侧 KPI 卡片样式、细化完成项分类明细与动态知识库三赛道统计，`node --check app.js` 通过 |
 | 2026-12-22 | 桌面端 Hero 比例均衡与全站手机竖屏适配（TC-01.3 + 门禁） | **全部通过** | 调整 `.hero-grid` 拓宽右侧总览卡片压低纵向高度；补全 `<= 680px` / `<= 390px` 手机竖屏布局（底部导航栏、日历、横滑筛选栏、全屏弹窗与 `viewport-fit=cover`），回归门禁全绿 |
 | 2026-12-23 | 英文原文 DOM 提取器深度修复 + 34 篇全量重抓与 `--audit` 自动化巡检（TC-07.4 + 门禁） | **全部通过** | 实测对照原站 HTML 修复 5 类结构失真，34 篇课程原文重抓升级后 `python3 scripts/fetch_clean_en_markdown.py --audit` 34/34 全通过，全量回归门禁全绿 |
+| 2026-12-23 | 精选资源检索溯源、`👎` 负反馈闭环与 AI 锚点强校验（TC-08.5 + 门禁） | **全部通过** | 回填 79 条资源 `discovery` 溯源，上线 `#dislike-modal` + `已屏蔽` + Gist 同步 + `sync_resource_feedback.py` + `feedback-rules.json`；单测验证非 AI FDA 药政文章被精准拦截且真实 AI 医疗文章通过，全量门禁全绿 |

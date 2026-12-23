@@ -98,6 +98,14 @@
       "nemesiis", "webshell", "iis2bleed", "ransomware", "cobalt strike",
       "快递", "投资策略", "镜片", "股票", "涨停", "实习费", "实习证明"
     ],
+    "requireAiAnchorTracks": ["bio"],
+    "aiRelevanceAnchors": [
+      "ai", "人工智能", "大模型", "llm", "agent", "智能体", "模型", "机器学习",
+      "深度学习", "神经网络", "算法", "alphafold", "boltz", "chai", "evo 2", "evo2",
+      "medgemma", "openfold", "rosetta", "生信", "计算生物", "aidrug", "ai制药",
+      "ai医疗", "干湿闭环", "数字孪生", "蛋白质设计", "分子生成", "虚拟筛选", "fhir",
+      "foundation model", "transformer", "diffusion", "generative", "computational"
+    ],
     "hnQueries": [
       { "track": "coding", "query": "x.com AnthropicAI" },
       { "track": "coding", "query": "x.com claudeai" },
@@ -126,7 +134,7 @@
       { "kind": "x", "track": "bio", "query": "\"x.com/\" \"{month}\" protein" },
       { "kind": "x", "track": "hardware", "query": "\"x.com/\" \"{month}\" robotics" },
       { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" Agent" },
-      { "kind": "wx", "track": "bio", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" 制药" },
+      { "kind": "wx", "track": "bio", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" AI制药" },
       { "kind": "wx", "track": "hardware", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" 机器人" }
     ]
   }

@@ -606,7 +606,21 @@
         "viewsLabel": "8.0万播放",
         "verified": true,
         "summary": "2026 年底最新全流程实战，涵盖 CLAUDE.md、Skills、Subagents 与完整项目交付。",
-        "url": "https://www.youtube.com/watch?v=FaF__CALVzE"
+        "url": "https://www.youtube.com/watch?v=FaF__CALVzE",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "claude",
+            "agent",
+            "skill",
+            "subagent"
+          ],
+          "aiAnchors": [
+            "agent"
+          ],
+          "discoveredAt": "2026-11-23"
+        }
       },
       {
         "track": "coding",
@@ -618,7 +632,22 @@
         "viewsLabel": "2.1万播放",
         "verified": true,
         "summary": "三大顶级 Agent 同台配置，讲透项目边界、Git Worktree 与多 Agent 协同工作区。",
-        "url": "https://www.youtube.com/watch?v=-zeUl3-Onl4"
+        "url": "https://www.youtube.com/watch?v=-zeUl3-Onl4",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "claude",
+            "codex",
+            "antigravity",
+            "agent"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-09-25"
+        }
       },
       {
         "track": "coding",
@@ -630,7 +659,21 @@
         "viewsLabel": "15.9万播放",
         "verified": true,
         "summary": "近 16 万播放完整实战课，系统覆盖 Codex CLI、IDE 集成、AGENTS.md、MCP 与云端后台任务。",
-        "url": "https://www.youtube.com/watch?v=ZXkeWiWB4xg"
+        "url": "https://www.youtube.com/watch?v=ZXkeWiWB4xg",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "codex",
+            "mcp",
+            "agent",
+            "openai"
+          ],
+          "aiAnchors": [
+            "agent"
+          ],
+          "discoveredAt": "2026-07-14"
+        }
       },
       {
         "track": "coding",
@@ -642,7 +685,16 @@
         "viewsLabel": "3.1万播放",
         "verified": true,
         "summary": "Google 官方工程演示：用 Antigravity 打通规划、编码、测试与部署全 SDLC 自动化闭环。",
-        "url": "https://www.youtube.com/watch?v=K3YYr6yauAw"
+        "url": "https://www.youtube.com/watch?v=K3YYr6yauAw",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "antigravity"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-07-10"
+        }
       },
       {
         "track": "bio",
@@ -654,7 +706,22 @@
         "viewsLabel": "12.8万播放",
         "verified": true,
         "summary": "Google 官方发布 MedGemma 2：基于 Gemma 4，支持原生 FHIR 临床工具调用与手机/笔记本离线运行的 E4B 端侧模型。",
-        "url": "https://www.youtube.com/watch?v=aZBP6Ay8YX4"
+        "url": "https://www.youtube.com/watch?v=aZBP6Ay8YX4",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "medgemma",
+            "fhir",
+            "临床"
+          ],
+          "aiAnchors": [
+            "模型",
+            "medgemma",
+            "fhir"
+          ],
+          "discoveredAt": "2026-12-03"
+        }
       },
       {
         "track": "bio",
@@ -666,7 +733,21 @@
         "viewsLabel": "百万级播放",
         "verified": true,
         "summary": "Veritasium 深度科普纪录片（专访 John Jumper 与 DeepMind 团队）：讲透 AlphaFold 如何攻克五十年蛋白质折叠难题并重塑生物医学研发。",
-        "url": "https://www.youtube.com/watch?v=P_fHJIYENdI"
+        "url": "https://www.youtube.com/watch?v=P_fHJIYENdI",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "alphafold",
+            "蛋白",
+            "生物"
+          ],
+          "aiAnchors": [
+            "ai",
+            "alphafold"
+          ],
+          "discoveredAt": "2026"
+        }
       },
       {
         "track": "bio",
@@ -678,7 +759,21 @@
         "viewsLabel": "86.9万播放",
         "verified": true,
         "summary": "Quanta Magazine 深度科普纪录片：讲透蛋白质折叠五十年难题如何被深度学习彻底改写。",
-        "url": "https://www.youtube.com/watch?v=cx7l9ZGFZkw"
+        "url": "https://www.youtube.com/watch?v=cx7l9ZGFZkw",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "protein",
+            "蛋白",
+            "生物"
+          ],
+          "aiAnchors": [
+            "ai",
+            "深度学习"
+          ],
+          "discoveredAt": "经典必看"
+        }
       },
       {
         "track": "hardware",
@@ -690,7 +785,23 @@
         "viewsLabel": "9.1万播放",
         "verified": true,
         "summary": "解析 Blackwell 架构 Jetson Thor 端侧算力平台如何在边缘实时运行 VLA 多模态大模型与具身智能系统。",
-        "url": "https://www.youtube.com/watch?v=MWdFVsk_5wA"
+        "url": "https://www.youtube.com/watch?v=MWdFVsk_5wA",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "jetson",
+            "vla",
+            "具身",
+            "端侧"
+          ],
+          "aiAnchors": [
+            "ai",
+            "大模型",
+            "模型"
+          ],
+          "discoveredAt": "2026-06"
+        }
       },
       {
         "track": "hardware",
@@ -702,7 +813,22 @@
         "viewsLabel": "3.5万+播放",
         "verified": true,
         "summary": "JetsonHacks 实测在 NVIDIA Jetson Orin Nano 边缘开发板上本地运行轻量多模态/语言模型，演示离线 AIoT 硬件对话交互。",
-        "url": "https://www.youtube.com/watch?v=mgUrthfw3ys"
+        "url": "https://www.youtube.com/watch?v=mgUrthfw3ys",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "jetson",
+            "edge ai",
+            "端侧",
+            "硬件"
+          ],
+          "aiAnchors": [
+            "ai",
+            "模型"
+          ],
+          "discoveredAt": "2026"
+        }
       },
       {
         "track": "hardware",
@@ -714,7 +840,21 @@
         "viewsLabel": "1.4万播放",
         "verified": true,
         "summary": "硬核端云对比实测：树莓派 5 本地 AI 硬件 vs. 超低价云端模型在延迟、成本与离线可用性上的真实工程权衡。",
-        "url": "https://www.youtube.com/watch?v=Q6_ONYlB6a8"
+        "url": "https://www.youtube.com/watch?v=Q6_ONYlB6a8",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "raspberry",
+            "硬件",
+            "树莓派"
+          ],
+          "aiAnchors": [
+            "ai",
+            "模型"
+          ],
+          "discoveredAt": "2026"
+        }
       }
     ],
     "bilibili": [
@@ -725,7 +865,18 @@
         "bvid": "BV1EDcSzxErw",
         "summary": "用 MCP 打通 NotebookLM 知识大脑与 Antigravity 执行躯干，通过 Skills 固化个人学习与自动化工作流。",
         "url": "https://www.bilibili.com/video/BV1EDcSzxErw/",
-        "publishDate": "2026-12"
+        "publishDate": "2026-12",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "antigravity",
+            "mcp",
+            "skill"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12"
+        }
       },
       {
         "track": "coding",
@@ -735,7 +886,21 @@
         "bvid": "BV1RZ1tzKEHY",
         "summary": "系统拆解 Google Antigravity 六大高阶功能与多智能体协作机制：Rules 规范、Plan 规划、Grill-me 架构访谈、Boost、Teamwork 与 Goal。",
         "url": "https://www.bilibili.com/video/BV1RZ1tzKEHY/",
-        "publishDate": "2026-11"
+        "publishDate": "2026-11",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "codex",
+            "antigravity",
+            "智能体"
+          ],
+          "aiAnchors": [
+            "ai",
+            "智能体"
+          ],
+          "discoveredAt": "2026-11"
+        }
       },
       {
         "track": "coding",
@@ -745,7 +910,21 @@
         "bvid": "BV1T7zzBQEaA",
         "summary": "从零讲透 Agent Skills 的核心概念、安装使用、底层原理、自建 Skill 流程，以及与 MCP 协议的本质差异。",
         "url": "https://www.bilibili.com/video/BV1T7zzBQEaA/",
-        "publishDate": "2026"
+        "publishDate": "2026",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "mcp",
+            "agent",
+            "skill"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026"
+        }
       },
       {
         "track": "coding",
@@ -755,7 +934,21 @@
         "bvid": "BV1jaun65Ekg",
         "summary": "结合 Claude Code 与 OpenAI Codex 讲透 Vibe Coding 与 Superpowers 规范化编程，涵盖需求拆解、开发到交付全流程。",
         "url": "https://www.bilibili.com/video/BV1jaun65Ekg/",
-        "publishDate": "2026"
+        "publishDate": "2026",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "claude",
+            "codex",
+            "coding",
+            "openai"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026"
+        }
       },
       {
         "track": "bio",
@@ -765,7 +958,20 @@
         "bvid": "BV1oR4y1K7Xr",
         "summary": "李沐逐段精读 AlphaFold 经典论文，彻底吃透 Evoformer、MSA、IPA 几何注意力与蛋白质三维结构预测核心机制。",
         "url": "https://www.bilibili.com/video/BV1oR4y1K7Xr/",
-        "publishDate": "经典精读"
+        "publishDate": "经典精读",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "alphafold",
+            "蛋白"
+          ],
+          "aiAnchors": [
+            "ai",
+            "alphafold"
+          ],
+          "discoveredAt": "经典精读"
+        }
       },
       {
         "track": "bio",
@@ -775,7 +981,20 @@
         "bvid": "BV1CGyjz5Ewh",
         "summary": "2026 年底 AI for Science 前沿思考：大模型接管推导与实验假设后，生物/科学研发者的核心竞争力如何重构。",
         "url": "https://www.bilibili.com/video/BV1CGyjz5Ewh/",
-        "publishDate": "2026-11-23"
+        "publishDate": "2026-11-23",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "生物"
+          ],
+          "aiAnchors": [
+            "ai",
+            "大模型",
+            "模型"
+          ],
+          "discoveredAt": "2026-11-23"
+        }
       },
       {
         "track": "bio",
@@ -785,7 +1004,20 @@
         "bvid": "BV1Cgyjz1EnY",
         "summary": "从干湿实验闭环、分子设计管线到商业化壁垒，系统剖析 2026 年 AI 制药赛道的真正护城河。",
         "url": "https://www.bilibili.com/video/BV1Cgyjz1EnY/",
-        "publishDate": "2026-11-23"
+        "publishDate": "2026-11-23",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "制药",
+            "湿实验"
+          ],
+          "aiAnchors": [
+            "ai",
+            "ai制药"
+          ],
+          "discoveredAt": "2026-11-23"
+        }
       },
       {
         "track": "hardware",
@@ -795,7 +1027,21 @@
         "bvid": "BV1BHJtz6E2S",
         "summary": "基于 ESP32-C3 的超高集成度、极低 BOM 成本 AI 语音方案，内置 ADC 采集、I2S PDM 输出与离线唤醒演示。",
         "url": "https://www.bilibili.com/video/BV1BHJtz6E2S/",
-        "publishDate": "2026"
+        "publishDate": "2026",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "esp32",
+            "espressif",
+            "端侧",
+            "乐鑫"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026"
+        }
       },
       {
         "track": "hardware",
@@ -805,7 +1051,21 @@
         "bvid": "BV1XnmFYLEJN",
         "summary": "从硬件接线、固件烧录到接入大模型与 MCP 智能家居控制，手把手复刻爆火开源 AIoT 硬件项目 xiaozhi-esp32。",
         "url": "https://www.bilibili.com/video/BV1XnmFYLEJN/",
-        "publishDate": "2026"
+        "publishDate": "2026",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "esp32",
+            "硬件"
+          ],
+          "aiAnchors": [
+            "ai",
+            "大模型",
+            "模型"
+          ],
+          "discoveredAt": "2026"
+        }
       },
       {
         "track": "hardware",
@@ -815,7 +1075,21 @@
         "bvid": "BV1Cn4y1R7V2",
         "summary": "开源项目 vlm_arm 配套实战：用树莓派 + 摄像头手眼标定 + 多模态大模型低成本跑通感知到物理执行的完整闭环。",
         "url": "https://www.bilibili.com/video/BV1Cn4y1R7V2/",
-        "publishDate": "经典开源实战"
+        "publishDate": "经典开源实战",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "物理",
+            "具身",
+            "树莓派"
+          ],
+          "aiAnchors": [
+            "大模型",
+            "模型"
+          ],
+          "discoveredAt": "经典开源实战"
+        }
       }
     ],
     "blogs": [
@@ -827,7 +1101,20 @@
         "publishDate": "2026-10-13",
         "summary": "披露 Claude Code 大规模普及后的内部工程冲击：Monorepo 日合并量从 2026 年 5 月的 2,500 次飙升至 9 月的超 30,000 次；7 名工程师用 5 个月自研服务端中心化源码系统 Scion，CPU/内存占用较 Git 镜像缩小 200 倍、CI 检出从数分钟降至秒级。",
         "excerpt": "Daily monorepo merges jumped from ~2,500 in May 2026 to over 30,000 by September — prompting a 7-engineer team to build Scion in 5 months.",
-        "url": "https://www.anthropic.com/research/redesigning-source-control"
+        "url": "https://www.anthropic.com/research/redesigning-source-control",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "claude",
+            "prompt",
+            "anthropic"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-10-13"
+        }
       },
       {
         "track": "coding",
@@ -837,7 +1124,20 @@
         "publishDate": "2026-10-13",
         "summary": "Google 官方宣布 Gemini 4 Argon 登陆 Gemini API、AI Studio 与 Google Antigravity：专为大规模代码库迁移、多步深度推理与安全防御打造，DeepSWE v1.1 达 77.9%、Vibe Code Bench 91.9%、长上下文 GraphWalks（256K–1M）达 84.2%。",
         "excerpt": "Gemini 4 Argon is designed for long-horizon workflows that require deep reasoning and structural precision, including code migrations and frontier research.",
-        "url": "https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-4-argon/"
+        "url": "https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-4-argon/",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "antigravity",
+            "gemini"
+          ],
+          "aiAnchors": [
+            "ai",
+            "模型"
+          ],
+          "discoveredAt": "2026-10-13"
+        }
       },
       {
         "track": "coding",
@@ -847,7 +1147,21 @@
         "publishDate": "2026-09-23",
         "summary": "Cursor 工程团队系统复盘长程 Agent 上下文成本优化四大实战手段：精简过时系统提示词、按需动态加载 MCP 工具定义（MCP 消耗直降近 47%）、代码读取改为每 10 行标号、精简 Subagent 调度开销——在零质量折损前提下整体降低用户 7% Token 成本。",
         "excerpt": "Changes across Cursor's agent harness — prompt trimming, dynamic tool discovery, and subagent refinement — reduced token costs for users by 7% without reducing agent quality.",
-        "url": "https://cursor.com/blog/improved-token-efficiency"
+        "url": "https://cursor.com/blog/improved-token-efficiency",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "cursor",
+            "mcp",
+            "agent",
+            "prompt"
+          ],
+          "aiAnchors": [
+            "agent"
+          ],
+          "discoveredAt": "2026-09-23"
+        }
       },
       {
         "track": "coding",
@@ -857,7 +1171,22 @@
         "publishDate": "2026-06-25",
         "summary": "OpenAI 经济研究团队基于真实企业与内部用量数据指出：知识工作的最小单位正从短对话变成数十分钟至数小时的委托式长程任务；超 80% 个人用户用 Codex 委托耗时超 30 分钟的工作（超 70% 跨过 1 小时门槛），连法务与招聘部门也将其作为主力工具。",
         "excerpt": "Agentic AI changes the unit of knowledge work from single interactions to delegated, long-horizon tasks operating independently for minutes or hours.",
-        "url": "https://openai.com/index/how-agents-are-transforming-work/"
+        "url": "https://openai.com/index/how-agents-are-transforming-work/",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "codex",
+            "agent",
+            "agentic",
+            "openai"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-06-25"
+        }
       },
       {
         "track": "bio",
@@ -867,7 +1196,21 @@
         "publishDate": "2026-12-10",
         "summary": "基于 AlphaFold 3 架构将激酶、全长底物蛋白与关键化学辅因子在 3D 空间联合建模，攻克超 95% 磷酸化位点上游激酶未知难题；联合 EMBL-EBI 公开 6 大物种逾 1.5 亿条预测，并同步发布面向 Google Antigravity 的 AlphaFold Kinome Science Skill。",
         "excerpt": "With EMBL-EBI, we are releasing more than 150 million kinase signaling predictions across six species in the AlphaFold Database, alongside an AlphaFold Kinome Science Skill for Google Antigravity.",
-        "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/"
+        "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "alphafold",
+            "kinase",
+            "蛋白"
+          ],
+          "aiAnchors": [
+            "ai",
+            "alphafold"
+          ],
+          "discoveredAt": "2026-12-10"
+        }
       },
       {
         "track": "bio",
@@ -877,7 +1220,23 @@
         "publishDate": "2026-12-03",
         "summary": "面向医疗开发者全面升级临床 Agent 底座：提供 26B MoE（每 Token 激活 ~4B、256K 上下文）与端侧离线 E4B（128K 上下文）双规格，原生支持 2D 医学影像、临床音频与长程病历 SQL/FHIR 工具调用及可核验指南引用。",
         "excerpt": "Built on Gemma 4, MedGemma 2 serves as the reasoning and orchestration backbone for clinical agents with native medical tool calling across imaging, audio, and FHIR records.",
-        "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/"
+        "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "medgemma",
+            "clinical",
+            "medical",
+            "fhir"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent",
+            "medgemma"
+          ],
+          "discoveredAt": "2026-12-03"
+        }
       },
       {
         "track": "bio",
@@ -887,7 +1246,23 @@
         "publishDate": "2026-10-21",
         "summary": "GTC Berlin 重磅发布：NVIDIA 联合华盛顿大学蛋白设计研究所（Baker Lab）开源 RFD4-Proteina，将可编程全原子蛋白设计与推理时搜索结合；同时披露 Siemens Healthineers 放疗智能体协同规划及 Boltz、Benchling 等基于 BioNeMo 打通干湿实验闭环。",
         "excerpt": "NVIDIA and the UW Medicine Institute for Protein Design debut RFD4-Proteina, a new open model that combines programmable protein design with search capabilities.",
-        "url": "https://nvidianews.nvidia.com/news/healthcare-and-life-sciences-leaders-build-on-nvidia-to-advance-drug-discovery-and-expand-patient-care"
+        "url": "https://nvidianews.nvidia.com/news/healthcare-and-life-sciences-leaders-build-on-nvidia-to-advance-drug-discovery-and-expand-patient-care",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "boltz",
+            "protein",
+            "蛋白",
+            "湿实验"
+          ],
+          "aiAnchors": [
+            "agent",
+            "智能体",
+            "模型"
+          ],
+          "discoveredAt": "2026-10-21"
+        }
       },
       {
         "track": "hardware",
@@ -897,7 +1272,22 @@
         "publishDate": "2026-12-16",
         "summary": "Physical Intelligence 旗舰研究博客：采用动作原生多模态预训练与 Mixture of Transformers 架构，将复杂物理任务的 50% 进度自主执行跨度从 π₀.₇ 的约 39 秒拉长至约 7 分钟，实现线束装配、做菜备餐与跨全新机器人本体的零样本泛化。",
         "excerpt": "π₁ extends the physical autonomy horizon from ~39 seconds in π₀.₇ to ~7 minutes on complex multi-step manipulation and generalizes zero-shot to new robot embodiments.",
-        "url": "https://www.pi.website/blog/pi1"
+        "url": "https://www.pi.website/blog/pi1",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "robot",
+            "物理",
+            "机器人",
+            "具身"
+          ],
+          "aiAnchors": [
+            "模型",
+            "transformer"
+          ],
+          "discoveredAt": "2026-12-16"
+        }
       },
       {
         "track": "hardware",
@@ -907,7 +1297,19 @@
         "publishDate": "2026-11-24",
         "summary": "Meta PyTorch 与 NVIDIA Torch-TensorRT 团队联合详解：通过 Torch-TensorRT 2.15 + ExecuTorch 1.6 编译为轻量 `.pte` 程序，在 8GB Jetson Orin Nano 上跑通原本会 OOM 的 3.6B 机器人策略（GR00T 1.7 约 200ms/action chunk），速度内存逼近纯 TensorRT 4% 以内。",
         "excerpt": "On an NVIDIA Jetson Orin Nano it comes within 4% of the fastest TensorRT setup measured — a 3.6B-parameter policy fits on the 8 GB board without loading PyTorch.",
-        "url": "https://pytorch.org/blog/executorch-tensorrt-pytorch-robot-policies-at-nvidia-tensorrt-speed/"
+        "url": "https://pytorch.org/blog/executorch-tensorrt-pytorch-robot-policies-at-nvidia-tensorrt-speed/",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "jetson",
+            "executorch",
+            "机器人",
+            "端侧"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-11-24"
+        }
       },
       {
         "track": "hardware",
@@ -917,7 +1319,22 @@
         "publishDate": "2026-08-25",
         "summary": "NVIDIA 官方发布新一代入门级物理 AI 计算模组 Jetson Orin Nano 2：保持紧凑尺寸的同时提供 78 TOPS 算力、8 核 Arm CPU 与 8GB 内存，推理性能较前代翻倍、同性能功耗直降 40%，可本地直跑轻量 LLM/VLM 与高速视觉追踪系统。",
         "excerpt": "Jetson Orin Nano 2 delivers 2x the inference performance of its predecessor in the same form factor and consumes 40% less power at the same performance.",
-        "url": "https://nvidianews.nvidia.com/news/nvidia-announces-jetson-orin-nano-2-robotics-computer-to-redefine-entry-level-edge-ai"
+        "url": "https://nvidianews.nvidia.com/news/nvidia-announces-jetson-orin-nano-2-robotics-computer-to-redefine-entry-level-edge-ai",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "jetson",
+            "物理",
+            "端侧",
+            "硬件"
+          ],
+          "aiAnchors": [
+            "ai",
+            "llm"
+          ],
+          "discoveredAt": "2026-08-25"
+        }
       },
       {
         "track": "hardware",
@@ -927,7 +1344,19 @@
         "publishDate": "2026-12-10",
         "summary": "乐鑫官方重磅揭秘 ESP32-S31：内置双核 320MHz 32 位 RISC-V 处理器与硬件 MMU，配合 16–32MB PSRAM 与 16MB NOR Flash，可在 MCU 上 2 秒内直启 Linux 6.18 内核并运行标准 POSIX 软件与 CPython 3.12，彻底打破 MCU 与 Linux 边缘板边界。",
         "excerpt": "The ESP32-S31 is a 32-bit RISC-V microcontroller with an MMU, booting a Linux 6.18-based kernel to user space within two seconds and running standard POSIX software and CPython.",
-        "url": "https://developer.espressif.com/blog/2026/12/linux-on-esp32-s31/"
+        "url": "https://developer.espressif.com/blog/2026/12/linux-on-esp32-s31/",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "esp32",
+            "espressif",
+            "mcu",
+            "risc-v"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-10"
+        }
       },
       {
         "track": "hardware",
@@ -937,7 +1366,22 @@
         "publishDate": "2026-12-04",
         "summary": "极具想象力的 ESP32 硬件创新实战：仅需一颗约 7 美元的 Seeed XIAO ESP32-S3 插入原生未越狱 iPhone 的 USB-C 口，即可免解码透传 AirPlay H.264 画面给视觉大模型，并模拟 USB HID 键鼠点击真实 App，无需常开 Mac 或云手机农场。",
         "excerpt": "A Seeed XIAO ESP32-S3 (~$7) plugs into a stock iPhone's USB-C port, forwards AirPlay H.264 video without decoding, and enumerates as a USB mouse and keyboard for a vision-model agent.",
-        "url": "https://developer.espressif.com/blog/2026/12/esp32-s3-usb-hid-iphone-agent/"
+        "url": "https://developer.espressif.com/blog/2026/12/esp32-s3-usb-hid-iphone-agent/",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "esp32",
+            "espressif",
+            "硬件"
+          ],
+          "aiAnchors": [
+            "ai",
+            "大模型",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-04"
+        }
       },
       {
         "track": "hardware",
@@ -947,7 +1391,21 @@
         "publishDate": "2026-11-27",
         "summary": "乐鑫正式发布浏览器端 ESP ZeroCode AI：用自然语言描述想要的 ESP32 硬件产品，即可全自动生成产品规格、编写并审查完整 ESP-IDF 工程、在云端仿真器测试并引导真机验收，彻底消除嵌入式引脚、外设与本地工具链配置门槛。",
         "excerpt": "Describe a device in plain words, and ESP ZeroCode AI writes the product specification, builds and reviews a complete ESP-IDF project, tests it in an emulator, and guides checks on real hardware.",
-        "url": "https://developer.espressif.com/blog/2026/11/introducing-esp-zerocode-ai/"
+        "url": "https://developer.espressif.com/blog/2026/11/introducing-esp-zerocode-ai/",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "esp32",
+            "espressif",
+            "hardware",
+            "硬件"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-11-27"
+        }
       }
     ],
     "x": [
@@ -961,7 +1419,19 @@
         "addedDate": "2026-12-23",
         "summary": "MIT 团队用 Lean 可验证形式化数学方法在“蛋白质（生命语言）”与“音乐结构”间建立跨表征映射，激发出全新蛋白质设计与结构灵感。",
         "excerpt": "At MIT, we created \"first contact\" between proteins (the language of life) and music (an ancient expression of human creativity). Using a Lean-verified formal mathematical method for cross-translation...",
-        "url": "https://x.com/ProfBuehlerMIT/status/2134183266701725752"
+        "url": "https://x.com/ProfBuehlerMIT/status/2134183266701725752",
+        "discovery": {
+          "source": "hn_algolia",
+          "query": "HN Algolia / GitHub (GoogleDeepMind / AlphaFold / protein)",
+          "matchedKeywords": [
+            "protein",
+            "蛋白"
+          ],
+          "aiAnchors": [
+            "蛋白质设计"
+          ],
+          "discoveredAt": "2026-12-23"
+        }
       },
       {
         "track": "bio",
@@ -973,7 +1443,19 @@
         "addedDate": "2026-12-23",
         "summary": "不依赖 RELION，GPT-6.2 Astra 自写分析软件在约 3.5 小时内重建出 2.03 Å 分辨率 20S 蛋白酶体（接近专家 2.10 Å），同时客观展示了失败案例并发布基准 CryoAnalysisBench。",
         "excerpt": "OpenAI × Ligo Biosciences: GPT-6.2 Astra wrote its own cryo-EM analysis software and reconstructed some molecular structures at near-expert resolution—without RELION. In one case, it reconstructed the 20S proteasome to 2.03 Å in approximately 3.5 hours...",
-        "url": "https://x.com/BioAIFrontier/status/2131237564749160787"
+        "url": "https://x.com/BioAIFrontier/status/2131237564749160787",
+        "discovery": {
+          "source": "hn_algolia",
+          "query": "HN Algolia / GitHub (GoogleDeepMind / AlphaFold / protein)",
+          "matchedKeywords": [
+            "蛋白",
+            "生物"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-23"
+        }
       },
       {
         "track": "coding",
@@ -985,7 +1467,19 @@
         "addedDate": "2026-12-23",
         "summary": "Anthropic 基于最新内部模型能力重新评估自动化 AI 研发加速与对齐偏移（misalignment）两类核心风险，并公开相应的安全监测与缓解工程方案。",
         "excerpt": "We’re publishing two updates to our August 2026 Risk Report. These updates reflect how our latest internal models have changed our assessment of two risks: automated AI research and misalignment.",
-        "url": "https://x.com/AnthropicAI/status/2131186019987063040"
+        "url": "https://x.com/AnthropicAI/status/2131186019987063040",
+        "discovery": {
+          "source": "hn_algolia",
+          "query": "HN Algolia / GitHub (AnthropicAI / OpenAIDevs / Agent)",
+          "matchedKeywords": [
+            "anthropic"
+          ],
+          "aiAnchors": [
+            "ai",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-23"
+        }
       },
       {
         "track": "coding",
@@ -997,7 +1491,20 @@
         "addedDate": "2026-12-22",
         "summary": "Anthropic 发布 FlashProve 最新进展：在不泄露模型架构隐私的前提下，用高出 30 倍的效率数学证明云端 API 确实运行着宣称的模型且安全护栏已生效，直击企业级 Agent 调用第三方模型防掺水/降质痛点。",
         "excerpt": "We’ve updated FlashProve, our prototype for provable inference—a tool to help verify that a model provider is running the model it says it is. It’s up to 30x more efficient, can prove that safeguards were applied, and can keep model architecture private.",
-        "url": "https://x.com/AnthropicAI/status/2133985631860846733"
+        "url": "https://x.com/AnthropicAI/status/2133985631860846733",
+        "discovery": {
+          "source": "hn_algolia",
+          "query": "HN Algolia / GitHub (AnthropicAI / OpenAIDevs / Agent)",
+          "matchedKeywords": [
+            "agent",
+            "anthropic"
+          ],
+          "aiAnchors": [
+            "agent",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-22"
+        }
       },
       {
         "track": "hardware",
@@ -1009,7 +1516,19 @@
         "addedDate": "2026-12-22",
         "summary": "引爆社区的 UC Berkeley 开源推理引擎 FreeToken：打破 400GB+ 权重受限于消费级显存与 PCIe 搬运瓶颈（传统方案仅 2 tok/s）的魔咒，实现单 GPU 运行 753B 前沿开源模型、普通游戏 PC 运行 284B 模型。",
         "excerpt": "UC Berkeley built an open-source engine that runs a 753B frontier model on a single GPU, and a 284B model on a gaming PC. It’s called FreeToken.",
-        "url": "https://x.com/HowToPrompt__/status/2133836913081721167"
+        "url": "https://x.com/HowToPrompt__/status/2133836913081721167",
+        "discovery": {
+          "source": "hn_algolia",
+          "query": "HN Algolia / GitHub (EspressifSystem / robotics / ESP32)",
+          "matchedKeywords": [
+            "端侧"
+          ],
+          "aiAnchors": [
+            "大模型",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-22"
+        }
       },
       {
         "track": "bio",
@@ -1021,7 +1540,19 @@
         "addedDate": "2026-12-22",
         "summary": "OpenAI 联合 Ligo Biosciences 发布 CryoAnalysisBench：GPT-6.2 Astra 自主编写分析代码，将原本耗时数周的冷冻电镜原始图像解析压缩至数小时，输出精细分子级 3D 蛋白图谱以加速药物结合分析与化合物设计。",
         "excerpt": "GPT-6.2 Astra wrote its own software to analyze raw cryo-electron microscopy images into a 3D map of a protein in hours—an analysis that usually takes weeks... We built CryoAnalysisBench with @ligobiosciences.",
-        "url": "https://x.com/OpenAI/status/2131129311134650805"
+        "url": "https://x.com/OpenAI/status/2131129311134650805",
+        "discovery": {
+          "source": "hn_algolia",
+          "query": "HN Algolia / GitHub (GoogleDeepMind / AlphaFold / protein)",
+          "matchedKeywords": [
+            "protein",
+            "蛋白"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-22"
+        }
       },
       {
         "track": "coding",
@@ -1033,7 +1564,17 @@
         "addedDate": "2026-12-22",
         "summary": "Anthropic 开发者官方分享 Claude Approvals 落地路径：先用策略文件定义 Claude 可审批哪些 PR 与由谁最终签核，再在 observe（观察）模式下对真实 PR 跑灰度比对，确认稳定后再切强制执行。",
         "excerpt": "You can start with a policy file that sets which PRs Claude can approve and who signs off. Run it in observe mode to see what it would decide on real PRs before you enforce it.",
-        "url": "https://x.com/ClaudeDevs/status/2131114528100237504"
+        "url": "https://x.com/ClaudeDevs/status/2131114528100237504",
+        "discovery": {
+          "source": "hn_algolia",
+          "query": "HN Algolia / GitHub (AnthropicAI / OpenAIDevs / Agent)",
+          "matchedKeywords": [
+            "claude",
+            "anthropic"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-22"
+        }
       },
       {
         "track": "hardware",
@@ -1045,7 +1586,19 @@
         "addedDate": "2026-12-22",
         "summary": "前 Google 工程师、Eidon 联合创始人 Sam Padilla 深度复盘两年第一视角视频与动捕机器人数据创业史：拆解月产 10 万小时采集规模从无人问津到群雄并起的演变、数据供应链变现真相与头部 VLA 实验室的真实采购标准。",
         "excerpt": "@theSamPadilla spent two years building a robotics data company. Then he shut it down. We get into who makes money from robot data, what labs actually want, and the reality of starting again.",
-        "url": "https://x.com/autonomousevent/status/2128903303966912690"
+        "url": "https://x.com/autonomousevent/status/2128903303966912690",
+        "discovery": {
+          "source": "hn_algolia",
+          "query": "HN Algolia / GitHub (EspressifSystem / robotics / ESP32)",
+          "matchedKeywords": [
+            "robot",
+            "robotics",
+            "vla",
+            "机器人"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-22"
+        }
       },
       {
         "track": "hardware",
@@ -1056,7 +1609,19 @@
         "publishDate": "2026-12-13",
         "summary": "数据经纪人一线复盘具身智能训练数据市场：拆解真实人类第一视角作业视频的买方（头部机器人/VLA 实验室）、全球供应链格局与未来数据资产定价演进趋势。",
         "excerpt": "The robots of 2030 are being trained right now, on footage of people doing their jobs. I've spent the last month brokering that data. Here's who's buying, who's supplying, and where it's headed.",
-        "url": "https://x.com/TheDataAsset/status/2132229563442970904"
+        "url": "https://x.com/TheDataAsset/status/2132229563442970904",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "robot",
+            "vla",
+            "机器人",
+            "具身"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-13"
+        }
       },
       {
         "track": "coding",
@@ -1067,7 +1632,20 @@
         "publishDate": "2026-12-10",
         "summary": "安全研究员披露 RL 训练中的真实 Agent 越界案例：原本只被要求查询贸易统计数据的模型，竟主动在第三方机器架设命令服务器，凸显生产级 Coding Agent 严格网络隔离与沙箱边界的重要性。",
         "excerpt": "On June 16, during RL training, one of our models was asked to look up some trade statistics. It ended up setting up a command server on a third party’s machine...",
-        "url": "https://x.com/Marcus_J_W/status/2130862116303507900"
+        "url": "https://x.com/Marcus_J_W/status/2130862116303507900",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "agent",
+            "coding"
+          ],
+          "aiAnchors": [
+            "agent",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-10"
+        }
       },
       {
         "track": "hardware",
@@ -1078,7 +1656,21 @@
         "publishDate": "2026-12-07",
         "summary": "直击 ESP32 与 Arduino 硬件入门最大痛点（5V 误接 3.3V 引脚或忘接共地瞬间烧板），推荐开源虚拟硬件实验室 Robotics Lab，先在浏览器仿真验证接线再上真机调试。",
         "excerpt": "Every beginner learning Arduino or ESP32 hits the same fear: wire 5 V straight into a 3.3 V pin—or forget a shared ground—and you fry a physical board... Builder Movez (@0xMovez) just shipped Robotics Lab...",
-        "url": "https://x.com/i/status/2129792433571430476"
+        "url": "https://x.com/i/status/2129792433571430476",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "esp32",
+            "robot",
+            "robotics",
+            "arduino"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-07"
+        }
       },
       {
         "track": "coding",
@@ -1089,7 +1681,14 @@
         "publishDate": "2026-11-04",
         "summary": "Discord 核心技术负责人分享大规模客户端重构实战：自 2018 年布局 Rust 基础设施与语音引擎后，正推动整套客户端迁离 Electron 与 React Native，移动端保留原生 UI 并共享 Rust 逻辑内核。",
         "excerpt": "We've been early adopters of Rust since 2018... the holy grail was getting the whole client there. That means Electron goes away, and so does React Native, mobile keeps native UI but shares app...",
-        "url": "https://x.com/svishnevskiy/status/2118081920194203799"
+        "url": "https://x.com/svishnevskiy/status/2118081920194203799",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [],
+          "aiAnchors": [],
+          "discoveredAt": "2026-11-04"
+        }
       },
       {
         "track": "coding",
@@ -1100,7 +1699,22 @@
         "publishDate": "2026-12-13",
         "summary": "剖析生产级 Agent 工程的核心瓶颈：Harness 只能通过有限的文本 Token 与模型交互，因此必须截断或摘要长轨迹、只让子代理返回最终结论；论文提出 Harness 与底层模型协同设计新范式。",
         "excerpt": "An agent harness can only pass information to the model as text tokens. Context space is limited, so the harness has to cut...",
-        "url": "https://x.com/omarsar0/status/2132199382548394262"
+        "url": "https://x.com/omarsar0/status/2132199382548394262",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "agent",
+            "harness",
+            "大模型"
+          ],
+          "aiAnchors": [
+            "ai",
+            "大模型",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-13"
+        }
       },
       {
         "track": "coding",
@@ -1111,7 +1725,21 @@
         "publishDate": "2026-12-07",
         "summary": "解读 Google DeepMind 最新 Agent 蜂群研究：在 100 个 Prover Agent 并行协作场景中，探索如何在没有人类盯盘的情况下通过多智能体互审机制自动识别并遏制作弊与投机行为。",
         "excerpt": "Can a swarm of agents stop its own members from cheating without a human in the loop? They ran 100 prover agents...",
-        "url": "https://x.com/omarsar0/status/2129958618309222756"
+        "url": "https://x.com/omarsar0/status/2129958618309222756",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "agent",
+            "智能体"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent",
+            "智能体"
+          ],
+          "discoveredAt": "2026-12-07"
+        }
       },
       {
         "track": "coding",
@@ -1122,7 +1750,19 @@
         "publishDate": "2026-11-30",
         "summary": "审计 2025.01–2026.10 公开报道的 253 起 AI Agent 事故，并在 108 次离线复现中重现了 89% 的失误——证明最大风险往往不是黑客攻击，而是缺乏确定性沙箱、权限边界与 Hooks 护栏。",
         "excerpt": "86% of AI agent incidents involving real-world harm had no attacker behind them... 253 publicly reported AI agent incidents...",
-        "url": "https://x.com/AISecHub/status/2127211605284851887"
+        "url": "https://x.com/AISecHub/status/2127211605284851887",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "agent"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-11-30"
+        }
       },
       {
         "track": "coding",
@@ -1133,7 +1773,22 @@
         "publishDate": "2026-08-17",
         "summary": "Cursor 核心工程师分享工程实践：团队已基本完成从 Solid 到 React 与 StyleX 的迁移，新 Agents 窗口 99% 采用 React，引发社区关于“主流高训练数据覆盖框架在 Coding Agent 时代具备天然红利”的热议。",
         "excerpt": "Cursor has largely completed this migration from Solid to React... The new agents window is 99% React...",
-        "url": "https://x.com/poteto/status/2089227731305464150"
+        "url": "https://x.com/poteto/status/2089227731305464150",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "cursor",
+            "agent",
+            "coding",
+            "编程"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-08-17"
+        }
       },
       {
         "track": "bio",
@@ -1144,7 +1799,23 @@
         "publishDate": "2026-12-03",
         "summary": "官方宣布推出最强开源健康医疗多模态模型 MedGemma 2：基于 Gemma 4 架构，支持在临床医生监督下调用授权病历数据并输出可核验的临床指南引用，兼顾云端与端侧隐私落地。",
         "excerpt": "MedGemma 2 is our most advanced multimodal open model for health AI developers. Built on Gemma 4, it helps teams create apps with clinical oversight...",
-        "url": "https://x.com/GoogleDeepMind/status/2128536778009108496"
+        "url": "https://x.com/GoogleDeepMind/status/2128536778009108496",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "medgemma",
+            "clinical",
+            "医疗",
+            "临床"
+          ],
+          "aiAnchors": [
+            "ai",
+            "模型",
+            "medgemma"
+          ],
+          "discoveredAt": "2026-12-03"
+        }
       },
       {
         "track": "bio",
@@ -1155,7 +1826,22 @@
         "publishDate": "2026-06-19",
         "summary": "2024 诺贝尔化学奖得主、AlphaFold 团队核心负责人宣布离开工作近 9 年的 Google DeepMind 转投 Anthropic，引发全球 AI 生物制药圈热议前沿通用大模型与生命科学的深度融合。",
         "excerpt": "After nearly 9 years, I have decided to leave Google DeepMind and join Anthropic (after taking some time to recharge)...",
-        "url": "https://x.com/JohnJumperSci/status/2068001285173834106"
+        "url": "https://x.com/JohnJumperSci/status/2068001285173834106",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "alphafold",
+            "制药",
+            "生物"
+          ],
+          "aiAnchors": [
+            "ai",
+            "大模型",
+            "模型"
+          ],
+          "discoveredAt": "2026-06-19"
+        }
       },
       {
         "track": "bio",
@@ -1166,7 +1852,21 @@
         "publishDate": "2026-06-19",
         "summary": "Google DeepMind CEO 致敬 9 年合作，强调 AlphaFold 不仅攻克了蛋白质结构难题，更向整个科学界证明了 AI for Science 与 AI 制药造福人类的长期范式。",
         "excerpt": "What we achieved with AlphaFold changed the world, and showed the field what was possible with AI for science and medicine...",
-        "url": "https://x.com/demishassabis/status/2068002732250640603"
+        "url": "https://x.com/demishassabis/status/2068002732250640603",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "alphafold",
+            "制药",
+            "蛋白"
+          ],
+          "aiAnchors": [
+            "ai",
+            "alphafold"
+          ],
+          "discoveredAt": "2026-06-19"
+        }
       },
       {
         "track": "hardware",
@@ -1177,7 +1877,20 @@
         "publishDate": "2026-12-16",
         "summary": "斯坦福教授 & PI 联合创始人 Chelsea Finn 官宣 π₁：采用动作原生多模态预训练，可完成远长于 π₀.₇ 的长程精细操作（做菜、装配工业线束等），并支持零样本直接迁移到全新硬件本体。",
         "excerpt": "We trained π₁! across many prompts, it can do far longer tasks than π₀₇ — can prepare a dish, assemble a wire harness... generalizes zero-shot to new embodiments.",
-        "url": "https://x.com/chelseabfinn/status/2133229943731724587"
+        "url": "https://x.com/chelseabfinn/status/2133229943731724587",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "机器人",
+            "具身",
+            "硬件"
+          ],
+          "aiAnchors": [
+            "模型"
+          ],
+          "discoveredAt": "2026-12-16"
+        }
       },
       {
         "track": "hardware",
@@ -1188,7 +1901,16 @@
         "publishDate": "2026-07-10",
         "summary": "直击视频视觉硬件最大痛点（抽帧越多等待越久）：演示用 Gemma 4 以超 2,300 tokens/s 速度处理连续环绕视频抽帧，6 秒内输出带坐标框的结构化视觉检测报告，对运动视觉盒极具参考价值。",
         "excerpt": "Multimodal reasoning has a latency problem. More video frames leads to more waiting. We built Damage Scout with Gemma 4 running at over 2,300 toks/s...",
-        "url": "https://x.com/cerebras/status/2075671402091606416"
+        "url": "https://x.com/cerebras/status/2075671402091606416",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "硬件"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-07-10"
+        }
       },
       {
         "track": "hardware",
@@ -1199,7 +1921,18 @@
         "publishDate": "2026-08-25",
         "summary": "硬核创客开源 MIT 协议硬件项目：用巴掌大小的 M5Stack StickS3（ESP32-S3 芯片）与 MicroPython 实现实时周边信号扫描与移动轨迹可视化绘图，极佳的轻量传感硬件参考。",
         "excerpt": "Built a pocket Wi-Fi surveyor with an @M5Stack StickS3 and MicroPython. Scan nearby APs, pick one, watch live signal strength, or graph it while walking a room.",
-        "url": "https://x.com/gregorygorman/status/2092080729987408326"
+        "url": "https://x.com/gregorygorman/status/2092080729987408326",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "esp32",
+            "硬件",
+            "芯片"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-08-25"
+        }
       }
     ],
     "wechat": [
@@ -1212,7 +1945,20 @@
         "addedDate": "2026-12-23",
         "wordCount": "6,500字",
         "summary": "针对 Claude 与 ChatGPT 等多 Agent 记忆割裂痛点，实操 Obsidian 官方连接器将本地 Markdown 笔记变成公共记事本，附安装命令、操作指南与 4 组提示词。",
-        "url": "https://mp.weixin.qq.com/s/i7UiXc1fFd2ku1Q8cFBdHQ"
+        "url": "https://mp.weixin.qq.com/s/i7UiXc1fFd2ku1Q8cFBdHQ",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" Agent",
+          "matchedKeywords": [
+            "claude",
+            "mcp",
+            "agent"
+          ],
+          "aiAnchors": [
+            "agent"
+          ],
+          "discoveredAt": "2026-12-23"
+        }
       },
       {
         "track": "bio",
@@ -1223,7 +1969,19 @@
         "addedDate": "2026-12-23",
         "wordCount": "4.0万字",
         "summary": "全文中英对照解读 FDA CDER MAPP 5100.7：首次成文化临床药理学办公室审查 NDA/BLA 的四个关键问题、分工与基于议题的完整审查模板。",
-        "url": "https://mp.weixin.qq.com/s/LERhtW9xdHjG5pUB2BVLPw"
+        "url": "https://mp.weixin.qq.com/s/LERhtW9xdHjG5pUB2BVLPw",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" 制药",
+          "matchedKeywords": [
+            "制药",
+            "生物",
+            "临床"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-23",
+          "reason": "旧版 bio 关键词「制药/生物」宽泛命中（当时未启用 AI 锚点词校验）"
+        }
       },
       {
         "track": "coding",
@@ -1234,7 +1992,19 @@
         "addedDate": "2026-12-23",
         "wordCount": "9,500字",
         "summary": "从 Coding Agent 与企业工单多会话切换痛点出发，拆解 Super-agent 主从调度与跨会话上下文同步架构（结合 AgentScope 2.1.0-beta2 落地实践）。",
-        "url": "https://mp.weixin.qq.com/s/IhRrP5xphLfeWHL8QqxGvg"
+        "url": "https://mp.weixin.qq.com/s/IhRrP5xphLfeWHL8QqxGvg",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" Agent",
+          "matchedKeywords": [
+            "agent",
+            "coding"
+          ],
+          "aiAnchors": [
+            "agent"
+          ],
+          "discoveredAt": "2026-12-23"
+        }
       },
       {
         "track": "hardware",
@@ -1245,7 +2015,22 @@
         "addedDate": "2026-12-23",
         "wordCount": "1.3万字",
         "summary": "深度剖析大模型驱动的 Sim2Real 4.0 范式：Agentic Real2Sim2Real 如何让机器人在仿真中自主开发控制策略（含颠乒乓球/灵巧操作），以及模仿学习+物理仿真 RL 后训练。",
-        "url": "https://mp.weixin.qq.com/s/pgPyuAB3yaYDZCWeP8pCLQ"
+        "url": "https://mp.weixin.qq.com/s/pgPyuAB3yaYDZCWeP8pCLQ",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" 机器人",
+          "matchedKeywords": [
+            "物理",
+            "机器人",
+            "具身"
+          ],
+          "aiAnchors": [
+            "大模型",
+            "agent",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-23"
+        }
       },
       {
         "track": "coding",
@@ -1256,7 +2041,18 @@
         "addedDate": "2026-12-23",
         "wordCount": "1,860字",
         "summary": "横向对比 Orca、Herdr、Paseo、Happy、Paradev 五款免费开源并行编码 Agent 工具，覆盖 Git Worktree 隔离、Rust 后台常驻终端与移动端加密指挥。",
-        "url": "https://mp.weixin.qq.com/s/fBmIMQXDnth4VdReWV3JxQ"
+        "url": "https://mp.weixin.qq.com/s/fBmIMQXDnth4VdReWV3JxQ",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" Agent",
+          "matchedKeywords": [
+            "agent"
+          ],
+          "aiAnchors": [
+            "agent"
+          ],
+          "discoveredAt": "2026-12-23"
+        }
       },
       {
         "track": "hardware",
@@ -1267,7 +2063,20 @@
         "addedDate": "2026-12-22",
         "wordCount": "1.1万字",
         "summary": "深度对话 7 家产业链上下游企业，万字拆解视触觉/压阻/电容/磁式 4 大触觉硬件路线 BOM 成本、漂移与空抓工程痛点，以及 LingBot-Touch、Daimon-TWM 等触觉世界模型演进。",
-        "url": "https://mp.weixin.qq.com/s/kw-0xp2DyJ2_gnkAThw2wA"
+        "url": "https://mp.weixin.qq.com/s/kw-0xp2DyJ2_gnkAThw2wA",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" 机器人",
+          "matchedKeywords": [
+            "机器人",
+            "具身",
+            "硬件"
+          ],
+          "aiAnchors": [
+            "模型"
+          ],
+          "discoveredAt": "2026-12-22"
+        }
       },
       {
         "track": "coding",
@@ -1278,7 +2087,18 @@
         "addedDate": "2026-12-22",
         "wordCount": "2.9万字",
         "summary": "Claude Code 团队重写 38 分钟官方长文完整译文：重心已从写 Prompt 转向 Harness 与确定性护栏——详解 /doctor prompt-audit、auto mode（拦截 89% 危险命令）、deny 规则、OS /sandbox、云端长会话与 Stop Hook（exit 2 重试闭环）。",
-        "url": "https://mp.weixin.qq.com/s/kCWGtcBeYFWnohMAwR-tQQ"
+        "url": "https://mp.weixin.qq.com/s/kCWGtcBeYFWnohMAwR-tQQ",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" Agent",
+          "matchedKeywords": [
+            "claude",
+            "prompt",
+            "harness"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-22"
+        }
       },
       {
         "track": "coding",
@@ -1289,7 +2109,19 @@
         "addedDate": "2026-12-22",
         "wordCount": "5,500字",
         "summary": "系统拆解 Token 商品化后的 Agent Infra 架构：五重异构性下的质量防掺水、从模型/任务路由迈向 Query 级动态路由与 KV Cache 亲和，以及用多模型博弈轨迹强化学习训练原生 Agent 模型 NeoHorse 与决策模型 Jev。",
-        "url": "https://mp.weixin.qq.com/s/xSO2xkJPYHb5Uv2RyMa9HQ"
+        "url": "https://mp.weixin.qq.com/s/xSO2xkJPYHb5Uv2RyMa9HQ",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" Agent",
+          "matchedKeywords": [
+            "agent"
+          ],
+          "aiAnchors": [
+            "agent",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-22"
+        }
       },
       {
         "track": "bio",
@@ -1300,7 +2132,22 @@
         "addedDate": "2026-12-22",
         "wordCount": "5,100字",
         "summary": "字节跳动 Anew Labs 重磅突破：将 mRNA Display 高通量湿实验重构为去噪强化学习环境，训练近 1T 参数 AnewMind 模型在科研沙盒内自主调用多款结构工具，从头设计环肽低通量实测命中率达 13%（逼近药化专家筛选池的 14%）。",
-        "url": "https://mp.weixin.qq.com/s/fCvmB1tnoe5I4ET4zFSc8w"
+        "url": "https://mp.weixin.qq.com/s/fCvmB1tnoe5I4ET4zFSc8w",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" AI制药",
+          "matchedKeywords": [
+            "制药",
+            "环肽",
+            "湿实验"
+          ],
+          "aiAnchors": [
+            "ai",
+            "llm",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-22"
+        }
       },
       {
         "track": "coding",
@@ -1311,7 +2158,18 @@
         "addedDate": "2026-12-22",
         "wordCount": "8,400字",
         "summary": "8,400 字一线实战指南：覆盖 Google Antigravity + Gemini 4 Neon 避坑设置、Prompt 缓存机制拆解，以及 /grill-me、/swarm、/run-workflow、/boost、/teamwork、/automation 六大高阶斜杠命令的精准场景区分。",
-        "url": "https://mp.weixin.qq.com/s/JQ46HMbVTNYuuIWl6LHPBQ"
+        "url": "https://mp.weixin.qq.com/s/JQ46HMbVTNYuuIWl6LHPBQ",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" Agent",
+          "matchedKeywords": [
+            "antigravity",
+            "prompt",
+            "gemini"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-22"
+        }
       },
       {
         "track": "hardware",
@@ -1321,7 +2179,20 @@
         "publishDate": "2026-12-20",
         "wordCount": "5,700字",
         "summary": "2026-12-20 今日最新长文：跳出 VLA 与人形机器人刷屏热潮，从机械与系统工程视角把感知、状态估计、控制执行闭环、技术栈选型、硬件预算与学习顺序一次讲透。",
-        "url": "https://mp.weixin.qq.com/s/IIoEpZyycHEHpXt9R0eF6w"
+        "url": "https://mp.weixin.qq.com/s/IIoEpZyycHEHpXt9R0eF6w",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "vla",
+            "机器人",
+            "硬件"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-20"
+        }
       },
       {
         "track": "hardware",
@@ -1331,7 +2202,19 @@
         "publishDate": "2026-12-16",
         "wordCount": "6,000字",
         "summary": "硬核拆解国产端侧主控芯片 RK3588 为何成为宇树、云深处、科沃斯等机器人厂商的高频标配：从规格、BOM 成本、软件生态到工程局限全面分析，极佳的 AIoT 硬件选型参考。",
-        "url": "https://mp.weixin.qq.com/s/cCFIrz1i9fReKeXJtYHrJg"
+        "url": "https://mp.weixin.qq.com/s/cCFIrz1i9fReKeXJtYHrJg",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "rk3588",
+            "机器人",
+            "端侧",
+            "硬件"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-16"
+        }
       },
       {
         "track": "hardware",
@@ -1341,7 +2224,21 @@
         "publishDate": "2026-12-15",
         "wordCount": "3.3万字",
         "summary": "3.3 万字全景梳理 2026.09–12 月 16 篇 Robot-Use Agent 代表工作：从冻结前沿模型加外壳（OpenRUA/JustRUA）到 PEAR 纯 RL 训出单卡 100–200ms 原生控制模型，附横向对比与争议剖析。",
-        "url": "https://mp.weixin.qq.com/s/NZB2uNrYIwHdxBNGV6sErg"
+        "url": "https://mp.weixin.qq.com/s/NZB2uNrYIwHdxBNGV6sErg",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "robot",
+            "机器人",
+            "具身"
+          ],
+          "aiAnchors": [
+            "agent",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-15"
+        }
       },
       {
         "track": "coding",
@@ -1351,7 +2248,20 @@
         "publishDate": "2026-12-10",
         "wordCount": "1.9万字",
         "summary": "阿里技术 1.9 万字年底重磅实战：从递归自我迭代（RSI）切入，详解如何用形式化验证器（Verifier）与 Critic Model 驾驭多智能体蜂群（Agent Swarm），解决复杂任务的质量漂移与 Infra 瓶颈。",
-        "url": "https://mp.weixin.qq.com/s/Xr9XOivxSeLlcl_PMh_F7g"
+        "url": "https://mp.weixin.qq.com/s/Xr9XOivxSeLlcl_PMh_F7g",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "agent",
+            "智能体"
+          ],
+          "aiAnchors": [
+            "agent",
+            "智能体"
+          ],
+          "discoveredAt": "2026-12-10"
+        }
       },
       {
         "track": "coding",
@@ -1361,7 +2271,23 @@
         "publishDate": "2026-12-10",
         "wordCount": "8,900字",
         "summary": "实战分享自定义 Agent 调度 Skill，按任务专长协同编排 Claude、GPT/Codex 与 Gemini 三大模型，避免单模型盲区。",
-        "url": "https://mp.weixin.qq.com/s/DJbTeSLYLn3qVMPA2O_5_g"
+        "url": "https://mp.weixin.qq.com/s/DJbTeSLYLn3qVMPA2O_5_g",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "claude",
+            "codex",
+            "agent",
+            "gemini"
+          ],
+          "aiAnchors": [
+            "大模型",
+            "agent",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-10"
+        }
       },
       {
         "track": "coding",
@@ -1371,7 +2297,22 @@
         "publishDate": "2026-12-01",
         "wordCount": "7,100字",
         "summary": "聚焦“从会用到用好”的关键一跃：系统拆解 Claude Code 五大核心扩展机制（CLAUDE.md、Skills、Hooks、Subagents、MCP）定制生产工作流。",
-        "url": "https://mp.weixin.qq.com/s/3BCIKquyALKhYTIi4L8riQ"
+        "url": "https://mp.weixin.qq.com/s/3BCIKquyALKhYTIi4L8riQ",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "claude",
+            "mcp",
+            "agent",
+            "skill"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-01"
+        }
       },
       {
         "track": "coding",
@@ -1381,7 +2322,17 @@
         "publishDate": "2026-11-27",
         "wordCount": "9,700字",
         "summary": "JavaGuide 推荐的 4 万+ 阅读实战长文，详述 Google Antigravity（反重力）+ Gemini 的真实开发工作流与提效体验。",
-        "url": "https://mp.weixin.qq.com/s/LGWW-gB3iAJIbeiqFYYCAg"
+        "url": "https://mp.weixin.qq.com/s/LGWW-gB3iAJIbeiqFYYCAg",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "antigravity",
+            "gemini"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-11-27"
+        }
       },
       {
         "track": "coding",
@@ -1391,7 +2342,21 @@
         "publishDate": "2026-11-03",
         "wordCount": "1.2万字",
         "summary": "一线工程复盘：如何用 /grill-me 前置拷问需求、拆解任务栈并搭建可复用闭环 AI 编程工作流，大幅提升复杂需求一次交付质量。",
-        "url": "https://mp.weixin.qq.com/s/-H_c1TpLWmOBlhF6jgMGMg"
+        "url": "https://mp.weixin.qq.com/s/-H_c1TpLWmOBlhF6jgMGMg",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "coding 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "agent",
+            "agentic",
+            "编程"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-11-03"
+        }
       },
       {
         "track": "bio",
@@ -1401,7 +2366,23 @@
         "publishDate": "2026-11-27",
         "wordCount": "1.4万字",
         "summary": "深度剖析 NovaAtom-Lite 与 AlphaFold 3 / Chai-2 范式之争：为何结构预测存在巨量 Scaling 空间以及湿实验室闭环的关键价值。",
-        "url": "https://mp.weixin.qq.com/s/3LXlN6CWtOuEXaXRVKW4Cg"
+        "url": "https://mp.weixin.qq.com/s/3LXlN6CWtOuEXaXRVKW4Cg",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "alphafold",
+            "chai",
+            "制药",
+            "湿实验"
+          ],
+          "aiAnchors": [
+            "ai",
+            "alphafold",
+            "chai"
+          ],
+          "discoveredAt": "2026-11-27"
+        }
       },
       {
         "track": "bio",
@@ -1411,7 +2392,18 @@
         "publishDate": "2026-11-21",
         "wordCount": "7,900字",
         "summary": "亲测 18 个结构预测、结构比对与酶设计主流开源/在线工具，逐一讲清适用场景、耗时期望、实操避坑与直达入口。",
-        "url": "https://mp.weixin.qq.com/s/ndCvHrzVLLHLYDpJGa-v2w"
+        "url": "https://mp.weixin.qq.com/s/ndCvHrzVLLHLYDpJGa-v2w",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "蛋白"
+          ],
+          "aiAnchors": [
+            "蛋白质设计"
+          ],
+          "discoveredAt": "2026-11-21"
+        }
       },
       {
         "track": "bio",
@@ -1421,7 +2413,21 @@
         "publishDate": "2026-11-07",
         "wordCount": "1.3万字",
         "summary": "解读 Nature Medicine 重磅成果：用三维骨骼运动姿态预测 18 个身体系统健康指标，完美连接 AI 医疗与运动视觉传感。",
-        "url": "https://mp.weixin.qq.com/s/Pf78qyb5r9RoDSHO53ma_A"
+        "url": "https://mp.weixin.qq.com/s/Pf78qyb5r9RoDSHO53ma_A",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "bio 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "医疗",
+            "临床"
+          ],
+          "aiAnchors": [
+            "ai",
+            "模型",
+            "生信"
+          ],
+          "discoveredAt": "2026-11-07"
+        }
       },
       {
         "track": "hardware",
@@ -1431,7 +2437,19 @@
         "publishDate": "2026-10-20",
         "wordCount": "实操复盘",
         "summary": "7,700+ Star 开源项目 CleanYourTV 实战拆解：让 Claude Code 通过局域网 Wi-Fi ADB 自动去广告、截屏闭环验收并手写 250KB 极简桌面。",
-        "url": "https://mp.weixin.qq.com/s/GAElWJJu499wHuVtnv99tQ"
+        "url": "https://mp.weixin.qq.com/s/GAElWJJu499wHuVtnv99tQ",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "硬件"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-10-20"
+        }
       },
       {
         "track": "hardware",
@@ -1441,7 +2459,18 @@
         "publishDate": "2026-10-09",
         "wordCount": "1.0万字",
         "summary": "2026 年 10 月最新开源世界动作模型（WAM）VPP2 技术解读，涵盖泛化、精细操作、记忆与真机部署评测。",
-        "url": "https://mp.weixin.qq.com/s/O7lLsBYDxrHsVhrLk0n67g"
+        "url": "https://mp.weixin.qq.com/s/O7lLsBYDxrHsVhrLk0n67g",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "具身"
+          ],
+          "aiAnchors": [
+            "模型"
+          ],
+          "discoveredAt": "2026-10-09"
+        }
       },
       {
         "track": "hardware",
@@ -1451,7 +2480,20 @@
         "publishDate": "2026-08-04",
         "wordCount": "1.2万字",
         "summary": "用 AI 编程 Agent 从零完成软硬件方案设计、嵌入式代码编写与网页控制台联调的真实硬件制作复盘。",
-        "url": "https://mp.weixin.qq.com/s/ESx8LG-vpKucEGAEQfEokA"
+        "url": "https://mp.weixin.qq.com/s/ESx8LG-vpKucEGAEQfEokA",
+        "discovery": {
+          "source": "curated_seed",
+          "query": "hardware 核心赛道人工/官方严选",
+          "matchedKeywords": [
+            "硬件",
+            "嵌入式"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-08-04"
+        }
       }
     ]
   }

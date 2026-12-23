@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261222d" />
+  <link rel="stylesheet" href="./styles.css?v=20261223a" />
 </head>
 <body>
   <!-- Ambient Background -->
@@ -399,6 +399,7 @@
             <button class="status-seg active" data-status="all">全部 <span id="res-count-all">0</span></button>
             <button class="status-seg" data-status="todo">未完成 <span id="res-count-todo">0</span></button>
             <button class="status-seg" data-status="done">已完成 <span id="res-count-done">0</span></button>
+            <button class="status-seg" data-status="disliked">已屏蔽 <span id="res-count-disliked">0</span></button>
           </div>
         </div>
         <div class="res-progress-inline">
@@ -606,9 +607,54 @@
     </div>
   </div>
 
+  <!-- Resource Dislike & Discovery Feedback Modal -->
+  <div id="dislike-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="标记不喜欢并优化后续检索">
+    <div class="dislike-box glass">
+      <div class="sync-head">
+        <div>
+          <span class="eyebrow">FEED QUALITY FEEDBACK</span>
+          <h3>👎 标记不喜欢 · 优化后续检索</h3>
+        </div>
+        <button type="button" id="dislike-close-btn" class="icon-btn" aria-label="关闭反馈窗口">✕</button>
+      </div>
+
+      <div id="dislike-item-title" class="dislike-item-title"></div>
+      <div id="dislike-provenance-box" class="dislike-provenance-box"></div>
+
+      <div class="dislike-section">
+        <span class="dislike-label">请选择不喜欢的原因（可多选，将用于自动过滤同类低质/跑偏内容）：</span>
+        <div id="dislike-reasons-grid" class="dislike-reasons-grid">
+          <button type="button" class="dislike-reason-chip" data-dislike-reason="off_topic_no_ai">🎯 与 AI / 本赛道无关</button>
+          <button type="button" class="dislike-reason-chip" data-dislike-reason="wrong_track">🔀 赛道分类不准</button>
+          <button type="button" class="dislike-reason-chip" data-dislike-reason="low_quality_ad">📢 软文 / 广告 / 缺干货</button>
+          <button type="button" class="dislike-reason-chip" data-dislike-reason="too_old">⏰ 内容过时 / 旧闻</button>
+          <button type="button" class="dislike-reason-chip" data-dislike-reason="duplicate_content">📑 内容重复 / 搬运</button>
+          <button type="button" class="dislike-reason-chip" data-dislike-reason="bad_source_account">🚫 屏蔽此公众号 / 作者</button>
+        </div>
+      </div>
+
+      <div class="dislike-section">
+        <label class="dislike-label" for="dislike-keywords-input">追加排除关键词（选填，逗号分隔，下次自动抓源直接拦截）</label>
+        <input id="dislike-keywords-input" class="sync-input" type="text" placeholder="例如：良好审查指南, NDA, BLA" autocomplete="off" />
+      </div>
+
+      <div class="dislike-section">
+        <label class="dislike-label" for="dislike-note-input">补充说明（选填）</label>
+        <textarea id="dislike-note-input" class="dislike-textarea" rows="2" placeholder="例如：纯 FDA 常规审评法规，不含 AI 医疗或模型研发内容"></textarea>
+      </div>
+
+      <p class="sync-hint">确认后会立即从你的推荐列表隐藏并云同步至私密 Gist；每日 00:30 自动任务会同步这些负反馈规则至 <code>data/feedback-rules.json</code>，避免后续再次抓取同类内容。</p>
+
+      <div class="duration-actions">
+        <button type="button" id="dislike-cancel-btn" class="btn-ghost-sm">取消</button>
+        <button type="button" id="dislike-confirm-btn" class="btn btn-primary btn-sm">👎 确认屏蔽并记录原因</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./app.js?v=20261222b"></script>
+  <script type="module" src="./app.js?v=20261223a"></script>
 </body>
 </html>

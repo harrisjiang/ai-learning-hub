@@ -1,6 +1,7 @@
 const DAILY_RECORDS_KEY = 'ai_mastery_hub_daily_records_v2';
 const TASKS_DONE_KEY = 'ai_mastery_hub_tasks_done_v2';
 const RESOURCES_KEY = 'ai_mastery_hub_resources_v1';
+const DISLIKED_RESOURCES_KEY = 'ai_mastery_hub_disliked_resources_v1';
 const MISSIONS_KEY = 'ai_mastery_hub_missions_v1';
 const LAST_DURATION_KEY = 'ai_mastery_hub_last_duration_v1';
 const LAST_DURATION_BY_CAT_KEY = 'ai_mastery_hub_last_duration_by_cat_v1';
@@ -197,6 +198,7 @@ const state = {
   dailyRecords: {}, // { 'YYYY-MM-DD': { items: [{ id, type, title, url, minutes, completedAt }], summary: '' } }
   completedTasks: {}, // { 'w1-t0': { date, completedAt } }
   completedResources: {}, // { resId: { date, completedAt } }
+  dislikedResources: {}, // { resId: { id, url, title, platform, track, author, discovery, reasons, excludeKeywords, note, dislikedAt } }
   missionsDone: {}, // { 'YYYY-MM-DD': { input40: true } }
   completedDays: [], // ['YYYY-MM-DD', ...] dates where all 3 missions completed for active user
   dayLessonMap: {}, // { 'YYYY-MM-DD': dayNumber } per-user lesson assignment history
@@ -468,6 +470,7 @@ function loadLocalState() {
     state.dailyRecords = JSON.parse(localStorage.getItem(storageKeyForUser(DAILY_RECORDS_KEY, uid)) || '{}');
     state.completedTasks = JSON.parse(localStorage.getItem(storageKeyForUser(TASKS_DONE_KEY, uid)) || '{}');
     state.completedResources = JSON.parse(localStorage.getItem(storageKeyForUser(RESOURCES_KEY, uid)) || '{}');
+    state.dislikedResources = JSON.parse(localStorage.getItem(storageKeyForUser(DISLIKED_RESOURCES_KEY, uid)) || '{}');
     state.missionsDone = JSON.parse(localStorage.getItem(storageKeyForUser(MISSIONS_KEY, uid)) || '{}');
     state.completedDays = JSON.parse(localStorage.getItem(storageKeyForUser(COMPLETED_DAYS_KEY, uid)) || '[]');
     state.dayLessonMap = JSON.parse(localStorage.getItem(storageKeyForUser(DAY_LESSON_MAP_KEY, uid)) || '{}');
@@ -496,6 +499,7 @@ function loadLocalState() {
     state.dailyRecords = {};
     state.completedTasks = {};
     state.completedResources = {};
+    state.dislikedResources = {};
     state.missionsDone = {};
     state.completedDays = [];
     state.dayLessonMap = {};
@@ -529,6 +533,7 @@ function saveLocalState(skipCloudSync = false) {
   localStorage.setItem(storageKeyForUser(DAILY_RECORDS_KEY, uid), JSON.stringify(state.dailyRecords));
   localStorage.setItem(storageKeyForUser(TASKS_DONE_KEY, uid), JSON.stringify(state.completedTasks));
   localStorage.setItem(storageKeyForUser(RESOURCES_KEY, uid), JSON.stringify(state.completedResources));
+  localStorage.setItem(storageKeyForUser(DISLIKED_RESOURCES_KEY, uid), JSON.stringify(state.dislikedResources || {}));
   localStorage.setItem(storageKeyForUser(MISSIONS_KEY, uid), JSON.stringify(state.missionsDone));
   localStorage.setItem(storageKeyForUser(COMPLETED_DAYS_KEY, uid), JSON.stringify(state.completedDays));
   localStorage.setItem(storageKeyForUser(DAY_LESSON_MAP_KEY, uid), JSON.stringify(state.dayLessonMap || {}));
@@ -567,6 +572,7 @@ function buildProgressPayload() {
     daily_records: state.dailyRecords,
     completed_tasks: state.completedTasks,
     completed_resources: state.completedResources,
+    disliked_resources: state.dislikedResources || {},
     missions_done: state.missionsDone,
     completed_days: recomputeCompletedDays(),
     day_lesson_map: state.dayLessonMap || {},
@@ -618,6 +624,21 @@ function mergeProgressPayloads(local, remote) {
   const resources = {};
   mergeMap(resources, local.completed_resources, 'resource::');
   mergeMap(resources, remote.completed_resources, 'resource::');
+
+  // 3b. Merge disliked_resources (respecting 'dislike::' undo tombstones)
+  const disliked = {};
+  const mergeDislikes = (src) => {
+    Object.entries(src || {}).forEach(([k, v]) => {
+      if (!v || typeof v !== 'object') return;
+      const ts = v.dislikedAt || '';
+      if (isDeletedAfter(`dislike::${k}`, ts)) return;
+      if (!disliked[k] || String(ts) >= String(disliked[k]?.dislikedAt || '')) {
+        disliked[k] = v;
+      }
+    });
+  };
+  mergeDislikes(local.disliked_resources);
+  mergeDislikes(remote.disliked_resources);
 
   // 4. Merge missions_done
   const missions = {};
@@ -779,6 +800,7 @@ function mergeProgressPayloads(local, remote) {
     daily_records: daily,
     completed_tasks: tasks,
     completed_resources: resources,
+    disliked_resources: disliked,
     missions_done: missions,
     completed_days: Array.from(mergedCompletedSet).sort(),
     day_lesson_map: mergedDayLessonMap,
@@ -810,6 +832,9 @@ function applyProgressPayload(payload) {
   state.dailyRecords = payload.daily_records || {};
   state.completedTasks = payload.completed_tasks || {};
   state.completedResources = payload.completed_resources || {};
+  state.dislikedResources = payload.disliked_resources && typeof payload.disliked_resources === 'object'
+    ? { ...payload.disliked_resources }
+    : {};
   state.missionsDone = payload.missions_done || {};
   state.completedDays = Array.isArray(payload.completed_days) ? [...payload.completed_days] : [];
   state.dayLessonMap =
@@ -4123,9 +4148,47 @@ function initKbReader() {
 }
 
 /* ---------- Curated Resources with Completion Tracking ---------- */
+const DISCOVERY_SOURCE_LABELS = {
+  github_code_search: 'GitHub 检索',
+  hn_algolia: 'HN 趋势检索',
+  web_search: '全网定向搜索',
+  curated_seed: '官方/人工严选',
+};
+
+const DISLIKE_REASON_LABELS = {
+  off_topic_no_ai: '与 AI / 本赛道无关',
+  wrong_track: '赛道分类不准',
+  low_quality_ad: '软文 / 广告 / 缺干货',
+  too_old: '内容过时 / 旧闻',
+  duplicate_content: '内容重复 / 搬运',
+  bad_source_account: '屏蔽此公众号 / 作者',
+};
+
+function formatDiscoverySummaryHtml(discovery) {
+  if (!discovery || typeof discovery !== 'object') return '';
+  const srcLabel = DISCOVERY_SOURCE_LABELS[discovery.source] || discovery.source || '自动检索';
+  const kws = Array.isArray(discovery.matchedKeywords) ? discovery.matchedKeywords.filter(Boolean).slice(0, 3) : [];
+  const queryText = String(discovery.query || '').trim();
+  const reasonText = String(discovery.reason || '').trim();
+  const tooltipParts = [
+    `发现渠道：${srcLabel}`,
+    queryText ? `检索词：${queryText}` : '',
+    kws.length ? `命中关键词：${kws.join(' / ')}` : '',
+    reasonText ? `说明：${reasonText}` : '',
+  ].filter(Boolean);
+  const inlineText = kws.length
+    ? `${srcLabel} · 命中「${kws.join(' / ')}」`
+    : queryText
+      ? `${srcLabel} · ${queryText.slice(0, 32)}${queryText.length > 32 ? '…' : ''}`
+      : srcLabel;
+  return `<div class="res-provenance" title="${escapeHtml(tooltipParts.join('\n'))}">🔍 ${escapeHtml(inlineText)}</div>`;
+}
+
 function buildAllResources() {
   const res = state.plan.resources;
   const all = [];
+  const discSearchText = (d) =>
+    d ? `${d.source || ''} ${d.query || ''} ${(d.matchedKeywords || []).join(' ')} ${d.reason || ''}` : '';
   res.youtube.forEach((v) => {
     const tr = v.track || 'coding';
     all.push({
@@ -4134,10 +4197,12 @@ function buildAllResources() {
       track: tr,
       title: v.title,
       url: v.url,
+      author: v.channel || '',
+      discovery: v.discovery || null,
       minutes: 30,
       dateLabel: v.publishDate || '2026',
       addedDate: v.addedDate || '',
-      searchBlob: `${TRACK_META[tr]?.label || ''} ${v.title} ${v.channel} ${v.tool} ${v.publishDate || ''} ${v.summary}`.toLowerCase(),
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${v.title} ${v.channel} ${v.tool} ${v.publishDate || ''} ${v.summary} ${discSearchText(v.discovery)}`.toLowerCase(),
       badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge yt">YouTube</span><span class="res-badge verified">${v.viewsLabel}</span>`,
       meta: `${v.channel} · ${v.tool}`,
       summary: v.summary,
@@ -4152,10 +4217,12 @@ function buildAllResources() {
       track: tr,
       title: v.title,
       url: v.url,
+      author: v.author || '',
+      discovery: v.discovery || null,
       minutes: 30,
       dateLabel: v.publishDate || '2026',
       addedDate: v.addedDate || '',
-      searchBlob: `${TRACK_META[tr]?.label || ''} ${v.title} ${v.author || ''} ${v.tag} ${v.bvid} ${v.publishDate || ''} ${v.summary}`.toLowerCase(),
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${v.title} ${v.author || ''} ${v.tag} ${v.bvid} ${v.publishDate || ''} ${v.summary} ${discSearchText(v.discovery)}`.toLowerCase(),
       badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge bili">Bilibili</span><span class="res-badge">${v.tag}</span>`,
       meta: v.author ? `UP主：${v.author} · ${v.bvid}` : v.bvid,
       summary: v.summary,
@@ -4171,12 +4238,14 @@ function buildAllResources() {
       track: tr,
       title: b.title,
       url: b.url,
+      author: b.org || '',
+      discovery: b.discovery || null,
       minutes: 20,
       dateLabel: dt,
       addedDate: b.addedDate || '',
       datePrefix: '更新于 ',
       prominentDate: true,
-      searchBlob: `${TRACK_META[tr]?.label || ''} ${b.title} ${b.org} ${b.tag} ${dt} ${b.summary} ${b.excerpt || ''}`.toLowerCase(),
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${b.title} ${b.org} ${b.tag} ${dt} ${b.summary} ${b.excerpt || ''} ${discSearchText(b.discovery)}`.toLowerCase(),
       badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge blog">${b.org}</span><span class="res-badge">${b.tag}</span>`,
       meta: `${b.org} 官方博客`,
       summary: b.summary,
@@ -4193,12 +4262,14 @@ function buildAllResources() {
       track: tr,
       title: x.title,
       url: x.url,
+      author: x.handle || x.author || '',
+      discovery: x.discovery || null,
       minutes: 10,
       dateLabel: dt,
       addedDate: x.addedDate || '',
       datePrefix: '更新于 ',
       prominentDate: true,
-      searchBlob: `${TRACK_META[tr]?.label || ''} ${x.title} ${x.author || ''} ${x.handle} ${x.tag} ${dt} ${x.summary} ${x.excerpt || ''}`.toLowerCase(),
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${x.title} ${x.author || ''} ${x.handle} ${x.tag} ${dt} ${x.summary} ${x.excerpt || ''} ${discSearchText(x.discovery)}`.toLowerCase(),
       badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge">X 精选热帖</span><span class="res-badge">${x.tag}</span>`,
       meta: x.author ? `${x.author} (${x.handle})` : x.handle,
       summary: x.summary,
@@ -4214,10 +4285,12 @@ function buildAllResources() {
       track: tr,
       title: w.title,
       url: w.url,
+      author: w.author || '',
+      discovery: w.discovery || null,
       minutes: 20,
       dateLabel: w.publishDate || '2026',
       addedDate: w.addedDate || '',
-      searchBlob: `${TRACK_META[tr]?.label || ''} ${w.title} ${w.author} ${w.category} ${w.publishDate || ''} ${w.summary}`.toLowerCase(),
+      searchBlob: `${TRACK_META[tr]?.label || ''} ${w.title} ${w.author} ${w.category} ${w.publishDate || ''} ${w.summary} ${discSearchText(w.discovery)}`.toLowerCase(),
       badgesHtml: `${renderTrackBadge(tr, true)}<span class="res-badge wx">微信公众号</span><span class="res-badge verified">${w.category} · ${w.wordCount || '原文'}</span>`,
       meta: `公众号：${w.author}`,
       summary: w.summary,
@@ -4427,15 +4500,18 @@ function renderResources() {
     return true;
   });
 
-  const searchedBeforeTrack = q ? platformScoped.filter((it) => it.searchBlob.includes(q)) : platformScoped;
+  const searchedBeforeTrackAll = q ? platformScoped.filter((it) => it.searchBlob.includes(q)) : platformScoped;
+  const searchedBeforeTrack = searchedBeforeTrackAll.filter((it) => !state.dislikedResources?.[it.id]);
 
-  // Live track breakdown counts for current platform & search (active display list)
+  // Live track breakdown counts for current platform & search (active display list, excluding disliked)
   $('#res-track-all').textContent = searchedBeforeTrack.length;
   $('#res-track-coding').textContent = searchedBeforeTrack.filter((it) => it.track === 'coding').length;
   $('#res-track-bio').textContent = searchedBeforeTrack.filter((it) => it.track === 'bio').length;
   $('#res-track-hardware').textContent = searchedBeforeTrack.filter((it) => it.track === 'hardware').length;
 
-  const searched = tf === 'all' ? searchedBeforeTrack : searchedBeforeTrack.filter((it) => it.track === tf);
+  const searchedAll = tf === 'all' ? searchedBeforeTrackAll : searchedBeforeTrackAll.filter((it) => it.track === tf);
+  const searched = searchedAll.filter((it) => !state.dislikedResources?.[it.id]);
+  const dislikedItems = searchedAll.filter((it) => Boolean(state.dislikedResources?.[it.id]));
 
   const doneCount = searched.filter((it) => Boolean(state.completedResources[it.id])).length;
   const totalCount = searched.length;
@@ -4445,13 +4521,17 @@ function renderResources() {
   $('#res-count-all').textContent = totalCount;
   $('#res-count-todo').textContent = todoCount;
   $('#res-count-done').textContent = doneCount;
+  const disCountEl = $('#res-count-disliked');
+  if (disCountEl) disCountEl.textContent = dislikedItems.length;
   $('#res-progress-text').textContent = archivedCount
     ? `${doneCount}/${totalCount} · ${pct}%（已归档${archivedCount}）`
     : `${doneCount}/${totalCount} · ${pct}%`;
   $('#res-progress-bar').style.width = `${pct}%`;
 
-  const visible = searched
+  const visibleSource = sf === 'disliked' ? dislikedItems : searched;
+  const visible = visibleSource
     .filter((it) => {
+      if (sf === 'disliked') return true;
       const isDone = Boolean(state.completedResources[it.id]);
       if (sf === 'done') return isDone;
       if (sf === 'todo') return !isDone;
@@ -4460,7 +4540,7 @@ function renderResources() {
     .map((it, idx) => ({
       it,
       idx,
-      isNew: isResourceNewToday(it, today) ? 1 : 0,
+      isNew: sf === 'disliked' ? 0 : isResourceNewToday(it, today) ? 1 : 0,
       sortDate: parseResourceSortDate(it.addedDate || it.dateLabel),
     }))
     .sort((a, b) => (b.isNew !== a.isNew ? b.isNew - a.isNew : b.sortDate !== a.sortDate ? b.sortDate - a.sortDate : a.idx - b.idx))
@@ -4468,7 +4548,9 @@ function renderResources() {
 
   if (!visible.length) {
     const emptyMsg =
-      sf === 'done'
+      sf === 'disliked'
+        ? '目前没有已屏蔽的资源。点击任意资源卡片右上角的 👎 按钮，可标记不喜欢并选择原因以优化后续检索。'
+        : sf === 'done'
         ? archivedCount
           ? `近 7 日内暂无已完成资源（另有 ${archivedCount} 条超过 7 天的已完成项已自动归档隐藏，可在历史日历查看）。`
           : '当前筛选下还没有标记已完成的资源，点击资源卡片左侧复选框即可记录！'
@@ -4493,7 +4575,9 @@ function renderResources() {
       const cs = getResourceCompletionState(it.id, today);
       const isDone = cs.isDone;
       const isLocked = cs.isLocked;
-      const isNewToday = isResourceNewToday(it, today);
+      const dislikeRec = state.dislikedResources?.[it.id] || null;
+      const isDisliked = Boolean(dislikeRec);
+      const isNewToday = !isDisliked && isResourceNewToday(it, today);
       const newDays = getNewBadgeDays();
       const newTitle = newDays <= 1 ? '今日新更新入库' : `近 ${newDays} 天内新更新入库`;
       const newBadgeHtml = isNewToday
@@ -4510,6 +4594,14 @@ function renderResources() {
         : isDone
         ? '点击取消今日完成状态'
         : '点击复选框标记已完成';
+      const provHtml = formatDiscoverySummaryHtml(it.discovery);
+      const dislikeInfoHtml = isDisliked
+        ? `<div class="res-disliked-banner">
+            <strong>👎 已屏蔽</strong>：${(dislikeRec.reasons || []).map((r) => escapeHtml(DISLIKE_REASON_LABELS[r] || r)).join(' · ') || '已标记不喜欢'}
+            ${dislikeRec.excludeKeywords?.length ? `<span class="res-disliked-kw">排除词：${escapeHtml(dislikeRec.excludeKeywords.join(', '))}</span>` : ''}
+            ${dislikeRec.note ? `<span class="res-disliked-note">备注：${escapeHtml(dislikeRec.note)}</span>` : ''}
+          </div>`
+        : '';
       const bodyInner = `
         <div class="res-badges">${it.badgesHtml}</div>
         <h3 class="res-title">${it.title}${newBadgeHtml}</h3>
@@ -4517,8 +4609,10 @@ function renderResources() {
           <span class="res-meta">${it.meta}</span>
           ${it.dateLabel ? `<span class="res-date-chip${it.prominentDate ? ' prominent' : ''}" title="内容发布/更新时间">🕒 ${it.datePrefix || ''}${it.dateLabel}</span>` : ''}
         </div>
+        ${provHtml}
         <p class="res-summary">${it.summary}</p>
         ${it.excerpt ? `<blockquote class="res-excerpt">“${escapeHtml(it.excerpt)}”</blockquote>` : ''}
+        ${dislikeInfoHtml}
         ${doneStamp}
         ${it.url ? `<span class="res-link">${it.linkText}</span>` : `<button type="button" class="copy-btn" data-copy="${it.copyKeyword}">复制搜一搜关键词</button>`}
       `;
@@ -4526,10 +4620,14 @@ function renderResources() {
       const bodyTag = it.url
         ? `<a class="res-body" href="${it.url}" target="_blank" rel="noopener noreferrer"${extAttr}>${bodyInner}</a>`
         : `<div class="res-body">${bodyInner}</div>`;
+      const feedbackActionBtn = isDisliked
+        ? `<button type="button" class="res-undo-dislike-btn" data-undo-dislike="${encodeURIComponent(it.id)}" title="撤销屏蔽并恢复显示">↩ 恢复</button>`
+        : `<button type="button" class="res-dislike-btn" data-dislike-id="${encodeURIComponent(it.id)}" aria-label="不喜欢：${escapeHtml(it.title)}" title="不喜欢此来源并选择原因（优化后续检索）">👎</button>`;
       return `
-        <article class="res-card glass spotlight ${isDone ? 'done' : ''} ${isLocked ? 'locked' : ''}${isNewToday ? ' is-new' : ''}" data-track="${it.track}">
-          <button type="button" class="res-check ${isLocked ? 'locked' : ''}" data-resid="${encodeURIComponent(it.id)}" ${isLocked ? 'disabled aria-disabled="true"' : ''} aria-label="标记完成：${it.title}" title="${escapeHtml(checkTitle)}">${isLocked ? '🔒' : isDone ? '✓' : ''}</button>
+        <article class="res-card glass spotlight ${isDone ? 'done' : ''} ${isLocked ? 'locked' : ''}${isNewToday ? ' is-new' : ''}${isDisliked ? ' disliked' : ''}" data-track="${it.track}">
+          <button type="button" class="res-check ${isLocked ? 'locked' : ''}" data-resid="${encodeURIComponent(it.id)}" ${isLocked || isDisliked ? 'disabled aria-disabled="true"' : ''} aria-label="标记完成：${it.title}" title="${escapeHtml(checkTitle)}">${isLocked ? '🔒' : isDone ? '✓' : ''}</button>
           ${bodyTag}
+          ${feedbackActionBtn}
         </article>`;
     })
     .join('');
@@ -4539,6 +4637,28 @@ function renderResources() {
       e.stopPropagation();
       const item = allMap[decodeURIComponent(btn.dataset.resid)];
       if (item) toggleResourceDone(item);
+    });
+  });
+
+  $$('#resources-grid [data-dislike-id]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const item = allMap[decodeURIComponent(btn.dataset.dislikeId)];
+      if (item) openDislikeModal(item);
+    });
+  });
+
+  $$('#resources-grid [data-undo-dislike]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = decodeURIComponent(btn.dataset.undoDislike);
+      if (state.dislikedResources?.[id]) {
+        delete state.dislikedResources[id];
+        state.deletedItems[`dislike::${id}`] = new Date().toISOString();
+        saveLocalState();
+        renderResources();
+        showToast('↩ 已恢复该资源显示');
+      }
     });
   });
 
@@ -4792,6 +4912,7 @@ function initProgressIO() {
       daily_records: state.dailyRecords,
       completed_tasks: state.completedTasks,
       completed_resources: state.completedResources,
+    disliked_resources: state.dislikedResources || {},
       missions_done: state.missionsDone,
       kb_notes: state.kbNotes,
       exported_at: new Date().toISOString(),
@@ -5606,6 +5727,98 @@ function initCurriculumModal() {
   });
 }
 
+let pendingDislikeItem = null;
+
+function openDislikeModal(item) {
+  const modal = $('#dislike-modal');
+  if (!modal || !item) return;
+  pendingDislikeItem = item;
+  const titleEl = $('#dislike-item-title');
+  if (titleEl) {
+    titleEl.innerHTML = `${renderTrackBadge(item.track, true)} <strong>${escapeHtml(item.title)}</strong>`;
+  }
+  const provEl = $('#dislike-provenance-box');
+  if (provEl) {
+    const d = item.discovery;
+    const srcLabel = d ? DISCOVERY_SOURCE_LABELS[d.source] || d.source || '自动检索' : '历史入库';
+    const qText = d?.query ? escapeHtml(d.query) : '未记录具体搜索词';
+    const kwText = d?.matchedKeywords?.length ? escapeHtml(d.matchedKeywords.join(' / ')) : '无';
+    const reasonLine = d?.reason ? `<div class="dislike-prov-row"><span>说明</span><code>${escapeHtml(d.reason)}</code></div>` : '';
+    provEl.innerHTML = `
+      <div class="dislike-prov-title">🔍 该来源当初为何被检索命中</div>
+      <div class="dislike-prov-row"><span>发现渠道</span><strong>${escapeHtml(srcLabel)}</strong></div>
+      <div class="dislike-prov-row"><span>搜索词 / Query</span><code>${qText}</code></div>
+      <div class="dislike-prov-row"><span>命中关键词</span><strong>${kwText}</strong></div>
+      ${reasonLine}
+    `;
+  }
+  $$('#dislike-reasons-grid .dislike-reason-chip').forEach((chip) => chip.classList.remove('active'));
+  const kwInput = $('#dislike-keywords-input');
+  if (kwInput) kwInput.value = '';
+  const noteInput = $('#dislike-note-input');
+  if (noteInput) noteInput.value = '';
+  modal.classList.remove('hidden');
+}
+
+function closeDislikeModal() {
+  pendingDislikeItem = null;
+  $('#dislike-modal')?.classList.add('hidden');
+}
+
+function initDislikeModal() {
+  const modal = $('#dislike-modal');
+  if (!modal) return;
+  $$('#dislike-reasons-grid .dislike-reason-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      chip.classList.toggle('active');
+    });
+  });
+  $('#dislike-close-btn')?.addEventListener('click', closeDislikeModal);
+  $('#dislike-cancel-btn')?.addEventListener('click', closeDislikeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeDislikeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeDislikeModal();
+  });
+  $('#dislike-confirm-btn')?.addEventListener('click', () => {
+    if (!pendingDislikeItem) return;
+    const reasons = $$('#dislike-reasons-grid .dislike-reason-chip.active').map((c) => c.dataset.dislikeReason);
+    if (!reasons.length) {
+      showToast('请至少选择 1 个不喜欢的原因');
+      return;
+    }
+    const rawKws = ($('#dislike-keywords-input')?.value || '').trim();
+    const excludeKeywords = rawKws
+      ? rawKws
+          .split(/[,，、;\n]+/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
+    const note = ($('#dislike-note-input')?.value || '').trim();
+    const it = pendingDislikeItem;
+    state.dislikedResources = state.dislikedResources || {};
+    state.dislikedResources[it.id] = {
+      id: it.id,
+      url: it.url,
+      title: it.title,
+      platform: it.platform,
+      track: it.track,
+      author: it.author || '',
+      discovery: it.discovery || null,
+      reasons,
+      excludeKeywords,
+      note,
+      dislikedAt: new Date().toISOString(),
+    };
+    delete state.deletedItems[`dislike::${it.id}`];
+    saveLocalState();
+    closeDislikeModal();
+    renderResources();
+    showToast('👎 已屏蔽并记录原因（云同步后将自动用于优化后续抓源）');
+  });
+}
+
 /* ---------- Bootstrap ---------- */
 async function init() {
   initTheme();
@@ -5626,6 +5839,7 @@ async function init() {
     renderResources();
     initTimer();
     initDurationModal();
+    initDislikeModal();
     initKbReader();
     initPracticePlaybook();
     initCurriculumModal();
