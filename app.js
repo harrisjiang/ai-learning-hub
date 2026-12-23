@@ -1,3 +1,7 @@
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
+
 const DAILY_RECORDS_KEY = 'ai_mastery_hub_daily_records_v2';
 const TASKS_DONE_KEY = 'ai_mastery_hub_tasks_done_v2';
 const RESOURCES_KEY = 'ai_mastery_hub_resources_v1';
@@ -4963,6 +4967,25 @@ function initProgressIO() {
 
 /* ---------- Bind UI Events ---------- */
 function bindEvents() {
+  // Smooth-scroll internal section anchors without leaving a sticky #hash that jumps on page reload
+  $$('a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href') || '';
+      if (href.length <= 1 || href.startsWith('#sync=')) return;
+      const target = document.querySelector(href);
+      if (!target) return;
+      e.preventDefault();
+      if (href === '#top') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    });
+  });
+
   // Calendar Month Navigation
   $('#cal-prev-btn').addEventListener('click', () => {
     state.calMonth--;
@@ -5824,6 +5847,11 @@ async function init() {
   initTheme();
   loadUsersRegistry();
   const importedFromLink = consumeSyncHashFromUrl();
+  // Always start from the very top on page load/refresh (clear stale section #hash & override browser scroll restoration)
+  if (window.location.hash && !window.location.hash.startsWith('#sync=')) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   loadLocalState();
   renderSyncPill();
   try {
@@ -5849,6 +5877,7 @@ async function init() {
     bindEvents();
     attachSpotlightListeners();
     initScrollReveal();
+    requestAnimationFrame(() => window.scrollTo(0, 0));
 
     if (getActiveUserProfile().gistToken) {
       await syncWithCloud({ silent: !importedFromLink });
