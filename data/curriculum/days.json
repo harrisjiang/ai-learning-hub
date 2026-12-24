@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-24",
-  "totalDays": 32,
+  "lastUpdated": "2026-12-25",
+  "totalDays": 33,
   "days": [
     {
       "dayNumber": 1,
@@ -4512,6 +4512,124 @@
           "3. 单目手机方案（如 SwingVision）成本极低、免多机标定，但对远端底线深度与高速击球点有视差误差；双目/多目 AI 鹰眼精度更高且适合正式判罚，但硬件 BOM、同步触发与球场部署成本显著增加。"
         ],
         "summaryTemplate": "【Day 32 复盘】TrackNet 用连续多帧克服模糊与虚警；短时漏检用匀速直线插值修复（长时或折返需滤波）；单目胜在低成本易普及，多目胜在 3D 视差精度。",
+        "sourceRefs": [
+          {
+            "label": "📚 NB-8 AIoT与网球羽毛球运动智能硬件",
+            "nbCode": "NB-8",
+            "sourceId": ""
+          }
+        ]
+      }
+    },
+    {
+      "dayNumber": 33,
+      "courseId": "aiot-sports-hardware-track",
+      "lessonNumber": 5,
+      "badge": "Day 33 · AIoT与AI硬件 05 收官",
+      "headline": "端到端网球/羽毛球 AI 复盘引擎：视觉落点 + 球拍 IMU 融合与教练报告生成",
+      "focusNotebook": "NB-8",
+      "focusTrack": "hardware",
+      "mission": {
+        "input40": "打开 NB-8《AI硬件：AIoT物联网与网球羽毛球运动智能硬件》，梳理一个可演示的最小闭环产品原型需要哪 3 层：① 球场视觉层（TrackNet 产出每拍球速与落点）；② 球拍尾盖传感层（ESP32-C3 + 6 轴 IMU 采样挥拍加速度峰值 `imu_g`）；③ AI 教练层（汇总指标并生成可执行的中文纠错建议）。",
+        "practice60": "在本地创建 ~/ai-practice/day33 目录，运行纯 Python 零依赖脚本 day33_racket_match_report.py。补全 TODO 1（落点深/中/浅区分类）、TODO 2（回合统计指标汇总）、TODO 3（规则驱动中文 AI 教练复盘报告生成），确认断言全部 PASS。",
+        "review20": "合上代码用 3 句话总结：视觉 TrackNet 与球拍尾盖 IMU 各自能测什么、为什么两者融合比单传感器更可靠，以及如果要接免费本地 Ollama/Gemini 生成更自然的语音复盘，应该喂给它结构化 JSON 指标还是原始加速度 CSV？"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",
+          "label": "打开 NB-8 查看运动 AI 硬件原型方案",
+          "track": "hardware",
+          "links": [
+            {
+              "label": "📚 打开 NB-8：AIoT 与网球羽毛球运动智能硬件",
+              "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",
+              "nbCode": "NB-8"
+            }
+          ]
+        },
+        "practice60": {
+          "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",
+          "label": "NB-8 参考架构",
+          "track": "hardware",
+          "links": [
+            {
+              "label": "📚 打开 NB-8 查看 SwingVision / PongBot / SmartRef 拆解",
+              "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",
+              "nbCode": "NB-8"
+            }
+          ]
+        },
+        "review20": {
+          "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b",
+          "label": "打开 NB-8 保存 Day 33 复盘笔记",
+          "track": "hardware"
+        }
+      },
+      "studyTips": [
+        "🌱 零基础前置桥接：球场 AI 教练就像“眼睛（摄像头/TrackNet）+ 手感（球拍尾盖 IMU）+ 嘴巴（AI 总结引擎）”三件套。今天先把前两层产出的结构化指标融合成一份可落地的复盘报告！",
+        "切记不要把几万行原始 IMU 加速度波形直接塞给大模型——先用端侧或 Python 脚本算好峰值、均速、深球率等紧凑 JSON 特征，再让 LLM 生成自然语言建议，既省 Token 又杜绝幻觉。",
+        "如果后续做作品集（Capstone），可以把 Day 32 轨迹插值 + Day 33 教练报告串成一个上传短视频就能出 PDF/语音复盘的小工具。"
+      ],
+      "practicePlaybook": {
+        "title": "60 分钟零成本实战：多模态运动指标融合与 AI 教练中文复盘报告生成器",
+        "modeBadge": "🆓 零 API Key & 零 pip 安装 · 纯 Python 标准库即可运行",
+        "estimatedMinutes": 60,
+        "goalPlain": "用白话讲清楚你在做什么：不买传感器也不调付费模型 API，直接模拟一组 4 拍网球/羽毛球回合数据（包含视觉测得的球速/落点 + 球拍尾盖 IMU 测得的挥拍峰值加速度 g），亲手实现落点分区、统计汇总与可执行中文教练建议生成！",
+        "architectureFlow": "[TrackNet 视觉: 球速 + 落点坐标] ──┐\n                                    ├──► [Python 特征融合汇总 JSON] ──► [AI 教练中文复盘建议]\n[ESP32 IMU: 挥拍加速度峰值 g] ────┘",
+        "prerequisites": [
+          {
+            "label": "1. 创建 Day 33 练习目录（纯 Python 标准库，无需 pip install）",
+            "cmd": "mkdir -p ~/ai-practice/day33 && cd ~/ai-practice/day33 && python3 --version"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "下载模板并先跑通基线（10 分钟）",
+            "explain": "保存 `day33_racket_match_report.py` 直接运行，观察深球率与均速全为 0、教练建议为空。",
+            "cmd": "python3 day33_racket_match_report.py",
+            "expectedOutput": "输出 total_shots=0 或占位字符串。"
+          },
+          {
+            "step": 2,
+            "title": "补全 TODO 1 & TODO 2：落点分区与指标汇总（25 分钟）",
+            "explain": "按半场长度 11.885m 将落点分为 `deep`（>=68%）、`mid`（>=35%）与 `short`，并计算均速、峰值球速、深球率与最大 IMU 加速度。",
+            "cmd": "python3 day33_racket_match_report.py",
+            "expectedOutput": "输出 total_shots=4, avg_speed_kmh=124.0, peak_speed_kmh=168.5, deep_ratio=0.5, imu_peak_g=18.4。"
+          },
+          {
+            "step": 3,
+            "title": "补全 TODO 3：生成中文教练建议并验证断言（25 分钟）",
+            "explain": "根据 `deep_ratio` 与 `imu_peak_g` 阈值生成具体可执行的动作建议，确认打印 ALL CHECKS PASSED。",
+            "cmd": "python3 day33_racket_match_report.py",
+            "expectedOutput": "打印完整中文复盘建议 + ALL CHECKS PASSED。"
+          }
+        ],
+        "starterFilename": "day33_racket_match_report.py",
+        "starterCode": "#!/usr/bin/env python3\n\"\"\"Day 33 零成本实战（含 3 处 TODO）：视觉 + IMU 融合教练复盘生成器\"\"\"\nfrom __future__ import annotations\n\n\ndef classify_shot_zone(landing_xy: tuple[float, float], court_l: float = 11.885) -> str:\n    # TODO 1: 按 y / court_l 返回 deep (>=0.68), mid (>=0.35), 或 short\n    return \"short\"\n\n\ndef summarize_rally_session(shots: list[dict]) -> dict:\n    # TODO 2: 计算 total_shots, avg_speed_kmh, peak_speed_kmh, deep_ratio, imu_peak_g\n    return {\"total_shots\": 0, \"avg_speed_kmh\": 0.0, \"peak_speed_kmh\": 0.0, \"deep_ratio\": 0.0, \"imu_peak_g\": 0.0}\n\n\ndef build_coach_report(stats: dict) -> str:\n    # TODO 3: 结合 deep_ratio 与 imu_peak_g 拼接指标摘要和 2 条中文建议\n    return \"TODO: 生成中文教练复盘报告\"\n\n\ndef main() -> None:\n    shots = [\n        {\"stroke\": \"forehand\", \"speed_kmh\": 112.4, \"imu_g\": 13.8, \"landing_xy\": (3.2, 9.8)},\n        {\"stroke\": \"backhand\", \"speed_kmh\": 94.0, \"imu_g\": 10.2, \"landing_xy\": (5.1, 6.4)},\n        {\"stroke\": \"smash\", \"speed_kmh\": 168.5, \"imu_g\": 18.4, \"landing_xy\": (2.5, 5.2)},\n        {\"stroke\": \"forehand\", \"speed_kmh\": 121.0, \"imu_g\": 14.1, \"landing_xy\": (6.0, 10.4)},\n    ]\n    st = summarize_rally_session(shots)\n    print(st)\n    print(build_coach_report(st))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "solutionCode": "#!/usr/bin/env python3\n\"\"\"Day 33 零成本实战（参考答案）：视觉 + IMU 融合教练复盘生成器\"\"\"\nfrom __future__ import annotations\n\n\ndef classify_shot_zone(landing_xy: tuple[float, float], court_l: float = 11.885) -> str:\n    _, y = landing_xy\n    if y >= court_l * 0.68:\n        return \"deep\"\n    if y >= court_l * 0.35:\n        return \"mid\"\n    return \"short\"\n\n\ndef summarize_rally_session(shots: list[dict]) -> dict:\n    if not shots:\n        return {\"total_shots\": 0, \"avg_speed_kmh\": 0.0, \"peak_speed_kmh\": 0.0, \"deep_ratio\": 0.0, \"imu_peak_g\": 0.0}\n    speeds = [float(s[\"speed_kmh\"]) for s in shots]\n    imus = [float(s[\"imu_g\"]) for s in shots]\n    deep_cnt = sum(1 for s in shots if classify_shot_zone(tuple(s[\"landing_xy\"])) == \"deep\")\n    return {\n        \"total_shots\": len(shots),\n        \"avg_speed_kmh\": round(sum(speeds) / len(speeds), 1),\n        \"peak_speed_kmh\": round(max(speeds), 1),\n        \"deep_ratio\": round(deep_cnt / len(shots), 2),\n        \"imu_peak_g\": round(max(imus), 1),\n    }\n\n\ndef build_coach_report(stats: dict) -> str:\n    tips: list[str] = []\n    if stats[\"deep_ratio\"] < 0.5:\n        tips.append(\"深区落点占比偏低，建议多瞄准底线后 1/3 区域压制对手。\")\n    else:\n        tips.append(\"底线深度控制优秀，继续保持击球点前移。\")\n    if stats[\"imu_peak_g\"] < 12.0:\n        tips.append(\"挥拍加速度峰值偏保守，可强化转髋引拍与鞭打释放。\")\n    else:\n        tips.append(\"挥拍爆发力达标，注意控制随挥稳定防肩腕劳损。\")\n    return (\n        f\"总击球 {stats['total_shots']} 拍 | 均速 {stats['avg_speed_kmh']} km/h | \"\n        f\"峰值 {stats['peak_speed_kmh']} km/h | 深球率 {int(stats['deep_ratio'] * 100)}% | \"\n        f\"IMU 峰值 {stats['imu_peak_g']}g\\n建议：\" + \"；\".join(tips)\n    )\n\n\ndef main() -> None:\n    shots = [\n        {\"stroke\": \"forehand\", \"speed_kmh\": 112.4, \"imu_g\": 13.8, \"landing_xy\": (3.2, 9.8)},\n        {\"stroke\": \"backhand\", \"speed_kmh\": 94.0, \"imu_g\": 10.2, \"landing_xy\": (5.1, 6.4)},\n        {\"stroke\": \"smash\", \"speed_kmh\": 168.5, \"imu_g\": 18.4, \"landing_xy\": (2.5, 5.2)},\n        {\"stroke\": \"forehand\", \"speed_kmh\": 121.0, \"imu_g\": 14.1, \"landing_xy\": (6.0, 10.4)},\n    ]\n    st = summarize_rally_session(shots)\n    rep = build_coach_report(st)\n    print(st)\n    print(rep)\n    assert st[\"total_shots\"] == 4 and st[\"deep_ratio\"] == 0.5 and st[\"peak_speed_kmh\"] == 168.5\n    print(\"ALL CHECKS PASSED\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "expectedConsoleOutput": "{'total_shots': 4, 'avg_speed_kmh': 124.0, 'peak_speed_kmh': 168.5, 'deep_ratio': 0.5, 'imu_peak_g': 18.4}\n总击球 4 拍 | 均速 124.0 km/h | 峰值 168.5 km/h | 深球率 50% | IMU 峰值 18.4g\n建议：底线深度控制优秀，继续保持击球点前移。；挥拍爆发力达标，注意控制随挥稳定防肩腕劳损。\nALL CHECKS PASSED",
+        "troubleshooting": [
+          {
+            "issue": "空列表传入时触发 ZeroDivisionError",
+            "fix": "在 `summarize_rally_session` 开头先判断 `if not shots:` 并返回默认全 0 字典。"
+          },
+          {
+            "issue": "浮点深球率显示成 50.0% 而不是整数 50%",
+            "fix": "打印时使用 `int(stats['deep_ratio'] * 100)` 与预期格式保持一致。"
+          }
+        ],
+        "realModelUpgrade": "把 `build_coach_report(stats)` 输出的结构化 JSON 喂给免费本地 Ollama（如 `qwen2.5:7b`）或 Gemini Live API，即可零幻觉升级成实时语音私教！",
+        "bonusChallenge": "为 `summarize_rally_session` 增加按击球类型（`forehand` / `backhand` / `smash`）分组的平均球速统计，并在教练报告中自动点出当前最需要补强的一拍技术。"
+      },
+      "reviewGuide": {
+        "question": "TrackNet 视觉与球拍 IMU 各自测什么、为何融合更可靠，以及接入大模型时该喂什么数据",
+        "referenceAnswer": [
+          "1. TrackNet 视觉擅长测球路、球速与球场落点坐标（结果）；球拍尾盖 6 轴 IMU 擅长测挥拍加速度、拍头爆发力与击球时刻震动（发力过程）。",
+          "2. 两者融合能消除各自盲区：比如 IMU 能精确触发击球时间戳帮视觉消除误检，视觉落点能验证“高挥拍加速度是否真的打出了深球/好球”。",
+          "3. 接 LLM 生成语音/文字复盘时，必须先用 Python 计算出紧凑的结构化 JSON 统计特征（均速、峰值、深球率、IMU 峰值）再喂给模型，避免塞入海量原始 CSV 导致高成本与数值幻觉。"
+        ],
+        "summaryTemplate": "【Day 33 复盘】视觉 TrackNet 测结果（球速/落点），IMU 测发力过程（加速度/击球时刻）；融合互补去噪，接 LLM 前先压缩为结构化 JSON 指标防幻觉。",
         "sourceRefs": [
           {
             "label": "📚 NB-8 AIoT与网球羽毛球运动智能硬件",

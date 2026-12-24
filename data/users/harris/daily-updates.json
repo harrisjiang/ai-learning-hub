@@ -1,8 +1,221 @@
 {
   "user_id": "harris",
-  "lastUpdated": "2026-12-24T00:35:00+08:00",
-  "latestDate": "2026-12-24",
+  "lastUpdated": "2026-12-25T00:35:00+08:00",
+  "latestDate": "2026-12-25",
   "entries": [
+    {
+      "date": "2026-12-25",
+      "dayNumber": 3,
+      "courseId": "langgraph-zero-to-hero",
+      "lessonNumber": 1,
+      "badge": "Day 3 · LangGraph 零基础 Lesson 01",
+      "headline": "LangGraph 零基础第 1 课：亲手搭出第一张 StateGraph 条件循环图 · 3 赛道前沿速递",
+      "focusNotebook": "NB-1",
+      "focusTrack": "coding",
+      "mission": {
+        "input40": "【零基础前置桥接 · 单原子概念】按 `skakarh.com`《LangGraph Zero to Hero》从 Lesson 01 零基础读起：今天只需彻底搞懂 4 个词——State（共享字典）、Node（只返回增量字段的 Python 函数）、Edge（固定连线）与 Conditional Edge（条件路由回环）。",
+        "practice60": "【全新 Lesson 01 实战】零 API Key 编写 `day03_langgraph_l01.py`：搭建 3 节点学习问题路由图（classify → draft → review），用 `add_conditional_edges` 实现审核不通过自动打回重写闭环，支持裸跑或 `pip install langgraph` 无缝切官方引擎！",
+        "review20": "用 3 句大白话总结“为什么节点只返回增量字典”以及“条件循环边为什么必须设最大重试次数”，保存为 NB-1 笔记并在本页完成 Day 3 打卡（明天推进 Lesson 02：State & Reducers）。"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://www.skakarh.com/blog/langgraph-tutorial",
+          "label": "LangGraph Lesson 01 零基础入门",
+          "track": "coding",
+          "links": [
+            {
+              "label": "🌱 LangGraph Lesson 01：零基础入门（从第 1 课开始）",
+              "url": "https://www.skakarh.com/blog/langgraph-tutorial",
+              "nbCode": "NB-1",
+              "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
+            },
+            {
+              "label": "🗺️ LangGraph Zero to Hero 完整 18 课目录",
+              "url": "https://www.skakarh.com/series/langgraph-zero-to-hero",
+              "nbCode": "NB-1",
+              "sourceId": "948e6cb5-c612-41e7-bace-fcae0cd20c01"
+            },
+            {
+              "label": "🎓 LangChain Academy 官方免费入门课（选看对照）",
+              "url": "https://academy.langchain.com/",
+              "nbCode": "NB-1",
+              "sourceId": "c92f7bb0-2c8f-42ea-9efe-baf73451a439"
+            },
+            {
+              "label": "📚 NB-1 站内中文精读讲义（先看第 4 节概念总览）",
+              "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
+              "nbCode": "NB-1"
+            }
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
+        },
+        "practice60": {
+          "url": "https://www.skakarh.com/blog/langgraph-tutorial",
+          "label": "LangGraph Lesson 01 实战参考",
+          "track": "coding",
+          "links": [
+            {
+              "label": "🌱 LangGraph Lesson 01：从零搭建第一张 StateGraph",
+              "url": "https://www.skakarh.com/blog/langgraph-tutorial",
+              "nbCode": "NB-1",
+              "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
+            },
+            {
+              "label": "🗺️ LangGraph Zero to Hero 完整 18 课目录",
+              "url": "https://www.skakarh.com/series/langgraph-zero-to-hero",
+              "nbCode": "NB-1",
+              "sourceId": "948e6cb5-c612-41e7-bace-fcae0cd20c01"
+            }
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
+        },
+        "review20": {
+          "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
+          "label": "打开 NB-1 保存 Day 3 复盘笔记",
+          "track": "coding"
+        }
+      },
+      "news": [
+        {
+          "track": "coding",
+          "tag": "Replit × Cline",
+          "title": "Replit 宣布收购开源编程 Agent Cline（史上最大并购）",
+          "summary": "Cline 保持 Apache 2.0 开源（1,500 万+ 下载 / 10 万+ DAU），结合 Replit Cloud Agents 打通云端与本地/私有模型部署。",
+          "url": "https://x.com/pirroh/status/2133232238393503949"
+        },
+        {
+          "track": "coding",
+          "tag": "METR / OpenAI",
+          "title": "METR 发布 Anthropic 内部对齐评估；OpenAI 淘汰 GPT-5.6 Sol/Terra",
+          "summary": "METR 以准员工权限发布两份独立评估报告；OpenAI 于 12-23 完成旧模型下线切换，全面锚定 GPT-6.3 Astra。",
+          "url": "https://x.com/saprmarks/status/2135505055453478912"
+        },
+        {
+          "track": "bio",
+          "tag": "AlphaFold Kinome",
+          "title": "AlphaFold DB 集成近 1.55 亿条激酶磷酸化互作预测",
+          "summary": "DeepMind 与 EMBL-EBI 打通单体 3D 结构与细胞级信号通路网络，持续加速靶点发现。",
+          "url": "https://deepmind.google/science/alphafold/"
+        },
+        {
+          "track": "bio",
+          "tag": "MedGemma 2",
+          "title": "MedGemma 2（E4B 端侧 + 26B MoE）原生支持 FHIR/SQL 工具调用",
+          "summary": "基于 Gemma 4 支持离线端侧 LiteRT-LM 部署与临床指南引用溯源，强化医疗 AI Agent 合规落地。",
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/"
+        },
+        {
+          "track": "hardware",
+          "tag": "ESP32-S31 / ZeroCode",
+          "title": "ESP32-S31 多协议无线 SoC 协同 ESP ZeroCode AI 浏览器工作室",
+          "summary": "双核 320 MHz RISC-V（Wi-Fi 6 / BT 5.4 / 千兆 MAC）叠加自然语言直出规格、接线图与云端仿真 ESP-IDF 固件。",
+          "url": "https://www.espressif.com/en/products/socs/esp32-s31"
+        },
+        {
+          "track": "hardware",
+          "tag": "Hailo-10H / ExecuTorch",
+          "title": "Hailo-10H（40 TOPS INT4 / 2.5W）与 ExecuTorch 端侧加速栈",
+          "summary": "面向边缘盒子的低功耗 LLM/VLM 推理模块，协同 ExecuTorch 覆盖移动端 NPU 至 ESP-NN 微控制器后端。",
+          "url": "https://github.com/pytorch/executorch"
+        }
+      ],
+      "studyTips": [
+        "🌱 零基础前置桥接：LangGraph 本质上就是“用 Python 写的状态流程图”——State 是全程共享的 TypedDict，Node 是接收 state 返回修改增量的普通函数，Edge 决定下一步，Conditional Edge 决定“审核不通过就打回重做”。",
+        "🛠️ 今天的实战已彻底更新为全新的 `day03_langgraph_l01.py`（不再重复昨天的 sqlite3 记忆脚本）：即使还没装 langgraph 也能零依赖先跑通，执行 `pip install langgraph` 后同一份代码立刻切换到官方 LangGraph 引擎！",
+        "📌 防踩坑铁律：凡是有回环的 Conditional Edge（如 review 打回 draft），路由器里务必加上 `attempts >= 3` 退出兜底，防止模型持续不达标造成死循环。"
+      ],
+      "practicePlaybook": {
+        "title": "60 分钟零成本实战（LangGraph Lesson 01）：手写第一张 StateGraph 条件循环图",
+        "modeBadge": "🆓 零 API Key 可跑 · 支持直接运行或 pip install langgraph 切官方引擎",
+        "estimatedMinutes": 60,
+        "goalPlain": "用白话讲清楚今天你在练什么：亲手搭出你的第一张 LangGraph 状态流程图（StateGraph）。整个图只有 3 个普通 Python 函数节点：classify（判断提问属于三大赛道哪一个）→ draft（起草回答，第 1 版故意写得太敷衍）→ review（质检审核）。当审核不通过时，利用条件边（Conditional Edge）自动打回 draft 重写第 2 版直到 PASS！全程零 API Key，先直接跑通内置引擎，装上免费开源的 langgraph 后同一份代码一行不改即可切到官方引擎。",
+        "architectureFlow": "START ──► [classify 节点] ──► [draft 节点] ──► [review 质检节点]\n                                   ▲                   │\n                                   └─── REJECT (打回) ──┤\n                                                       └──► PASS ──► END",
+        "prerequisites": [
+          {
+            "label": "1. 创建 Day 3 练习目录（可直接裸跑，也可顺手装免费开源的 langgraph 官方包）",
+            "cmd": "mkdir -p ~/ai-practice/day03 && cd ~/ai-practice/day03 && python3 --version"
+          },
+          {
+            "label": "2.（推荐 · 免费开源无需 API Key）安装官方 langgraph，体验完全相同的代码无缝切换官方引擎",
+            "cmd": "python3 -m venv .venv && source .venv/bin/activate && pip install langgraph"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "下载起步模板并先跑一次“直线无回环版本”（10 分钟）",
+            "explain": "点击下方「⬇️ 下载 day03_langgraph_l01.py」保存到 ~/ai-practice/day03/，直接运行一次。观察两个现象：(1) 3 条问题的赛道全是「未分类」；(2) review 输出 REJECT 后居然直接结束了，没有打回 draft 重写！",
+            "cmd": "python3 day03_langgraph_l01.py",
+            "expectedOutput": "3 个用例均输出 路由赛道：未分类 | review -> REJECT | 通过：False。"
+          },
+          {
+            "step": 2,
+            "title": "完成 TODO 1：补全 classify_node 返回增量 State（15 分钟）",
+            "explain": "在 classify_node(state) 里根据 question 关键词把问题分流到「AIoT与AI硬件」「AI 医疗与生物研发」「AI 编程与 Agent」，注意体会 LangGraph 节点规范：只返回你修改的字段增量字典（track 与 trace），不手改原字典！",
+            "cmd": "python3 day03_langgraph_l01.py",
+            "expectedOutput": "3 个用例分别精准路由到 AIoT与AI硬件 / AI 医疗与生物研发 / AI 编程与 Agent。"
+          },
+          {
+            "step": 3,
+            "title": "完成 TODO 2 + TODO 3：接上条件边，让 REJECT 自动打回重做（20 分钟）",
+            "explain": "在 route_after_review(state) 中判断未通过且 attempts < 3 时返回 'retry'；在 build_graph() 中把 add_edge('review', END) 替换为 builder.add_conditional_edges('review', route_after_review, {'retry': 'draft', 'done': END})。",
+            "cmd": "python3 day03_langgraph_l01.py",
+            "expectedOutput": "执行轨迹出现 draft(第1版) -> review -> REJECT -> draft(第2版) -> review -> PASS，全部 3 条审核通过=True！"
+          },
+          {
+            "step": 4,
+            "title": "切换到官方 LangGraph 引擎验收（15 分钟）",
+            "explain": "激活虚拟环境安装 `pip install langgraph` 后再跑同一份 `day03_langgraph_l01.py`，确认顶部打印「官方 LangGraph (langgraph.graph.StateGraph)」且结果完全一致，说明你已经真正写出第 1 个标准 LangGraph 程序！",
+            "cmd": "source .venv/bin/activate && python3 day03_langgraph_l01.py",
+            "expectedOutput": "顶部显示 ⚙️ 当前图引擎：官方 LangGraph (langgraph.graph.StateGraph)，3 条用例全部闭环通过。"
+          }
+        ],
+        "starterFilename": "day03_langgraph_l01.py",
+        "starterCode": "#!/usr/bin/env python3\n\"\"\"\nDay 3 零成本实战（LangGraph Lesson 01 起步模板 · 含 3 处 TODO）\n无需付费 API Key！支持直接运行（内置 MiniStateGraph），也支持 `pip install langgraph` 自动切官方引擎！\n先运行一次观察“未分类 + 未自动打回重写”的基线，再依次补全 TODO 1 / TODO 2 / TODO 3。\n\"\"\"\nfrom __future__ import annotations\n\nfrom typing import Any, Callable, TypedDict\n\ntry:\n    from langgraph.graph import END, START, StateGraph\n    ENGINE = \"官方 LangGraph (langgraph.graph.StateGraph)\"\nexcept ImportError:\n    START, END = \"__start__\", \"__end__\"\n    ENGINE = \"内置 MiniStateGraph 零依赖演示引擎（pip install langgraph 后自动切官方引擎）\"\n\n    class _CompiledMiniGraph:\n        def __init__(self, nodes, edges, conds):\n            self._nodes, self._edges, self._conds = nodes, edges, conds\n\n        def invoke(self, initial_state: dict[str, Any]) -> dict[str, Any]:\n            state = dict(initial_state)\n            cur = self._edges.get(START)\n            steps = 0\n            while cur and cur != END:\n                steps += 1\n                if steps > 20:\n                    raise RuntimeError(\"检测到死循环（超过 20 步），请检查条件路由退出条件！\")\n                patch = self._nodes[cur](state)\n                if isinstance(patch, dict):\n                    state.update(patch)\n                if cur in self._conds:\n                    router, mapping = self._conds[cur]\n                    cur = mapping[router(state)]\n                else:\n                    cur = self._edges.get(cur, END)\n            return state\n\n    class StateGraph:  # type: ignore[no-redef]\n        def __init__(self, _schema):\n            self._nodes, self._edges, self._conds = {}, {}, {}\n        def add_node(self, name, fn): self._nodes[name] = fn\n        def add_edge(self, src, dst): self._edges[src] = dst\n        def add_conditional_edges(self, src, router, mapping): self._conds[src] = (router, mapping)\n        def compile(self): return _CompiledMiniGraph(self._nodes, self._edges, self._conds)\n\n\nclass StudyTicketState(TypedDict):\n    question: str\n    track: str\n    draft: str\n    attempts: int\n    approved: bool\n    trace: list[str]\n\n\n# ============================================================\n# TODO 1：实现 classify_node（赛道意图分类节点）\n# 根据 state[\"question\"] 里的关键词返回增量字典：\n#   - 含 esp32/imu/网球/羽毛球/硬件 -> \"AIoT与AI硬件\"\n#   - 含 蛋白/boltz/fhir/医疗/分子 -> \"AI 医疗与生物研发\"\n#   - 其他 -> \"AI 编程与 Agent\"\n# 并把 \"classify -> <track>\" 追加到 trace 列表返回\n# ============================================================\ndef classify_node(state: StudyTicketState) -> dict[str, Any]:\n    track = \"未分类\"  # <-- TODO 1: 替换为真实关键词分类逻辑\n    return {\"track\": track, \"trace\": [*state[\"trace\"], f\"classify -> {track}\"]}\n\n\ndef draft_node(state: StudyTicketState) -> dict[str, Any]:\n    attempt = state[\"attempts\"] + 1\n    if attempt == 1:\n        draft = f\"[{state['track']}] 概念说明：先看官方文档。\"\n    else:\n        draft = f\"[{state['track']}] 完整解答：针对「{state['question']}」，实操建议是先搭建最小本地可运行 Demo，验证输入输出后再逐步扩展。\"\n    return {\"attempts\": attempt, \"draft\": draft, \"trace\": [*state[\"trace\"], f\"draft(第{attempt}版)\"]}\n\n\ndef review_node(state: StudyTicketState) -> dict[str, Any]:\n    ok = len(state[\"draft\"]) >= 25 and \"实操\" in state[\"draft\"]\n    return {\"approved\": ok, \"trace\": [*state[\"trace\"], f\"review -> {'PASS' if ok else 'REJECT'}\"]}\n\n\n# ============================================================\n# TODO 2：实现条件边路由器 route_after_review(state)\n# 当 state[\"approved\"] 为 False 且 state[\"attempts\"] < 3 时返回 \"retry\"；\n# 否则返回 \"done\"。\n# ============================================================\ndef route_after_review(state: StudyTicketState) -> str:\n    return \"done\"  # <-- TODO 2: 改为未通过则打回 \"retry\"\n\n\n# ============================================================\n# TODO 3：组装 StateGraph 并把条件边连成闭环\n# 当前只连了直线边 review -> END；请把 review 改为 add_conditional_edges，\n# 当 route_after_review 返回 \"retry\" 时跳回 \"draft\"，返回 \"done\" 时跳到 END。\n# ============================================================\ndef build_graph():\n    builder = StateGraph(StudyTicketState)\n    builder.add_node(\"classify\", classify_node)\n    builder.add_node(\"draft\", draft_node)\n    builder.add_node(\"review\", review_node)\n\n    builder.add_edge(START, \"classify\")\n    builder.add_edge(\"classify\", \"draft\")\n    builder.add_edge(\"draft\", \"review\")\n    builder.add_edge(\"review\", END)  # <-- TODO 3: 改为 add_conditional_edges(...)\n    return builder.compile()\n\n\ndef main() -> None:\n    print(f\"⚙️ 当前图引擎：{ENGINE}\\n\")\n    app = build_graph()\n    for idx, q in enumerate([\n        \"如何用 ESP32-S3 + 6轴 IMU 识别羽毛球挥拍动作？\",\n        \"如何用 FHIR R4 搭建临床病历摘要 Agent？\",\n        \"LangGraph 里的 State、Node、Edge 分别负责什么？\",\n    ], 1):\n        res = app.invoke({\"question\": q, \"track\": \"\", \"draft\": \"\", \"attempts\": 0, \"approved\": False, \"trace\": []})\n        print(f\"=== 用例 {idx}：{q} ===\")\n        print(f\"  🎯 路由赛道：{res['track']} | 🔁 轨迹：{' -> '.join(res['trace'])} | ✅ 通过：{res['approved']}\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "solutionCode": "#!/usr/bin/env python3\n\"\"\"\nDay 3 零成本实战（LangGraph Lesson 01 参考答案）：State / Node / Edge / StateGraph 最小闭环\n无需任何付费 API Key！\n- 如果你已执行 `pip install langgraph`，自动使用官方 `langgraph.graph.StateGraph` 运行；\n- 如果暂未安装，也内置了 25 行同接口 MiniStateGraph，开箱直接可跑、零阻塞体验原理！\n\"\"\"\nfrom __future__ import annotations\n\nfrom typing import Any, Callable, TypedDict\n\ntry:\n    from langgraph.graph import END, START, StateGraph\n\n    ENGINE = \"官方 LangGraph (langgraph.graph.StateGraph)\"\nexcept ImportError:\n    START = \"__start__\"\n    END = \"__end__\"\n    ENGINE = \"内置 MiniStateGraph 零依赖演示引擎（执行 pip install langgraph 即可无缝切到官方引擎）\"\n\n    class _CompiledMiniGraph:\n        def __init__(self, nodes: dict[str, Callable], edges: dict[str, str], conds: dict[str, tuple[Callable, dict[str, str]]]) -> None:\n            self._nodes, self._edges, self._conds = nodes, edges, conds\n\n        def invoke(self, initial_state: dict[str, Any]) -> dict[str, Any]:\n            state = dict(initial_state)\n            cur = self._edges.get(START)\n            steps = 0\n            while cur and cur != END:\n                steps += 1\n                if steps > 20:\n                    raise RuntimeError(\"检测到死循环（超过 20 步），请检查条件路由退出条件！\")\n                patch = self._nodes[cur](state)\n                if isinstance(patch, dict):\n                    state.update(patch)\n                if cur in self._conds:\n                    router, mapping = self._conds[cur]\n                    cur = mapping[router(state)]\n                else:\n                    cur = self._edges.get(cur, END)\n            return state\n\n    class StateGraph:  # type: ignore[no-redef]\n        def __init__(self, _state_schema: Any) -> None:\n            self._nodes: dict[str, Callable] = {}\n            self._edges: dict[str, str] = {}\n            self._conds: dict[str, tuple[Callable, dict[str, str]]] = {}\n\n        def add_node(self, name: str, fn: Callable) -> None:\n            self._nodes[name] = fn\n\n        def add_edge(self, src: str, dst: str) -> None:\n            self._edges[src] = dst\n\n        def add_conditional_edges(self, src: str, router: Callable, mapping: dict[str, str]) -> None:\n            self._conds[src] = (router, mapping)\n\n        def compile(self) -> _CompiledMiniGraph:\n            return _CompiledMiniGraph(self._nodes, self._edges, self._conds)\n\n\n# ============================================================\n# 1. 定义 State（全程共享的数据字典 Schema）\n# ============================================================\nclass StudyTicketState(TypedDict):\n    question: str\n    track: str\n    draft: str\n    attempts: int\n    approved: bool\n    trace: list[str]\n\n\n# ============================================================\n# 2. 定义 3 个纯 Python Node（只接收当前 state，返回要更新的增量字段）\n# ============================================================\ndef classify_node(state: StudyTicketState) -> dict[str, Any]:\n    q = state[\"question\"].lower()\n    if any(k in q for k in (\"esp32\", \"imu\", \"网球\", \"羽毛球\", \"硬件\")):\n        track = \"AIoT与AI硬件\"\n    elif any(k in q for k in (\"蛋白\", \"boltz\", \"fhir\", \"医疗\", \"分子\")):\n        track = \"AI 医疗与生物研发\"\n    else:\n        track = \"AI 编程与 Agent\"\n    return {\n        \"track\": track,\n        \"trace\": [*state[\"trace\"], f\"classify -> {track}\"],\n    }\n\n\ndef draft_node(state: StudyTicketState) -> dict[str, Any]:\n    attempt = state[\"attempts\"] + 1\n    if attempt == 1:\n        # 故意模拟第 1 次草稿太简略（缺少具体实操步骤），触发条件边打回重写！\n        draft = f\"[{state['track']}] 概念说明：先看官方文档。\"\n    else:\n        draft = (\n            f\"[{state['track']}] 完整解答：针对「{state['question']}」，\"\n            f\"实操建议是先搭建最小本地可运行 Demo，验证输入输出后再逐步扩展。\"\n        )\n    return {\n        \"attempts\": attempt,\n        \"draft\": draft,\n        \"trace\": [*state[\"trace\"], f\"draft(第{attempt}版)\"],\n    }\n\n\ndef review_node(state: StudyTicketState) -> dict[str, Any]:\n    ok = len(state[\"draft\"]) >= 25 and \"实操\" in state[\"draft\"]\n    return {\n        \"approved\": ok,\n        \"trace\": [*state[\"trace\"], f\"review -> {'PASS' if ok else 'REJECT'}\"],\n    }\n\n\n# ============================================================\n# 3. 定义条件边路由器（决定打回 draft 重写，还是结束 END）\n# ============================================================\ndef route_after_review(state: StudyTicketState) -> str:\n    if state[\"approved\"] or state[\"attempts\"] >= 3:\n        return \"done\"\n    return \"retry\"\n\n\n# ============================================================\n# 4. 组装并编译 StateGraph\n# ============================================================\ndef build_graph():\n    builder = StateGraph(StudyTicketState)\n    builder.add_node(\"classify\", classify_node)\n    builder.add_node(\"draft\", draft_node)\n    builder.add_node(\"review\", review_node)\n\n    builder.add_edge(START, \"classify\")\n    builder.add_edge(\"classify\", \"draft\")\n    builder.add_edge(\"draft\", \"review\")\n    builder.add_conditional_edges(\n        \"review\",\n        route_after_review,\n        {\"retry\": \"draft\", \"done\": END},\n    )\n    return builder.compile()\n\n\ndef main() -> None:\n    print(f\"⚙️ 当前图引擎：{ENGINE}\\n\")\n    app = build_graph()\n\n    questions = [\n        \"如何用 ESP32-S3 + 6轴 IMU 识别羽毛球挥拍动作？\",\n        \"如何用 FHIR R4 搭建临床病历摘要 Agent？\",\n        \"LangGraph 里的 State、Node、Edge 分别负责什么？\",\n    ]\n    for idx, q in enumerate(questions, 1):\n        result = app.invoke(\n            {\n                \"question\": q,\n                \"track\": \"\",\n                \"draft\": \"\",\n                \"attempts\": 0,\n                \"approved\": False,\n                \"trace\": [],\n            }\n        )\n        print(f\"=== 用例 {idx}：{q} ===\")\n        print(f\"  🎯 路由赛道：{result['track']}\")\n        print(f\"  🔁 执行轨迹：{' -> '.join(result['trace'])}\")\n        print(f\"  ✅ 审核通过：{result['approved']}（共生成 {result['attempts']} 版草稿）\")\n        print(f\"  📝 最终输出：{result['draft']}\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "expectedConsoleOutput": "⚙️ 当前图引擎：内置 MiniStateGraph 零依赖演示引擎（执行 pip install langgraph 即可无缝切到官方引擎）\n\n=== 用例 1：如何用 ESP32-S3 + 6轴 IMU 识别羽毛球挥拍动作？ ===\n  🎯 路由赛道：AIoT与AI硬件\n  🔁 执行轨迹：classify -> AIoT与AI硬件 -> draft(第1版) -> review -> REJECT -> draft(第2版) -> review -> PASS\n  ✅ 审核通过：True（共生成 2 版草稿）\n  📝 最终输出：[AIoT与AI硬件] 完整解答：针对「如何用 ESP32-S3 + 6轴 IMU 识别羽毛球挥拍动作？」，实操建议是先搭建最小本地可运行 Demo，验证输入输出后再逐步扩展。\n\n=== 用例 2：如何用 FHIR R4 搭建临床病历摘要 Agent？ ===\n  🎯 路由赛道：AI 医疗与生物研发\n  🔁 执行轨迹：classify -> AI 医疗与生物研发 -> draft(第1版) -> review -> REJECT -> draft(第2版) -> review -> PASS\n  ✅ 审核通过：True（共生成 2 版草稿）\n  📝 最终输出：[AI 医疗与生物研发] 完整解答：针对「如何用 FHIR R4 搭建临床病历摘要 Agent？」，实操建议是先搭建最小本地可运行 Demo，验证输入输出后再逐步扩展。\n\n=== 用例 3：LangGraph 里的 State、Node、Edge 分别负责什么？ ===\n  🎯 路由赛道：AI 编程与 Agent\n  🔁 执行轨迹：classify -> AI 编程与 Agent -> draft(第1版) -> review -> REJECT -> draft(第2版) -> review -> PASS\n  ✅ 审核通过：True（共生成 2 版草稿）\n  📝 最终输出：[AI 医疗与生物研发] ...（全部 3 条均 2 轮自动闭环通过）",
+        "troubleshooting": [
+          {
+            "issue": "补完 TODO 2/3 后报错 RecursionError / 检测到死循环",
+            "fix": "检查 route_after_review() 里是否漏了 `or state['attempts'] >= 3` 的最大重试兜底条件，或者 draft_node 里是否忘记把 attempts + 1 返回到 State。"
+          },
+          {
+            "issue": "装完 langgraph 运行时提示 KeyError 或类型告警",
+            "fix": "确认调用 `app.invoke({...})` 时传入的初始字典包含 `StudyTicketState` 定义的全部 6 个字段（question/track/draft/attempts/approved/trace）。"
+          }
+        ],
+        "realModelUpgrade": "装好官方 `langgraph` 后，只需把 `draft_node` 里的几行模拟字符串替换成调用免费本地 Ollama（`ollama run qwen2.5:7b`）或 Google AI Studio 免费 Gemini API，整张 StateGraph 的节点连线、条件回环与质检逻辑完全不用改！",
+        "bonusChallenge": "在 `build_graph()` 里再加第 4 个节点 `format_markdown_node`：只有 `review` 通过（PASS）后先进入 `format_markdown` 把结果整理成 Markdown 卡片，再走向 `END`（画出 `review --PASS--> format_markdown --> END`）！"
+      },
+      "reviewGuide": {
+        "question": "为什么节点只返回增量字典，以及条件循环边为什么必须设最大重试次数",
+        "referenceAnswer": [
+          "1. 为什么节点只返回“增量字典”：每个节点就像接力赛里的一位专职选手，只交回自己新算出来的那一两个字段，由图引擎统一合并进共享 State——这样节点之间不会互相误覆盖别的字段，代码解耦好单测，未来多节点并行执行时也不会打架。",
+          "2. 为什么条件循环边必须设“最大重试次数”：大模型的输出是不确定的，如果质检条件一直不通过（例如格式总缺字段或外部接口一直超时），没有 `retries < max_retries` 兜底就会进入无限死循环，把 Token 预算和响应时间瞬间烧光。",
+          "3. 工程实战准则：每条回环边（Conditional Edge Loop）都要同时配好“状态计数器（如 `retries`）+ 上限阈值 + 超限后的兜底出口（降级输出或转人工）”。"
+        ],
+        "summaryTemplate": "【Day 3 复盘】1) 节点只返回增量字典可避免误覆盖他人字段、方便并发合并与单元测试；2) 条件循环边因 LLM 输出不确定，必须配重试计数与最大上限，防止无限死循环烧光 Token；3) 超限时要有明确的降级或人工兜底出口。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 01：零基础入门（从第 1 课开始）",
+            "nbCode": "NB-1",
+            "sourceId": "1b78972a-d851-478e-a55d-35fb108613b7"
+          },
+          {
+            "label": "🗺️ LangGraph Zero to Hero 完整 18 课目录",
+            "nbCode": "NB-1",
+            "sourceId": "948e6cb5-c612-41e7-bace-fcae0cd20c01"
+          },
+          {
+            "label": "🎓 LangChain Academy 官方免费入门课（选看对照）",
+            "nbCode": "NB-1",
+            "sourceId": "c92f7bb0-2c8f-42ea-9efe-baf73451a439"
+          }
+        ]
+      }
+    },
     {
       "date": "2026-12-24",
       "dayNumber": 3,

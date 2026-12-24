@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-24",
-  "totalDays": 32,
+  "lastUpdated": "2026-12-25",
+  "totalDays": 33,
   "catalog": [
     {
       "dayNumber": 1,
@@ -322,6 +322,16 @@
       "focusTrack": "hardware",
       "focusNotebook": "NB-8",
       "starterFilename": "day32_tracknet_interp.py"
+    },
+    {
+      "dayNumber": 33,
+      "courseId": "aiot-sports-hardware-track",
+      "lessonNumber": 5,
+      "badge": "Day 33 · AIoT与AI硬件 05 收官",
+      "headline": "端到端网球/羽毛球 AI 复盘引擎：视觉落点 + 球拍 IMU 融合与教练报告生成",
+      "focusTrack": "hardware",
+      "focusNotebook": "NB-8",
+      "starterFilename": "day33_racket_match_report.py"
     }
   ]
 }

@@ -1486,6 +1486,79 @@
     "x": [
       {
         "track": "coding",
+        "title": "METR 发布两份嵌入式评估报告，解读 Anthropic 内部对齐现状",
+        "author": "Samuel Marks",
+        "handle": "@saprmarks",
+        "tag": "对齐评测 · 2.0K赞",
+        "publishDate": "2026-12-23",
+        "addedDate": "2026-12-25",
+        "summary": "METR 以“准员工权限”进入 Anthropic 内部评估后发布两份独立报告，系统拆解当前前沿模型对齐现状、评测发现与安全工程挑战。",
+        "excerpt": "Today METR released two reports, the first outputs of their embedded assessment with employee-like access. In this thread I’ll discuss METR’s alignment assessment.",
+        "url": "https://x.com/saprmarks/status/2135505055453478912",
+        "discovery": {
+          "source": "hn_algolia",
+          "query": "x.com AnthropicAI",
+          "matchedKeywords": [
+            "anthropic"
+          ],
+          "aiAnchors": [
+            "alignment",
+            "assessment"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "Replit 宣布收购开源编程 Agent Cline（史上最大并购，保持 Apache 2.0 开源）",
+        "author": "Michele Catasta",
+        "handle": "@pirroh",
+        "tag": "Coding Agent · 490赞",
+        "publishDate": "2026-12-17",
+        "addedDate": "2026-12-25",
+        "summary": "Replit 正式收购拥有 1,500 万+ 下载、10 万+ DAU 的开源编程 Agent Cline；结合 Replit Cloud Agents 与 Cline 本地/私有模型支持，打通企业级云端与私有化部署。",
+        "excerpt": "Replit has acquired @cline, our largest acquisition to date. Pairing @replit Cloud Agents with Cline's on-premises and local model support gives enterprises control over where their agents run.",
+        "url": "https://x.com/pirroh/status/2133232238393503949",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "agent",
+            "coding"
+          ],
+          "aiAnchors": [
+            "agent",
+            "model"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "Replit 官方宣布并购 Cline：联合提供云端与本地私有 Agent 部署",
+        "author": "Replit ⠕",
+        "handle": "@Replit",
+        "tag": "行业并购 · 387赞",
+        "publishDate": "2026-12-17",
+        "addedDate": "2026-12-25",
+        "summary": "Replit 披露 86% 的财富 500 强团队正在使用其平台，收购 Cline 后将同时支持闭源与开源权重模型的云端+本地混合 Agent 部署。",
+        "excerpt": "We've acquired @cline. Together we give enterprises cloud and on-prem agent deployments with proprietary or open-weight models.",
+        "url": "https://x.com/Replit/status/2133233042080883161",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "agent"
+          ],
+          "aiAnchors": [
+            "agent",
+            "open-weight"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
+        "track": "coding",
         "title": "OpenAI 发布 GPT-6.3 Astra：全面刷新编程、视觉设计与协作前沿，额度提升 3 倍",
         "author": "OpenAI",
         "handle": "@OpenAI",
@@ -2085,6 +2158,29 @@
       }
     ],
     "wechat": [
+      {
+        "track": "coding",
+        "title": "让 Agent “看懂”业务数据：本体（Ontology）在搜索运营中的探索与实践",
+        "author": "美团技术团队",
+        "category": "Agent 架构 · 评测",
+        "publishDate": "2026-12-10",
+        "addedDate": "2026-12-25",
+        "wordCount": "7,255字",
+        "summary": "分享美团在搜索运营 Agent 中引入本体（Ontology）建模实体、关系与指标口径，让 Agent 自主完成取数、异动诊断与归因分析，并以分层评测体系驱动持续优化。",
+        "url": "https://mp.weixin.qq.com/s/SvlB7S5g4CHPgn5EADGwfg",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" Agent",
+          "matchedKeywords": [
+            "agent"
+          ],
+          "aiAnchors": [
+            "agent",
+            "评测"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
       {
         "track": "hardware",
         "title": "解读｜机器人越自主，为什么遥操反而更重要？",
