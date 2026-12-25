@@ -11,4 +11,4 @@
   - 🧪 功能测试与回归验收文档（TEST PLAN）：[docs/TEST_PLAN.md](./docs/TEST_PLAN.md)
   - ⚙️ 统一配置与负反馈规则：[data/config.json](./data/config.json) · [data/feedback-rules.json](./data/feedback-rules.json)
   - 🤝 仓库开发与三文档同步规范：[AGENTS.md](./AGENTS.md)
-  - 📚 学习路线与参考：[2-Month-AI-Study-Plan.md](./2-Month-AI-Study-Plan.md) · [Systematic-AI-Learning-Sites-Guide.md](./Systematic-AI-Learning-Sites-Guide.md) · [profile.md](./profile.md)
+  - 📚 学习路线与知识库盘点：[2-Month-AI-Study-Plan.md](./2-Month-AI-Study-Plan.md) · [Systematic-AI-Learning-Sites-Guide.md](./Systematic-AI-Learning-Sites-Guide.md) · [docs/notebooklm-inventory.md](./docs/notebooklm-inventory.md) · [profile.md](./profile.md)

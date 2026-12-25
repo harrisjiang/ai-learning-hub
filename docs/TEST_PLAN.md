@@ -1,6 +1,6 @@
 # AI Mastery Hub · 功能测试与回归验收文档（TEST PLAN）
 
-> **文档版本**：v1.18  
+> **文档版本**：v1.19  
 > **最后更新**：2026-12-22  
 > **对应文档**：[PRD.md](./PRD.md) · [DESIGN.md](./DESIGN.md)  
 > **维护约定**：每次修改功能需求、架构设计或修复 Bug 时，**必须**同步补充/更新 `PRD.md`、`DESIGN.md` 与本文件中的测试用例及验证记录，并在推送前执行第 1 节快速回归门禁。
@@ -9,7 +9,7 @@
 
 ## 1. 快速回归门禁（每次 `git push` 前必跑）
 
-在仓库根目录 `/Users/harris/.gemini/antigravity/scratch/ai-learning-hub` 下执行：
+在仓库根目录 `/Users/harris/Antigravity/ai-learning-hub` 下执行：
 
 ```bash
 # 1) 前端 JS 语法检查
@@ -158,3 +158,4 @@ python3 -m http.server 8765
 | 2026-12-23 | 刷新页面强制回顶与锚点防跳（TC-01.4 + 门禁） | **全部通过** | 设置 `history.scrollRestoration = 'manual'`、清理刷新时残留的站内 `#hash` 并平滑滚动站内锚点，`node --check app.js` 通过 |
 | 2026-12-23 | AlphaFold 零基础 4 站核心资源入库 NB-7、双语精读与 Day 27 直连（TC-07.3/07.4 + 门禁） | **全部通过** | 导入 Veritasium / EMBL-EBI / The Illustrated AlphaFold / ColabFold 至 NB-7 并生成 5.8 万字完整中文分析与译文（全库 483/483、92 篇中文、37/37 `--audit` 全通过），修复 `sync_kb_notebooks.py` 保留 `format: markdown`，全量门禁全绿 |
 | 2026-12-25 | 三大 Agent 工具新功能多渠道教程自动发现与首批入库（TC-11.2 + 门禁） | **全部通过** | 实跑 `discover_agent_tool_updates.py` 验真获取 12 YouTube + 12 B站 + 4 微信 + 官方 Releases，精选 15 条全渠道教程写入 `plan.json` 并同步 6 篇入 `NB-4`，全量回归门禁与 `--audit` 全绿 |
+| 2026-12-25 | 项目迁移至 `/Users/harris/Antigravity/ai-learning-hub`（全量门禁） | **全部通过** | 在新目录校验 Git 历史/远端、JS/Python 编译、37/37 原文结构巡检与全量 JSON 合法性全部通过 |
