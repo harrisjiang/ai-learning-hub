@@ -1,7 +1,7 @@
 # AI Mastery Hub · 产品需求规格说明书（PRD）
 
-> **文档版本**：v1.19  
-> **最后更新**：2026-12-22  
+> **文档版本**：v1.20  
+> **最后更新**：2026-12-25  
 > **线上地址**：https://harrisjiang.github.io/ai-learning-hub/  
 > **维护约定**：每次新增、修改或删除功能需求/配置项时，**必须**在同一次提交中同步更新本文件（含文末变更日志）、[DESIGN.md](./DESIGN.md) 与 [TEST_PLAN.md](./TEST_PLAN.md)。
 
@@ -176,6 +176,7 @@ flowchart LR
 | `data/kb/index.json` & `nb-1..8*.json` | NotebookLM 8 大知识库分文件讲义、来源全文、NB-1 中文分析译文 | 增量同步 |
 | `data/users/<uid>/progress.json` & `daily-updates.json` | 按用户隔离的服务端进度镜像与个人简报 | 每日同步 |
 | `daily-log/<YYYY-MM-DD>.md` | 每日 Markdown 学习日志归档 | 每日新增 |
+| `docs/*.md` | 核心工程三文档（`PRD` / `DESIGN` / `TEST_PLAN`）及归档参考资料（`2-Month-AI-Study-Plan.md`、`Systematic-AI-Learning-Sites-Guide.md`、`notebooklm-inventory.md`、`profile.md`） | 随版本/按需维护 |
 
 ---
 
@@ -210,4 +211,5 @@ flowchart LR
 | 2026-12-23 | v1.16 | 禁用浏览器默认滚动恢复（`history.scrollRestoration = 'manual'`）并清除刷新时残留的站内锚点 `#hash`，同时站内锚点改为平滑滚动不污染地址栏，确保每次刷新页面都稳定回到页面顶部 | `d45ddb7` |
 | 2026-12-23 | v1.17 | 面向零基础用户批量导入 AlphaFold 从浅入深 4 阶段核心资源（Veritasium 科普、EMBL-EBI 官方免费实用指南、《The Illustrated AlphaFold》图解神作、ColabFold 免费实操）入 `NB-7`（全库达 483/483 全文、92 篇中文精读、37/37 原生 Markdown 巡检通过），同步加入精选资源中心并直连 Day 27 课程讲义 | `161fe95` |
 | 2026-12-25 | v1.18 | 新增三大主流 Agent 工具（Claude/Claude Code 含 Explore & Meetings、OpenAI Codex、Google Antigravity）每日多渠道新功能教程自动追踪系统：`data/config.json` 新增 `agentToolWatch`、新增 `scripts/discover_agent_tool_updates.py` 并发验真官方 Release + YouTube ≥1万播放 + B站 ≥1万播放 + 微信深度长文并接入 Daily AI Learning Coach，首批入库 15 条全渠道精选教程并同步 6 篇入 `NB-4` | `d05acfc` |
-| 2026-12-25 | v1.19 | 将完整项目正式迁移归档至 `/Users/harris/Antigravity/ai-learning-hub` 统一管理（含 Git 历史、本地动手实战目录 `practice/`、NotebookLM 盘点文档 `docs/notebooklm-inventory.md`），并同步更新每日 00:30 自动化工作区路径 | 本次提交 |
+| 2026-12-25 | v1.19 | 将完整项目正式迁移归档至 `/Users/harris/Antigravity/ai-learning-hub` 统一管理（含 Git 历史、本地动手实战目录 `practice/`、NotebookLM 盘点文档 `docs/notebooklm-inventory.md`），并同步更新每日 00:30 自动化工作区路径 | `15151be` |
+| 2026-12-25 | v1.20 | 整理仓库根目录结构：将 3 份散落参考文档（`2-Month-AI-Study-Plan.md`、`Systematic-AI-Learning-Sites-Guide.md`、`profile.md`）统一归档至 `docs/`，清理本地 `.DS_Store`，并重写包含实时规模、目录树与回归校验说明的 GitHub `README.md` | 本次提交 |
