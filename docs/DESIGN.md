@@ -1,6 +1,6 @@
 # AI Mastery Hub · 系统架构与技术设计文档（DESIGN）
 
-> **文档版本**：v1.17  
+> **文档版本**：v1.18  
 > **最后更新**：2026-12-23  
 > **关联文档**：[PRD.md](./PRD.md)（产品需求） · [TEST_PLAN.md](./TEST_PLAN.md)（测试验收） · [AGENTS.md](../AGENTS.md)（协作规范）  
 > **维护约定**：凡涉及系统架构、数据结构/JSON Schema、同步与冲突合并协议、UI 分层/响应式布局、自动化流水线或抓取脚本设计的改动，**必须**在同一次提交中同步更新本文件（含文末设计变更日志）。
@@ -167,7 +167,7 @@ flowchart TB
 
 每日 `00:30 (Asia/Shanghai)` 执行顺序：
 1. **拉取负反馈**：`scripts/sync_resource_feedback.py --user harris --prune-plan` → 更新 `data/feedback-rules.json` 并清理 `data/plan.json`；
-2. **检索与验真**：`scripts/discover_daily_feeds.py`（读取 `config.json` + `feedback-rules.json`，强制执行 `aiRelevanceAnchors` 过滤并写入 `discovery` 溯源）+ 不足 3 条时 `search_web` / `weixin-reader` 兜底；
+2. **检索与验真**：并行运行 `scripts/discover_daily_feeds.py`（3 赛道 X/微信，含 `aiRelevanceAnchors` 过滤）与 `scripts/discover_agent_tool_updates.py`（读取 `config.json -> agentToolWatch`，追踪 Claude/Codex/Antigravity 官方 Release 及实测 ≥1万播放 YouTube/B站/微信教程，写入 `youtube_search`/`bilibili_search`/`agent_tool_watch` 溯源）+ 不足时 `search_web` / `weixin-reader` 兜底；
 3. **知识库增量同步**：新入库 YouTube / Blog / 微信全文同步入 `NB-4/7/8` 并跑 `scripts/sync_kb_notebooks.py --incremental`；
 4. **课程 +1 增量**：向 `data/curriculum/days.json` 追加 `Day N+1`（含本地实跑通过的零 API Key `practicePlaybook` 与完整 `reviewGuide`）；
 5. **个人层零 Token 同步**：运行 `scripts/check_yesterday_progress.py --user harris` 与 `scripts/sync_user_workspace.py --all`；
@@ -180,4 +180,5 @@ flowchart TB
 | 日期 | 版本 | 架构 / 设计变更摘要 | 关联 Commit |
 |---|---|---|---|
 | 2026-12-23 | v1.16 | 建立完整技术与架构设计基线文档 `docs/DESIGN.md`，系统沉淀零后端三层架构、全量数据 Schema（含 `reviewGuide` / `discovery` / `feedback-rules`）、Gist 同步与防清空回弹合并协议、`uiTabs` 与阅读进度状态机、UI 层级栈与手机竖屏响应式规范、英文原文提取器与 `--audit` 门禁及每日 00:30 自动化流水线 | `98f68fe` |
-| 2026-12-23 | v1.17 | 加固 `scripts/sync_kb_notebooks.py` 增量同步保留既有来源的 `format: "markdown"` 元数据；将 4 篇 AlphaFold 零基础从浅入深核心资源纳入 `NB-7` 知识库、`fetch_clean_en_markdown.py` 巡检白名单（37/37）与 Day 27 课程直链 | 本次提交 |
+| 2026-12-23 | v1.17 | 加固 `scripts/sync_kb_notebooks.py` 增量同步保留既有来源的 `format: "markdown"` 元数据；将 4 篇 AlphaFold 零基础从浅入深核心资源纳入 `NB-7` 知识库、`fetch_clean_en_markdown.py` 巡检白名单（37/37）与 Day 27 课程直链 | `161fe95` |
+| 2026-12-25 | v1.18 | 在 `data/config.json` 扩展 `agentToolWatch` 配置段并新增 `scripts/discover_agent_tool_updates.py`（GitHub Releases + YouTube 观看页实测播放量/日期 + B站搜索 API + GitHub 微信检索），前端 `DISCOVERY_SOURCE_LABELS` 扩展支持 `youtube_search`/`bilibili_search`/`agent_tool_watch`，全链路接入每日 00:30 自动化 | 本次提交 |

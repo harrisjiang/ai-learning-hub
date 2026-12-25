@@ -1,6 +1,6 @@
 # AI Mastery Hub · 产品需求规格说明书（PRD）
 
-> **文档版本**：v1.17  
+> **文档版本**：v1.18  
 > **最后更新**：2026-12-22  
 > **线上地址**：https://harrisjiang.github.io/ai-learning-hub/  
 > **维护约定**：每次新增、修改或删除功能需求/配置项时，**必须**在同一次提交中同步更新本文件（含文末变更日志）、[DESIGN.md](./DESIGN.md) 与 [TEST_PLAN.md](./TEST_PLAN.md)。
@@ -152,7 +152,7 @@ flowchart LR
 - **定时任务**：`Daily AI Learning Coach` 每日 `00:30 (Asia/Shanghai)` 自动运行（开启 `--reuse-conversation` 续写对话），配合宿主机 `Commands outside sandbox` 最小权限白名单实现端到端全自动。
 - **共享层（每日仅跑 1 次）**：
   1. 联网检索近 24–48 小时 3 赛道 4–6 条权威动态写入 `data/daily-updates.json` 与 `daily-log/<YYYY-MM-DD>.md`；
-  2. 执行 `scripts/discover_daily_feeds.py`（从 `data/config.json` 读取关键词与黑名单，走 **Hacker News Algolia + 6 条无 `OR` GitHub Code Search + `api.fxtwitter.com` + 微信 HTML `create_time`**），不足 3 条时强制用 `search_web` + `weixin-reader` MCP 兜底，每日补充 **3–5 条 X + 3–5 条微信公众号** 至 `data/plan.json`（写入 `addedDate`）；
+  2. 执行 `scripts/discover_daily_feeds.py`（3 赛道 X + 微信）与 **`scripts/discover_agent_tool_updates.py`**（读取 `config.json -> agentToolWatch`，专项追踪 **Claude/Claude Code（含 Explore / Meetings / Cowork / Auto Mode）、OpenAI Codex、Google Antigravity** 的官方 GitHub Release/Changelog 以及全网实测 ≥1万播放的 YouTube / B站新功能教程与微信深度长文），不足 3 条时强制用 `search_web` + `weixin-reader` MCP 兜底，写入 `data/plan.json`（含 `addedDate` 与完整 `discovery` 溯源）；
   3. 将新增 YouTube / 官方博客 / 微信公众号全文同步到对应赛道 NotebookLM（`NB-4` / `NB-7` / `NB-8`，立即清理任何 `http` 原始链接无效源），并执行 `python3 scripts/sync_kb_notebooks.py --incremental` 增量更新 `data/kb/`；
   4. 向 `data/curriculum/days.json` 增量追加 **+1 课静态讲义**（纯 Python 零 API Key 可运行 `practicePlaybook` 验证通过，且必须配齐 `review20` 折叠参考答案 `reviewGuide`）；
   5. 周日额外执行 1 次高优笔记本 Deep Research 快速增量刷新（`topics.json`）。
@@ -208,4 +208,5 @@ flowchart LR
 | 2026-12-23 | v1.14 | 对照原站实时 HTML 彻底修复英文原文提取器 5 类结构失真（Void 标签深度漂移、`Content-Type: text/markdown` 被误当 HTML 压扁成单行、`article-learn-box`/`qp-tldr-box`/`meta-row` 语义块退化为纯文本、底部作者广告与相关卡片混入、GitHub README 嵌入 HTML 标签直出），重抓升级 34 篇课程原文并新增 `--audit` 自动化结构巡检门禁（34/34 全通过） | `b2fd53b` |
 | 2026-12-23 | v1.15 | 上线「精选资源检索溯源 + 👎 不喜欢多选原因反馈 + 自动化抓源闭环优化」：全量回填 `discovery` 溯源并卡片展示；新增 `#dislike-modal`（6 项多选原因 + 排除词 + 备注 + `已屏蔽` 恢复 + Gist 云同步）；新增 `data/feedback-rules.json`、`scripts/sync_resource_feedback.py` 与 `config.json` 的 `aiRelevanceAnchors` 强相关性校验，彻底拦截非 AI 传统药政公告等跑偏内容 | `d0f10a2` |
 | 2026-12-23 | v1.16 | 禁用浏览器默认滚动恢复（`history.scrollRestoration = 'manual'`）并清除刷新时残留的站内锚点 `#hash`，同时站内锚点改为平滑滚动不污染地址栏，确保每次刷新页面都稳定回到页面顶部 | `d45ddb7` |
-| 2026-12-23 | v1.17 | 面向零基础用户批量导入 AlphaFold 从浅入深 4 阶段核心资源（Veritasium 科普、EMBL-EBI 官方免费实用指南、《The Illustrated AlphaFold》图解神作、ColabFold 免费实操）入 `NB-7`（全库达 483/483 全文、92 篇中文精读、37/37 原生 Markdown 巡检通过），同步加入精选资源中心并直连 Day 27 课程讲义 | 本次提交 |
+| 2026-12-23 | v1.17 | 面向零基础用户批量导入 AlphaFold 从浅入深 4 阶段核心资源（Veritasium 科普、EMBL-EBI 官方免费实用指南、《The Illustrated AlphaFold》图解神作、ColabFold 免费实操）入 `NB-7`（全库达 483/483 全文、92 篇中文精读、37/37 原生 Markdown 巡检通过），同步加入精选资源中心并直连 Day 27 课程讲义 | `161fe95` |
+| 2026-12-25 | v1.18 | 新增三大主流 Agent 工具（Claude/Claude Code 含 Explore & Meetings、OpenAI Codex、Google Antigravity）每日多渠道新功能教程自动追踪系统：`data/config.json` 新增 `agentToolWatch`、新增 `scripts/discover_agent_tool_updates.py` 并发验真官方 Release + YouTube ≥1万播放 + B站 ≥1万播放 + 微信深度长文并接入 Daily AI Learning Coach，首批入库 15 条全渠道精选教程并同步 6 篇入 `NB-4` | 本次提交 |

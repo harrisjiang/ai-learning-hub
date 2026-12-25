@@ -104,11 +104,22 @@
       "title": "AI原生软件工程全景指南"
     }
   ],
-  "sourceCount": 123,
-  "fullTextCount": 123,
-  "youtubeCount": 7,
-  "lastSynced": "2026-12-22",
+  "sourceCount": 134,
+  "fullTextCount": 134,
+  "youtubeCount": 10,
+  "lastSynced": "2026-12-25",
   "sources": [
+    {
+      "id": "8a57df27-d18d-4fe3-8c44-bbcab08ae70b",
+      "title": "3 Brand New Claude Features - Explore, Profiles, and Apps",
+      "url": "https://www.youtube.com/watch?v=xOf5t-UPcmQ",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "xOf5t-UPcmQ",
+      "hasContent": true,
+      "charCount": 12255,
+      "readingMinutes": 7
+    },
     {
       "id": "154b1e6a-b3e3-44e1-95ec-13dbfefcdd0f",
       "title": "9 Best AI Coding Agents in 2026, Ranked | Context Studios",
@@ -370,8 +381,8 @@
       "kind": "web",
       "youtubeId": null,
       "hasContent": true,
-      "charCount": 13161,
-      "readingMinutes": 7
+      "charCount": 3739,
+      "readingMinutes": 2
     },
     {
       "id": "0f2004b9-c885-45ee-9617-f3a8d3638e1b",
@@ -601,8 +612,8 @@
       "kind": "web",
       "youtubeId": null,
       "hasContent": true,
-      "charCount": 24689,
-      "readingMinutes": 14
+      "charCount": 22392,
+      "readingMinutes": 12
     },
     {
       "id": "d91b8d2c-3ee4-4c14-b5dc-fab08436d17e",
@@ -759,6 +770,17 @@
       "readingMinutes": 5
     },
     {
+      "id": "0ee808a5-e3a1-47f6-bcfc-90137fdff056",
+      "title": "I Invited Claude To My Meetings and Was Totally Worth It (Full Tutorial)",
+      "url": "https://www.youtube.com/watch?v=IA_aE8oqBCM",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "IA_aE8oqBCM",
+      "hasContent": true,
+      "charCount": 4937,
+      "readingMinutes": 3
+    },
+    {
       "id": "f5582b17-cd9b-4cb2-a6a0-c80cb198d995",
       "title": "I/O 2026 developer highlights: Antigravity, Gemini API, AI Studio - Google Blog",
       "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-io-2026-developer-highlights/",
@@ -891,6 +913,17 @@
       "readingMinutes": 12
     },
     {
+      "id": "10b41eec-cb05-4eb4-b253-cc9a42cf1950",
+      "title": "Obsidian连接器：打通跨agent的记忆共享（2026-12-17）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 411,
+      "readingMinutes": 1
+    },
+    {
       "id": "b72e9e80-482b-4498-b780-0ed6c4f9f218",
       "title": "OpenAI Agents API: Why the AI Advantage Is the Harness - Metaveo",
       "url": "https://www.metaveo.ai/blogs/openai-agents-api-next-ai-advantage-is-the-harness",
@@ -931,8 +964,8 @@
       "kind": "web",
       "youtubeId": null,
       "hasContent": true,
-      "charCount": 12379,
-      "readingMinutes": 7
+      "charCount": 3039,
+      "readingMinutes": 2
     },
     {
       "id": "0911d9e0-0d7e-4860-b5c8-acb12a8d28f4",
@@ -1144,6 +1177,17 @@
       "readingMinutes": 8
     },
     {
+      "id": "61af618e-62dc-4360-93a2-b3426200386f",
+      "title": "Super-agent 架构在企业级分布式场景下的实践（2026-12-05）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 412,
+      "readingMinutes": 1
+    },
+    {
       "id": "556ed2ac-7e6d-4b18-b560-d9947db3b51f",
       "title": "THE AGENTIC ENTERPRISE HAS ARRIVED: WHAT APRIL 2026 TELLS US ABOUT THE IMPLEMENTATION GAP | Andreas Hamberger",
       "url": "https://thehambergerreport.com/gen-ai-tuesday/blog/the-agentic-enterprise-has-arrived-what-april-2026-tells-us-about-the",
@@ -1164,6 +1208,17 @@
       "hasContent": true,
       "charCount": 17690,
       "readingMinutes": 10
+    },
+    {
+      "id": "86d553b0-8bdd-4d4f-b9e9-5f99c10db0aa",
+      "title": "The 5 Google Antigravity Features That Put You Ahead of 99% of AI Users",
+      "url": "https://www.youtube.com/watch?v=8HVwFgct87M",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "8HVwFgct87M",
+      "hasContent": true,
+      "charCount": 13929,
+      "readingMinutes": 8
     },
     {
       "id": "ef6d56e0-4db0-4fd1-b182-a5c6bc3ae159",
@@ -1461,6 +1516,72 @@
       "hasContent": true,
       "charCount": 9953,
       "readingMinutes": 6
+    },
+    {
+      "id": "626e32b8-5d6e-4131-9039-3e729a0a5c38",
+      "title": "wx_agy_orch.md",
+      "url": "https://mp.weixin.qq.com/s/v-oiYgT-NfkaMMGtqpP_Yw",
+      "domain": "mp.weixin.qq.com",
+      "kind": "wechat",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 7122,
+      "readingMinutes": 4
+    },
+    {
+      "id": "8d51b7a1-aefb-4b4e-acda-2e679991c75c",
+      "title": "wx_agy_swarm.md",
+      "url": "https://mp.weixin.qq.com/s/KWO0LidKz5r283rUoxJJNw",
+      "domain": "mp.weixin.qq.com",
+      "kind": "wechat",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 7659,
+      "readingMinutes": 4
+    },
+    {
+      "id": "29740231-4dba-42f0-916e-2c7431a3c635",
+      "title": "wx_harness.md",
+      "url": "https://mp.weixin.qq.com/s/hgz0DxFgcfpF1KXOifhe4w",
+      "domain": "mp.weixin.qq.com",
+      "kind": "wechat",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 8806,
+      "readingMinutes": 5
+    },
+    {
+      "id": "b7610da7-73c2-43cb-be01-f9871306d3fa",
+      "title": "投身 AGI 浪潮，字节跳动的探索与思考（2026-12-04）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 291,
+      "readingMinutes": 1
+    },
+    {
+      "id": "2eb4b4f3-b43f-4859-a66d-6910c6127401",
+      "title": "最高13.9w星！5款免费开源神器，专治Agent并行踩坑（2026-12-01）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 983,
+      "readingMinutes": 1
+    },
+    {
+      "id": "45eda80e-f469-44b3-879c-181cc5f88217",
+      "title": "让 Agent “看懂”业务数据：本体（Ontology）在搜索运营中的探索与实践（美团技术团队，2026-12-10）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 386,
+      "readingMinutes": 1
     }
   ]
 }

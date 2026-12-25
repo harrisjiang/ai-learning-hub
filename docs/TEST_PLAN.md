@@ -1,6 +1,6 @@
 # AI Mastery Hub · 功能测试与回归验收文档（TEST PLAN）
 
-> **文档版本**：v1.17  
+> **文档版本**：v1.18  
 > **最后更新**：2026-12-22  
 > **对应文档**：[PRD.md](./PRD.md) · [DESIGN.md](./DESIGN.md)  
 > **维护约定**：每次修改功能需求、架构设计或修复 Bug 时，**必须**同步补充/更新 `PRD.md`、`DESIGN.md` 与本文件中的测试用例及验证记录，并在推送前执行第 1 节快速回归门禁。
@@ -33,7 +33,7 @@ print("ALL_JSON_OK")
 '
 
 # 3) Python 脚本编译、配置加载与英文原文结构巡检门禁
-python3 -m py_compile scripts/discover_daily_feeds.py scripts/check_yesterday_progress.py scripts/sync_user_workspace.py scripts/sync_kb_notebooks.py scripts/fetch_clean_en_markdown.py scripts/sync_resource_feedback.py
+python3 -m py_compile scripts/discover_daily_feeds.py scripts/discover_agent_tool_updates.py scripts/check_yesterday_progress.py scripts/sync_user_workspace.py scripts/sync_kb_notebooks.py scripts/fetch_clean_en_markdown.py scripts/sync_resource_feedback.py
 python3 scripts/fetch_clean_en_markdown.py --audit
 
 # 4) 本地 HTTP 冒烟预览（浏览器打开 http://127.0.0.1:8765 验证无 Console 报错）
@@ -124,7 +124,7 @@ python3 -m http.server 8765
 | 用例 ID | 优先级 | 测试场景 | 操作步骤 | 预期结果 | 最近状态 |
 |---|---|---|---|---|---|
 | `TC-11.1` | P0 | Gist 云进度检查 | 运行 `python3 scripts/check_yesterday_progress.py --user harris` | 返回 `"source": "github_gist"` 及精确的 `completed_slots` / `advance_next_topic` 判定 | ✅ 已验 |
-| `TC-11.2` | P0 | 抓源脚本默认落盘 + `fxtwitter` 校验 | 运行 `python3 scripts/discover_daily_feeds.py --month <YYYY-MM>` | 自动落盘 `/tmp/daily_feed_candidates.json`，成功返回三赛道 X 与微信公众号候选，自动过滤噪声词 | ✅ 已验 |
+| `TC-11.2` | P0 | 双引擎抓源落盘 + 三大工具多渠道教程自动发现 | 分别运行 `scripts/discover_daily_feeds.py` 与 `scripts/discover_agent_tool_updates.py --month <YYYY-MM>` | 自动落盘 `/tmp/daily_feed_candidates.json` 与 `/tmp/agent_tool_updates.json`，实测返回 Claude（含 Explore/Meetings）/ Codex / Antigravity 官方 Release + ≥1万播放 YouTube/B站视频与微信深度长文，并全部携带 `discovery` 溯源 | ✅ 已验 |
 | `TC-11.3` | P0 | NotebookLM 增量同步 | 新增公众号文本源后运行 `python3 scripts/sync_kb_notebooks.py --incremental --notebooks NB-4,NB-7,NB-8` | 仅拉取新增源，更新对应 `data/kb/nb-X*.json`、`data/kb/index.json` 与 `data/plan.json` 计数，0 个 `http` 无效源 | ✅ 已验 (454/454) |
 | `TC-11.4` | P0 | Git 自动提交与推送 | 在 `Commands outside sandbox` 白名单下由自动化执行 `git add / commit / push` | 成功推送至 `origin/main` 并触发 GitHub Pages 更新 | ✅ 已验 |
 
@@ -157,3 +157,4 @@ python3 -m http.server 8765
 | 2026-12-23 | 精选资源检索溯源、`👎` 负反馈闭环与 AI 锚点强校验（TC-08.5 + 门禁） | **全部通过** | 回填 79 条资源 `discovery` 溯源，上线 `#dislike-modal` + `已屏蔽` + Gist 同步 + `sync_resource_feedback.py` + `feedback-rules.json`；单测验证非 AI FDA 药政文章被精准拦截且真实 AI 医疗文章通过，全量门禁全绿 |
 | 2026-12-23 | 刷新页面强制回顶与锚点防跳（TC-01.4 + 门禁） | **全部通过** | 设置 `history.scrollRestoration = 'manual'`、清理刷新时残留的站内 `#hash` 并平滑滚动站内锚点，`node --check app.js` 通过 |
 | 2026-12-23 | AlphaFold 零基础 4 站核心资源入库 NB-7、双语精读与 Day 27 直连（TC-07.3/07.4 + 门禁） | **全部通过** | 导入 Veritasium / EMBL-EBI / The Illustrated AlphaFold / ColabFold 至 NB-7 并生成 5.8 万字完整中文分析与译文（全库 483/483、92 篇中文、37/37 `--audit` 全通过），修复 `sync_kb_notebooks.py` 保留 `format: markdown`，全量门禁全绿 |
+| 2026-12-25 | 三大 Agent 工具新功能多渠道教程自动发现与首批入库（TC-11.2 + 门禁） | **全部通过** | 实跑 `discover_agent_tool_updates.py` 验真获取 12 YouTube + 12 B站 + 4 微信 + 官方 Releases，精选 15 条全渠道教程写入 `plan.json` 并同步 6 篇入 `NB-4`，全量回归门禁与 `--audit` 全绿 |

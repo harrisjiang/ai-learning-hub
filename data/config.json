@@ -137,5 +137,65 @@
       { "kind": "wx", "track": "bio", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" AI制药" },
       { "kind": "wx", "track": "hardware", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" 机器人" }
     ]
+  },
+  "agentToolWatch": {
+    "description": "面向 Claude/Claude Code、OpenAI Codex、Google Antigravity 三大主流 Agent 工具的新功能追踪与多渠道教程自动发现配置",
+    "defaultOutputPath": "/tmp/agent_tool_updates.json",
+    "minYoutubeViews": 10000,
+    "minBilibiliViews": 10000,
+    "maxPerChannel": 4,
+    "tools": [
+      {
+        "id": "claude",
+        "name": "Claude / Claude Code",
+        "keywords": ["claude", "claude code", "claude explore", "claude meetings", "cowork", "anthropic", "auto mode"],
+        "githubRepo": "anthropics/claude-code",
+        "changelogUrl": "https://code.claude.com/docs/en/changelog",
+        "docsUrl": "https://code.claude.com/docs",
+        "youtubeQueries": [
+          "Claude Explore Meetings new feature tutorial 2026",
+          "Claude Code new features tutorial 2026"
+        ],
+        "bilibiliQueries": [
+          "Claude Code 最新功能 教程 2026",
+          "Claude Explore Meetings 教程"
+        ],
+        "wxGhQuery": "\"mp.weixin.qq.com/s/\" \"{month}\" \"Claude\""
+      },
+      {
+        "id": "codex",
+        "name": "OpenAI Codex",
+        "keywords": ["codex", "openai codex", "codex cli", "codex desktop", "codex security", "gpt-6"],
+        "githubRepo": "openai/codex",
+        "changelogUrl": "https://developers.openai.com/codex/changelog",
+        "docsUrl": "https://developers.openai.com/codex",
+        "youtubeQueries": [
+          "OpenAI Codex CLI new features tutorial 2026",
+          "OpenAI Codex app workflow tutorial 2026"
+        ],
+        "bilibiliQueries": [
+          "OpenAI Codex 教程 2026",
+          "Codex CLI 最新功能 实战"
+        ],
+        "wxGhQuery": "\"mp.weixin.qq.com/s/\" \"{month}\" \"Codex\""
+      },
+      {
+        "id": "antigravity",
+        "name": "Google Antigravity",
+        "keywords": ["antigravity", "google antigravity", "agy", "gemini 4", "agent manager"],
+        "githubRepo": "",
+        "changelogUrl": "https://antigravity.google/changelog",
+        "docsUrl": "https://antigravity.google/docs",
+        "youtubeQueries": [
+          "Google Antigravity tutorial new features 2026",
+          "Google Antigravity agent IDE walkthrough 2026"
+        ],
+        "bilibiliQueries": [
+          "Google Antigravity 教程 2026",
+          "Antigravity 最新功能 实战"
+        ],
+        "wxGhQuery": "\"mp.weixin.qq.com/s/\" \"{month}\" \"Antigravity\""
+      }
+    ]
   }
 }

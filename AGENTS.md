@@ -15,7 +15,7 @@
 ## 3. 发版前必跑回归门禁
 ```bash
 node --check app.js
-python3 -m py_compile scripts/discover_daily_feeds.py scripts/check_yesterday_progress.py scripts/sync_user_workspace.py scripts/sync_kb_notebooks.py scripts/fetch_clean_en_markdown.py scripts/sync_resource_feedback.py
+python3 -m py_compile scripts/discover_daily_feeds.py scripts/discover_agent_tool_updates.py scripts/check_yesterday_progress.py scripts/sync_user_workspace.py scripts/sync_kb_notebooks.py scripts/fetch_clean_en_markdown.py scripts/sync_resource_feedback.py
 python3 scripts/fetch_clean_en_markdown.py --audit
 ```
 同时校验 `data/*.json`、`data/curriculum/*.json` 与 `data/kb/index.json` 合法且精选资源无重复 URL。

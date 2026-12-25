@@ -4155,6 +4155,9 @@ function initKbReader() {
 const DISCOVERY_SOURCE_LABELS = {
   github_code_search: 'GitHub 检索',
   hn_algolia: 'HN 趋势检索',
+  youtube_search: 'YouTube 趋势检索',
+  bilibili_search: 'B站热门检索',
+  agent_tool_watch: '三大工具官方追踪',
   web_search: '全网定向搜索',
   curated_seed: '官方/人工严选',
 };

@@ -7,7 +7,7 @@
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 483,
+    "totalSources": 494,
     "paceMode": "continuous_atomic_with_systematic_courses"
   },
   "tracks": [
@@ -98,7 +98,7 @@
       "title": "4. AI原生软件工程与全栈开发实践",
       "category": "核心底座",
       "track": "coding",
-      "sources": 123,
+      "sources": 134,
       "artifacts": [
         "信息图"
       ],
@@ -597,6 +597,125 @@
   "resources": {
     "youtube": [
       {
+        "title": "3 Brand New Claude Features - Explore, Profiles, and Apps（Claude Explore 新功能逐项实操教程）",
+        "channel": "Futurepedia",
+        "url": "https://www.youtube.com/watch?v=xOf5t-UPcmQ",
+        "viewsLabel": "2.8万+ 播放",
+        "tool": "Claude Explore / Profiles / Apps",
+        "track": "coding",
+        "publishDate": "2026-12-11",
+        "addedDate": "2026-12-25",
+        "summary": "详细演示 Anthropic 2026 年 12 月上线的 Claude Explore（团队/公共交互式 Artifact 发现与 Make your own 一键复刻）、Profiles 与 Apps 三大新功能完整工作流。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Explore Meetings new feature tutorial 2026",
+          "matchedKeywords": [
+            "claude",
+            "claude explore"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
+        "title": "I Invited Claude To My Meetings and Was Totally Worth It（Claude Meetings 实时会议协同完整教程）",
+        "channel": "Educraft",
+        "url": "https://www.youtube.com/watch?v=IA_aE8oqBCM",
+        "viewsLabel": "1.0万+ 播放",
+        "tool": "Claude Meetings",
+        "track": "coding",
+        "publishDate": "2026-11-22",
+        "addedDate": "2026-12-25",
+        "summary": "手把手演示如何将 Claude Meetings 接入实时 Google Meet 会议：不止自动纪要，还能在会议聊天区实时答疑、边开会边生成项目文档与白板，大幅缩短会后整理耗时。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Explore Meetings new feature tutorial 2026",
+          "matchedKeywords": [
+            "claude",
+            "claude meetings"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
+        "title": "Claude Changed Completely: Here’s What Matters (in 2027)（Claude 全家桶与 Cowork 最新核心变化精讲）",
+        "channel": "Jeff Su",
+        "url": "https://www.youtube.com/watch?v=Ck_0F6BGSP0",
+        "viewsLabel": "25.4万+ 播放",
+        "tool": "Claude / Cowork / Claude Code",
+        "track": "coding",
+        "publishDate": "2026-12-22",
+        "addedDate": "2026-12-25",
+        "summary": "25 万播放高赞梳理：系统拆解最新一代 Claude 桌面端、Cowork 本地文件系统代理与日常高效工作流真正值得立刻上手的核心更新。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Code new features tutorial 2026",
+          "matchedKeywords": [
+            "claude",
+            "cowork"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
+        "title": "The 5 Google Antigravity Features That Put You Ahead of 99% of AI Users（Antigravity 5 大杀手级高阶功能）",
+        "channel": "Ali H. Salem",
+        "url": "https://www.youtube.com/watch?v=8HVwFgct87M",
+        "viewsLabel": "26.6万+ 播放",
+        "tool": "Google Antigravity",
+        "track": "coding",
+        "publishDate": "2026-12-19",
+        "addedDate": "2026-12-25",
+        "summary": "26 万播放实战指南：深入拆解 Google Antigravity 联动最新 Gemini 4 模型的 5 大高阶工作流，包括多智能体并行编排、内置浏览器验证与后台自动化任务。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Google Antigravity tutorial new features 2026",
+          "matchedKeywords": [
+            "antigravity",
+            "google antigravity"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
+        "title": "Learn 99% of Codex in One Video（OpenAI Codex CLI & App 一站式系统精讲）",
+        "channel": "Tech With Tim",
+        "url": "https://www.youtube.com/watch?v=oBvuhcdSsuw",
+        "viewsLabel": "12.2万+ 播放",
+        "tool": "OpenAI Codex",
+        "track": "coding",
+        "publishDate": "2026-11-06",
+        "addedDate": "2026-12-25",
+        "summary": "12 万播放系统课：从安装配置到工作流编排、多任务并行与云端部署，一集打通 OpenAI Codex 最新 CLI 与 App 核心实战技巧。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "OpenAI Codex app workflow tutorial 2026",
+          "matchedKeywords": [
+            "codex"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
+        "title": "How to Use OpenAI Codex (Step-by-Step Tutorial)（OpenAI Codex 保姆级从零实战）",
+        "channel": "Kevin Stratvert",
+        "url": "https://www.youtube.com/watch?v=7XzjQa8z0uc",
+        "viewsLabel": "35.9万+ 播放",
+        "tool": "OpenAI Codex",
+        "track": "coding",
+        "publishDate": "2026-10-08",
+        "addedDate": "2026-12-25",
+        "summary": "35.9 万播放高口碑入门实战：用真实项目从想法到上线一步步演示 OpenAI Codex 的提示词拆分、工具调用与迭代调试全流程。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "OpenAI Codex CLI new features tutorial 2026",
+          "matchedKeywords": [
+            "codex",
+            "openai codex"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
         "track": "coding",
         "title": "FULL Claude Code Course for Beginners in 2026! (Become a PRO!)",
         "channel": "AI Master",
@@ -859,6 +978,66 @@
     ],
     "bilibili": [
       {
+        "title": "【最新GPT合并版Codex】2026最新Codex保姆级完整教程：从入门到进阶60分钟速通",
+        "author": "李宏毅agent",
+        "bvid": "BV1xYYL6rE1F",
+        "url": "https://www.bilibili.com/video/BV1xYYL6rE1F/",
+        "tag": "Codex 系统教程 · 28.3万播放",
+        "track": "coding",
+        "publishDate": "2026-09-11",
+        "addedDate": "2026-12-25",
+        "summary": "28.3 万播放 B 站高赞中文系统课：完整演示 OpenAI Codex App 与 CLI 四大形态安装配置、核心功能与真实工程实战全流程。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Claude Code 最新功能 教程 2026",
+          "matchedKeywords": [
+            "codex",
+            "claude code"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
+        "title": "Google官方大幅提升Gemini 4 Argon可用额度！Antigravity IDE最新配额与实测对比解析",
+        "author": "DP_IT",
+        "bvid": "BV18anz6jECz",
+        "url": "https://www.bilibili.com/video/BV18anz6jECz/",
+        "tag": "Antigravity 实测 · 5.5万播放",
+        "track": "coding",
+        "publishDate": "2026-10-21",
+        "addedDate": "2026-12-25",
+        "summary": "UP 主 DP_IT 实测拆解 Google Antigravity IDE 中 Gemini 4 模型配额机制、Token 换算与不同订阅层级的工程性价比对比。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Antigravity 最新功能 实战",
+          "matchedKeywords": [
+            "antigravity",
+            "gemini 4"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
+        "title": "Matt Pocock 开源工具 Sandcastle：把 Claude Code / Codex 装进 Docker 沙箱全自动写代码【中英字幕】",
+        "author": "ChHsich",
+        "bvid": "BV1CWgJ69EGE",
+        "url": "https://www.bilibili.com/video/BV1CWgJ69EGE/",
+        "tag": "Claude Code × Codex 沙箱 · 1.1万播放",
+        "track": "coding",
+        "publishDate": "2026-08-13",
+        "addedDate": "2026-12-25",
+        "summary": "结合 TypeScript 开源工具 Sandcastle 演示如何在隔离 Docker 沙箱里安全运行 Claude Code 与 Codex 无人值守认领 Issue、实现、Review 并合并代码。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Codex CLI 最新功能 实战",
+          "matchedKeywords": [
+            "codex",
+            "claude code"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
         "track": "coding",
         "title": "NotebookLM × Antigravity 五大进阶玩法（已转存入库）",
         "tag": "已转写 · 必看",
@@ -1093,6 +1272,66 @@
       }
     ],
     "blogs": [
+      {
+        "title": "Claude Code 官方实时更新日志（Changelog）：Auto Mode、Computer Use CLI、/cd、/plugin eval 与跨会话协同",
+        "org": "Anthropic Official Docs",
+        "url": "https://code.claude.com/docs/en/changelog",
+        "tag": "官方一手 Changelog",
+        "track": "coding",
+        "publishDate": "2026-12-24",
+        "addedDate": "2026-12-25",
+        "summary": "追踪 Claude Code 每一个版本（当前已至 v2.1.358）的最权威一手入口，包含 Auto Mode 智能安全分类器、终端 Computer Use、子代理嵌套、/cd 与 /plugin eval 等全部新功能用法。",
+        "excerpt": "Official Claude Code changelog covering Auto Mode, CLI Computer Use, cross-session messaging, and /plugin eval.",
+        "discovery": {
+          "source": "agent_tool_watch",
+          "query": "Claude Code official changelog monitor",
+          "matchedKeywords": [
+            "claude",
+            "claude code"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
+        "title": "OpenAI Codex 官方更新日志（Changelog）：/presets、/tui 全屏交互、F8 语音模式、实时纠偏与 GPT-6.1 Sol",
+        "org": "OpenAI Developers",
+        "url": "https://developers.openai.com/codex/changelog",
+        "tag": "官方一手 Changelog",
+        "track": "coding",
+        "publishDate": "2026-12-25",
+        "addedDate": "2026-12-25",
+        "summary": "追踪 OpenAI Codex CLI、Desktop App 与 Codex Security 每次更新的一手官方日志，涵盖 /presets 快捷模板、/tui 全屏搜索、/voice 语音对话、任务 @ 引用与响应中实时 Steering 纠偏。",
+        "excerpt": "Official OpenAI Codex changelog covering CLI v0.156-v0.181, /presets, fullscreen /tui, voice mode, and instant steering.",
+        "discovery": {
+          "source": "agent_tool_watch",
+          "query": "OpenAI Codex official changelog monitor",
+          "matchedKeywords": [
+            "codex",
+            "openai codex"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
+        "title": "Google Antigravity 官方更新日志（Changelog）：v2.42.0、agy acp 外接 IDE 协议、会话分叉与 Automations 自动化",
+        "org": "Google Antigravity",
+        "url": "https://antigravity.google/changelog",
+        "tag": "官方一手 Changelog",
+        "track": "coding",
+        "publishDate": "2026-12-23",
+        "addedDate": "2026-12-25",
+        "summary": "Google Antigravity 桌面端与 CLI 官方发版日志，系统记录内置浏览器拾取器、Conversation Forking 会话分叉、agy acp 协议、/usage 配额查看、Automations 与 Gemini 4 多模型编排更新。",
+        "excerpt": "Official Google Antigravity release notes for App v2.42.0, CLI v1.5.31, ACP server mode, and Gemini 4 orchestration.",
+        "discovery": {
+          "source": "agent_tool_watch",
+          "query": "Google Antigravity official changelog monitor",
+          "matchedKeywords": [
+            "antigravity",
+            "google antigravity"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
       {
         "title": "AlphaFold: A Practical Guide（EMBL-EBI 官方免费零基础实战课：看懂 pLDDT / PAE / ipTM）",
         "org": "EMBL-EBI × DeepMind",
@@ -2158,6 +2397,69 @@
       }
     ],
     "wechat": [
+      {
+        "title": "一文搞懂 Agent Harness 技术架构：Claude Code、Codex、Antigravity、DeepSeek Harness、WorkBuddy",
+        "author": "架构师带你玩转AI",
+        "category": "三大工具横评",
+        "wordCount": "7,753 字",
+        "url": "https://mp.weixin.qq.com/s/hgz0DxFgcfpF1KXOifhe4w",
+        "track": "coding",
+        "publishDate": "2026-12-08",
+        "addedDate": "2026-12-25",
+        "summary": "7,753 字深度架构拆解：横向对比 Claude Code、OpenAI Codex、Google Antigravity、DeepSeek Harness 与 WorkBuddy 五大运行时系统在上下文管理、工具权限边界、错误恢复与多 Agent 协作上的工程差异。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" \"Codex\"",
+          "matchedKeywords": [
+            "codex",
+            "claude code",
+            "antigravity"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
+        "title": "Antigravity 的多Agent多模型编排器洞察",
+        "author": "Vibe编码",
+        "category": "Antigravity 深度",
+        "wordCount": "6,650 字",
+        "url": "https://mp.weixin.qq.com/s/v-oiYgT-NfkaMMGtqpP_Yw",
+        "track": "coding",
+        "publishDate": "2026-12-06",
+        "addedDate": "2026-12-25",
+        "summary": "6,650 字系统拆解 Google Antigravity 的四层正交模型与多智能体编排体系：详解 Gemini 4 Carbon/Hydrogen/Neon 协同、Orchestrator 复合模型路由、Dynamic Workflows、Swarm、Boost 与 Teamwork 的底层机制。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" \"Antigravity\"",
+          "matchedKeywords": [
+            "antigravity",
+            "google antigravity",
+            "agy",
+            "gemini 4"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
+      {
+        "title": "Google悄悄大改了多智能体架构！（谷歌 Antigravity Swarm 集群深度拆解）",
+        "author": "Datawhale",
+        "category": "Antigravity Swarm",
+        "wordCount": "7,244 字",
+        "url": "https://mp.weixin.qq.com/s/KWO0LidKz5r283rUoxJJNw",
+        "track": "coding",
+        "publishDate": "2026-12-02",
+        "addedDate": "2026-12-25",
+        "summary": "Datawhale 7,244 字深度拆解：同一大模型权重从单 Agent 切换为 Antigravity 原生 Swarm 多智能体集群后基准得分从 12.8% 跃升至 39.0%，详述上下文隔离、并行文件冲突避免与命令行调度原理。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" \"Antigravity\"",
+          "matchedKeywords": [
+            "antigravity",
+            "google antigravity"
+          ],
+          "discoveredAt": "2026-12-25"
+        }
+      },
       {
         "track": "coding",
         "title": "让 Agent “看懂”业务数据：本体（Ontology）在搜索运营中的探索与实践",
