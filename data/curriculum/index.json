@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-25",
-  "totalDays": 33,
+  "lastUpdated": "2026-12-27",
+  "totalDays": 35,
   "catalog": [
     {
       "dayNumber": 1,
@@ -332,6 +332,26 @@
       "focusTrack": "hardware",
       "focusNotebook": "NB-8",
       "starterFilename": "day33_racket_match_report.py"
+    },
+    {
+      "dayNumber": 34,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 4,
+      "badge": "Day 34 · AI 医疗生物 04",
+      "headline": "MedGemma 2 端侧医学多模态与 HL7 FHIR R4 脱敏工具调用实战",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "starterFilename": "day34_fhir_tool_call.py"
+    },
+    {
+      "dayNumber": 35,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 5,
+      "badge": "Day 35 · AI 医疗生物 05 收官",
+      "headline": "临床 AI 合规门禁（Safety Gate）与 FDA AI/ML SaMD 检查清单实战",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "starterFilename": "day35_bio_safety_gate.py"
     }
   ]
 }

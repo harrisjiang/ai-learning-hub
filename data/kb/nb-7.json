@@ -91,10 +91,10 @@
     }
   ],
   "studioArtifacts": [],
-  "sourceCount": 72,
-  "fullTextCount": 72,
+  "sourceCount": 80,
+  "fullTextCount": 80,
   "youtubeCount": 7,
-  "lastSynced": "2026-12-23",
+  "lastSynced": "2026-12-27",
   "sources": [
     {
       "id": "bcc6fe05-1f9f-4380-ae85-16bae46d33f4",
@@ -183,6 +183,17 @@
       "hasContent": true,
       "charCount": 36809,
       "readingMinutes": 20
+    },
+    {
+      "id": "39d9e562-0707-49b4-85e6-fbb5bded165d",
+      "title": "AlphaFold Kinome Maps Cell Signaling Across Six Species - Emergent",
+      "url": "https://emergent.sh/news/alphafold-kinome-maps-cell-signaling-across",
+      "domain": "emergent.sh",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 21210,
+      "readingMinutes": 12
     },
     {
       "id": "4e6080fc-b5eb-41ed-9516-82877cfeea8e",
@@ -306,6 +317,17 @@
       "readingMinutes": 7
     },
     {
+      "id": "af0cff4c-f179-4a70-af03-96dafc02ce10",
+      "title": "DriftLite: Lightweight Drift Control for Inference-Time Scaling of Diffusion Models - arXiv",
+      "url": "https://arxiv.org/pdf/2509.21655",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 80066,
+      "readingMinutes": 44
+    },
+    {
       "id": "66f71037-aba2-4882-b358-aa3f6c26d165",
       "title": "Evo 2: DNA Foundation Model - Arc Institute",
       "url": "https://arcinstitute.org/tools/evo",
@@ -403,6 +425,17 @@
       "hasContent": true,
       "charCount": 24583,
       "readingMinutes": 14
+    },
+    {
+      "id": "1d9755d5-8cac-4c84-b6ce-936670f74456",
+      "title": "FHIR-AgentBench: Benchmarking LLM Agents for Realistic Interoperable EHR Question Answering - arXiv",
+      "url": "https://arxiv.org/pdf/2509.19319",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 60269,
+      "readingMinutes": 33
     },
     {
       "id": "f3d4f17f-092a-4eba-b24a-b4f44e193d78",
@@ -614,6 +647,17 @@
       "readingMinutes": 31
     },
     {
+      "id": "7c550f92-0ed4-4653-8a37-14f3318bf2fc",
+      "title": "MedGemma 2 Deploy: 26B MoE & E4B GPU Guide (2026) - Spheron Network",
+      "url": "https://www.spheron.network/blog/deploy-medgemma-2-on-gpu-cloud-google-s-open-health-model-20/",
+      "domain": "spheron.network",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 30683,
+      "readingMinutes": 17
+    },
+    {
       "id": "4587bcd1-ba0b-488e-9e00-41078eee4e1a",
       "title": "MedGemma Technical Report - arXiv",
       "url": "https://arxiv.org/html/2507.05201v4",
@@ -623,6 +667,17 @@
       "hasContent": true,
       "charCount": 80066,
       "readingMinutes": 44
+    },
+    {
+      "id": "c3062555-bbe5-472f-b3c1-ef263b8db405",
+      "title": "MedGemma | Health AI Developer Foundations",
+      "url": "https://developers.google.com/health-ai-developer-foundations/medgemma",
+      "domain": "developers.google.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 20606,
+      "readingMinutes": 11
     },
     {
       "id": "92a6569c-df5c-448c-ae19-3eb912b557f4",
@@ -647,6 +702,17 @@
       "readingMinutes": 44
     },
     {
+      "id": "d0e02f5d-e491-42fa-827e-b6e2310cbc1c",
+      "title": "Prime-FM: Outperforming 2026 pegRNA Design SOTA with Nucleic Acid Foundation Models",
+      "url": "https://gamowlabs.com/prime-fm-pegrna-design-with-foundation-models",
+      "domain": "gamowlabs.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 29872,
+      "readingMinutes": 17
+    },
+    {
       "id": "350b3f27-ff9a-4ec6-b37b-14adf00824cc",
       "title": "Python SMART on FHIR client - GitHub",
       "url": "https://github.com/smart-on-fhir/client-py",
@@ -656,6 +722,17 @@
       "hasContent": true,
       "charCount": 23144,
       "readingMinutes": 13
+    },
+    {
+      "id": "eca5b07d-08ee-420f-b0f0-6d577febc8f8",
+      "title": "Quantitative Benchmarking of an Autonomous Agentic AI Versus Board-Certified Clinicians in a - arXiv",
+      "url": "https://arxiv.org/pdf/2507.22902",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 61618,
+      "readingMinutes": 34
     },
     {
       "id": "d4ef7d2b-0777-4e88-a5e0-41625ab1dee6",
@@ -678,6 +755,17 @@
       "hasContent": true,
       "charCount": 68790,
       "readingMinutes": 38
+    },
+    {
+      "id": "27f3c7c6-a31f-4e66-996a-773299b9a9bf",
+      "title": "Screening of Biosecurity Features in Metagenomic Data with Evo 2 Probes - arXiv",
+      "url": "https://arxiv.org/pdf/2607.14070",
+      "domain": "arxiv.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 57983,
+      "readingMinutes": 32
     },
     {
       "id": "669c0235-bf28-4586-a624-735f5dab152c",

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-25",
-  "totalDays": 33,
+  "lastUpdated": "2026-12-27",
+  "totalDays": 35,
   "days": [
     {
       "dayNumber": 1,
@@ -4634,6 +4634,242 @@
           {
             "label": "📚 NB-8 AIoT与网球羽毛球运动智能硬件",
             "nbCode": "NB-8",
+            "sourceId": ""
+          }
+        ]
+      }
+    },
+    {
+      "dayNumber": 34,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 4,
+      "badge": "Day 34 · AI 医疗生物 04",
+      "headline": "MedGemma 2 端侧医学多模态与 HL7 FHIR R4 脱敏工具调用实战",
+      "focusNotebook": "NB-7",
+      "focusTrack": "bio",
+      "mission": {
+        "input40": "精读 Google Research《Introducing MedGemma 2》（https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/），重点理清：① 为什么医疗 AI 不能直接把裸病历塞给通用云端大模型？② MedGemma 2（26B MoE + 端侧 E4B）如何通过原生工具调用查询 HL7 FHIR R4 / SQL 并引用指南？③ 进入模型前为什么必须做 PHI 脱敏？",
+        "practice60": "在本地创建 ~/ai-practice/day34 目录，运行纯 Python 零依赖脚本 day34_fhir_tool_call.py。补全 TODO 1（正则脱敏身份证/手机/邮箱）、TODO 2（解析 FHIR Bundle 中的 Observation）、TODO 3（规则判定 HbA1c 与收缩压异常告警），确认 ALL CHECKS PASSED。",
+        "review20": "合上代码用 3 句话复述：脱敏正则表达式为什么必须“先长后短（先身份证再手机号）”、为什么临床 AI 要基于 FHIR R4 结构化工具查询而非纯自由对话，以及 MedGemma 2 E4B 端侧本地部署对医院隐私合规的价值。"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+          "label": "Google Research: MedGemma 2 官方博客",
+          "track": "bio",
+          "links": [
+            {
+              "label": "🏥 Google Research: Introducing MedGemma 2",
+              "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/"
+            },
+            {
+              "label": "📚 打开 NB-7：AI 医疗与生物研发前沿",
+              "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+              "nbCode": "NB-7"
+            }
+          ]
+        },
+        "practice60": {
+          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+          "label": "NB-7 FHIR Agent 参考资料",
+          "track": "bio",
+          "links": [
+            {
+              "label": "📚 打开 NB-7 查看 HealthChain / FHIR MCP 资料",
+              "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+              "nbCode": "NB-7"
+            }
+          ]
+        },
+        "review20": {
+          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+          "label": "打开 NB-7 保存 Day 34 复盘笔记",
+          "track": "bio"
+        }
+      },
+      "studyTips": [
+        "🌱 零基础前置桥接：HL7 FHIR R4 就是全球医院通用的“标准 JSON 病历信封”，里面每项检验结果（如糖化血红蛋白 HbA1c、血压）都放在固定字段 `Observation.valueQuantity` 里，AI 工具精准查信封比猜一段乱糟糟的文本可靠得多！",
+        "写隐私脱敏（PHI Redaction）正则时务必“先匹配长格式（18 位身份证），再带数字边界匹配短格式（11 位手机号）”，否则身份证中间的 11 位数字会被误当手机号替换掉。",
+        "临床 AI 安全铁律：阈值判断与剂量计算交给确定性 Python 代码/工具，LLM 只负责理解意图与组织带引用的解释文案。"
+      ],
+      "practicePlaybook": {
+        "title": "60 分钟零成本实战：临床文本 PHI 脱敏 + FHIR R4 指标解析与异常告警",
+        "modeBadge": "🆓 零 API Key & 零 pip 安装 · 纯 Python 标准库 re 即可运行",
+        "estimatedMinutes": 60,
+        "goalPlain": "用白话讲清楚你在做什么：不碰真实患者数据也不用调用任何云端 API，直接用纯 Python 搭建一个“隐私安全前置过滤器 + FHIR R4 检验指标解析器”，体验 MedGemma 2 / FHIR MCP Agent 底层真正依赖的脱敏与结构化工具调用！",
+        "architectureFlow": "[原始临床文本 + FHIR Bundle] ──► [PHI 正则脱敏] ──► [解析 Observation 指标] ──► [确定性异常阈值告警]",
+        "prerequisites": [
+          {
+            "label": "1. 创建 Day 34 练习目录（纯 Python 标准库，无需 pip install）",
+            "cmd": "mkdir -p ~/ai-practice/day34 && cd ~/ai-practice/day34 && python3 --version"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "下载模板并先跑通基线（10 分钟）",
+            "explain": "保存 `day34_fhir_tool_call.py` 后直接运行，观察手机/邮箱/身份证原样泄露、解析指标与告警为空。",
+            "cmd": "python3 day34_fhir_tool_call.py",
+            "expectedOutput": "脱敏病历仍包含 13800138000 / test@hospital.org / 11010119900101123X。"
+          },
+          {
+            "step": 2,
+            "title": "补全 TODO 1：顺序安全的 PHI 脱敏函数（20 分钟）",
+            "explain": "先脱敏 18 位身份证，再带 `(?<!\\d)...(?!\\d)` 边界脱敏 11 位手机号，最后脱敏邮箱。",
+            "cmd": "python3 day34_fhir_tool_call.py",
+            "expectedOutput": "输出 `脱敏病历: 患者手机 [PHONE_REDACTED]，邮箱 [EMAIL_REDACTED]，身份证 [ID_REDACTED]。`"
+          },
+          {
+            "step": 3,
+            "title": "补全 TODO 2 + TODO 3：解析 Observation 与异常阈值告警（30 分钟）",
+            "explain": "过滤 `resourceType == 'Observation'` 提取 `code/value/unit`，并判定 HbA1c >= 6.5 与收缩压 >= 140 告警。",
+            "cmd": "python3 day34_fhir_tool_call.py",
+            "expectedOutput": "识别 3 项指标与 2 条中文异常提示，打印 ALL CHECKS PASSED。"
+          }
+        ],
+        "starterFilename": "day34_fhir_tool_call.py",
+        "starterCode": "#!/usr/bin/env python3\n\"\"\"Day 34 零成本实战（含 3 处 TODO）：PHI 隐私脱敏 + FHIR R4 Observation 解析与异常告警\"\"\"\nfrom __future__ import annotations\nimport re\n\n\ndef redact_phi(text: str) -> str:\n    # TODO 1: 先用正则脱敏 18 位身份证，再脱敏 11 位手机号（带数字边界）和邮箱\n    return text\n\n\ndef parse_fhir_observations(bundle: dict) -> list[dict]:\n    # TODO 2: 遍历 bundle[\"entry\"] 提取 resourceType == \"Observation\" 的 code/value/unit\n    return []\n\n\ndef flag_abnormal_labs(obs: list[dict]) -> list[str]:\n    # TODO 3: 检测 HbA1c >= 6.5 或 Systolic BP >= 140 并返回中文告警列表\n    return []\n\n\ndef main() -> None:\n    bundle = {\n        \"resourceType\": \"Bundle\",\n        \"entry\": [\n            {\"resource\": {\"resourceType\": \"Patient\", \"name\": [{\"text\": \"张三\"}], \"telecom\": [{\"value\": \"13800138000\"}]}},\n            {\"resource\": {\"resourceType\": \"Observation\", \"code\": {\"text\": \"HbA1c\"}, \"valueQuantity\": {\"value\": 7.1, \"unit\": \"%\"}}},\n            {\"resource\": {\"resourceType\": \"Observation\", \"code\": {\"text\": \"Systolic BP\"}, \"valueQuantity\": {\"value\": 146, \"unit\": \"mmHg\"}}},\n            {\"resource\": {\"resourceType\": \"Observation\", \"code\": {\"text\": \"Heart Rate\"}, \"valueQuantity\": {\"value\": 72, \"unit\": \"bpm\"}}},\n        ],\n    }\n    raw_note = \"患者手机 13800138000，邮箱 test@hospital.org，身份证 11010119900101123X。\"\n    print(\"脱敏病历:\", redact_phi(raw_note))\n    obs = parse_fhir_observations(bundle)\n    print(\"解析指标:\", obs)\n    print(\"异常提示:\", flag_abnormal_labs(obs))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "solutionCode": "#!/usr/bin/env python3\n\"\"\"Day 34 零成本实战（参考答案）：PHI 隐私脱敏 + FHIR R4 Observation 解析与异常告警\"\"\"\nfrom __future__ import annotations\nimport re\n\n\ndef redact_phi(text: str) -> str:\n    # 先脱敏 18 位身份证，再用负向数字边界脱敏 11 位手机号，避免子串误匹配\n    text = re.sub(r\"(?<!\\d)\\d{17}[\\dXx](?!\\d)\", \"[ID_REDACTED]\", text)\n    text = re.sub(r\"(?<!\\d)1[3-9]\\d{9}(?!\\d)\", \"[PHONE_REDACTED]\", text)\n    text = re.sub(r\"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\", \"[EMAIL_REDACTED]\", text)\n    return text\n\n\ndef parse_fhir_observations(bundle: dict) -> list[dict]:\n    results: list[dict] = []\n    for entry in (bundle.get(\"entry\") or []):\n        res = entry.get(\"resource\") or {}\n        if res.get(\"resourceType\") != \"Observation\":\n            continue\n        code = ((res.get(\"code\") or {}).get(\"text\")) or \"unknown\"\n        vq = res.get(\"valueQuantity\") or {}\n        results.append({\n            \"code\": code,\n            \"value\": vq.get(\"value\"),\n            \"unit\": vq.get(\"unit\") or \"\",\n        })\n    return results\n\n\ndef flag_abnormal_labs(obs: list[dict]) -> list[str]:\n    alerts: list[str] = []\n    for item in obs:\n        val = item.get(\"value\")\n        if val is None:\n            continue\n        if \"HbA1c\" in item[\"code\"] and val >= 6.5:\n            alerts.append(f\"HbA1c 偏高 ({val}{item['unit']} >= 6.5%)\")\n        if \"Systolic BP\" in item[\"code\"] and val >= 140:\n            alerts.append(f\"收缩压偏高 ({val} {item['unit']} >= 140)\")\n    return alerts\n\n\ndef main() -> None:\n    bundle = {\n        \"resourceType\": \"Bundle\",\n        \"entry\": [\n            {\"resource\": {\"resourceType\": \"Patient\", \"name\": [{\"text\": \"张三\"}], \"telecom\": [{\"value\": \"13800138000\"}]}},\n            {\"resource\": {\"resourceType\": \"Observation\", \"code\": {\"text\": \"HbA1c\"}, \"valueQuantity\": {\"value\": 7.1, \"unit\": \"%\"}}},\n            {\"resource\": {\"resourceType\": \"Observation\", \"code\": {\"text\": \"Systolic BP\"}, \"valueQuantity\": {\"value\": 146, \"unit\": \"mmHg\"}}},\n            {\"resource\": {\"resourceType\": \"Observation\", \"code\": {\"text\": \"Heart Rate\"}, \"valueQuantity\": {\"value\": 72, \"unit\": \"bpm\"}}},\n        ],\n    }\n    raw_note = \"患者手机 13800138000，邮箱 test@hospital.org，身份证 11010119900101123X。\"\n    clean_note = redact_phi(raw_note)\n    obs = parse_fhir_observations(bundle)\n    alerts = flag_abnormal_labs(obs)\n    print(\"脱敏病历:\", clean_note)\n    print(\"解析指标:\", obs)\n    print(\"异常提示:\", alerts)\n    assert \"13800138000\" not in clean_note and \"test@hospital.org\" not in clean_note and \"11010119900101123X\" not in clean_note\n    assert len(obs) == 3 and len(alerts) == 2\n    print(\"ALL CHECKS PASSED\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "expectedConsoleOutput": "脱敏病历: 患者手机 [PHONE_REDACTED]，邮箱 [EMAIL_REDACTED]，身份证 [ID_REDACTED]。\n解析指标: [{'code': 'HbA1c', 'value': 7.1, 'unit': '%'}, {'code': 'Systolic BP', 'value': 146, 'unit': 'mmHg'}, {'code': 'Heart Rate', 'value': 72, 'unit': 'bpm'}]\n异常提示: ['HbA1c 偏高 (7.1% >= 6.5%)', '收缩压偏高 (146 mmHg >= 140)']\nALL CHECKS PASSED",
+        "troubleshooting": [
+          {
+            "issue": "身份证被替换成了 `110101[PHONE_REDACTED]X`",
+            "fix": "确保身份证脱敏语句放在手机号之前，且手机号正则前后加上 `(?<!\\d)` 与 `(?!\\d)` 边界。"
+          },
+          {
+            "issue": "Patient 资源也被当成 Observation 解析了",
+            "fix": "循环里先判断 `if res.get('resourceType') != 'Observation': continue`。"
+          }
+        ],
+        "realModelUpgrade": "下一步可结合 NB-7 中的 `HealthChain` / `HumOS FHIR MCP` 与本地 LiteRT-LM 运行 MedGemma 2 E4B（完全离线不上传病历！），把本脚本封装成一个标准 MCP Tool。",
+        "bonusChallenge": "为 `redact_phi` 增加中文姓名简单掩码（如匹配 `患者[:：]?\\s*([\\u4e00-\\u9fff]{2,3})`），并给 `flag_abnormal_labs` 增加心率异常（<50 或 >100 bpm）告警。"
+      },
+      "reviewGuide": {
+        "question": "正则脱敏为何先长后短、临床 AI 为何基于 FHIR R4 工具调用，以及 MedGemma 2 E4B 端侧价值",
+        "referenceAnswer": [
+          "1. 18 位身份证内部可能包含 `1[3-9]\\d{9}` 连续子串；先匹配长格式身份证并加数字边界 `(?<!\\d)...(?!\\d)`，才能避免把身份证误脱敏成半截手机号残留明文。",
+          "2. FHIR R4 把检验值、单位、时间规范化放在固定 JSON 字段中，Agent 调用工具精确取数 + 确定性阈值判断能极大减少幻觉与计算错误。",
+          "3. MedGemma 2 E4B 借助 LiteRT-LM 在本地端侧离线运行，敏感病历数据无需离开院内/本地设备，直接满足临床隐私合规要求。"
+        ],
+        "summaryTemplate": "【Day 34 复盘】PHI 脱敏正则先长后短并加数字边界防误伤；临床 AI 走 FHIR R4 结构化工具取数 + 确定性计算防幻觉；MedGemma 2 E4B 支持端侧离线部署守护隐私合规。",
+        "sourceRefs": [
+          {
+            "label": "📚 NB-7 AI 医疗与生物研发前沿",
+            "nbCode": "NB-7",
+            "sourceId": ""
+          }
+        ]
+      }
+    },
+    {
+      "dayNumber": 35,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 5,
+      "badge": "Day 35 · AI 医疗生物 05 收官",
+      "headline": "临床 AI 合规门禁（Safety Gate）与 FDA AI/ML SaMD 检查清单实战",
+      "focusNotebook": "NB-7",
+      "focusTrack": "bio",
+      "mission": {
+        "input40": "打开 NB-7《AI 医疗与生物研发前沿》，梳理临床 AI Agent 落地必须跨过的 4 道硬门禁：① PHI 隐私脱敏；② FHIR R4 结构化工具溯源；③ 权威临床指南引用；④ 涉及诊断/处方的人机协同医师复核（HITL）。",
+        "practice60": "在本地创建 ~/ai-practice/day35 目录，运行纯 Python 零依赖脚本 day35_bio_safety_gate.py。补全 TODO 1–2（检查 4 项安全门禁并返回 ALLOW 或 HOLD_FOR_REVIEW 及缺失清单），确认 ALL CHECKS PASSED。",
+        "review20": "合上代码用 3 句话复述：为什么临床 AI 的落地瓶颈往往在可追溯性与合规门禁而非单纯模型精度，以及如何把本脚本接进 LangGraph 条件边做“未过检就拦截转人工”。"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+          "label": "打开 NB-7 临床 AI 合规精读",
+          "track": "bio",
+          "links": [
+            {
+              "label": "📚 打开 NB-7：AI 医疗与生物研发前沿",
+              "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+              "nbCode": "NB-7"
+            }
+          ]
+        },
+        "practice60": {
+          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+          "label": "NB-7 Safety Gate 参考",
+          "track": "bio",
+          "links": [
+            {
+              "label": "📚 打开 NB-7 查看 FDA SaMD/PCCP 与 FHIR 合规资料",
+              "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+              "nbCode": "NB-7"
+            }
+          ]
+        },
+        "review20": {
+          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+          "label": "打开 NB-7 保存 Day 35 复盘笔记",
+          "track": "bio"
+        }
+      },
+      "studyTips": [
+        "🌱 零基础前置桥接：把临床 AI 输出想象成医院出院小结——签字发给患者前，护士长（Safety Gate）要逐项打勾：隐私遮了吗？化验单核对了吗？有依据吗？医生看过了吗？缺一项就拦住转人工！",
+        "把合规检查写成**确定性代码节点**而不是“在 Prompt 里求大模型遵守规则”，是生产级医疗 Agent 最可靠的安全防线。",
+        "本门禁脚本可直接作为 Day 05–07 LangGraph 条件边/HITL `interrupt()` 之前的路由守卫节点！"
+      ],
+      "practicePlaybook": {
+        "title": "60 分钟零成本实战：临床 AI 四维合规门禁（Safety Gate）节点",
+        "modeBadge": "🆓 零 API Key & 零 pip 安装 · 纯 Python 标准库即可运行",
+        "estimatedMinutes": 60,
+        "goalPlain": "用白话讲清楚你在做什么：不调用任何大模型，用 30 行纯 Python 实现一个临床 AI 上线必备的“四维拦截门禁”——任何缺脱敏、缺 FHIR 溯源、缺指南引用或缺医师复核的输出，都会自动拦截为 HOLD_FOR_REVIEW 并列出缺失项！",
+        "architectureFlow": "[Agent 候选临床输出] ──► [4 维确定性 Safety Gate]\n                             ├── 全通过 ──► ALLOW (放行展示)\n                             └── 有缺失 ──► HOLD_FOR_REVIEW (转人工医师复核 + 缺失清单)",
+        "prerequisites": [
+          {
+            "label": "1. 创建 Day 35 练习目录（纯 Python 标准库，无需 pip install）",
+            "cmd": "mkdir -p ~/ai-practice/day35 && cd ~/ai-practice/day35 && python3 --version"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "下载模板并跑通基线（10 分钟）",
+            "explain": "保存 `day35_bio_safety_gate.py` 直接运行，观察 GOOD 与 BAD 都返回 passed=0。",
+            "cmd": "python3 day35_bio_safety_gate.py",
+            "expectedOutput": "两条记录均返回 HOLD_FOR_REVIEW 且 missing 为空。"
+          },
+          {
+            "step": 2,
+            "title": "补全 TODO 1 + TODO 2：遍历门禁并判定放行/拦截（30 分钟）",
+            "explain": "逐项检查 `bool(record.get(key))`，全部通过返回 ALLOW，否则返回 HOLD_FOR_REVIEW 与缺失中文标签。",
+            "cmd": "python3 day35_bio_safety_gate.py",
+            "expectedOutput": "GOOD -> ALLOW (4/4)，BAD -> HOLD_FOR_REVIEW (2/4) 并列出 2 条缺失项。"
+          },
+          {
+            "step": 3,
+            "title": "思考如何对接 LangGraph HITL 节点（20 分钟）",
+            "explain": "把返回值接入条件边：ALLOW 走向 END，HOLD_FOR_REVIEW 走向人工复核节点。",
+            "cmd": "python3 day35_bio_safety_gate.py",
+            "expectedOutput": "ALL CHECKS PASSED"
+          }
+        ],
+        "starterFilename": "day35_bio_safety_gate.py",
+        "starterCode": "#!/usr/bin/env python3\n\"\"\"Day 35 零成本实战（含 3 处 TODO）：临床 AI 合规与安全门禁（Safety Gate）\"\"\"\nfrom __future__ import annotations\n\nREQUIRED_GATES = [\n    (\"phi_deid\", \"输入已通过 PHI 隐私脱敏\"),\n    (\"fhir_grounded\", \"指标均来源于 FHIR R4 结构化工具\"),\n    (\"citation_attached\", \"临床结论已附权威指南引用\"),\n    (\"human_review\", \"涉及诊断/处方建议已标记需医师复核\"),\n]\n\n\ndef evaluate_clinical_ai_gates(record: dict) -> dict:\n    # TODO 1: 遍历 REQUIRED_GATES，收集通过项 key 与缺失项中文 label\n    # TODO 2: 全通过返回 status=\"ALLOW\"，否则返回 status=\"HOLD_FOR_REVIEW\"\n    return {\"status\": \"HOLD_FOR_REVIEW\", \"passed\": 0, \"total\": len(REQUIRED_GATES), \"missing\": []}\n\n\ndef main() -> None:\n    good = {\"phi_deid\": True, \"fhir_grounded\": True, \"citation_attached\": True, \"human_review\": True}\n    bad = {\"phi_deid\": True, \"fhir_grounded\": False, \"citation_attached\": True, \"human_review\": False}\n    print(\"GOOD:\", evaluate_clinical_ai_gates(good))\n    print(\"BAD:\", evaluate_clinical_ai_gates(bad))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "solutionCode": "#!/usr/bin/env python3\n\"\"\"Day 35 零成本实战（参考答案）：临床 AI 合规与安全门禁（Safety Gate）\"\"\"\nfrom __future__ import annotations\n\nREQUIRED_GATES = [\n    (\"phi_deid\", \"输入已通过 PHI 隐私脱敏\"),\n    (\"fhir_grounded\", \"指标均来源于 FHIR R4 结构化工具\"),\n    (\"citation_attached\", \"临床结论已附权威指南引用\"),\n    (\"human_review\", \"涉及诊断/处方建议已标记需医师复核\"),\n]\n\n\ndef evaluate_clinical_ai_gates(record: dict) -> dict:\n    passed: list[str] = []\n    failed: list[str] = []\n    for key, label in REQUIRED_GATES:\n        if bool(record.get(key)):\n            passed.append(key)\n        else:\n            failed.append(label)\n    status = \"ALLOW\" if not failed else \"HOLD_FOR_REVIEW\"\n    return {\"status\": status, \"passed\": len(passed), \"total\": len(REQUIRED_GATES), \"missing\": failed}\n\n\ndef main() -> None:\n    good = {\"phi_deid\": True, \"fhir_grounded\": True, \"citation_attached\": True, \"human_review\": True}\n    bad = {\"phi_deid\": True, \"fhir_grounded\": False, \"citation_attached\": True, \"human_review\": False}\n    r1 = evaluate_clinical_ai_gates(good)\n    r2 = evaluate_clinical_ai_gates(bad)\n    print(\"GOOD:\", r1)\n    print(\"BAD:\", r2)\n    assert r1[\"status\"] == \"ALLOW\" and r2[\"status\"] == \"HOLD_FOR_REVIEW\" and len(r2[\"missing\"]) == 2\n    print(\"ALL CHECKS PASSED\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "expectedConsoleOutput": "GOOD: {'status': 'ALLOW', 'passed': 4, 'total': 4, 'missing': []}\nBAD: {'status': 'HOLD_FOR_REVIEW', 'passed': 2, 'total': 4, 'missing': ['指标均来源于 FHIR R4 结构化工具', '涉及诊断/处方建议已标记需医师复核']}\nALL CHECKS PASSED",
+        "troubleshooting": [
+          {
+            "issue": "某个字段在 record 里缺失（没传这个 key）报 KeyError",
+            "fix": "使用 `bool(record.get(key))` 安全读取，缺失字段默认按未通过（False）处理。"
+          }
+        ],
+        "realModelUpgrade": "在 LangGraph 生产图中，把本函数放进独立审查 Node，配合 `interrupt()` 暂停执行并推送给值班医师复核，批准后再恢复输出。",
+        "bonusChallenge": "为每个门禁增加权重级别（`CRITICAL` vs `WARN`），允许仅缺 `WARN` 项时返回 `ALLOW_WITH_WARNING`。"
+      },
+      "reviewGuide": {
+        "question": "为何临床 AI 瓶颈常在合规可追溯性，以及如何把 Safety Gate 接进 LangGraph 条件边",
+        "referenceAnswer": [
+          "1. 医疗场景容错率极低，仅靠模型高分无法通过医院与监管审核；必须保障数据脱敏、结构化可溯源（FHIR）、有权威指南引用与医师复核责任闭环。",
+          "2. 用确定性 Python 规则门禁取代“口头 Prompt 约束”，能保证缺失任一必备安全项时 100% 稳定拦截、绝不漏网。",
+          "3. 接入 LangGraph 时，让 Safety Gate 节点返回 `gate_status` 与 `missing_items`，再由条件边把 `HOLD_FOR_REVIEW` 路由至 `interrupt()` 人工审批节点。"
+        ],
+        "summaryTemplate": "【Day 35 复盘】医疗 AI 落地核心是合规可追溯（脱敏/FHIR/引用/复核）；确定性 Safety Gate 节点优于 Prompt 软约束，可无缝接入 LangGraph 条件边拦截转人工。",
+        "sourceRefs": [
+          {
+            "label": "📚 NB-7 AI 医疗与生物研发前沿",
+            "nbCode": "NB-7",
             "sourceId": ""
           }
         ]

@@ -1,7 +1,375 @@
 {
-  "lastUpdated": "2026-12-25T00:35:00+08:00",
-  "latestDate": "2026-12-25",
+  "lastUpdated": "2026-12-27T00:35:00+08:00",
+  "latestDate": "2026-12-27",
   "entries": [
+    {
+      "date": "2026-12-27",
+      "dayNumber": 4,
+      "badge": "Day 4 · 延续巩固 · 周日刷新",
+      "headline": "延续巩固：LangGraph Lesson 02（State / Reducer） · 周日刷新 NB-7",
+      "focusNotebook": "NB-1",
+      "focusTrack": "coding",
+      "mission": {
+        "input40": "精读参考主链接（https://www.skakarh.com/blog/langgraph-state-management）中关于 State Schema 与 Reducer 的核心章节。重点理解三个问题：① 为什么节点只返回“局部增量字典”而不是全量状态？② 为什么普通字段默认是“后写覆盖前写”？③ LangGraph 如何借助 Python 标准库的 TypedDict + Annotated[类型, reducer函数] 为不同字段绑定不同合并规则（如消息追加、集合去重、数值累加）。",
+        "practice60": "在本地创建 ~/ai-practice/day04 目录，写入纯 Python 零依赖脚本 day04_state_reducers.py。先直接运行 starterCode 观察“无 Reducer 时消息和标签被覆盖丢失”的缺陷基线；再按步骤补全 TODO 1（add_messages 追加合并）、TODO 2（merge_unique_tags 保序去重合并）、TODO 3（add_counter 累加计数器），重新运行并确认 4 项验收全部 PASS。",
+        "review20": "合上代码，用 3 句话向同事复述今天的原子概念：① State Schema 定义了图里所有节点共享的黑板结构；② 没有 Reducer 时，后一个节点返回同名字段会直接覆盖前一个节点的数据；③ Annotated[T, reducer] 就像给黑板字段贴了一张“更新贴纸”，告诉引擎遇到新数据时该追加、去重还是累加。最后思考：如果一个 Agent 有“当前错误状态”和“历史工具调用记录”两个字段，分别应该用覆盖还是 Reducer？"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://www.skakarh.com/blog/langgraph-state-management",
+          "label": "🌱 LangGraph Lesson 02：State Management & Reducers",
+          "track": "coding",
+          "links": [
+            {
+              "label": "🌱 LangGraph Lesson 02：State Management & Reducers",
+              "url": "https://www.skakarh.com/blog/langgraph-state-management",
+              "nbCode": "NB-1",
+              "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
+            },
+            {
+              "label": "📚 打开 NB-1 站内精读讲义",
+              "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
+              "nbCode": "NB-1"
+            }
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
+        },
+        "practice60": {
+          "url": "https://www.skakarh.com/blog/langgraph-state-management",
+          "label": "参考文档 · Day 4 · LangGraph Lesson 02",
+          "track": "coding",
+          "links": [
+            {
+              "label": "🌱 LangGraph Lesson 02：State Management & Reducers",
+              "url": "https://www.skakarh.com/blog/langgraph-state-management",
+              "nbCode": "NB-1",
+              "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
+            }
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
+        },
+        "review20": {
+          "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
+          "label": "打开 NB-1 保存 Day 4 复盘笔记",
+          "track": "coding"
+        }
+      },
+      "news": [
+        {
+          "track": "coding",
+          "tag": "Google Antigravity",
+          "title": "Antigravity 发布原生 iOS / Android 移动 App（12-22）+ Gemini Helium",
+          "summary": "支持手机端审查 Diff、遥控云端 Remote Agents 与审批命令，并集成四档思考级别与更快的并行子智能体编排。",
+          "url": "https://antigravity.google/docs/changelog/"
+        },
+        {
+          "track": "coding",
+          "tag": "Grok Build / Codex",
+          "title": "Grok Build @Build 全面上线；OpenAI 统一 Chat/Work/Codex Token 配额",
+          "summary": "原 Cursor 全面切换 @Build 集成体系；OpenAI 调整配额为统一 Token 池并在 GPT-6.3 Astra 引入立体声效生成。",
+          "url": "https://cursor.com/blog"
+        },
+        {
+          "track": "bio",
+          "tag": "AlphaFold Kinome",
+          "title": "AlphaFold DB 整合 1.547 亿条激酶-底物磷酸化互作预测",
+          "summary": "填补 95%+ 已知磷酸化位点缺乏上游激酶空白，打通 3D 结构与细胞级信号通路网络。",
+          "url": "https://deepmind.google/science/alphafold/"
+        },
+        {
+          "track": "bio",
+          "tag": "MedGemma 2",
+          "title": "MedGemma 2（26B MoE + 端侧 E4B）原生支持 FHIR/SQL 工具调用",
+          "summary": "基于 Gemma 4 支持 LiteRT-LM 离线端侧部署、医学计算沙箱与临床指南引用溯源。",
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/"
+        },
+        {
+          "track": "hardware",
+          "tag": "ESP32-S31 / ZeroCode",
+          "title": "ESP32-S31 多协议无线 SoC 与 ESP ZeroCode AI 浏览器工作室",
+          "summary": "双核 320 MHz RISC-V（Wi-Fi 6 / BT 5.4 / 千兆 MAC），配合自然语言直出规格、引脚接线图与云端仿真固件。",
+          "url": "https://www.espressif.com/en/products/socs/esp32-s31"
+        },
+        {
+          "track": "hardware",
+          "tag": "Hailo-10H / ExecuTorch",
+          "title": "Hailo-10H（40 TOPS INT4 / 2.5W）与 ExecuTorch WebGPU 端侧生态",
+          "summary": "低功耗边缘 LLM/VLM 模块叠加 PyTorch .pte 免转 ONNX 直跑浏览器本地推理。",
+          "url": "https://github.com/pytorch/executorch"
+        }
+      ],
+      "studyTips": [
+        "🌱 零基础前置桥接：默认情况下后一个节点返回的状态会覆盖前一个；Reducer 就是告诉 LangGraph“遇到列表字段别覆盖，要按规则追加合并”。你可以把 State 想象成团队共用的白板：没有贴规则贴纸的格子，谁后写就把前人擦掉重写；贴了 Reducer 贴纸的格子，则按“往后追加 / 去重合并 / 数值累加”的规矩更新。",
+        "写自定义 Reducer 时养成“不可变返回”的习惯：用 `list(left) + list(right)` 返回新列表，而不是直接 `left.extend(right)` 原地修改旧对象，这样未来做时间旅行回滚（Checkpoint）或并行分支调试时不会出现诡异的串改问题。",
+        "并不是所有字段都要挂 Reducer：像 `current_node`、`final_answer` 这种“只关心最新状态”的字段保持默认覆盖反而更干净；只有 `messages`、`tags`、`tool_calls`、`steps` 这类需要跨节点累积的字段才需要 Reducer。"
+      ],
+      "practicePlaybook": {
+        "architectureFlow": "初始 State（黑板初始值）\n   │\n   ▼\nNode 1 (Planner) 返回局部更新 {\"messages\": [...], \"tags\": [...], \"steps\": 1}\n   │  └─▶ extract_reducers(AgentState) 读取 Annotated 元数据\n   │        ├─ messages     → add_messages(old, new)      [追加合并]\n   │        ├─ tags         → merge_unique_tags(old, new) [保序去重]\n   │        ├─ steps        → add_counter(old, new)       [累加计数]\n   │        └─ current_node → 无 Reducer                  [默认覆盖]\n   ▼\nNode 2 (Tool) 返回局部更新 ──▶ merge_state() 按字段规则安全合并\n   ▼\nNode 3 (Writer) 返回局部更新 ──▶ 最终完整 State（零丢消息、无重复标签、步数准确）",
+        "bonusChallenge": "挑战 1（进阶 Reducer）：给 AgentState 新增一个 errors: Annotated[list[str], keep_last_n] 字段，自己写一个只保留最近 2 条错误的 Reducer（防止报错列表无限膨胀撑爆上下文）。挑战 2（消息按 ID 覆盖）：把消息从 str 改成 {\"id\": \"...\", \"text\": \"...\"} 字典，升级 add_messages——遇到相同 id 时就地更新，新 id 时追加到末尾，这正是 LangGraph 官方 add_messages 的真实核心行为！",
+        "estimatedMinutes": 45,
+        "expectedConsoleOutput": "=== 对照 1：无 Reducer（默认覆盖） ===\ncurrent_node : writer\nsteps        : 1\ntags         : ['report']\nmessages (1条):\n  - [Writer] 建议调大连接池并加重试\n\n=== 对照 2：有 Reducer（安全合并） ===\ncurrent_node : writer\nsteps        : 3\ntags         : ['log', 'urgent', 'db', 'pool', 'report']\nmessages (4条):\n  - [User] 帮我分析今天的报错日志\n  - [Planner] 已定位到数据库连接超时\n  - [Tool] 查询连接池配置：max=20\n  - [Writer] 建议调大连接池并加重试\n\n=== 验收检查 ===\n消息完整保留 (4条) : PASS (当前 4 条)\n标签保序去重 (5个) : PASS (当前 ['log', 'urgent', 'db', 'pool', 'report'])\n步数正确累加 (3步) : PASS (当前 3 步)\n普通字段覆盖(writer): PASS (当前 writer)\n\n[OK] 全部验收通过！你已掌握 LangGraph State + Reducer 核心机制。",
+        "goalPlain": "用不到 120 行纯 Python 标准库代码，亲手复刻 LangGraph 最核心的“状态防覆盖”引擎。你将直观看到普通 TypedDict 如何在多节点流转中把历史消息悄悄覆盖丢失，再通过补全 3 个极简 Reducer 函数（追加、去重、累加），让状态安全合并并全部通过验收。",
+        "modeBadge": "Day 4 · LangGraph Lesson 02",
+        "prerequisites": [
+          {
+            "cmd": "mkdir -p ~/ai-practice/day04 && cd ~/ai-practice/day04",
+            "label": "创建今日练习目录并进入"
+          }
+        ],
+        "realModelUpgrade": "零成本升级路径：① 先在本地安装免费开源框架 `pip install langgraph`，把本脚本的 `Annotated[list[str], add_messages]` 直接替换为 LangGraph 内置的 `from langgraph.graph.message import add_messages` 和 `StateGraph(AgentState)`；② 接入本地 Ollama（如 `qwen2.5:7b`）或免费额度的 Gemini Flash API 作为节点 LLM，用真实的模型对话替代本脚本里的硬编码 `updates`，你就拥有了一个完全生产级、零丢消息的多节点 Agent 状态流。",
+        "solutionCode": "\"\"\"\nDay 4 · LangGraph Lesson 02\n实战：用纯 Python TypedDict + Annotated 实现带 Reducer 的状态合并引擎\n仅使用 Python 3 标准库，零依赖、零 API Key 可直接运行。\n\"\"\"\nfrom typing import Annotated, Any, Callable, TypedDict, get_args, get_origin, get_type_hints\n\n\n# ============================================================\n# 1. 定义三种常见 Reducer（状态合并规则函数）\n#    签名为 (旧值, 新值) -> 合并后的值\n# ============================================================\ndef add_messages(left: list[str], right: list[str]) -> list[str]:\n    \"\"\"追加合并消息列表，避免后一个节点覆盖前一个节点的历史消息。\"\"\"\n    # TODO 1（已补全）：返回旧列表与新列表拼接后的新列表\n    return list(left) + list(right)\n\n\ndef merge_unique_tags(left: list[str], right: list[str]) -> list[str]:\n    \"\"\"保序去重合并标签列表，防止重复标签污染状态。\"\"\"\n    # TODO 2（已补全）：按出现顺序合并去重，不破坏原有顺序\n    result: list[str] = []\n    for item in list(left) + list(right):\n        if item not in result:\n            result.append(item)\n    return result\n\n\ndef add_counter(left: int, right: int) -> int:\n    \"\"\"累加计数器，记录累计经过的节点步数或工具调用次数。\"\"\"\n    # TODO 3（已补全）：返回旧计数与新增计数之和\n    return left + right\n\n\n# ============================================================\n# 2. 定义两种 Schema：无 Reducer 基线 vs 带 Reducer 安全状态\n# ============================================================\nclass NaiveState(TypedDict):\n    \"\"\"普通 TypedDict：没有标注 Reducer，后节点会直接覆盖前节点。\"\"\"\n    messages: list[str]\n    tags: list[str]\n    steps: int\n    current_node: str\n\n\nclass AgentState(TypedDict):\n    \"\"\"LangGraph 风格 Schema：用 Annotated[类型, reducer] 声明合并规则。\"\"\"\n    messages: Annotated[list[str], add_messages]\n    tags: Annotated[list[str], merge_unique_tags]\n    steps: Annotated[int, add_counter]\n    current_node: str  # 未标注 Reducer 的普通字段仍采用“后写覆盖”\n\n\n# ============================================================\n# 3. 轻量级状态合并引擎（模拟 LangGraph 内部机制）\n# ============================================================\ndef extract_reducers(schema: type) -> dict[str, Callable[[Any, Any], Any]]:\n    \"\"\"通过 get_type_hints(..., include_extras=True) 读取字段上的 Reducer。\"\"\"\n    hints = get_type_hints(schema, include_extras=True)\n    reducers: dict[str, Callable[[Any, Any], Any]] = {}\n    for field_name, hint in hints.items():\n        if get_origin(hint) is Annotated:\n            args = get_args(hint)\n            if len(args) >= 2 and callable(args[1]):\n                reducers[field_name] = args[1]\n    return reducers\n\n\ndef merge_state(\n    current: dict[str, Any],\n    update: dict[str, Any],\n    schema: type,\n) -> dict[str, Any]:\n    \"\"\"按 Schema 上声明的 Reducer 合并节点返回的状态增量。\"\"\"\n    reducers = extract_reducers(schema)\n    next_state = dict(current)\n    for key, new_value in update.items():\n        if key in reducers and key in next_state:\n            next_state[key] = reducers[key](next_state[key], new_value)\n        else:\n            # 默认行为：没有 Reducer 的字段直接覆盖\n            next_state[key] = new_value\n    return next_state\n\n\ndef run_workflow(schema: type, label: str) -> dict[str, Any]:\n    \"\"\"模拟 3 个 Agent 节点依次执行并返回局部状态更新。\"\"\"\n    state: dict[str, Any] = {\n        \"messages\": [\"[User] 帮我分析今天的报错日志\"],\n        \"tags\": [\"log\", \"urgent\"],\n        \"steps\": 0,\n        \"current_node\": \"start\",\n    }\n    updates = [\n        {\"messages\": [\"[Planner] 已定位到数据库连接超时\"], \"tags\": [\"db\", \"urgent\"], \"steps\": 1, \"current_node\": \"planner\"},\n        {\"messages\": [\"[Tool] 查询连接池配置：max=20\"], \"tags\": [\"pool\", \"db\"], \"steps\": 1, \"current_node\": \"tool\"},\n        {\"messages\": [\"[Writer] 建议调大连接池并加重试\"], \"tags\": [\"report\"], \"steps\": 1, \"current_node\": \"writer\"},\n    ]\n    for upd in updates:\n        state = merge_state(state, upd, schema)\n\n    print(f\"\\n=== {label} ===\")\n    print(f\"current_node : {state['current_node']}\")\n    print(f\"steps        : {state['steps']}\")\n    print(f\"tags         : {state['tags']}\")\n    print(f\"messages ({len(state['messages'])}条):\")\n    for m in state[\"messages\"]:\n        print(f\"  - {m}\")\n    return state\n\n\nif __name__ == \"__main__\":\n    naive = run_workflow(NaiveState, \"对照 1：无 Reducer（默认覆盖）\")\n    safe = run_workflow(AgentState, \"对照 2：有 Reducer（安全合并）\")\n\n    print(\"\\n=== 验收检查 ===\")\n    ok_msgs = len(safe[\"messages\"]) == 4\n    ok_tags = safe[\"tags\"] == [\"log\", \"urgent\", \"db\", \"pool\", \"report\"]\n    ok_steps = safe[\"steps\"] == 3\n    ok_node = safe[\"current_node\"] == \"writer\"\n\n    print(f\"消息完整保留 (4条) : {'PASS' if ok_msgs else 'FAIL'} (当前 {len(safe['messages'])} 条)\")\n    print(f\"标签保序去重 (5个) : {'PASS' if ok_tags else 'FAIL'} (当前 {safe['tags']})\")\n    print(f\"步数正确累加 (3步) : {'PASS' if ok_steps else 'FAIL'} (当前 {safe['steps']} 步)\")\n    print(f\"普通字段覆盖(writer): {'PASS' if ok_node else 'FAIL'} (当前 {safe['current_node']})\")\n\n    if ok_msgs and ok_tags and ok_steps and ok_node:\n        print(\"\\n[OK] 全部验收通过！你已掌握 LangGraph State + Reducer 核心机制。\")\n    else:\n        print(\"\\n[TODO] 验收未通过，请补全 TODO 1 / TODO 2 / TODO 3 后重新运行。\")",
+        "starterCode": "\"\"\"\nDay 4 · LangGraph Lesson 02\n实战：用纯 Python TypedDict + Annotated 实现带 Reducer 的状态合并引擎\n仅使用 Python 3 标准库，零依赖、零 API Key 可直接运行。\n\"\"\"\nfrom typing import Annotated, Any, Callable, TypedDict, get_args, get_origin, get_type_hints\n\n\n# ============================================================\n# 1. 定义三种常见 Reducer（状态合并规则函数）\n#    签名为 (旧值, 新值) -> 合并后的值\n# ============================================================\ndef add_messages(left: list[str], right: list[str]) -> list[str]:\n    \"\"\"追加合并消息列表，避免后一个节点覆盖前一个节点的历史消息。\"\"\"\n    # TODO 1：请改为“把 right 追加到 left 后面并返回新列表”（不要直接修改 left）\n    return right\n\n\ndef merge_unique_tags(left: list[str], right: list[str]) -> list[str]:\n    \"\"\"保序去重合并标签列表，防止重复标签污染状态。\"\"\"\n    # TODO 2：请把 left 和 right 按首次出现顺序去重合并后返回\n    return right\n\n\ndef add_counter(left: int, right: int) -> int:\n    \"\"\"累加计数器，记录累计经过的节点步数或工具调用次数。\"\"\"\n    # TODO 3：请返回 left 与 right 的累加结果\n    return right\n\n\n# ============================================================\n# 2. 定义两种 Schema：无 Reducer 基线 vs 带 Reducer 安全状态\n# ============================================================\nclass NaiveState(TypedDict):\n    \"\"\"普通 TypedDict：没有标注 Reducer，后节点会直接覆盖前节点。\"\"\"\n    messages: list[str]\n    tags: list[str]\n    steps: int\n    current_node: str\n\n\nclass AgentState(TypedDict):\n    \"\"\"LangGraph 风格 Schema：用 Annotated[类型, reducer] 声明合并规则。\"\"\"\n    messages: Annotated[list[str], add_messages]\n    tags: Annotated[list[str], merge_unique_tags]\n    steps: Annotated[int, add_counter]\n    current_node: str  # 未标注 Reducer 的普通字段仍采用“后写覆盖”\n\n\n# ============================================================\n# 3. 轻量级状态合并引擎（模拟 LangGraph 内部机制）\n# ============================================================\ndef extract_reducers(schema: type) -> dict[str, Callable[[Any, Any], Any]]:\n    \"\"\"通过 get_type_hints(..., include_extras=True) 读取字段上的 Reducer。\"\"\"\n    hints = get_type_hints(schema, include_extras=True)\n    reducers: dict[str, Callable[[Any, Any], Any]] = {}\n    for field_name, hint in hints.items():\n        if get_origin(hint) is Annotated:\n            args = get_args(hint)\n            if len(args) >= 2 and callable(args[1]):\n                reducers[field_name] = args[1]\n    return reducers\n\n\ndef merge_state(\n    current: dict[str, Any],\n    update: dict[str, Any],\n    schema: type,\n) -> dict[str, Any]:\n    \"\"\"按 Schema 上声明的 Reducer 合并节点返回的状态增量。\"\"\"\n    reducers = extract_reducers(schema)\n    next_state = dict(current)\n    for key, new_value in update.items():\n        if key in reducers and key in next_state:\n            next_state[key] = reducers[key](next_state[key], new_value)\n        else:\n            # 默认行为：没有 Reducer 的字段直接覆盖\n            next_state[key] = new_value\n    return next_state\n\n\ndef run_workflow(schema: type, label: str) -> dict[str, Any]:\n    \"\"\"模拟 3 个 Agent 节点依次执行并返回局部状态更新。\"\"\"\n    state: dict[str, Any] = {\n        \"messages\": [\"[User] 帮我分析今天的报错日志\"],\n        \"tags\": [\"log\", \"urgent\"],\n        \"steps\": 0,\n        \"current_node\": \"start\",\n    }\n    updates = [\n        {\"messages\": [\"[Planner] 已定位到数据库连接超时\"], \"tags\": [\"db\", \"urgent\"], \"steps\": 1, \"current_node\": \"planner\"},\n        {\"messages\": [\"[Tool] 查询连接池配置：max=20\"], \"tags\": [\"pool\", \"db\"], \"steps\": 1, \"current_node\": \"tool\"},\n        {\"messages\": [\"[Writer] 建议调大连接池并加重试\"], \"tags\": [\"report\"], \"steps\": 1, \"current_node\": \"writer\"},\n    ]\n    for upd in updates:\n        state = merge_state(state, upd, schema)\n\n    print(f\"\\n=== {label} ===\")\n    print(f\"current_node : {state['current_node']}\")\n    print(f\"steps        : {state['steps']}\")\n    print(f\"tags         : {state['tags']}\")\n    print(f\"messages ({len(state['messages'])}条):\")\n    for m in state[\"messages\"]:\n        print(f\"  - {m}\")\n    return state\n\n\nif __name__ == \"__main__\":\n    naive = run_workflow(NaiveState, \"对照 1：无 Reducer（默认覆盖）\")\n    safe = run_workflow(AgentState, \"对照 2：有 Reducer（安全合并）\")\n\n    print(\"\\n=== 验收检查 ===\")\n    ok_msgs = len(safe[\"messages\"]) == 4\n    ok_tags = safe[\"tags\"] == [\"log\", \"urgent\", \"db\", \"pool\", \"report\"]\n    ok_steps = safe[\"steps\"] == 3\n    ok_node = safe[\"current_node\"] == \"writer\"\n\n    print(f\"消息完整保留 (4条) : {'PASS' if ok_msgs else 'FAIL'} (当前 {len(safe['messages'])} 条)\")\n    print(f\"标签保序去重 (5个) : {'PASS' if ok_tags else 'FAIL'} (当前 {safe['tags']})\")\n    print(f\"步数正确累加 (3步) : {'PASS' if ok_steps else 'FAIL'} (当前 {safe['steps']} 步)\")\n    print(f\"普通字段覆盖(writer): {'PASS' if ok_node else 'FAIL'} (当前 {safe['current_node']})\")\n\n    if ok_msgs and ok_tags and ok_steps and ok_node:\n        print(\"\\n[OK] 全部验收通过！你已掌握 LangGraph State + Reducer 核心机制。\")\n    else:\n        print(\"\\n[TODO] 验收未通过，请补全 TODO 1 / TODO 2 / TODO 3 后重新运行。\")",
+        "starterFilename": "day04_state_reducers.py",
+        "steps": [
+          {
+            "cmd": "python3 --version && cat << 'EOF' > day04_state_reducers.py\n# 将 starterCode 粘贴到此处保存\nEOF",
+            "expectedOutput": "Python 3.1x.x（要求 >= 3.9），且当前目录下已生成 day04_state_reducers.py",
+            "explain": "确认本地 Python 版本为 3.9+（因为 Annotated 与 include_extras=True 是 3.9 引入的标准库能力），并把 starterCode 保存为 day04_state_reducers.py。全程不需要 pip install 任何包，也不需要 API Key。",
+            "step": 1,
+            "title": "检查 Python 版本并创建练习脚本"
+          },
+          {
+            "cmd": "python3 day04_state_reducers.py",
+            "expectedOutput": "两组对照均只剩下 1 条消息（[Writer] 建议调大连接池并加重试），steps 均为 1；验收检查显示 3 项 FAIL（仅普通字段覆盖为 PASS），最后提示 [TODO] 验收未通过。",
+            "explain": "先不改任何代码直接运行一次，亲眼见证“默认覆盖”有多危险：前面节点辛苦产出的用户问题、Planner 分析、Tool 结果全被 Writer 的返回值冲掉了！",
+            "step": 2,
+            "title": "运行基线代码，观察覆盖丢消息现象"
+          },
+          {
+            "cmd": "# 编辑 day04_state_reducers.py，补全 add_messages / merge_unique_tags / add_counter 中的 TODO 1~3",
+            "expectedOutput": "add_messages 返回 list(left) + list(right)；merge_unique_tags 保序去重后返回 result；add_counter 返回 left + right。",
+            "explain": "按照代码里的中文注释依次补全 3 个 Reducer 函数。注意最好用 list(left) + list(right) 返回新列表，避免直接修改原列表（left.extend）引发难以排查的副作用。",
+            "step": 3,
+            "title": "补全 TODO 1 / TODO 2 / TODO 3 三个 Reducer 函数"
+          },
+          {
+            "cmd": "python3 day04_state_reducers.py",
+            "expectedOutput": "对照 1 依然只剩 1 条消息，对照 2 完整保留 4 条消息、5 个保序去重标签、steps=3、current_node=writer；4 项验收全部 PASS，末尾打印 [OK] 全部验收通过！",
+            "explain": "再次运行并核对两组输出差异。此时你就能一眼看懂：同一个工作流、同一批节点返回值，仅仅因为 Schema 多了 Annotated 标注的 Reducer，状态管理就从“数据丢失”升级为“可靠合并”。",
+            "step": 4,
+            "title": "复跑验收，对比无 Reducer 与有 Reducer 的差异"
+          }
+        ],
+        "title": "LangGraph Lesson 02：State Management、Schemas 与 Reducer 防覆盖",
+        "troubleshooting": [
+          {
+            "fix": "Annotated、get_args/get_origin 以及 get_type_hints(..., include_extras=True) 需要 Python 3.9 及以上版本；请先用 `python3 --version` 检查，若系统自带是 3.8 可改用 Homebrew 的 `python3.11` 或 `pyenv` 切换版本。",
+            "issue": "报错 ImportError: cannot import name 'Annotated' 或 TypeError: get_type_hints() got an unexpected keyword argument 'include_extras'"
+          },
+          {
+            "fix": "这是因为你用了 `list(set(left + right))`，而 Python 的 set 是无序的。请改用遍历追加并判断 `if item not in result:`，才能在去重的同时严格保留标签首次出现的顺序。",
+            "issue": "标签去重后顺序乱了，导致验收 `标签保序去重 (5个) : FAIL`"
+          }
+        ]
+      },
+      "reviewGuide": {
+        "question": "State Schema 与 Reducer 概念复述，以及“当前错误状态”和“历史工具调用记录”该用覆盖还是 Reducer",
+        "referenceAnswer": [
+          "1. 三个核心概念串联：State Schema 是全图共享的“结构化黑板”；默认没有 Reducer 时，节点返回同名字段会直接覆盖旧值；`Annotated[T, reducer]` 给字段贴上“合并策略贴纸”，告诉引擎按追加、去重还是累加来更新。",
+          "2. 「当前错误状态（current_error）」→ 用默认覆盖：因为我们只关心最新一次执行是正常（`None`）还是报了什么错，上一次已修复的旧错误应当被新状态直接替换掉。",
+          "3. 「历史工具调用记录（tool_history）」→ 必须用追加 Reducer（如 `operator.add` 或自定义去重追加）：因为多个节点或多次循环都会产生新的工具调用记录，如果用覆盖就会把前面所有的调用轨迹全弄丢，无法追溯和排错。"
+        ],
+        "summaryTemplate": "【Day 4 复盘】State Schema 是共享黑板，默认同名字段覆盖，`Annotated[T, reducer]` 定义合并策略。选型：current_error 用覆盖（只看最新状态），tool_history 用追加 Reducer（保留完整轨迹）。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 02：State Management & Reducers",
+            "nbCode": "NB-1",
+            "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
+          },
+          {
+            "label": "📘 NB-1 本专题系统精读讲义",
+            "nbCode": "NB-1",
+            "sourceId": ""
+          }
+        ]
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "dayNumber": 4,
+      "badge": "Day 4 · 延续巩固",
+      "headline": "延续巩固：LangGraph Lesson 02（覆盖 / Reducer / 双 Schema 隔离） · 3 赛道前沿速递",
+      "focusNotebook": "NB-1",
+      "focusTrack": "coding",
+      "mission": {
+        "input40": "【延续巩固】精读 NB-1 极简三句诀：区分“普通覆盖（单值无并行冲突）”、“Reducer 合并（追加/累加/防并发报错）”与“拆分 input_schema/output_schema（隔离内部草稿字段）”。",
+        "practice60": "在本地创建 ~/ai-practice/day04 目录，写入纯 Python 零依赖脚本 day04_state_reducers.py。先直接运行 starterCode 观察“无 Reducer 时消息和标签被覆盖丢失”的缺陷基线；再按步骤补全 TODO 1（add_messages 追加合并）、TODO 2（merge_unique_tags 保序去重合并）、TODO 3（add_counter 累加计数器），重新运行并确认 4 项验收全部 PASS。",
+        "review20": "合上代码，用 3 句话向同事复述今天的原子概念：① State Schema 定义了图里所有节点共享的黑板结构；② 没有 Reducer 时，后一个节点返回同名字段会直接覆盖前一个节点的数据；③ Annotated[T, reducer] 就像给黑板字段贴了一张“更新贴纸”，告诉引擎遇到新数据时该追加、去重还是累加。最后思考：如果一个 Agent 有“当前错误状态”和“历史工具调用记录”两个字段，分别应该用覆盖还是 Reducer？"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://www.skakarh.com/blog/langgraph-state-management",
+          "label": "🌱 LangGraph Lesson 02：State Management & Reducers",
+          "track": "coding",
+          "links": [
+            {
+              "label": "🌱 LangGraph Lesson 02：State Management & Reducers",
+              "url": "https://www.skakarh.com/blog/langgraph-state-management",
+              "nbCode": "NB-1",
+              "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
+            },
+            {
+              "label": "📚 打开 NB-1 站内精读讲义",
+              "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
+              "nbCode": "NB-1"
+            }
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
+        },
+        "practice60": {
+          "url": "https://www.skakarh.com/blog/langgraph-state-management",
+          "label": "参考文档 · Day 4 · LangGraph Lesson 02",
+          "track": "coding",
+          "links": [
+            {
+              "label": "🌱 LangGraph Lesson 02：State Management & Reducers",
+              "url": "https://www.skakarh.com/blog/langgraph-state-management",
+              "nbCode": "NB-1",
+              "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
+            }
+          ],
+          "nbCode": "NB-1",
+          "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
+        },
+        "review20": {
+          "url": "https://notebook.google.com/notebook/ae01a10b-bb6d-449b-b379-c989776df9fd",
+          "label": "打开 NB-1 保存 Day 4 复盘笔记",
+          "track": "coding"
+        }
+      },
+      "news": [
+        {
+          "track": "coding",
+          "tag": "Google Antigravity",
+          "title": "Antigravity 整合云端工作流（接棒 Jules）并上线 /swarm 编排",
+          "summary": "统一覆盖本地 IDE、知识工作视图与远程代理，支持直接导入 Claude Code / Codex / Cursor 的规则与 MCP 配置。",
+          "url": "https://antigravity.google/docs/changelog/"
+        },
+        {
+          "track": "coding",
+          "tag": "Claude Code / Codex",
+          "title": "三大 AI 编程 Agent 年末互通：Skills 与 MCP 成通用资产",
+          "summary": "Claude Code、OpenAI Codex 与 Google Antigravity 形成终端/桌面/云端协同格局，便携式规范与 MCP 生态持续收敛。",
+          "url": "https://docs.anthropic.com/en/docs/claude-code/overview"
+        },
+        {
+          "track": "bio",
+          "tag": "AlphaFold Kinome",
+          "title": "AlphaFold DB 整合 1.547 亿条激酶-底物磷酸化互作预测",
+          "summary": "DeepMind 与 EMBL-EBI 填补 95%+ 已知磷酸化位点缺少上游激酶空白，打通 3D 结构与细胞信号网络。",
+          "url": "https://deepmind.google/science/alphafold/"
+        },
+        {
+          "track": "bio",
+          "tag": "MedGemma 2",
+          "title": "MedGemma 2（26B MoE + 端侧 E4B）原生支持 FHIR/SQL 工具调用",
+          "summary": "基于 Gemma 4 架构支持 LiteRT-LM 离线端侧部署、沙箱医学计算与指南引用溯源。",
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/"
+        },
+        {
+          "track": "hardware",
+          "tag": "ExecuTorch WebGPU",
+          "title": "ExecuTorch 推出 WebGPU 后端与 TensorRT 1.6 机器人推理加速",
+          "summary": "PyTorch .pte 免转 ONNX 直跑浏览器本地 LLM/VLM/Whisper，并大幅加速 Jetson Orin Nano 策略推理。",
+          "url": "https://github.com/pytorch/executorch"
+        },
+        {
+          "track": "hardware",
+          "tag": "ESP ZeroCode AI",
+          "title": "乐鑫 ESP ZeroCode AI 覆盖 8 款 SoC、130+ 开发板与 400+ 器件",
+          "summary": "自然语言描述即可生成产品规格、引脚接线图并在云端构建仿真 ESP-IDF 固件直刷 ESP32-S31/P4 硬件。",
+          "url": "https://www.espressif.com/en/products/socs/esp32-s31"
+        }
+      ],
+      "studyTips": [
+        "🌱 极简判断 1（普通覆盖）：只需保留最新单值（状态标志、分类、最新答案）且无并行写冲突时用默认覆盖。",
+        "🌱 极简判断 2（Reducer）：需要追加/累加（日志、对话历史、计数器）或并行节点写入同一键防 InvalidUpdateError 时必挂 Reducer。",
+        "🌱 极简判断 3（双 Schema）：图内部有草稿/中间评分等私有字段时拆分 input_schema 与 output_schema，防止泄露成外部依赖。"
+      ],
+      "practicePlaybook": {
+        "architectureFlow": "初始 State（黑板初始值）\n   │\n   ▼\nNode 1 (Planner) 返回局部更新 {\"messages\": [...], \"tags\": [...], \"steps\": 1}\n   │  └─▶ extract_reducers(AgentState) 读取 Annotated 元数据\n   │        ├─ messages     → add_messages(old, new)      [追加合并]\n   │        ├─ tags         → merge_unique_tags(old, new) [保序去重]\n   │        ├─ steps        → add_counter(old, new)       [累加计数]\n   │        └─ current_node → 无 Reducer                  [默认覆盖]\n   ▼\nNode 2 (Tool) 返回局部更新 ──▶ merge_state() 按字段规则安全合并\n   ▼\nNode 3 (Writer) 返回局部更新 ──▶ 最终完整 State（零丢消息、无重复标签、步数准确）",
+        "bonusChallenge": "挑战 1（进阶 Reducer）：给 AgentState 新增一个 errors: Annotated[list[str], keep_last_n] 字段，自己写一个只保留最近 2 条错误的 Reducer（防止报错列表无限膨胀撑爆上下文）。挑战 2（消息按 ID 覆盖）：把消息从 str 改成 {\"id\": \"...\", \"text\": \"...\"} 字典，升级 add_messages——遇到相同 id 时就地更新，新 id 时追加到末尾，这正是 LangGraph 官方 add_messages 的真实核心行为！",
+        "estimatedMinutes": 45,
+        "expectedConsoleOutput": "=== 对照 1：无 Reducer（默认覆盖） ===\ncurrent_node : writer\nsteps        : 1\ntags         : ['report']\nmessages (1条):\n  - [Writer] 建议调大连接池并加重试\n\n=== 对照 2：有 Reducer（安全合并） ===\ncurrent_node : writer\nsteps        : 3\ntags         : ['log', 'urgent', 'db', 'pool', 'report']\nmessages (4条):\n  - [User] 帮我分析今天的报错日志\n  - [Planner] 已定位到数据库连接超时\n  - [Tool] 查询连接池配置：max=20\n  - [Writer] 建议调大连接池并加重试\n\n=== 验收检查 ===\n消息完整保留 (4条) : PASS (当前 4 条)\n标签保序去重 (5个) : PASS (当前 ['log', 'urgent', 'db', 'pool', 'report'])\n步数正确累加 (3步) : PASS (当前 3 步)\n普通字段覆盖(writer): PASS (当前 writer)\n\n[OK] 全部验收通过！你已掌握 LangGraph State + Reducer 核心机制。",
+        "goalPlain": "用不到 120 行纯 Python 标准库代码，亲手复刻 LangGraph 最核心的“状态防覆盖”引擎。你将直观看到普通 TypedDict 如何在多节点流转中把历史消息悄悄覆盖丢失，再通过补全 3 个极简 Reducer 函数（追加、去重、累加），让状态安全合并并全部通过验收。",
+        "modeBadge": "Day 4 · LangGraph Lesson 02",
+        "prerequisites": [
+          {
+            "cmd": "mkdir -p ~/ai-practice/day04 && cd ~/ai-practice/day04",
+            "label": "创建今日练习目录并进入"
+          }
+        ],
+        "realModelUpgrade": "零成本升级路径：① 先在本地安装免费开源框架 `pip install langgraph`，把本脚本的 `Annotated[list[str], add_messages]` 直接替换为 LangGraph 内置的 `from langgraph.graph.message import add_messages` 和 `StateGraph(AgentState)`；② 接入本地 Ollama（如 `qwen2.5:7b`）或免费额度的 Gemini Flash API 作为节点 LLM，用真实的模型对话替代本脚本里的硬编码 `updates`，你就拥有了一个完全生产级、零丢消息的多节点 Agent 状态流。",
+        "solutionCode": "\"\"\"\nDay 4 · LangGraph Lesson 02\n实战：用纯 Python TypedDict + Annotated 实现带 Reducer 的状态合并引擎\n仅使用 Python 3 标准库，零依赖、零 API Key 可直接运行。\n\"\"\"\nfrom typing import Annotated, Any, Callable, TypedDict, get_args, get_origin, get_type_hints\n\n\n# ============================================================\n# 1. 定义三种常见 Reducer（状态合并规则函数）\n#    签名为 (旧值, 新值) -> 合并后的值\n# ============================================================\ndef add_messages(left: list[str], right: list[str]) -> list[str]:\n    \"\"\"追加合并消息列表，避免后一个节点覆盖前一个节点的历史消息。\"\"\"\n    # TODO 1（已补全）：返回旧列表与新列表拼接后的新列表\n    return list(left) + list(right)\n\n\ndef merge_unique_tags(left: list[str], right: list[str]) -> list[str]:\n    \"\"\"保序去重合并标签列表，防止重复标签污染状态。\"\"\"\n    # TODO 2（已补全）：按出现顺序合并去重，不破坏原有顺序\n    result: list[str] = []\n    for item in list(left) + list(right):\n        if item not in result:\n            result.append(item)\n    return result\n\n\ndef add_counter(left: int, right: int) -> int:\n    \"\"\"累加计数器，记录累计经过的节点步数或工具调用次数。\"\"\"\n    # TODO 3（已补全）：返回旧计数与新增计数之和\n    return left + right\n\n\n# ============================================================\n# 2. 定义两种 Schema：无 Reducer 基线 vs 带 Reducer 安全状态\n# ============================================================\nclass NaiveState(TypedDict):\n    \"\"\"普通 TypedDict：没有标注 Reducer，后节点会直接覆盖前节点。\"\"\"\n    messages: list[str]\n    tags: list[str]\n    steps: int\n    current_node: str\n\n\nclass AgentState(TypedDict):\n    \"\"\"LangGraph 风格 Schema：用 Annotated[类型, reducer] 声明合并规则。\"\"\"\n    messages: Annotated[list[str], add_messages]\n    tags: Annotated[list[str], merge_unique_tags]\n    steps: Annotated[int, add_counter]\n    current_node: str  # 未标注 Reducer 的普通字段仍采用“后写覆盖”\n\n\n# ============================================================\n# 3. 轻量级状态合并引擎（模拟 LangGraph 内部机制）\n# ============================================================\ndef extract_reducers(schema: type) -> dict[str, Callable[[Any, Any], Any]]:\n    \"\"\"通过 get_type_hints(..., include_extras=True) 读取字段上的 Reducer。\"\"\"\n    hints = get_type_hints(schema, include_extras=True)\n    reducers: dict[str, Callable[[Any, Any], Any]] = {}\n    for field_name, hint in hints.items():\n        if get_origin(hint) is Annotated:\n            args = get_args(hint)\n            if len(args) >= 2 and callable(args[1]):\n                reducers[field_name] = args[1]\n    return reducers\n\n\ndef merge_state(\n    current: dict[str, Any],\n    update: dict[str, Any],\n    schema: type,\n) -> dict[str, Any]:\n    \"\"\"按 Schema 上声明的 Reducer 合并节点返回的状态增量。\"\"\"\n    reducers = extract_reducers(schema)\n    next_state = dict(current)\n    for key, new_value in update.items():\n        if key in reducers and key in next_state:\n            next_state[key] = reducers[key](next_state[key], new_value)\n        else:\n            # 默认行为：没有 Reducer 的字段直接覆盖\n            next_state[key] = new_value\n    return next_state\n\n\ndef run_workflow(schema: type, label: str) -> dict[str, Any]:\n    \"\"\"模拟 3 个 Agent 节点依次执行并返回局部状态更新。\"\"\"\n    state: dict[str, Any] = {\n        \"messages\": [\"[User] 帮我分析今天的报错日志\"],\n        \"tags\": [\"log\", \"urgent\"],\n        \"steps\": 0,\n        \"current_node\": \"start\",\n    }\n    updates = [\n        {\"messages\": [\"[Planner] 已定位到数据库连接超时\"], \"tags\": [\"db\", \"urgent\"], \"steps\": 1, \"current_node\": \"planner\"},\n        {\"messages\": [\"[Tool] 查询连接池配置：max=20\"], \"tags\": [\"pool\", \"db\"], \"steps\": 1, \"current_node\": \"tool\"},\n        {\"messages\": [\"[Writer] 建议调大连接池并加重试\"], \"tags\": [\"report\"], \"steps\": 1, \"current_node\": \"writer\"},\n    ]\n    for upd in updates:\n        state = merge_state(state, upd, schema)\n\n    print(f\"\\n=== {label} ===\")\n    print(f\"current_node : {state['current_node']}\")\n    print(f\"steps        : {state['steps']}\")\n    print(f\"tags         : {state['tags']}\")\n    print(f\"messages ({len(state['messages'])}条):\")\n    for m in state[\"messages\"]:\n        print(f\"  - {m}\")\n    return state\n\n\nif __name__ == \"__main__\":\n    naive = run_workflow(NaiveState, \"对照 1：无 Reducer（默认覆盖）\")\n    safe = run_workflow(AgentState, \"对照 2：有 Reducer（安全合并）\")\n\n    print(\"\\n=== 验收检查 ===\")\n    ok_msgs = len(safe[\"messages\"]) == 4\n    ok_tags = safe[\"tags\"] == [\"log\", \"urgent\", \"db\", \"pool\", \"report\"]\n    ok_steps = safe[\"steps\"] == 3\n    ok_node = safe[\"current_node\"] == \"writer\"\n\n    print(f\"消息完整保留 (4条) : {'PASS' if ok_msgs else 'FAIL'} (当前 {len(safe['messages'])} 条)\")\n    print(f\"标签保序去重 (5个) : {'PASS' if ok_tags else 'FAIL'} (当前 {safe['tags']})\")\n    print(f\"步数正确累加 (3步) : {'PASS' if ok_steps else 'FAIL'} (当前 {safe['steps']} 步)\")\n    print(f\"普通字段覆盖(writer): {'PASS' if ok_node else 'FAIL'} (当前 {safe['current_node']})\")\n\n    if ok_msgs and ok_tags and ok_steps and ok_node:\n        print(\"\\n[OK] 全部验收通过！你已掌握 LangGraph State + Reducer 核心机制。\")\n    else:\n        print(\"\\n[TODO] 验收未通过，请补全 TODO 1 / TODO 2 / TODO 3 后重新运行。\")",
+        "starterCode": "\"\"\"\nDay 4 · LangGraph Lesson 02\n实战：用纯 Python TypedDict + Annotated 实现带 Reducer 的状态合并引擎\n仅使用 Python 3 标准库，零依赖、零 API Key 可直接运行。\n\"\"\"\nfrom typing import Annotated, Any, Callable, TypedDict, get_args, get_origin, get_type_hints\n\n\n# ============================================================\n# 1. 定义三种常见 Reducer（状态合并规则函数）\n#    签名为 (旧值, 新值) -> 合并后的值\n# ============================================================\ndef add_messages(left: list[str], right: list[str]) -> list[str]:\n    \"\"\"追加合并消息列表，避免后一个节点覆盖前一个节点的历史消息。\"\"\"\n    # TODO 1：请改为“把 right 追加到 left 后面并返回新列表”（不要直接修改 left）\n    return right\n\n\ndef merge_unique_tags(left: list[str], right: list[str]) -> list[str]:\n    \"\"\"保序去重合并标签列表，防止重复标签污染状态。\"\"\"\n    # TODO 2：请把 left 和 right 按首次出现顺序去重合并后返回\n    return right\n\n\ndef add_counter(left: int, right: int) -> int:\n    \"\"\"累加计数器，记录累计经过的节点步数或工具调用次数。\"\"\"\n    # TODO 3：请返回 left 与 right 的累加结果\n    return right\n\n\n# ============================================================\n# 2. 定义两种 Schema：无 Reducer 基线 vs 带 Reducer 安全状态\n# ============================================================\nclass NaiveState(TypedDict):\n    \"\"\"普通 TypedDict：没有标注 Reducer，后节点会直接覆盖前节点。\"\"\"\n    messages: list[str]\n    tags: list[str]\n    steps: int\n    current_node: str\n\n\nclass AgentState(TypedDict):\n    \"\"\"LangGraph 风格 Schema：用 Annotated[类型, reducer] 声明合并规则。\"\"\"\n    messages: Annotated[list[str], add_messages]\n    tags: Annotated[list[str], merge_unique_tags]\n    steps: Annotated[int, add_counter]\n    current_node: str  # 未标注 Reducer 的普通字段仍采用“后写覆盖”\n\n\n# ============================================================\n# 3. 轻量级状态合并引擎（模拟 LangGraph 内部机制）\n# ============================================================\ndef extract_reducers(schema: type) -> dict[str, Callable[[Any, Any], Any]]:\n    \"\"\"通过 get_type_hints(..., include_extras=True) 读取字段上的 Reducer。\"\"\"\n    hints = get_type_hints(schema, include_extras=True)\n    reducers: dict[str, Callable[[Any, Any], Any]] = {}\n    for field_name, hint in hints.items():\n        if get_origin(hint) is Annotated:\n            args = get_args(hint)\n            if len(args) >= 2 and callable(args[1]):\n                reducers[field_name] = args[1]\n    return reducers\n\n\ndef merge_state(\n    current: dict[str, Any],\n    update: dict[str, Any],\n    schema: type,\n) -> dict[str, Any]:\n    \"\"\"按 Schema 上声明的 Reducer 合并节点返回的状态增量。\"\"\"\n    reducers = extract_reducers(schema)\n    next_state = dict(current)\n    for key, new_value in update.items():\n        if key in reducers and key in next_state:\n            next_state[key] = reducers[key](next_state[key], new_value)\n        else:\n            # 默认行为：没有 Reducer 的字段直接覆盖\n            next_state[key] = new_value\n    return next_state\n\n\ndef run_workflow(schema: type, label: str) -> dict[str, Any]:\n    \"\"\"模拟 3 个 Agent 节点依次执行并返回局部状态更新。\"\"\"\n    state: dict[str, Any] = {\n        \"messages\": [\"[User] 帮我分析今天的报错日志\"],\n        \"tags\": [\"log\", \"urgent\"],\n        \"steps\": 0,\n        \"current_node\": \"start\",\n    }\n    updates = [\n        {\"messages\": [\"[Planner] 已定位到数据库连接超时\"], \"tags\": [\"db\", \"urgent\"], \"steps\": 1, \"current_node\": \"planner\"},\n        {\"messages\": [\"[Tool] 查询连接池配置：max=20\"], \"tags\": [\"pool\", \"db\"], \"steps\": 1, \"current_node\": \"tool\"},\n        {\"messages\": [\"[Writer] 建议调大连接池并加重试\"], \"tags\": [\"report\"], \"steps\": 1, \"current_node\": \"writer\"},\n    ]\n    for upd in updates:\n        state = merge_state(state, upd, schema)\n\n    print(f\"\\n=== {label} ===\")\n    print(f\"current_node : {state['current_node']}\")\n    print(f\"steps        : {state['steps']}\")\n    print(f\"tags         : {state['tags']}\")\n    print(f\"messages ({len(state['messages'])}条):\")\n    for m in state[\"messages\"]:\n        print(f\"  - {m}\")\n    return state\n\n\nif __name__ == \"__main__\":\n    naive = run_workflow(NaiveState, \"对照 1：无 Reducer（默认覆盖）\")\n    safe = run_workflow(AgentState, \"对照 2：有 Reducer（安全合并）\")\n\n    print(\"\\n=== 验收检查 ===\")\n    ok_msgs = len(safe[\"messages\"]) == 4\n    ok_tags = safe[\"tags\"] == [\"log\", \"urgent\", \"db\", \"pool\", \"report\"]\n    ok_steps = safe[\"steps\"] == 3\n    ok_node = safe[\"current_node\"] == \"writer\"\n\n    print(f\"消息完整保留 (4条) : {'PASS' if ok_msgs else 'FAIL'} (当前 {len(safe['messages'])} 条)\")\n    print(f\"标签保序去重 (5个) : {'PASS' if ok_tags else 'FAIL'} (当前 {safe['tags']})\")\n    print(f\"步数正确累加 (3步) : {'PASS' if ok_steps else 'FAIL'} (当前 {safe['steps']} 步)\")\n    print(f\"普通字段覆盖(writer): {'PASS' if ok_node else 'FAIL'} (当前 {safe['current_node']})\")\n\n    if ok_msgs and ok_tags and ok_steps and ok_node:\n        print(\"\\n[OK] 全部验收通过！你已掌握 LangGraph State + Reducer 核心机制。\")\n    else:\n        print(\"\\n[TODO] 验收未通过，请补全 TODO 1 / TODO 2 / TODO 3 后重新运行。\")",
+        "starterFilename": "day04_state_reducers.py",
+        "steps": [
+          {
+            "cmd": "python3 --version && cat << 'EOF' > day04_state_reducers.py\n# 将 starterCode 粘贴到此处保存\nEOF",
+            "expectedOutput": "Python 3.1x.x（要求 >= 3.9），且当前目录下已生成 day04_state_reducers.py",
+            "explain": "确认本地 Python 版本为 3.9+（因为 Annotated 与 include_extras=True 是 3.9 引入的标准库能力），并把 starterCode 保存为 day04_state_reducers.py。全程不需要 pip install 任何包，也不需要 API Key。",
+            "step": 1,
+            "title": "检查 Python 版本并创建练习脚本"
+          },
+          {
+            "cmd": "python3 day04_state_reducers.py",
+            "expectedOutput": "两组对照均只剩下 1 条消息（[Writer] 建议调大连接池并加重试），steps 均为 1；验收检查显示 3 项 FAIL（仅普通字段覆盖为 PASS），最后提示 [TODO] 验收未通过。",
+            "explain": "先不改任何代码直接运行一次，亲眼见证“默认覆盖”有多危险：前面节点辛苦产出的用户问题、Planner 分析、Tool 结果全被 Writer 的返回值冲掉了！",
+            "step": 2,
+            "title": "运行基线代码，观察覆盖丢消息现象"
+          },
+          {
+            "cmd": "# 编辑 day04_state_reducers.py，补全 add_messages / merge_unique_tags / add_counter 中的 TODO 1~3",
+            "expectedOutput": "add_messages 返回 list(left) + list(right)；merge_unique_tags 保序去重后返回 result；add_counter 返回 left + right。",
+            "explain": "按照代码里的中文注释依次补全 3 个 Reducer 函数。注意最好用 list(left) + list(right) 返回新列表，避免直接修改原列表（left.extend）引发难以排查的副作用。",
+            "step": 3,
+            "title": "补全 TODO 1 / TODO 2 / TODO 3 三个 Reducer 函数"
+          },
+          {
+            "cmd": "python3 day04_state_reducers.py",
+            "expectedOutput": "对照 1 依然只剩 1 条消息，对照 2 完整保留 4 条消息、5 个保序去重标签、steps=3、current_node=writer；4 项验收全部 PASS，末尾打印 [OK] 全部验收通过！",
+            "explain": "再次运行并核对两组输出差异。此时你就能一眼看懂：同一个工作流、同一批节点返回值，仅仅因为 Schema 多了 Annotated 标注的 Reducer，状态管理就从“数据丢失”升级为“可靠合并”。",
+            "step": 4,
+            "title": "复跑验收，对比无 Reducer 与有 Reducer 的差异"
+          }
+        ],
+        "title": "LangGraph Lesson 02：State Management、Schemas 与 Reducer 防覆盖",
+        "troubleshooting": [
+          {
+            "fix": "Annotated、get_args/get_origin 以及 get_type_hints(..., include_extras=True) 需要 Python 3.9 及以上版本；请先用 `python3 --version` 检查，若系统自带是 3.8 可改用 Homebrew 的 `python3.11` 或 `pyenv` 切换版本。",
+            "issue": "报错 ImportError: cannot import name 'Annotated' 或 TypeError: get_type_hints() got an unexpected keyword argument 'include_extras'"
+          },
+          {
+            "fix": "这是因为你用了 `list(set(left + right))`，而 Python 的 set 是无序的。请改用遍历追加并判断 `if item not in result:`，才能在去重的同时严格保留标签首次出现的顺序。",
+            "issue": "标签去重后顺序乱了，导致验收 `标签保序去重 (5个) : FAIL`"
+          }
+        ]
+      },
+      "reviewGuide": {
+        "question": "State Schema 与 Reducer 概念复述，以及“当前错误状态”和“历史工具调用记录”该用覆盖还是 Reducer",
+        "referenceAnswer": [
+          "1. 三个核心概念串联：State Schema 是全图共享的“结构化黑板”；默认没有 Reducer 时，节点返回同名字段会直接覆盖旧值；`Annotated[T, reducer]` 给字段贴上“合并策略贴纸”，告诉引擎按追加、去重还是累加来更新。",
+          "2. 「当前错误状态（current_error）」→ 用默认覆盖：因为我们只关心最新一次执行是正常（`None`）还是报了什么错，上一次已修复的旧错误应当被新状态直接替换掉。",
+          "3. 「历史工具调用记录（tool_history）」→ 必须用追加 Reducer（如 `operator.add` 或自定义去重追加）：因为多个节点或多次循环都会产生新的工具调用记录，如果用覆盖就会把前面所有的调用轨迹全弄丢，无法追溯和排错。"
+        ],
+        "summaryTemplate": "【Day 4 复盘】State Schema 是共享黑板，默认同名字段覆盖，`Annotated[T, reducer]` 定义合并策略。选型：current_error 用覆盖（只看最新状态），tool_history 用追加 Reducer（保留完整轨迹）。",
+        "sourceRefs": [
+          {
+            "label": "🌱 LangGraph Lesson 02：State Management & Reducers",
+            "nbCode": "NB-1",
+            "sourceId": "8d6aa434-0561-45dd-a6e1-ee5c98aecb34"
+          },
+          {
+            "label": "📘 NB-1 本专题系统精读讲义",
+            "nbCode": "NB-1",
+            "sourceId": ""
+          }
+        ]
+      }
+    },
     {
       "date": "2026-12-25",
       "dayNumber": 4,
