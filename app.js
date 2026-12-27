@@ -143,6 +143,7 @@ const state = {
   kbDocs: null,
   stageArticles: null,
   selectedBriefDate: null,
+  briefWeekPage: 0,
   kbReader: {
     open: false,
     code: 'NB-1',
@@ -2876,12 +2877,29 @@ function renderDailyBrief() {
   $('#daily-updated-at').textContent = `最近同步：${updated.toLocaleString('zh-CN', { hour12: false })}`;
 
   const pills = $('#daily-date-pills');
-  pills.innerHTML = data.entries
-    .map(
-      (e) =>
-        `<button class="date-pill ${e.date === state.selectedBriefDate ? 'active' : ''}" data-date="${e.date}">${e.date}</button>`
-    )
-    .join('');
+  const BRIEF_WEEK_SIZE = 7;
+  const entries = Array.isArray(data.entries) ? data.entries : [];
+  const totalWeekPages = Math.max(1, Math.ceil(entries.length / BRIEF_WEEK_SIZE));
+  state.briefWeekPage = Math.min(Math.max(0, state.briefWeekPage || 0), totalWeekPages - 1);
+  const startIdx = state.briefWeekPage * BRIEF_WEEK_SIZE;
+  const pageSlice = entries.slice(startIdx, startIdx + BRIEF_WEEK_SIZE);
+  const displayEntries = [...pageSlice].reverse();
+  const hasPrevWeek = state.briefWeekPage < totalWeekPages - 1;
+  const hasNextWeek = state.briefWeekPage > 0;
+
+  pills.innerHTML = [
+    `<button type="button" class="date-nav-btn" data-brief-week="prev" title="前一周（更早）" aria-label="前一周" ${hasPrevWeek ? '' : 'disabled'}>‹</button>`,
+    `<div class="date-pills-track">${displayEntries
+      .map(
+        (e) =>
+          `<button type="button" class="date-pill ${e.date === state.selectedBriefDate ? 'active' : ''}" data-date="${e.date}">${e.date}</button>`
+      )
+      .join('')}</div>`,
+    `<button type="button" class="date-nav-btn" data-brief-week="next" title="后一周（更新）" aria-label="后一周" ${hasNextWeek ? '' : 'disabled'}>›</button>`,
+    state.briefWeekPage > 0
+      ? `<button type="button" class="date-nav-latest" data-brief-week="latest" title="回到最新一周">最新</button>`
+      : '',
+  ].join('');
 
   pills.querySelectorAll('.date-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2889,6 +2907,31 @@ function renderDailyBrief() {
       renderDailyBrief();
     });
   });
+
+  const prevWeekBtn = pills.querySelector('[data-brief-week="prev"]');
+  if (prevWeekBtn) {
+    prevWeekBtn.addEventListener('click', () => {
+      if (!hasPrevWeek) return;
+      state.briefWeekPage += 1;
+      renderDailyBrief();
+    });
+  }
+  const nextWeekBtn = pills.querySelector('[data-brief-week="next"]');
+  if (nextWeekBtn) {
+    nextWeekBtn.addEventListener('click', () => {
+      if (!hasNextWeek) return;
+      state.briefWeekPage -= 1;
+      renderDailyBrief();
+    });
+  }
+  const latestWeekBtn = pills.querySelector('[data-brief-week="latest"]');
+  if (latestWeekBtn) {
+    latestWeekBtn.addEventListener('click', () => {
+      state.briefWeekPage = 0;
+      state.selectedBriefDate = data.latestDate || entries[0]?.date;
+      renderDailyBrief();
+    });
+  }
 
   const entry = resolvePersonalizedBriefEntry(state.selectedBriefDate);
   if (!entry) return;

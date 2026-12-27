@@ -1,6 +1,6 @@
 # AI Mastery Hub · 系统架构与技术设计文档（DESIGN）
 
-> **文档版本**：v1.22  
+> **文档版本**：v1.23  
 > **最后更新**：2026-12-27  
 > **关联文档**：[PRD.md](./PRD.md)（产品需求） · [TEST_PLAN.md](./TEST_PLAN.md)（测试验收） · [AGENTS.md](../AGENTS.md)（协作规范）  
 > **维护约定**：凡涉及系统架构、数据结构/JSON Schema、同步与冲突合并协议、UI 分层/响应式布局、自动化流水线或抓取脚本设计的改动，**必须**在同一次提交中同步更新本文件（含文末设计变更日志）。
@@ -185,4 +185,5 @@ flowchart TB
 | 2026-12-25 | v1.19 | 项目主目录迁移至 `/Users/harris/Antigravity/ai-learning-hub`，统一纳入 `practice/`（`.gitignore` 本地隔离）与 `docs/notebooklm-inventory.md`，同步切换自动化任务工作区路径 | `15151be` |
 | 2026-12-25 | v1.20 | 仓库目录规范化整理：根目录仅保留入口/配置/协作文档，学习计划、学习网站指南与个人档案统一归档至 `docs/`，升级 `README.md` 目录结构与自动化流水线说明 | `3a7f5f5` |
 | 2026-12-25 | v1.21 | 修复精选资源网格横向溢出：全断点（桌面 3 列 / 平板 2 列 / 手机 1 列）统一使用 `minmax(0, 1fr)`，`.res-card` 增设 `min-width: 0; max-width: 100%` 及文案 `overflow-wrap: anywhere`，`.res-provenance` 改为 `display: block` 配合 `text-overflow: ellipsis` 截断，修正移动端 `.resource-card` 选择器笔误为 `.res-card`，并升级 `styles.css?v=20261225a` | `cc57c48` |
-| 2026-12-27 | v1.22 | 修复每日自动化工作区与 `gh` CLI 劫持故障：`sidecar.json` 切换为独立新会话模式并补齐绝对路径脚本白名单及 3 日动态去重约束；在 `check_yesterday_progress.py`、`sync_resource_feedback.py`、`discover_daily_feeds.py`、`discover_agent_tool_updates.py`、`sync_user_workspace.py` 中统一引入 `resolve_gh_bin()`（支持 `GH_BIN` 覆写并优先使用 `/opt/homebrew/bin/gh` 或 `/usr/local/bin/gh`），彻底规避 Antigravity 插件 shim 失效 `GH_TOKEN` 劫持 | 本次提交 |
+| 2026-12-27 | v1.22 | 修复每日自动化工作区与 `gh` CLI 劫持故障：`sidecar.json` 切换为独立新会话模式并补齐绝对路径脚本白名单及 3 日动态去重约束；在 `check_yesterday_progress.py`、`sync_resource_feedback.py`、`discover_daily_feeds.py`、`discover_agent_tool_updates.py`、`sync_user_workspace.py` 中统一引入 `resolve_gh_bin()`（支持 `GH_BIN` 覆写并优先使用 `/opt/homebrew/bin/gh` 或 `/usr/local/bin/gh`），彻底规避 Antigravity 插件 shim 失效 `GH_TOKEN` 劫持 | `90a37d4` |
+| 2026-12-27 | v1.23 | 今日简报日期切换栏改为 7 天按周分页（`state.briefWeekPage`）：从倒序 `data.entries` 切片并反转为正序显示，配 `‹`/`›` 箭头（`.date-nav-btn`）与历史周 `最新` 返回胶囊（`.date-nav-latest`）；移动端固定两侧箭头、日期轨道 `.date-pills-track` 独立横滑；同步升级 `styles.css?v=20261227a` 与 `app.js?v=20261227a` | 本次提交 |
