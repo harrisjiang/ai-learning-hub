@@ -2871,6 +2871,20 @@ function bindReviewGuideActions(container, guide, { dateStr = '' } = {}) {
   });
 }
 
+const BRIEF_WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+function getBriefDateParts(dateStr) {
+  const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return { md: String(dateStr || ''), weekday: '', isWeekend: false };
+  const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const dow = dt.getDay();
+  return {
+    md: `${m[2]}-${m[3]}`,
+    weekday: BRIEF_WEEKDAYS[dow] || '',
+    isWeekend: dow === 0 || dow === 6,
+  };
+}
+
 function renderDailyBrief() {
   const data = state.dailyData;
   const updated = new Date(data.lastUpdated);
@@ -2890,10 +2904,11 @@ function renderDailyBrief() {
   pills.innerHTML = [
     `<button type="button" class="date-nav-btn" data-brief-week="prev" title="前一周（更早）" aria-label="前一周" ${hasPrevWeek ? '' : 'disabled'}>‹</button>`,
     `<div class="date-pills-track">${displayEntries
-      .map(
-        (e) =>
-          `<button type="button" class="date-pill ${e.date === state.selectedBriefDate ? 'active' : ''}" data-date="${e.date}">${e.date}</button>`
-      )
+      .map((e) => {
+        const parts = getBriefDateParts(e.date);
+        const cls = `date-pill${e.date === state.selectedBriefDate ? ' active' : ''}${parts.isWeekend ? ' weekend' : ''}`;
+        return `<button type="button" class="${cls}" data-date="${e.date}" title="${e.date}${parts.weekday ? `（${parts.weekday}）` : ''}"><span class="date-pill-wk">${parts.weekday}</span><span class="date-pill-md">${parts.md}</span></button>`;
+      })
       .join('')}</div>`,
     `<button type="button" class="date-nav-btn" data-brief-week="next" title="后一周（更新）" aria-label="后一周" ${hasNextWeek ? '' : 'disabled'}>›</button>`,
     state.briefWeekPage > 0
