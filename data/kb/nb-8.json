@@ -131,10 +131,10 @@
     }
   ],
   "studioArtifacts": [],
-  "sourceCount": 66,
-  "fullTextCount": 66,
+  "sourceCount": 70,
+  "fullTextCount": 70,
   "youtubeCount": 5,
-  "lastSynced": "2026-12-22",
+  "lastSynced": "2026-12-27",
   "sources": [
     {
       "id": "3ed896ed-271c-429e-9581-a1a9771730f1",
@@ -346,6 +346,17 @@
       "readingMinutes": 44
     },
     {
+      "id": "5e1857c4-8aaf-4e19-8f3a-b22ede7d0d55",
+      "title": "From Models to Moments: What Developers Built During ExecuTorch Hackathon - PyTorch",
+      "url": "https://pytorch.org/blog/from-models-to-moments-what-developers-built-during-executorch-hackathon/",
+      "domain": "pytorch.org",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 17982,
+      "readingMinutes": 10
+    },
+    {
       "id": "6796ffa4-dbcb-49ef-afe5-1e110978ee52",
       "title": "GitHub - ArtLabss/tennis-tracking: Open-source Monocular Python HawkEye for Tennis · GitHub",
       "url": "https://github.com/ArtLabss/tennis-tracking",
@@ -353,8 +364,8 @@
       "kind": "web",
       "youtubeId": null,
       "hasContent": true,
-      "charCount": 24670,
-      "readingMinutes": 14
+      "charCount": 7122,
+      "readingMinutes": 4
     },
     {
       "id": "777ff50f-183f-4209-a786-654236786213",
@@ -364,8 +375,8 @@
       "kind": "web",
       "youtubeId": null,
       "hasContent": true,
-      "charCount": 14675,
-      "readingMinutes": 8
+      "charCount": 1992,
+      "readingMinutes": 1
     },
     {
       "id": "c30dd1b0-528a-4cfe-8ef8-9054bd930fda",
@@ -584,8 +595,8 @@
       "kind": "web",
       "youtubeId": null,
       "hasContent": true,
-      "charCount": 10671,
-      "readingMinutes": 6
+      "charCount": 4655,
+      "readingMinutes": 3
     },
     {
       "id": "1d06e832-538f-413e-983b-fb69edbf38f7",
@@ -841,6 +852,17 @@
       "readingMinutes": 4
     },
     {
+      "id": "97a32139-f5ed-423d-bbf7-3ad4bd5e79e6",
+      "title": "wx_zanehub_robot_stiffness.md",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 5315,
+      "readingMinutes": 3
+    },
+    {
       "id": "a1317e24-dafc-47ee-b574-37df2cb0754a",
       "title": "π₁: Expanding the Horizon of Physical Autonomy (Physical Intelligence, 2026-12-16)",
       "url": "",
@@ -860,6 +882,28 @@
       "youtubeId": null,
       "hasContent": true,
       "charCount": 380,
+      "readingMinutes": 1
+    },
+    {
+      "id": "5780ba8f-44be-4bea-8ce8-7f7d4b00ff2f",
+      "title": "深度｜被低估的仿真为什么“卷土重来”：Sim2Real 4.0（2026-12-03）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 416,
+      "readingMinutes": 1
+    },
+    {
+      "id": "cf3fb134-085c-4076-a39f-c637784b2a95",
+      "title": "解读｜机器人越自主，为什么遥操反而更重要？（2026-12-15）",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 399,
       "readingMinutes": 1
     }
   ]

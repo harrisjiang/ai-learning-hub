@@ -1,9 +1,9 @@
 {
   "lastSynced": "2026-12-27",
   "totalNotebooks": 8,
-  "totalSources": 502,
-  "totalFullTextSources": 502,
-  "totalYoutubeSources": 27,
+  "totalSources": 514,
+  "totalFullTextSources": 514,
+  "totalYoutubeSources": 31,
   "totalZhSources": 92,
   "notebooks": {
     "NB-1": {
@@ -46,13 +46,13 @@
       "code": "NB-4",
       "id": "17fcb19e-a781-4572-aeb9-3e0b9aafebef",
       "track": "coding",
-      "sourceCount": 134,
-      "fullTextCount": 134,
-      "youtubeCount": 10,
+      "sourceCount": 140,
+      "fullTextCount": 140,
+      "youtubeCount": 14,
       "zhCount": 6,
       "readingMinutes": 25,
       "infographicPath": "assets/infographics/nb-4.png",
-      "lastSynced": "2026-12-25"
+      "lastSynced": "2026-12-27"
     },
     "NB-5": {
       "code": "NB-5",
@@ -82,8 +82,8 @@
       "code": "NB-7",
       "id": "e95b4325-594b-4b0d-88a9-f39597bac0c1",
       "track": "bio",
-      "sourceCount": 80,
-      "fullTextCount": 80,
+      "sourceCount": 82,
+      "fullTextCount": 82,
       "youtubeCount": 7,
       "zhCount": 7,
       "readingMinutes": 28,
@@ -94,13 +94,13 @@
       "code": "NB-8",
       "id": "eb181c5a-438c-4010-a376-858a554f311b",
       "track": "hardware",
-      "sourceCount": 66,
-      "fullTextCount": 66,
+      "sourceCount": 70,
+      "fullTextCount": 70,
       "youtubeCount": 5,
       "zhCount": 3,
       "readingMinutes": 26,
       "infographicPath": "assets/infographics/nb-8.png",
-      "lastSynced": "2026-12-22"
+      "lastSynced": "2026-12-27"
     }
   }
 }

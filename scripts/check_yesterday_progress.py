@@ -21,6 +21,7 @@ Outputs a JSON decision object:
 """
 import argparse
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -37,11 +38,22 @@ def normalize_user_id(raw: str) -> str:
     return cleaned or "harris"
 
 
+def resolve_gh_bin() -> str:
+    env_bin = os.environ.get("GH_BIN")
+    if env_bin and Path(env_bin).exists():
+        return env_bin
+    for cand in ("/opt/homebrew/bin/gh", "/usr/local/bin/gh"):
+        if Path(cand).exists():
+            return cand
+    return "gh"
+
+
 def load_cloud_progress(user_id: str) -> tuple[dict | None, str]:
     target_filename = f"ai-learning-hub-progress-{user_id}.json"
+    gh_bin = resolve_gh_bin()
     try:
         out = subprocess.check_output(
-            ["gh", "api", "gists?per_page=100"],
+            [gh_bin, "api", "gists?per_page=100"],
             text=True,
             timeout=12,
             stderr=subprocess.DEVNULL,
@@ -57,7 +69,7 @@ def load_cloud_progress(user_id: str) -> tuple[dict | None, str]:
         candidates.sort(reverse=True)
         _, gid, fname = candidates[0]
         detail_out = subprocess.check_output(
-            ["gh", "api", f"gists/{gid}"],
+            [gh_bin, "api", f"gists/{gid}"],
             text=True,
             timeout=12,
             stderr=subprocess.DEVNULL,

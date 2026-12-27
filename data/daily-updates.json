@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-27T00:35:00+08:00",
+  "lastUpdated": "2026-12-27T01:08:00+08:00",
   "latestDate": "2026-12-27",
   "entries": [
     {
@@ -73,31 +73,31 @@
         },
         {
           "track": "bio",
-          "tag": "AlphaFold Kinome",
-          "title": "AlphaFold DB 整合 1.547 亿条激酶-底物磷酸化互作预测",
-          "summary": "填补 95%+ 已知磷酸化位点缺乏上游激酶空白，打通 3D 结构与细胞级信号通路网络。",
-          "url": "https://deepmind.google/science/alphafold/"
+          "category": "AI 医疗与生物研发",
+          "title": "Chai Discovery 与 Gilead Sciences 达成 AI 药物设计全面合作",
+          "summary": "湿实验评估显示 Chai 模型在广泛靶点上产出高亲和力（含皮摩尔级）与表位特异性结合分子，正式融入吉利德研发管线。",
+          "url": "https://www.chaidiscovery.com/news/gilead-partnership"
         },
         {
           "track": "bio",
-          "tag": "MedGemma 2",
-          "title": "MedGemma 2（26B MoE + 端侧 E4B）原生支持 FHIR/SQL 工具调用",
-          "summary": "基于 Gemma 4 支持 LiteRT-LM 离线端侧部署、医学计算沙箱与临床指南引用溯源。",
-          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/"
+          "category": "AI 医疗与生物研发",
+          "title": "Chai Discovery 与罗氏（Roche）深化蛋白类药物 AI 设计合作",
+          "summary": "罗氏将在多个治疗领域的蛋白类药物发现项目中直接引入 Chai 的分子结构预测与计算机辅助设计平台。",
+          "url": "https://www.chaidiscovery.com/news/roche-partnership"
         },
         {
           "track": "hardware",
-          "tag": "ESP32-S31 / ZeroCode",
-          "title": "ESP32-S31 多协议无线 SoC 与 ESP ZeroCode AI 浏览器工作室",
-          "summary": "双核 320 MHz RISC-V（Wi-Fi 6 / BT 5.4 / 千兆 MAC），配合自然语言直出规格、引脚接线图与云端仿真固件。",
-          "url": "https://www.espressif.com/en/products/socs/esp32-s31"
+          "category": "AIoT与AI硬件",
+          "title": "PyTorch ExecuTorch 1.6 + Torch-TensorRT 2.15 加速机器人策略端侧推理",
+          "summary": "支持用 TensorRT 编译 PyTorch 机器人策略并导出为 ExecuTorch `.pte` 程序，在 C++/Python 端侧零依赖高速执行。",
+          "url": "https://pytorch.org/blog/executorch-tensorrt-pytorch-robot-policies-at-nvidia-tensorrt-speed/"
         },
         {
           "track": "hardware",
-          "tag": "Hailo-10H / ExecuTorch",
-          "title": "Hailo-10H（40 TOPS INT4 / 2.5W）与 ExecuTorch WebGPU 端侧生态",
-          "summary": "低功耗边缘 LLM/VLM 模块叠加 PyTorch .pte 免转 ONNX 直跑浏览器本地推理。",
-          "url": "https://github.com/pytorch/executorch"
+          "category": "AIoT与AI硬件",
+          "title": "ExecuTorch Hackathon 精选端侧落地作品 & TinyGo v0.45.0 初步支持 ESP32-P4",
+          "summary": "PyTorch 官方盘点 48 小时黑客松端侧推理项目；TinyGo v0.45.0 同步新增对双核 RISC-V ESP32-P4 的初步支持。",
+          "url": "https://pytorch.org/blog/from-models-to-moments-what-developers-built-during-executorch-hackathon/"
         }
       ],
       "studyTips": [

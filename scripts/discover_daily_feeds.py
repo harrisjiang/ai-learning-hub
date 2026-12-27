@@ -20,6 +20,7 @@ import concurrent.futures
 import datetime
 import html as html_lib
 import json
+import os
 import re
 import subprocess
 import time
@@ -177,10 +178,20 @@ def classify_track_with_provenance(
     return final_tr, matches_by_track[final_tr][:5], ai_anchors, ""
 
 
+def resolve_gh_bin() -> str:
+    env_bin = os.environ.get("GH_BIN")
+    if env_bin and Path(env_bin).exists():
+        return env_bin
+    for cand in ("/opt/homebrew/bin/gh", "/usr/local/bin/gh"):
+        if Path(cand).exists():
+            return cand
+    return "gh"
+
+
 def gh_code_search(query: str, per_page: int = 6) -> list[str]:
     try:
         out = subprocess.check_output(
-            ["gh", "api", "-X", "GET", "search/code", "-f", f"q={query}", "-f", f"per_page={per_page}"],
+            [resolve_gh_bin(), "api", "-X", "GET", "search/code", "-f", f"q={query}", "-f", f"per_page={per_page}"],
             text=True,
             timeout=12,
             stderr=subprocess.DEVNULL,

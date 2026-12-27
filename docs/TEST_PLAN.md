@@ -1,7 +1,7 @@
 # AI Mastery Hub · 功能测试与回归验收文档（TEST PLAN）
 
-> **文档版本**：v1.21  
-> **最后更新**：2026-12-25  
+> **文档版本**：v1.22  
+> **最后更新**：2026-12-27  
 > **对应文档**：[PRD.md](./PRD.md) · [DESIGN.md](./DESIGN.md)  
 > **维护约定**：每次修改功能需求、架构设计或修复 Bug 时，**必须**同步补充/更新 `PRD.md`、`DESIGN.md` 与本文件中的测试用例及验证记录，并在推送前执行第 1 节快速回归门禁。
 
@@ -162,3 +162,4 @@ python3 -m http.server 8765
 | 2026-12-25 | 项目迁移至 `/Users/harris/Antigravity/ai-learning-hub`（全量门禁） | **全部通过** | 在新目录校验 Git 历史/远端、JS/Python 编译、37/37 原文结构巡检与全量 JSON 合法性全部通过 |
 | 2026-12-25 | 根目录参考文档归档至 `docs/` 与重写 `README.md`（全量门禁 + 链接校验） | **全部通过** | `node --check app.js`、`py_compile`、37/37 `--audit`、全量 JSON 与去重 URL 校验（`ALL_JSON_OK`）、5 份核心文档 27 条相对链接校验（`ALL_LINKS_OK`）全部通过 |
 | 2026-12-25 | 修复精选资源（YouTube / 微信公众号）卡片横向溢出（TC-08.6 + 门禁） | **全部通过** | `styles.css` 花括号平衡与规则断言（`minmax(0, 1fr)` / `min-width: 0` / `.res-provenance` `display: block` + `ellipsis` / 修正 `.res-card` 选择器 / `?v=20261225a`）通过，`node --check app.js`、`py_compile`、37/37 `--audit`、`ALL_JSON_OK` 全绿 |
+| 2026-12-27 | 修复每日 `00:30` 自动化、`resolve_gh_bin()` 规避插件 `gh` shim 与补齐 `2026-12-27` 更新（TC-11.1~11.3 + 门禁） | **全部通过** | `sidecar.json` 已热重载（`SIDECAR_STATUS_RUNNING`、`has_reuse: False`、`grants: 38`）；无 `PATH` 覆写实跑 `sync_resource_feedback.py`（`gist_found: true`）、`check_yesterday_progress.py`（`source: github_gist`）、`discover_agent_tool_updates.py` 全通；补齐 15 条 `2026-12-27` 精选资源与去重 3 赛道新闻；`NB-4/7/8` 增量同步至 **514/514** 全文；`node --check`、`py_compile`、37/37 `--audit`、`ALL_JSON_OK` 全绿 |

@@ -7,7 +7,7 @@
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 494,
+    "totalSources": 514,
     "paceMode": "continuous_atomic_with_systematic_courses"
   },
   "tracks": [
@@ -98,7 +98,7 @@
       "title": "4. AI原生软件工程与全栈开发实践",
       "category": "核心底座",
       "track": "coding",
-      "sources": 134,
+      "sources": 140,
       "artifacts": [
         "信息图"
       ],
@@ -137,7 +137,7 @@
       "title": "7. AI医疗与生物研发前沿",
       "category": "垂直专攻",
       "track": "bio",
-      "sources": 72,
+      "sources": 82,
       "artifacts": [],
       "description": "AlphaFold 3 / Boltz-2 / Chai-1 分子预测、Evo 2 基因组模型、MedGemma 2、FHIR Health Agents 与 FDA 合规。",
       "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1"
@@ -148,7 +148,7 @@
       "title": "8. AIoT与AI硬件（含ESP32创新与运动硬件）",
       "category": "垂直专攻",
       "track": "hardware",
-      "sources": 66,
+      "sources": 70,
       "artifacts": [],
       "description": "ESP32-S31 跑 Linux / ESP32-P4 / ESP32-S3×MCP / ESP ZeroCode AI、RPi 5 + Hailo-8、TrackNetV3-V5 球路追踪与 IMU 运动硬件。",
       "url": "https://notebook.google.com/notebook/eb181c5a-438c-4010-a376-858a554f311b"
@@ -597,6 +597,99 @@
   "resources": {
     "youtube": [
       {
+        "title": "Google Antigravity Just Built Me an AI Agent Team for Work（Antigravity 多智能体团队构建实战）",
+        "channel": "Grace Leung",
+        "url": "https://www.youtube.com/watch?v=7biuovOF5b8",
+        "viewsLabel": "11.1万+ 播放",
+        "tool": "Google Antigravity / AI Agent Team",
+        "track": "coding",
+        "publishDate": "2026-12-25",
+        "addedDate": "2026-12-27",
+        "summary": "2026-12-25 最新 11.1 万播放高赞实操：完整演示用 Google Antigravity 编排协作式 AI 智能体团队处理真实工作流，拆解任务分工、工具接入与验收闭环。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Google Antigravity tutorial new features 2026",
+          "matchedKeywords": [
+            "antigravity",
+            "google antigravity"
+          ],
+          "aiAnchors": [
+            "agent",
+            "ai"
+          ],
+          "discoveredAt": "2026-12-27"
+        }
+      },
+      {
+        "title": "Claude Code 2.0 MASSIVE Upgrade! (HUGE NEW UPDATES)（Claude Code 2.0 重大新功能全览）",
+        "channel": "WorldofAI",
+        "url": "https://www.youtube.com/watch?v=j0r60lS0BiU",
+        "viewsLabel": "6.8万+ 播放",
+        "tool": "Claude Code 2.0",
+        "track": "coding",
+        "publishDate": "2026-12-22",
+        "addedDate": "2026-12-27",
+        "summary": "6.8 万播放系统拆解 Claude Code 2.0 最新重大升级特性、工程工作流演进与实际编码任务提效对比。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Code new features tutorial 2026",
+          "matchedKeywords": [
+            "claude",
+            "claude code"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-27"
+        }
+      },
+      {
+        "title": "Google Antigravity Livestream: Building automations（官方直播：用 Antigravity 搭建定时自动化）",
+        "channel": "Google Antigravity",
+        "url": "https://www.youtube.com/watch?v=Rv5Cf260MzY",
+        "viewsLabel": "5.1万+ 播放",
+        "tool": "Google Antigravity / Automations",
+        "track": "coding",
+        "publishDate": "2026-12-03",
+        "addedDate": "2026-12-27",
+        "summary": "Google Antigravity 官方直播回放（5.1 万播放）：手把手演示定时自动化任务构建、权限边界配置与常见问题 Q&A。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Google Antigravity tutorial new features 2026",
+          "matchedKeywords": [
+            "antigravity",
+            "google antigravity"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-27"
+        }
+      },
+      {
+        "title": "Meet the New Codex CLI（OpenAI 官方演示全新 Codex CLI 终端工作流）",
+        "channel": "OpenAI",
+        "url": "https://www.youtube.com/watch?v=PUBc2G0Tj5E",
+        "viewsLabel": "25.4万+ 播放",
+        "tool": "OpenAI Codex CLI",
+        "track": "coding",
+        "publishDate": "2026-10-05",
+        "addedDate": "2026-12-27",
+        "summary": "OpenAI 官方 25.4 万播放演示：带逛新版 Codex CLI 终端界面、交互范式与日常开发协作流程。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "OpenAI Codex CLI new features tutorial 2026",
+          "matchedKeywords": [
+            "codex",
+            "codex cli"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-27"
+        }
+      },
+      {
         "title": "3 Brand New Claude Features - Explore, Profiles, and Apps（Claude Explore 新功能逐项实操教程）",
         "channel": "Futurepedia",
         "url": "https://www.youtube.com/watch?v=xOf5t-UPcmQ",
@@ -978,6 +1071,52 @@
     ],
     "bilibili": [
       {
+        "title": "Google Antigravity 重置 Gemini 配额，周刷新时间不变【AI 早报 2026-12-25】",
+        "author": "橘鸦Juya",
+        "bvid": "BV1xdSYzmEa3",
+        "url": "https://www.bilibili.com/video/BV1xdSYzmEa3/",
+        "tag": "AI 早报 · 3.9万播放",
+        "track": "coding",
+        "publishDate": "2026-12-25",
+        "addedDate": "2026-12-27",
+        "summary": "3.9 万播放（2026-12-25 最新）：速览 Google Antigravity 重置 Gemini 配额及周刷新机制调整等编程生态动态。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Google Antigravity 教程 2026",
+          "matchedKeywords": [
+            "antigravity",
+            "google antigravity"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-27"
+        }
+      },
+      {
+        "title": "OpenAI Codex 正式支持 1M 上下文；DeepSeek API 正式涨价【AI 早报 2026-08-17】",
+        "author": "橘鸦Juya",
+        "bvid": "BV1P3bh6ME9o",
+        "url": "https://www.bilibili.com/video/BV1P3bh6ME9o/",
+        "tag": "Codex 进展 · 14.1万播放",
+        "track": "coding",
+        "publishDate": "2026-08-17",
+        "addedDate": "2026-12-27",
+        "summary": "14.1 万播放高赞梳理：解析 OpenAI Codex 正式支持 1M 长上下文的工程影响与主流模型 API 成本变化。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "OpenAI Codex 教程 2026",
+          "matchedKeywords": [
+            "codex",
+            "openai codex"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-27"
+        }
+      },
+      {
         "title": "【最新GPT合并版Codex】2026最新Codex保姆级完整教程：从入门到进阶60分钟速通",
         "author": "李宏毅agent",
         "bvid": "BV1xYYL6rE1F",
@@ -1272,6 +1411,80 @@
       }
     ],
     "blogs": [
+      {
+        "title": "From Models to Moments: What Developers Built During ExecuTorch Hackathon（端侧 AI 黑客松精选项目）",
+        "org": "PyTorch Official Blog",
+        "url": "https://pytorch.org/blog/from-models-to-moments-what-developers-built-during-executorch-hackathon/",
+        "tag": "ExecuTorch 端侧实战",
+        "track": "hardware",
+        "publishDate": "2026-12-03",
+        "addedDate": "2026-12-27",
+        "summary": "PyTorch 官方盘点 48 小时 ExecuTorch 端侧 AI 黑客松精选落地作品，展示开源模型在手机、边缘板卡与嵌入式硬件上的本地低延迟推理方案。",
+        "excerpt": "What happens when you put open source AI, powerful edge hardware, and a room full of highly motivated developers together for 48 hours?",
+        "discovery": {
+          "source": "web_search",
+          "query": "pytorch.org/blog executorch hackathon",
+          "matchedKeywords": [
+            "executorch",
+            "edge"
+          ],
+          "aiAnchors": [
+            "ai",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-27"
+        }
+      },
+      {
+        "title": "Chai Discovery Announces Partnership with Gilead（Chai-3 湿实验皮摩尔级亲和力验证与药企合作）",
+        "org": "Chai Discovery / Business Wire",
+        "url": "https://www.chaidiscovery.com/news/gilead-partnership",
+        "tag": "AI 制药 · 湿实验验证",
+        "track": "bio",
+        "publishDate": "2026-12-08",
+        "addedDate": "2026-12-27",
+        "summary": "吉利德科学（Gilead）在广泛靶点湿实验评测后与 Chai Discovery 达成全面合作：Chai 生成式分子设计模型在高难度靶点上产出了皮摩尔级高亲和力与表位特异性结合分子。",
+        "excerpt": "Gilead evaluated Chai against a wide set of targets, with Chai’s models producing high-affinity binders across the evaluation, including some with picomolar affinity.",
+        "discovery": {
+          "source": "web_search",
+          "query": "Chai Discovery Gilead Sciences December 2026",
+          "matchedKeywords": [
+            "chai",
+            "drug"
+          ],
+          "aiAnchors": [
+            "ai",
+            "模型",
+            "分子生成"
+          ],
+          "discoveredAt": "2026-12-27"
+        }
+      },
+      {
+        "title": "Chai Discovery Announces Collaboration with Roche in AI-Driven Drug Discovery（与罗氏达成蛋白疗法 AI 设计合作）",
+        "org": "Chai Discovery / Business Wire",
+        "url": "https://www.chaidiscovery.com/news/roche-partnership",
+        "tag": "AI 制药 · 蛋白设计",
+        "track": "bio",
+        "publishDate": "2026-11-05",
+        "addedDate": "2026-12-27",
+        "summary": "Chai Discovery 与罗氏（Roche）宣布在多个治疗领域的蛋白类药物研发管线中全面接入 Chai 的 AI 分子结构预测与计算机辅助设计平台。",
+        "excerpt": "Collaboration with Roche to use Chai’s AI models and platform in a number of drug discovery programs across its therapeutic areas.",
+        "discovery": {
+          "source": "web_search",
+          "query": "Chai Discovery Roche partnership 2026",
+          "matchedKeywords": [
+            "chai",
+            "protein",
+            "drug"
+          ],
+          "aiAnchors": [
+            "ai",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-27"
+        }
+      },
       {
         "title": "Claude Code 官方实时更新日志（Changelog）：Auto Mode、Computer Use CLI、/cd、/plugin eval 与跨会话协同",
         "org": "Anthropic Official Docs",
@@ -1723,6 +1936,75 @@
       }
     ],
     "x": [
+      {
+        "track": "coding",
+        "title": "OpenAI 发布 GPT-6.3 Astra System Card 系统卡全文 PDF",
+        "author": "Andrew Curran",
+        "handle": "@AndrewCurran_",
+        "tag": "模型系统卡 · 4.7万浏览",
+        "publishDate": "2026-12-12",
+        "addedDate": "2026-12-27",
+        "summary": "分享 OpenAI GPT-6.3 Astra 官方 System Card 安全与能力评估 PDF 直链，便于深入对照模型边界与安全评测方法。",
+        "excerpt": "GPT-6.3 Astra System Card. (For everyone enjoys reading such things) https://deploymentsafety.openai.com/gpt-6-3-astra/gpt-6-3-astra.pdf",
+        "url": "https://x.com/AndrewCurran_/status/2131468748603412835",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "openai"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-27"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "Anthropic 更新 AI 风险报告：AI 自主研发风险由 LOW 上调至 UNCERTAIN",
+        "author": "Brainrot Labs",
+        "handle": "@Brainrot_Labs",
+        "tag": "对齐与风险评估",
+        "publishDate": "2026-12-11",
+        "addedDate": "2026-12-27",
+        "summary": "逐条梳理 Anthropic 最新 AI Risk Report 关键变化：失控风险等级维持 LOW 但较前上升，AI 驱动研发（AI-driven R&D）风险由 LOW 上调为 UNCERTAIN。",
+        "excerpt": "Anthropic just raised its AI risk warnings... AI-driven R&D risk: Upgraded from LOW to UNCERTAIN.",
+        "url": "https://x.com/Brainrot_Labs/status/2131256664997106052",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "anthropic"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-27"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "逐文档交叉核对 Anthropic 内部 Model 4 / Model 7 编号与 12 月 4 日基准点位",
+        "author": "Zeeshh",
+        "handle": "@ZeeshhDecodes",
+        "tag": "一手文档核验",
+        "publishDate": "2026-12-11",
+        "addedDate": "2026-12-27",
+        "summary": "对照 Anthropic 12 月 4 日与 12 月 10 日两份官方报告的数据点（175.8 / 181.8 / 186.3），澄清 Model 7 实为此前匿名展示的 11 月内部模型点位。",
+        "excerpt": "Everyone is calling Anthropic's Model 7 brand new, but it's the same 186.3 dot Anthropic already showed on 4 Dec.",
+        "url": "https://x.com/ZeeshhDecodes/status/2131237540208501169",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "anthropic"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-27"
+        }
+      },
       {
         "track": "coding",
         "title": "METR 发布两份嵌入式评估报告，解读 Anthropic 内部对齐现状",
@@ -2397,6 +2679,74 @@
       }
     ],
     "wechat": [
+      {
+        "title": "如何为 RCA Agent 构建高质量评测集？——来自真实故障的实践与取舍",
+        "author": "阿里技术",
+        "category": "Agent Evals 实战",
+        "wordCount": "1.3 万字",
+        "url": "https://mp.weixin.qq.com/s/lLujl9wRFC2FDjtsOXKDzA",
+        "track": "coding",
+        "publishDate": "2026-12-03",
+        "addedDate": "2026-12-27",
+        "summary": "阿里技术 1.3 万字生产级复盘：从明确评测目标、将真实故障转化为可重复判题样本到校准 LLM Judge，系统拆解如何证明 Agent 改动真正提升了故障研判质量。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" Agent",
+          "matchedKeywords": [
+            "agent",
+            "coding"
+          ],
+          "aiAnchors": [
+            "agent",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-27"
+        }
+      },
+      {
+        "title": "GitHub突破1000 Star！开源AI短剧工作台OpenTV，让Codex直接参与短剧制作",
+        "author": "终将Ai行",
+        "category": "Codex + MCP 应用",
+        "wordCount": "1,244 字",
+        "url": "https://mp.weixin.qq.com/s/H8uB3QefO55VLMXHOzMj6w",
+        "track": "coding",
+        "publishDate": "2026-12-18",
+        "addedDate": "2026-12-27",
+        "summary": "解析开源工作台 OpenTV（GitHub 破 1000 Star）如何通过 210+ 模板与 49 项 MCP 工具，让 OpenAI Codex 与 Claude Code 直接编排剧本、分镜、配音与 FFmpeg 合成。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" \"Codex\"",
+          "matchedKeywords": [
+            "codex"
+          ],
+          "aiAnchors": [
+            "agent",
+            "mcp"
+          ],
+          "discoveredAt": "2026-12-27"
+        }
+      },
+      {
+        "title": "机器人动刚度有哪些影响因素？",
+        "author": "Zane Hub",
+        "category": "具身与机器人硬件",
+        "wordCount": "4,925 字",
+        "url": "https://mp.weixin.qq.com/s/jl4WvBJZV1YkwXDft1dXOg",
+        "track": "hardware",
+        "publishDate": "2026-12-24",
+        "addedDate": "2026-12-27",
+        "summary": "从单自由度复动刚度物理链条切入，定量对比工业机器人（0.1~1 N/μm）与机床主轴刚度差距，给出机器人精加工与具身执行器抗振改善工程路径。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" 机器人",
+          "matchedKeywords": [
+            "物理",
+            "机器人"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-27"
+        }
+      },
       {
         "title": "一文搞懂 Agent Harness 技术架构：Claude Code、Codex、Antigravity、DeepSeek Harness、WorkBuddy",
         "author": "架构师带你玩转AI",

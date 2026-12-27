@@ -91,8 +91,8 @@
     }
   ],
   "studioArtifacts": [],
-  "sourceCount": 80,
-  "fullTextCount": 80,
+  "sourceCount": 82,
+  "fullTextCount": 82,
   "youtubeCount": 7,
   "lastSynced": "2026-12-27",
   "sources": [
@@ -271,6 +271,28 @@
       "hasContent": true,
       "charCount": 25209,
       "readingMinutes": 14
+    },
+    {
+      "id": "d2a018bb-0f7d-477b-9dd5-61375bc945a3",
+      "title": "Chai Discovery",
+      "url": "https://www.chaidiscovery.com/news/roche-partnership",
+      "domain": "chaidiscovery.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 2696,
+      "readingMinutes": 1
+    },
+    {
+      "id": "d543aa8a-8414-4611-aec0-655e152bad43",
+      "title": "Chai Discovery",
+      "url": "https://www.chaidiscovery.com/news/gilead-partnership",
+      "domain": "chaidiscovery.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 3965,
+      "readingMinutes": 2
     },
     {
       "id": "dafcbb6f-04f9-4eda-82af-07d5db5a0a38",

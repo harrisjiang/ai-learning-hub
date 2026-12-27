@@ -1,7 +1,7 @@
 # AI Mastery Hub · 产品需求规格说明书（PRD）
 
-> **文档版本**：v1.21  
-> **最后更新**：2026-12-25  
+> **文档版本**：v1.22  
+> **最后更新**：2026-12-27  
 > **线上地址**：https://harrisjiang.github.io/ai-learning-hub/  
 > **维护约定**：每次新增、修改或删除功能需求/配置项时，**必须**在同一次提交中同步更新本文件（含文末变更日志）、[DESIGN.md](./DESIGN.md) 与 [TEST_PLAN.md](./TEST_PLAN.md)。
 
@@ -149,7 +149,7 @@ flowchart LR
 - 前端实现三层配置合并：`DEFAULT_APP_CONFIG`（内置兜底） ← `data/config.json`（全站默认） ← `localStorage['ai_mastery_hub_config_overrides_v1']`（个人覆盖），为后续上线 **⚙️ 网页统一配置界面** 预留完整读写底座。
 
 ### FR-11 · 每日 00:30 自动化更新与知识库增量同步
-- **定时任务**：`Daily AI Learning Coach` 每日 `00:30 (Asia/Shanghai)` 自动运行（开启 `--reuse-conversation` 续写对话），配合宿主机 `Commands outside sandbox` 最小权限白名单实现端到端全自动。
+- **定时任务**：`Daily AI Learning Coach` 每日 `00:30 (Asia/Shanghai)` 自动运行（以新会话直接锚定 `/Users/harris/Antigravity/ai-learning-hub`，禁用旧目录锁定的 `--reuse-conversation`，并对近 3 日前沿动态去重），配合宿主机 `Commands outside sandbox` 最小权限白名单实现端到端全自动。
 - **共享层（每日仅跑 1 次）**：
   1. 联网检索近 24–48 小时 3 赛道 4–6 条权威动态写入 `data/daily-updates.json` 与 `daily-log/<YYYY-MM-DD>.md`；
   2. 执行 `scripts/discover_daily_feeds.py`（3 赛道 X + 微信）与 **`scripts/discover_agent_tool_updates.py`**（读取 `config.json -> agentToolWatch`，专项追踪 **Claude/Claude Code（含 Explore / Meetings / Cowork / Auto Mode）、OpenAI Codex、Google Antigravity** 的官方 GitHub Release/Changelog 以及全网实测 ≥1万播放的 YouTube / B站新功能教程与微信深度长文），不足 3 条时强制用 `search_web` + `weixin-reader` MCP 兜底，写入 `data/plan.json`（含 `addedDate` 与完整 `discovery` 溯源）；
@@ -213,4 +213,5 @@ flowchart LR
 | 2026-12-25 | v1.18 | 新增三大主流 Agent 工具（Claude/Claude Code 含 Explore & Meetings、OpenAI Codex、Google Antigravity）每日多渠道新功能教程自动追踪系统：`data/config.json` 新增 `agentToolWatch`、新增 `scripts/discover_agent_tool_updates.py` 并发验真官方 Release + YouTube ≥1万播放 + B站 ≥1万播放 + 微信深度长文并接入 Daily AI Learning Coach，首批入库 15 条全渠道精选教程并同步 6 篇入 `NB-4` | `d05acfc` |
 | 2026-12-25 | v1.19 | 将完整项目正式迁移归档至 `/Users/harris/Antigravity/ai-learning-hub` 统一管理（含 Git 历史、本地动手实战目录 `practice/`、NotebookLM 盘点文档 `docs/notebooklm-inventory.md`），并同步更新每日 00:30 自动化工作区路径 | `15151be` |
 | 2026-12-25 | v1.20 | 整理仓库根目录结构：将 3 份散落参考文档（`2-Month-AI-Study-Plan.md`、`Systematic-AI-Learning-Sites-Guide.md`、`profile.md`）统一归档至 `docs/`，清理本地 `.DS_Store`，并重写包含实时规模、目录树与回归校验说明的 GitHub `README.md` | `3a7f5f5` |
-| 2026-12-25 | v1.21 | 修复精选资源（尤其是 YouTube 与微信公众号）卡片过宽导致第 3 列右侧被裁剪的问题：将 `.resources-grid` 列宽收敛为 `minmax(0, 1fr)`、补齐 `.res-card` `min-width: 0` 与长文本断行，并将 `.res-provenance` 从 `inline-flex` 改为 `block` 以正确单行省略号截断 | 本次提交 |
+| 2026-12-25 | v1.21 | 修复精选资源（尤其是 YouTube 与微信公众号）卡片过宽导致第 3 列右侧被裁剪的问题：将 `.resources-grid` 列宽收敛为 `minmax(0, 1fr)`、补齐 `.res-card` `min-width: 0` 与长文本断行，并将 `.res-provenance` 从 `inline-flex` 改为 `block` 以正确单行省略号截断 | `cc57c48` |
+| 2026-12-27 | v1.22 | 根治每日 `00:30` 自动化断更与 Gist/抓源静默失败问题：移除 `Daily AI Learning Coach` 的 `--reuse-conversation` 旧目录锁定、修正 `docs/2-Month-AI-Study-Plan.md` 路径与补充 3 日动态去重和绝对路径脚本授权；5 个依赖 `gh` 的脚本新增 `resolve_gh_bin()` 优先调用 `/opt/homebrew/bin/gh` 规避插件 shim 失效 `GH_TOKEN` 劫持；同步补齐 `2026-12-27` 精选资源（+15 条）、去重 3 赛道新闻与 NotebookLM 增量同步（514/514） | 本次提交 |

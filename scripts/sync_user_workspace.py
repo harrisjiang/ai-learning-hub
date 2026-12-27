@@ -19,6 +19,7 @@ Usage:
 import argparse
 import datetime
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -36,11 +37,22 @@ def normalize_user_id(raw: str) -> str:
     return cleaned or "harris"
 
 
+def resolve_gh_bin() -> str:
+    env_bin = os.environ.get("GH_BIN")
+    if env_bin and Path(env_bin).exists():
+        return env_bin
+    for cand in ("/opt/homebrew/bin/gh", "/usr/local/bin/gh"):
+        if Path(cand).exists():
+            return cand
+    return "gh"
+
+
 def fetch_user_gist(user_id: str) -> dict | None:
     target_filename = f"ai-learning-hub-progress-{user_id}.json"
+    gh_bin = resolve_gh_bin()
     try:
         out = subprocess.check_output(
-            ["gh", "api", "gists?per_page=100"], text=True, timeout=12, stderr=subprocess.DEVNULL
+            [gh_bin, "api", "gists?per_page=100"], text=True, timeout=12, stderr=subprocess.DEVNULL
         )
         gists = json.loads(out)
         matches = [
@@ -53,7 +65,7 @@ def fetch_user_gist(user_id: str) -> dict | None:
         matches.sort(reverse=True)
         gid = matches[0][1]
         detail = json.loads(
-            subprocess.check_output(["gh", "api", f"gists/{gid}"], text=True, timeout=12, stderr=subprocess.DEVNULL)
+            subprocess.check_output([gh_bin, "api", f"gists/{gid}"], text=True, timeout=12, stderr=subprocess.DEVNULL)
         )
         return json.loads(detail["files"][target_filename].get("content") or "{}")
     except Exception:

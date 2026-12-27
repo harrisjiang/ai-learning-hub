@@ -23,6 +23,7 @@ import concurrent.futures
 import datetime
 import html as html_lib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -58,12 +59,22 @@ def http_get(url: str, timeout: int = 10, extra_headers: dict | None = None) -> 
         return r.read().decode("utf-8", errors="ignore")
 
 
+def resolve_gh_bin() -> str:
+    env_bin = os.environ.get("GH_BIN")
+    if env_bin and Path(env_bin).exists():
+        return env_bin
+    for cand in ("/opt/homebrew/bin/gh", "/usr/local/bin/gh"):
+        if Path(cand).exists():
+            return cand
+    return "gh"
+
+
 def fetch_github_latest_releases(repo: str, limit: int = 3) -> list[dict]:
     if not repo:
         return []
     try:
         out = subprocess.check_output(
-            ["gh", "api", f"repos/{repo}/releases?per_page={limit}"],
+            [resolve_gh_bin(), "api", f"repos/{repo}/releases?per_page={limit}"],
             text=True,
             timeout=12,
             stderr=subprocess.DEVNULL,
@@ -245,7 +256,7 @@ def gh_search_wechat_for_tool(query: str, cutoff: str, blocked_urls: set[str], e
 
     try:
         out = subprocess.check_output(
-            ["gh", "api", "-X", "GET", "search/code", "-f", f"q={query}", "-f", "per_page=5"],
+            [resolve_gh_bin(), "api", "-X", "GET", "search/code", "-f", f"q={query}", "-f", "per_page=5"],
             text=True,
             timeout=12,
             stderr=subprocess.DEVNULL,

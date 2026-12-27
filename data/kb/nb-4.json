@@ -104,10 +104,10 @@
       "title": "AI原生软件工程全景指南"
     }
   ],
-  "sourceCount": 134,
-  "fullTextCount": 134,
-  "youtubeCount": 10,
-  "lastSynced": "2026-12-25",
+  "sourceCount": 140,
+  "fullTextCount": 140,
+  "youtubeCount": 14,
+  "lastSynced": "2026-12-27",
   "sources": [
     {
       "id": "8a57df27-d18d-4fe3-8c44-bbcab08ae70b",
@@ -295,6 +295,17 @@
       "hasContent": true,
       "charCount": 80065,
       "readingMinutes": 44
+    },
+    {
+      "id": "a1de86b7-c467-4765-94aa-b4a531f349db",
+      "title": "Claude Code 2.0 MASSIVE Upgrade! (HUGE NEW UPDATES)",
+      "url": "https://www.youtube.com/watch?v=j0r60lS0BiU",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "j0r60lS0BiU",
+      "hasContent": true,
+      "charCount": 20656,
+      "readingMinutes": 11
     },
     {
       "id": "c687a4d9-d7e7-4e66-ab96-fa42ee68e79c",
@@ -715,6 +726,28 @@
       "readingMinutes": 10
     },
     {
+      "id": "15ab2c38-623b-4a4e-bf68-f6ea0e85a684",
+      "title": "Google Antigravity Just Built Me an AI Agent Team for Work",
+      "url": "https://www.youtube.com/watch?v=7biuovOF5b8",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "7biuovOF5b8",
+      "hasContent": true,
+      "charCount": 20458,
+      "readingMinutes": 11
+    },
+    {
+      "id": "7bb96815-13cf-49d6-a872-5c2d5f086e9d",
+      "title": "Google Antigravity Livestream: Building automations",
+      "url": "https://www.youtube.com/watch?v=Rv5Cf260MzY",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "Rv5Cf260MzY",
+      "hasContent": true,
+      "charCount": 69971,
+      "readingMinutes": 39
+    },
+    {
       "id": "a19d4bcb-ce2c-4149-94ed-b97a3a24e42d",
       "title": "Google Antigravity vs Gemini Code Assist: Agentic Platform vs Enterprise IDE Assistant",
       "url": "https://www.augmentcode.com/tools/google-antigravity-vs-gemini-code-assist",
@@ -900,6 +933,28 @@
       "hasContent": true,
       "charCount": 42199,
       "readingMinutes": 23
+    },
+    {
+      "id": "16d9d77b-460d-40e4-a557-c229def63fc5",
+      "title": "Meet the New Codex CLI",
+      "url": "https://www.youtube.com/watch?v=PUBc2G0Tj5E",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "PUBc2G0Tj5E",
+      "hasContent": true,
+      "charCount": 2919,
+      "readingMinutes": 2
+    },
+    {
+      "id": "fabb41e1-5df9-47cc-918c-180326c6678e",
+      "title": "NB4_终将Ai行_OpenTV开源AI短剧工作台与Codex调用49项MCP工具(2026-12-18)",
+      "url": "",
+      "domain": "NotebookLM 文本",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 341,
+      "readingMinutes": 1
     },
     {
       "id": "9146837d-1ace-478a-be31-2abeb5b10b57",
@@ -1538,6 +1593,17 @@
       "hasContent": true,
       "charCount": 7659,
       "readingMinutes": 4
+    },
+    {
+      "id": "c0ab33af-f41c-4b7a-8f3a-3d1cd3723521",
+      "title": "wx_ali_rca_agent_evals.md",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 14514,
+      "readingMinutes": 8
     },
     {
       "id": "29740231-4dba-42f0-916e-2c7431a3c635",
