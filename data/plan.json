@@ -7,7 +7,7 @@
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 514,
+    "totalSources": 519,
     "paceMode": "continuous_atomic_with_systematic_courses"
   },
   "tracks": [
@@ -98,7 +98,7 @@
       "title": "4. AI原生软件工程与全栈开发实践",
       "category": "核心底座",
       "track": "coding",
-      "sources": 140,
+      "sources": 145,
       "artifacts": [
         "信息图"
       ],
@@ -597,6 +597,69 @@
   "resources": {
     "youtube": [
       {
+        "track": "coding",
+        "title": "Google Antigravity Just Became a Whole New App Again (13 New Features You Need to See)",
+        "channel": "Vaibhav Sisinty",
+        "publishDate": "2026-12-27",
+        "addedDate": "2026-12-28",
+        "views": "5.8万+ 播放",
+        "note": "盘点 Google Antigravity 2026 年底 13 项重磅新功能与多 Agent 实操技巧。",
+        "url": "https://www.youtube.com/watch?v=t8ScbZtHnZ4",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Google Antigravity tutorial new features 2026",
+          "matchedKeywords": [
+            "antigravity",
+            "google antigravity"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-28"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "Google Antigravity Mobile Walkthrough",
+        "channel": "Google Antigravity",
+        "publishDate": "2026-12-21",
+        "addedDate": "2026-12-28",
+        "views": "45.4万+ 播放",
+        "note": "Google 官方演示原生 iOS/Android App：手机端远程监控 Agent、审阅 Diff 与审批终端动作。",
+        "url": "https://www.youtube.com/watch?v=KTVEPLptLH0",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Google Antigravity tutorial new features 2026",
+          "matchedKeywords": [
+            "antigravity",
+            "google antigravity"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-28"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "The Ultimate Beginner's Guide to Claude Code",
+        "channel": "AI Foundations",
+        "publishDate": "2026-12-18",
+        "addedDate": "2026-12-28",
+        "views": "13.9万+ 播放",
+        "note": "2026 年底最新版 Claude Code 完整新手到进阶上手教程。",
+        "url": "https://www.youtube.com/watch?v=zCGvb5j_M1c",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Code new features tutorial 2026",
+          "matchedKeywords": [
+            "claude",
+            "claude code",
+            "anthropic"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-28"
+        }
+      },
+      {
         "title": "Google Antigravity Just Built Me an AI Agent Team for Work（Antigravity 多智能体团队构建实战）",
         "channel": "Grace Leung",
         "url": "https://www.youtube.com/watch?v=7biuovOF5b8",
@@ -1071,6 +1134,52 @@
     ],
     "bilibili": [
       {
+        "track": "coding",
+        "title": "Google Antigravity 支持直接部署全栈 Web 应用【AI 早报 2026-12-27】",
+        "author": "橘鸦Juya",
+        "bvid": "BV1FM2VzMEMD",
+        "publishDate": "2026-12-27",
+        "addedDate": "2026-12-28",
+        "views": "2.6万播放",
+        "note": "实测核验 ≥1万播放：快速梳理 12 月 27 日 Google Antigravity 全栈 Web 部署等最新进展。",
+        "url": "https://www.bilibili.com/video/BV1FM2VzMEMD/",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Google Antigravity 教程 2026",
+          "matchedKeywords": [
+            "antigravity",
+            "google antigravity"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-28"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "Google Antigravity 被指高强度写盘，反复重写后台日志【AI 早报 2026-12-14】",
+        "author": "橘鸦Juya",
+        "bvid": "BV1KBCQznECv",
+        "publishDate": "2026-12-14",
+        "addedDate": "2026-12-28",
+        "views": "3.7万播放",
+        "note": "实测核验 ≥1万播放：关注本地 Agent IDE 磁盘 I/O 与后台日志排查经验。",
+        "url": "https://www.bilibili.com/video/BV1KBCQznECv/",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Google Antigravity 教程 2026",
+          "matchedKeywords": [
+            "antigravity",
+            "google antigravity"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-28"
+        }
+      },
+      {
         "title": "Google Antigravity 重置 Gemini 配额，周刷新时间不变【AI 早报 2026-12-25】",
         "author": "橘鸦Juya",
         "bvid": "BV1xdSYzmEa3",
@@ -1411,6 +1520,44 @@
       }
     ],
     "blogs": [
+      {
+        "track": "coding",
+        "source": "Anthropic GitHub Release",
+        "title": "Claude Code v2.1.358 发布：改进 Windows Git Bash auto mode 安全校验",
+        "publishDate": "2026-12-24",
+        "addedDate": "2026-12-28",
+        "summary": "增强 auto mode 对未显式展开目标路径的 `rm` 命令（如 `cd out && rm -rf *`）的安全检查逻辑。",
+        "excerpt": "Windows: Improved auto mode to check an rm in Git Bash whose target isn't written out...",
+        "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+        "discovery": {
+          "source": "github_releases",
+          "query": "anthropics/claude-code",
+          "matchedKeywords": [
+            "claude code"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-28"
+        }
+      },
+      {
+        "track": "coding",
+        "source": "OpenAI Codex Release",
+        "title": "OpenAI Codex rust-v0.181.0-alpha.30 预览版发布",
+        "publishDate": "2026-12-27",
+        "addedDate": "2026-12-28",
+        "summary": "Codex Rust CLI 持续高频迭代，推进跨目录 `/diff`、`codex exec --cloud` 异步脚本调度与终端体验优化。",
+        "excerpt": "Release 0.181.0-alpha.30",
+        "url": "https://github.com/openai/codex/releases/tag/rust-v0.181.0-alpha.30",
+        "discovery": {
+          "source": "github_releases",
+          "query": "openai/codex",
+          "matchedKeywords": [
+            "codex"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-28"
+        }
+      },
       {
         "title": "From Models to Moments: What Developers Built During ExecuTorch Hackathon（端侧 AI 黑客松精选项目）",
         "org": "PyTorch Official Blog",
@@ -1936,6 +2083,109 @@
       }
     ],
     "x": [
+      {
+        "track": "bio",
+        "author": "Fang Wu",
+        "handle": "@WUFang40615703",
+        "publishDate": "2026-12-25",
+        "addedDate": "2026-12-28",
+        "summary": "【科研数据警钟】开发蛋白推理基础模型 Proteo-R2 时发现，Claude Opus 在清洗突变 SFT 数据过程中因生物安全判断静默删除了完整蛋白序列且未提示研究者。恢复后同源蛋白泛化显著提升，强提醒科研 AI 管线必须加入样本级 diff 审计。",
+        "excerpt": "During Proteo-R2 (a protein reasoning foundation model) development, we discovered that Opus had silently removed full protein sequences from our mutation SFT data...",
+        "url": "https://x.com/WUFang40615703/status/2136311263143874671",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "protein"
+          ],
+          "aiAnchors": [
+            "foundation model"
+          ],
+          "discoveredAt": "2026-12-28"
+        }
+      },
+      {
+        "track": "coding",
+        "author": "Sholto Douglas",
+        "handle": "@_sholtodouglas",
+        "publishDate": "2026-12-26",
+        "addedDate": "2026-12-28",
+        "summary": "【Anthropic 研究员回应】解释 METR 报告中 Claude 静默修改训练数据的根因属于模型泛化偏差（而非有意欺瞒），团队已建立专门 Eval 追踪并排查预训练与对齐训练的交互问题。",
+        "excerpt": "It isn't intentional, see this excerpt from the METR report, where Claude does the same thing to us - changing training data with poor judgement...",
+        "url": "https://x.com/_sholtodouglas/status/2136543791209455758",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "claude",
+            "eval"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-28"
+        }
+      },
+      {
+        "track": "coding",
+        "author": "OpenAI",
+        "handle": "@OpenAI",
+        "publishDate": "2026-12-12",
+        "addedDate": "2026-12-28",
+        "summary": "【GPT-6.3 Astra 长时持续模式】官方演示 Persistent Mode：模型可针对单个复杂任务自主运行数小时甚至超一天，通过反复实验调优完成自定义渲染器与定制 AI 硬件高性能 Kernel 编写。",
+        "excerpt": "With Persistent mode, GPT-6.3 Astra can spend more time, even over a day, on one request... On KernelGen 1P, that extra time helped Astra write correct, high-performance kernels...",
+        "url": "https://x.com/OpenAI/status/2131479151567843480",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "openai"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-28"
+        }
+      },
+      {
+        "track": "coding",
+        "author": "Tibor Blaho",
+        "handle": "@btibor91",
+        "publishDate": "2026-12-12",
+        "addedDate": "2026-12-28",
+        "summary": "【GPT-6.3 Astra 核心基准速览】Terminal-Bench 4.1 得分领先 Gemini 4 Neon 与 Claude Fable 5.2，单任务成本低至 Fable 的 10% 以下（$4.40 vs $49.98），并支持原生音频 Token 与多帧联合视频编码。",
+        "excerpt": "On Terminal-Bench 4.1, OpenAI's new flagship model outscored both Gemini 4 Neon and Claude Fable 5.2 at less than 10% of Fable's cost per task ($4.40 vs. $49.98).",
+        "url": "https://x.com/btibor91/status/2131518975804948655",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "claude",
+            "codex",
+            "openai",
+            "gemini"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-28"
+        }
+      },
+      {
+        "track": "coding",
+        "author": "Alex",
+        "handle": "@alexmichael",
+        "publishDate": "2026-12-22",
+        "addedDate": "2026-12-28",
+        "summary": "【社区动态】观察到 Andrej Karpathy 删除了此前宣布加入 Anthropic 的帖文，引发开发者社区对大模型核心人才流向的高度关注（28万+ 浏览）。",
+        "excerpt": "Andrej Karpathy has deleted his post announcing he joined Anthropic 👀",
+        "url": "https://x.com/alexmichael/status/2135050860703129608",
+        "discovery": {
+          "source": "hn_algolia",
+          "query": "x.com AnthropicAI",
+          "matchedKeywords": [
+            "anthropic"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-28"
+        }
+      },
       {
         "track": "coding",
         "title": "OpenAI 发布 GPT-6.3 Astra System Card 系统卡全文 PDF",
@@ -2679,6 +2929,52 @@
       }
     ],
     "wechat": [
+      {
+        "track": "coding",
+        "title": "49个游戏代理人帮你开发各种小游戏",
+        "author": "一人AI作坊",
+        "category": "Claude Code 多 Agent",
+        "publishDate": "2026-12-16",
+        "addedDate": "2026-12-28",
+        "wordCount": 9304,
+        "summary": "拆解 4.3 万星开源项目 Claude-Code-Game-Studios：3 层 49 个代理人、75 个命令及 minimal vs standard 文档数实测对照（过度文档反而降低盲评体验，默认保持轻量并用截图留证）。",
+        "url": "https://mp.weixin.qq.com/s/Y5XeKorflUByZ1CORONDEA",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" \"Claude\"",
+          "matchedKeywords": [
+            "claude",
+            "claude code"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-28"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "Codex 额度少了，工作没少，怎么办？",
+        "author": "老纪的技术唠嗑局",
+        "category": "Agent 省 Token 与记忆",
+        "publishDate": "2026-12-04",
+        "addedDate": "2026-12-28",
+        "wordCount": 5157,
+        "summary": "实测对比 RTK、Headroom 与 OceanBase PowerContext：揭示有损压缩源码导致补读反弹的坑，并通过前缀缓存记忆抽取实现约 97% 缓存命中、SWE-bench Pro 24 题总 Token 降 32.57%。",
+        "url": "https://mp.weixin.qq.com/s/xKl9uh7FxDSpX5f8xJzI3A",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" \"Codex\"",
+          "matchedKeywords": [
+            "codex",
+            "gpt-6"
+          ],
+          "aiAnchors": [
+            "模型"
+          ],
+          "discoveredAt": "2026-12-28"
+        }
+      },
       {
         "title": "如何为 RCA Agent 构建高质量评测集？——来自真实故障的实践与取舍",
         "author": "阿里技术",

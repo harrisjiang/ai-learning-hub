@@ -104,10 +104,10 @@
       "title": "AI原生软件工程全景指南"
     }
   ],
-  "sourceCount": 140,
-  "fullTextCount": 140,
-  "youtubeCount": 14,
-  "lastSynced": "2026-12-27",
+  "sourceCount": 145,
+  "fullTextCount": 145,
+  "youtubeCount": 17,
+  "lastSynced": "2026-12-28",
   "sources": [
     {
       "id": "8a57df27-d18d-4fe3-8c44-bbcab08ae70b",
@@ -726,6 +726,17 @@
       "readingMinutes": 10
     },
     {
+      "id": "f8ccb31f-8e2e-49a7-8681-6ac2bace2ed0",
+      "title": "Google Antigravity Just Became a Whole New App Again (13 New Features You Need to See)",
+      "url": "https://www.youtube.com/watch?v=t8ScbZtHnZ4",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "t8ScbZtHnZ4",
+      "hasContent": true,
+      "charCount": 16013,
+      "readingMinutes": 9
+    },
+    {
       "id": "15ab2c38-623b-4a4e-bf68-f6ea0e85a684",
       "title": "Google Antigravity Just Built Me an AI Agent Team for Work",
       "url": "https://www.youtube.com/watch?v=7biuovOF5b8",
@@ -746,6 +757,17 @@
       "hasContent": true,
       "charCount": 69971,
       "readingMinutes": 39
+    },
+    {
+      "id": "1176642f-9edd-42e3-abc8-5630b68b08e2",
+      "title": "Google Antigravity Mobile Walkthrough",
+      "url": "https://www.youtube.com/watch?v=KTVEPLptLH0",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "KTVEPLptLH0",
+      "hasContent": true,
+      "charCount": 4442,
+      "readingMinutes": 2
     },
     {
       "id": "a19d4bcb-ce2c-4149-94ed-b97a3a24e42d",
@@ -1331,6 +1353,17 @@
       "readingMinutes": 3
     },
     {
+      "id": "6c50c4d8-a426-422f-9c89-2149d906a617",
+      "title": "The Ultimate Beginner's Guide to Claude Code",
+      "url": "https://www.youtube.com/watch?v=zCGvb5j_M1c",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "zCGvb5j_M1c",
+      "hasContent": true,
+      "charCount": 33961,
+      "readingMinutes": 19
+    },
+    {
       "id": "a82324d8-7039-4c05-913f-c63da43b4d7e",
       "title": "The evolution of agentic surfaces: building with Claude Managed Agents",
       "url": "https://claude.com/resources/articles/building-with-claude-managed-agents",
@@ -1472,6 +1505,28 @@
       "hasContent": true,
       "charCount": 25270,
       "readingMinutes": 14
+    },
+    {
+      "id": "49ecfa61-ba93-4b15-885c-52a31a9e963a",
+      "title": "[微信公众号] 49个游戏代理人帮你开发各种小游戏 - 一人AI作坊 (2026-12-16)",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 571,
+      "readingMinutes": 1
+    },
+    {
+      "id": "da10e064-3077-41fd-b858-1fda00d33337",
+      "title": "[微信公众号] Codex 额度少了，工作没少，怎么办？ - 老纪的技术唠嗑局 (2026-12-04)",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 637,
+      "readingMinutes": 1
     },
     {
       "id": "3805348b-800b-4b35-932e-fa0ed1694e02",

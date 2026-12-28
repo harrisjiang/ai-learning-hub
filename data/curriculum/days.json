@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-27",
-  "totalDays": 35,
+  "lastUpdated": "2026-12-28",
+  "totalDays": 36,
   "days": [
     {
       "dayNumber": 1,
@@ -4869,6 +4869,129 @@
         "sourceRefs": [
           {
             "label": "📚 NB-7 AI 医疗与生物研发前沿",
+            "nbCode": "NB-7",
+            "sourceId": ""
+          }
+        ]
+      }
+    },
+    {
+      "dayNumber": 36,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 6,
+      "badge": "Day 36 · AI 医疗生物 06",
+      "headline": "多模型集成虚拟筛选：Boltz-2 亲和力 + Chai-1 结构一致性打分融合",
+      "focusNotebook": "NB-7",
+      "focusTrack": "bio",
+      "mission": {
+        "input40": "阅读 NB-7 中关于 AlphaFold 3、Boltz-2 与 Chai-1 的结构预测与亲和力评估资料，重点理解：① 为什么只看单一模型给出的结合自由能（kcal/mol）容易选中“幻觉构象”假阳性分子？② `ipTM`（界面置信度）与跨模型构象 `RMSD`（均方根偏差）各自衡量什么风险？",
+        "practice60": "在本地创建 ~/ai-practice/day36 目录，保存纯 Python 标准库脚本 day36_ensemble_screening.py。补全 TODO 1（亲和力归一化）、TODO 2（RMSD 一致性打分）和 TODO 3（多模型融合打分与幻觉风险拦截门禁），运行验证 3 项验收全部 PASS。",
+        "review20": "合上代码用 3 句话复述：① 单模型高亲和力但低 `ipTM` 或大 `RMSD` 的分子为什么不能直接送湿实验？② 如果把 `min_iptm` 阈值从 `0.65` 提高到 `0.80`，召回率与误报率会如何变化？③ 实际管线中如何把 Boltz-2 / Chai-1 的共识筛选结果接回 RDKit / 化学规则过滤？"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://github.com/jwohlwend/boltz",
+          "label": "GitHub: Boltz-2 官方仓库",
+          "track": "bio",
+          "links": [
+            {
+              "label": "GitHub: Boltz-2 官方仓库",
+              "url": "https://github.com/jwohlwend/boltz",
+              "nbCode": "NB-7"
+            },
+            {
+              "label": "打开 NB-7 AI 医疗与生物研发笔记本",
+              "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+              "nbCode": "NB-7"
+            }
+          ],
+          "nbCode": "NB-7"
+        },
+        "practice60": {
+          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+          "label": "参考资料 · NB-7 共折叠选型与共识打分",
+          "track": "bio",
+          "nbCode": "NB-7"
+        },
+        "review20": {
+          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+          "label": "打开 NB-7 保存 Day 36 复盘笔记",
+          "track": "bio"
+        }
+      },
+      "studyTips": [
+        "🌱 零基础前置桥接：把 Boltz-2 和 Chai-1 想象成两位独立看片的资深专家——如果两位专家预测同一个药物分子塞进蛋白“锁孔”的姿势几乎一模一样（RMSD < 2.5Å）且都很有把握（ipTM ≥ 0.65），这个分子才值得花真金白银送进湿实验验证。",
+        "亲和力分数（kcal/mol）越负代表结合越强，归一化后要 `max(0.0, min(1.0, raw))` 裁剪，防止极端离群数值把总分带偏。",
+        "硬门禁（REJECT_HALLUCINATION_RISK）与软加权（score）要分开：即使 CMPD-101 的模拟亲和力高达 -11.4 kcal/mol，只要构象分歧达 4.1Å 或置信度低，硬门禁必须先拦截。"
+      ],
+      "practicePlaybook": {
+        "title": "多模型集成虚拟筛选：Boltz-2 亲和力 + Chai-1 结构一致性打分融合",
+        "modeBadge": "Day 36 · AI 医疗生物 06",
+        "estimatedMinutes": 45,
+        "goalPlain": "用 90 行纯 Python 标准库代码模拟药物发现中最实用的“双模型共识筛选”流水线：把 Boltz-2 亲和力、双模型平均 ipTM 与构象一致性 RMSD 融合成统一排序，并自动拦截单模型幻觉分子。",
+        "architectureFlow": "候选小分子列表 (5 个含 2 个幻觉陷阱)\n   │\n   ├─▶ normalize_affinity(kcal)  → [0, 1] 亲和力分 (权重 0.45)\n   ├─▶ (boltz_iptm + chai_iptm)/2 → [0, 1] 置信度分 (权重 0.30)\n   └─▶ consistency_score(rmsd)   → [0, 1] 一致性分 (权重 0.25)\n   ▼\n硬门禁检查：min(ipTM) < 0.65 或 rmsd >= 2.5Å → REJECT_HALLUCINATION_RISK\n   ▼\n按 PASS_CONSENSUS 优先 + 融合分降序输出 Top 候选",
+        "prerequisites": [
+          {
+            "label": "创建今日练习目录并进入",
+            "cmd": "mkdir -p ~/ai-practice/day36 && cd ~/ai-practice/day36"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "保存 starterCode 并运行基线",
+            "explain": "先观察未补全时 3 项验收全部 FAIL，幻觉分子未能被拦截。",
+            "cmd": "python3 day36_ensemble_screening.py",
+            "expectedOutput": "所有候选分数均为 0.0000，验收检查全部 FAIL，提示 [TODO] 验收未通过。"
+          },
+          {
+            "step": 2,
+            "title": "补全 normalize_affinity 与 consistency_score",
+            "explain": "分别完成线性归一化裁剪和基于 RMSD 阈值（2.5Å）的一致性打分。",
+            "cmd": "# 编辑 TODO 1 与 TODO 2",
+            "expectedOutput": "kcal=-12.0 得 1.0，kcal=-5.0 得 0.0；rmsd=0.0 得 1.0，rmsd>=2.5 得 0.0。"
+          },
+          {
+            "step": 3,
+            "title": "补全 ensemble_rank 加权融合与硬门禁",
+            "explain": "按 0.45/0.30/0.25 权重计算 score，并对低置信度或高分歧分子标记 REJECT_HALLUCINATION_RISK。",
+            "cmd": "python3 day36_ensemble_screening.py",
+            "expectedOutput": "冠军为 CMPD-309 (0.7777)，拦截 CMPD-518 与 CMPD-101，保留 3 个共识分子，全部 PASS。"
+          }
+        ],
+        "starterFilename": "day36_ensemble_screening.py",
+        "starterCode": "\"\"\"\nDay 36 · AI 医疗与生物研发 06（Lesson 9）\n实战：多模型集成虚拟筛选（Boltz-2 亲和力 + Chai-1 结构一致性打分融合）\n仅使用 Python 3 标准库，零依赖、零 API Key 可直接运行。\n\"\"\"\nfrom dataclasses import dataclass\nfrom typing import List, Tuple\n\n\n@dataclass\nclass Candidate:\n    compound_id: str\n    smiles_hint: str\n    boltz_affinity_kcal: float   # 越负结合越强（模拟 kcal/mol）\n    boltz_iptm: float            # 0~1，越高越可靠\n    chai_iptm: float             # 0~1，越高越可靠\n    pose_rmsd_angstrom: float    # 两模型预测构象 RMSD（Å），越小越一致\n\n\ndef normalize_affinity(kcal: float, best: float = -12.0, worst: float = -5.0) -> float:\n    \"\"\"将结合自由能 kcal/mol 线性归一化到 [0, 1]，越负分越高。\"\"\"\n    # TODO 1：计算 (worst - kcal) / (worst - best) 并裁剪到 [0.0, 1.0]\n    return 0.0\n\n\ndef consistency_score(rmsd: float, threshold: float = 2.5) -> float:\n    \"\"\"将 Boltz-2 与 Chai-1 的构象 RMSD 转为 [0, 1] 一致性分；超过阈值视为不一致。\"\"\"\n    # TODO 2：若 rmsd >= threshold 返回 0.0，否则返回 1.0 - rmsd / threshold\n    return 0.0\n\n\ndef ensemble_rank(\n    candidates: List[Candidate],\n    w_aff: float = 0.45,\n    w_conf: float = 0.30,\n    w_cons: float = 0.25,\n    min_iptm: float = 0.65,\n) -> List[Tuple[str, float, str]]:\n    \"\"\"\n    融合 Boltz-2 亲和力、双模型平均 ipTM 与构象一致性 RMSD。\n    返回按融合分降序排列的 (compound_id, score, status) 列表。\n    \"\"\"\n    ranked: List[Tuple[str, float, str]] = []\n    for c in candidates:\n        aff_s = normalize_affinity(c.boltz_affinity_kcal)\n        conf_s = (c.boltz_iptm + c.chai_iptm) / 2.0\n        cons_s = consistency_score(c.pose_rmsd_angstrom)\n        # TODO 3：加权求和得到 score，并在 min(boltz_iptm, chai_iptm) < min_iptm 或 cons_s == 0.0 时标为 REJECT_HALLUCINATION_RISK\n        score = 0.0\n        status = \"PASS_CONSENSUS\"\n        ranked.append((c.compound_id, score, status))\n    ranked.sort(key=lambda x: (x[2] == \"PASS_CONSENSUS\", x[1]), reverse=True)\n    return ranked\n\n\nif __name__ == \"__main__\":\n    samples = [\n        Candidate(\"CMPD-101\", \"c1ccccc1C(=O)O\", -11.4, 0.58, 0.52, 4.1),  # 高亲和力幻觉陷阱\n        Candidate(\"CMPD-204\", \"CC(=O)Nc1ccc(O)cc1\", -9.6, 0.86, 0.83, 1.1),\n        Candidate(\"CMPD-309\", \"COc1cc2ncnc(N)c2cc1\", -10.3, 0.90, 0.88, 0.8),\n        Candidate(\"CMPD-412\", \"CN1CCCC1c1cccnc1\", -7.2, 0.72, 0.70, 1.9),\n        Candidate(\"CMPD-518\", \"FC(F)(F)c1ccc(Cl)cc1\", -10.8, 0.84, 0.61, 3.0),  # 双模型分歧\n    ]\n    results = ensemble_rank(samples)\n    print(\"=== 多模型共识虚拟筛选排序（Boltz-2 + Chai-1） ===\")\n    for cid, score, status in results:\n        print(f\"  {cid} | score={score:.4f} | {status}\")\n\n    print(\"\\n=== 验收检查 ===\")\n    top_id = results[0][0]\n    passed = [cid for cid, _, st in results if st == \"PASS_CONSENSUS\"]\n    rejected = [cid for cid, _, st in results if st == \"REJECT_HALLUCINATION_RISK\"]\n    ok_top = top_id == \"CMPD-309\"\n    ok_reject = \"CMPD-101\" in rejected and \"CMPD-518\" in rejected\n    ok_pass = len(passed) == 3\n\n    print(f\"冠军分子为 CMPD-309       : {'PASS' if ok_top else 'FAIL'} (当前 {top_id})\")\n    print(f\"拦截高危幻觉分子 (2个)     : {'PASS' if ok_reject else 'FAIL'} (已拦截 {rejected})\")\n    print(f\"保留共识候选分子 (3个)     : {'PASS' if ok_pass else 'FAIL'} (保留 {passed})\")\n    if ok_top and ok_reject and ok_pass:\n        print(\"\\n[OK] 全部验收通过！你已掌握 Boltz-2 + Chai-1 多模型共识打分融合。\")\n    else:\n        print(\"\\n[TODO] 验收未通过，请补全 TODO 1 / TODO 2 / TODO 3。\")",
+        "solutionCode": "\"\"\"\nDay 36 · AI 医疗与生物研发 06（Lesson 9）\n实战：多模型集成虚拟筛选（Boltz-2 亲和力 + Chai-1 结构一致性打分融合）\n仅使用 Python 3 标准库，零依赖、零 API Key 可直接运行。\n\"\"\"\nfrom dataclasses import dataclass\nfrom typing import List, Tuple\n\n\n@dataclass\nclass Candidate:\n    compound_id: str\n    smiles_hint: str\n    boltz_affinity_kcal: float   # 越负结合越强（模拟 kcal/mol）\n    boltz_iptm: float            # 0~1，越高越可靠\n    chai_iptm: float             # 0~1，越高越可靠\n    pose_rmsd_angstrom: float    # 两模型预测构象 RMSD（Å），越小越一致\n\n\ndef normalize_affinity(kcal: float, best: float = -12.0, worst: float = -5.0) -> float:\n    \"\"\"将结合自由能 kcal/mol 线性归一化到 [0, 1]，越负分越高。\"\"\"\n    # TODO 1（已补全）：计算 (worst - kcal) / (worst - best) 并裁剪到 [0.0, 1.0]\n    raw = (worst - kcal) / (worst - best)\n    return max(0.0, min(1.0, raw))\n\n\ndef consistency_score(rmsd: float, threshold: float = 2.5) -> float:\n    \"\"\"将 Boltz-2 与 Chai-1 的构象 RMSD 转为 [0, 1] 一致性分；超过阈值视为不一致。\"\"\"\n    # TODO 2（已补全）：若 rmsd >= threshold 返回 0.0，否则返回 1.0 - rmsd / threshold\n    if rmsd >= threshold:\n        return 0.0\n    return 1.0 - (rmsd / threshold)\n\n\ndef ensemble_rank(\n    candidates: List[Candidate],\n    w_aff: float = 0.45,\n    w_conf: float = 0.30,\n    w_cons: float = 0.25,\n    min_iptm: float = 0.65,\n) -> List[Tuple[str, float, str]]:\n    \"\"\"\n    融合 Boltz-2 亲和力、双模型平均 ipTM 与构象一致性 RMSD。\n    返回按融合分降序排列的 (compound_id, score, status) 列表。\n    \"\"\"\n    ranked: List[Tuple[str, float, str]] = []\n    for c in candidates:\n        aff_s = normalize_affinity(c.boltz_affinity_kcal)\n        conf_s = (c.boltz_iptm + c.chai_iptm) / 2.0\n        cons_s = consistency_score(c.pose_rmsd_angstrom)\n        # TODO 3（已补全）：加权求和得到总分，并拦截“单模型高亲和力但构象分歧大或置信度低”的假阳性\n        score = round(w_aff * aff_s + w_conf * conf_s + w_cons * cons_s, 4)\n        if min(c.boltz_iptm, c.chai_iptm) < min_iptm or cons_s == 0.0:\n            status = \"REJECT_HALLUCINATION_RISK\"\n        else:\n            status = \"PASS_CONSENSUS\"\n        ranked.append((c.compound_id, score, status))\n    # 优先排 PASS_CONSENSUS，再按分数降序\n    ranked.sort(key=lambda x: (x[2] == \"PASS_CONSENSUS\", x[1]), reverse=True)\n    return ranked\n\n\nif __name__ == \"__main__\":\n    samples = [\n        Candidate(\"CMPD-101\", \"c1ccccc1C(=O)O\", -11.4, 0.58, 0.52, 4.1),  # 高亲和力幻觉陷阱\n        Candidate(\"CMPD-204\", \"CC(=O)Nc1ccc(O)cc1\", -9.6, 0.86, 0.83, 1.1),\n        Candidate(\"CMPD-309\", \"COc1cc2ncnc(N)c2cc1\", -10.3, 0.90, 0.88, 0.8),\n        Candidate(\"CMPD-412\", \"CN1CCCC1c1cccnc1\", -7.2, 0.72, 0.70, 1.9),\n        Candidate(\"CMPD-518\", \"FC(F)(F)c1ccc(Cl)cc1\", -10.8, 0.84, 0.61, 3.0),  # 双模型分歧\n    ]\n    results = ensemble_rank(samples)\n    print(\"=== 多模型共识虚拟筛选排序（Boltz-2 + Chai-1） ===\")\n    for cid, score, status in results:\n        print(f\"  {cid} | score={score:.4f} | {status}\")\n\n    print(\"\\n=== 验收检查 ===\")\n    top_id = results[0][0]\n    passed = [cid for cid, _, st in results if st == \"PASS_CONSENSUS\"]\n    rejected = [cid for cid, _, st in results if st == \"REJECT_HALLUCINATION_RISK\"]\n    ok_top = top_id == \"CMPD-309\"\n    ok_reject = \"CMPD-101\" in rejected and \"CMPD-518\" in rejected\n    ok_pass = len(passed) == 3\n\n    print(f\"冠军分子为 CMPD-309       : {'PASS' if ok_top else 'FAIL'} (当前 {top_id})\")\n    print(f\"拦截高危幻觉分子 (2个)     : {'PASS' if ok_reject else 'FAIL'} (已拦截 {rejected})\")\n    print(f\"保留共识候选分子 (3个)     : {'PASS' if ok_pass else 'FAIL'} (保留 {passed})\")\n    if ok_top and ok_reject and ok_pass:\n        print(\"\\n[OK] 全部验收通过！你已掌握 Boltz-2 + Chai-1 多模型共识打分融合。\")\n    else:\n        print(\"\\n[TODO] 验收未通过，请补全 TODO 1 / TODO 2 / TODO 3。\")",
+        "expectedConsoleOutput": "=== 多模型共识虚拟筛选排序（Boltz-2 + Chai-1） ===\n  CMPD-309 | score=0.7777 | PASS_CONSENSUS\n  CMPD-204 | score=0.6892 | PASS_CONSENSUS\n  CMPD-412 | score=0.4144 | PASS_CONSENSUS\n  CMPD-518 | score=0.5904 | REJECT_HALLUCINATION_RISK\n  CMPD-101 | score=0.5764 | REJECT_HALLUCINATION_RISK\n\n=== 验收检查 ===\n冠军分子为 CMPD-309       : PASS (当前 CMPD-309)\n拦截高危幻觉分子 (2个)     : PASS (已拦截 ['CMPD-518', 'CMPD-101'])\n保留共识候选分子 (3个)     : PASS (保留 ['CMPD-309', 'CMPD-204', 'CMPD-412'])\n\n[OK] 全部验收通过！你已掌握 Boltz-2 + Chai-1 多模型共识打分融合。",
+        "troubleshooting": [
+          {
+            "issue": "分数超出 [0, 1] 导致排名异常",
+            "fix": "在 normalize_affinity 中务必使用 `max(0.0, min(1.0, raw))` 对越界值进行裁剪。"
+          },
+          {
+            "issue": "CMPD-518 没有被拦截",
+            "fix": "检查硬门禁是否同时判断了 `min(c.boltz_iptm, c.chai_iptm) < min_iptm` 与 `cons_s == 0.0`（用 `or` 而不是 `and`）。"
+          }
+        ],
+        "realModelUpgrade": "在具备免费 Colab T4 GPU 时，可分别用开源 `boltz` 与 `chai_lab` 对同一批蛋白-配体输入推理，再把真实输出的 `affinity_pred_value`、`iptm` 与 Biopython 计算的配体 RMSD 喂给本脚本完成真实多模型共识筛选。",
+        "bonusChallenge": "给 `Candidate` 新增 `lipinski_violations: int` 字段，把 Day 26 的类药五规则作为前置硬过滤，统计“先规则过滤再双模型共识”节省了多少 GPU 推理预算。"
+      },
+      "reviewGuide": {
+        "question": "为什么不能只看单模型亲和力、提高 min_iptm 阈值的影响，以及如何串联规则过滤与共识筛选",
+        "referenceAnswer": [
+          "1. 单模型给出高亲和力但低 `ipTM` 或跨模型大 `RMSD` 时，往往意味着模型把分子强行“塞错口袋”（幻觉构象），直接送湿实验会浪费高昂的合成与测试成本。",
+          "2. 把 `min_iptm` 从 `0.65` 提高到 `0.80` 会降低假阳性误报率（入选分子更稳妥），但同时会降低召回率，可能漏掉像 CMPD-412 这类中等置信度但仍有优化潜力的苗头化合物。",
+          "3. 工业级虚拟筛选通常采用漏斗式串联：先用零成本的 SMILES/Lipinski/PAINS 规则过滤掉大批不良分子，再做 Boltz-2 + Chai-1 双模型共识打分，最后把 Top 候选送入湿实验验证。"
+        ],
+        "summaryTemplate": "【Day 36 复盘】多模型共识筛选用 Boltz-2 亲和力 + 平均 ipTM + 跨模型 RMSD 拦截单模型幻觉构象。硬门禁优先于软加权，提高 min_iptm 会降误报但降召回。实战应采用“规则初筛 → 共折叠共识 → 湿实验”漏斗。",
+        "sourceRefs": [
+          {
+            "label": "GitHub: Boltz-2 官方仓库",
+            "nbCode": "NB-7",
+            "sourceId": ""
+          },
+          {
+            "label": "NB-7 AI 医疗与生物研发前沿",
             "nbCode": "NB-7",
             "sourceId": ""
           }

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-27",
-  "totalDays": 35,
+  "lastUpdated": "2026-12-28",
+  "totalDays": 36,
   "catalog": [
     {
       "dayNumber": 1,
@@ -352,6 +352,16 @@
       "focusTrack": "bio",
       "focusNotebook": "NB-7",
       "starterFilename": "day35_bio_safety_gate.py"
+    },
+    {
+      "dayNumber": 36,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 6,
+      "badge": "Day 36 · AI 医疗生物 06",
+      "headline": "多模型集成虚拟筛选：Boltz-2 亲和力 + Chai-1 结构一致性打分融合",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "starterFilename": "day36_ensemble_screening.py"
     }
   ]
 }

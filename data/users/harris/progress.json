@@ -23,7 +23,7 @@
     "week_7": "pending",
     "week_8": "pending"
   },
-  "last_daily_brief_date": "2026-12-27",
+  "last_daily_brief_date": "2026-12-28",
   "user_id": "harris",
   "gist_filename": "ai-learning-hub-progress-harris.json",
   "day_lesson_map": {
@@ -34,7 +34,8 @@
     "2026-12-24": 4,
     "2026-12-25": 4,
     "2026-12-26": 3,
-    "2026-12-27": 4
+    "2026-12-27": 4,
+    "2026-12-28": 4
   },
-  "curriculum_total_days": 35
+  "curriculum_total_days": 36
 }
