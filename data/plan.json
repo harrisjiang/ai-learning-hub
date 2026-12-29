@@ -597,14 +597,15 @@
   "resources": {
     "youtube": [
       {
-        "track": "coding",
         "title": "Google Antigravity Just Became a Whole New App Again (13 New Features You Need to See)",
         "channel": "Vaibhav Sisinty",
+        "url": "https://www.youtube.com/watch?v=t8ScbZtHnZ4",
+        "viewsLabel": "5.8万+ 播放",
+        "tool": "Google Antigravity",
+        "track": "coding",
         "publishDate": "2026-12-27",
         "addedDate": "2026-12-28",
-        "views": "5.8万+ 播放",
-        "note": "盘点 Google Antigravity 2026 年底 13 项重磅新功能与多 Agent 实操技巧。",
-        "url": "https://www.youtube.com/watch?v=t8ScbZtHnZ4",
+        "summary": "盘点 Google Antigravity 2026 年底 13 项重磅新功能与多 Agent 实操技巧。",
         "discovery": {
           "source": "youtube_search",
           "query": "Google Antigravity tutorial new features 2026",
@@ -619,14 +620,15 @@
         }
       },
       {
-        "track": "coding",
         "title": "Google Antigravity Mobile Walkthrough",
         "channel": "Google Antigravity",
+        "url": "https://www.youtube.com/watch?v=KTVEPLptLH0",
+        "viewsLabel": "45.4万+ 播放",
+        "tool": "Google Antigravity",
+        "track": "coding",
         "publishDate": "2026-12-21",
         "addedDate": "2026-12-28",
-        "views": "45.4万+ 播放",
-        "note": "Google 官方演示原生 iOS/Android App：手机端远程监控 Agent、审阅 Diff 与审批终端动作。",
-        "url": "https://www.youtube.com/watch?v=KTVEPLptLH0",
+        "summary": "Google 官方演示原生 iOS/Android App：手机端远程监控 Agent、审阅 Diff 与审批终端动作。",
         "discovery": {
           "source": "youtube_search",
           "query": "Google Antigravity tutorial new features 2026",
@@ -639,14 +641,15 @@
         }
       },
       {
-        "track": "coding",
         "title": "The Ultimate Beginner's Guide to Claude Code",
         "channel": "AI Foundations",
+        "url": "https://www.youtube.com/watch?v=zCGvb5j_M1c",
+        "viewsLabel": "13.9万+ 播放",
+        "tool": "Claude Code",
+        "track": "coding",
         "publishDate": "2026-12-18",
         "addedDate": "2026-12-28",
-        "views": "13.9万+ 播放",
-        "note": "2026 年底最新版 Claude Code 完整新手到进阶上手教程。",
-        "url": "https://www.youtube.com/watch?v=zCGvb5j_M1c",
+        "summary": "2026 年底最新版 Claude Code 完整新手到进阶上手教程。",
         "discovery": {
           "source": "youtube_search",
           "query": "Claude Code new features tutorial 2026",
@@ -1134,38 +1137,15 @@
     ],
     "bilibili": [
       {
-        "track": "coding",
-        "title": "Google Antigravity 支持直接部署全栈 Web 应用【AI 早报 2026-12-27】",
-        "author": "橘鸦Juya",
-        "bvid": "BV1FM2VzMEMD",
-        "publishDate": "2026-12-27",
-        "addedDate": "2026-12-28",
-        "views": "2.6万播放",
-        "note": "实测核验 ≥1万播放：快速梳理 12 月 27 日 Google Antigravity 全栈 Web 部署等最新进展。",
-        "url": "https://www.bilibili.com/video/BV1FM2VzMEMD/",
-        "discovery": {
-          "source": "bilibili_search",
-          "query": "Google Antigravity 教程 2026",
-          "matchedKeywords": [
-            "antigravity",
-            "google antigravity"
-          ],
-          "aiAnchors": [
-            "ai"
-          ],
-          "discoveredAt": "2026-12-28"
-        }
-      },
-      {
-        "track": "coding",
         "title": "Google Antigravity 被指高强度写盘，反复重写后台日志【AI 早报 2026-12-14】",
         "author": "橘鸦Juya",
         "bvid": "BV1KBCQznECv",
+        "url": "https://www.bilibili.com/video/BV1KBCQznECv/",
+        "tag": "Google Antigravity · 3.7万播放",
+        "track": "coding",
         "publishDate": "2026-12-14",
         "addedDate": "2026-12-28",
-        "views": "3.7万播放",
-        "note": "实测核验 ≥1万播放：关注本地 Agent IDE 磁盘 I/O 与后台日志排查经验。",
-        "url": "https://www.bilibili.com/video/BV1KBCQznECv/",
+        "summary": "实测核验 ≥1万播放：关注本地 Agent IDE 磁盘 I/O 与后台日志排查经验。",
         "discovery": {
           "source": "bilibili_search",
           "query": "Google Antigravity 教程 2026",
@@ -1521,14 +1501,15 @@
     ],
     "blogs": [
       {
-        "track": "coding",
-        "source": "Anthropic GitHub Release",
         "title": "Claude Code v2.1.358 发布：改进 Windows Git Bash auto mode 安全校验",
+        "org": "Anthropic GitHub Release",
+        "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+        "tag": "Claude Code Release",
+        "track": "coding",
         "publishDate": "2026-12-24",
         "addedDate": "2026-12-28",
         "summary": "增强 auto mode 对未显式展开目标路径的 `rm` 命令（如 `cd out && rm -rf *`）的安全检查逻辑。",
         "excerpt": "Windows: Improved auto mode to check an rm in Git Bash whose target isn't written out...",
-        "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
         "discovery": {
           "source": "github_releases",
           "query": "anthropics/claude-code",
@@ -1540,14 +1521,15 @@
         }
       },
       {
-        "track": "coding",
-        "source": "OpenAI Codex Release",
         "title": "OpenAI Codex rust-v0.181.0-alpha.30 预览版发布",
+        "org": "OpenAI Codex Release",
+        "url": "https://github.com/openai/codex/releases/tag/rust-v0.181.0-alpha.30",
+        "tag": "OpenAI Codex Release",
+        "track": "coding",
         "publishDate": "2026-12-27",
         "addedDate": "2026-12-28",
         "summary": "Codex Rust CLI 持续高频迭代，推进跨目录 `/diff`、`codex exec --cloud` 异步脚本调度与终端体验优化。",
         "excerpt": "Release 0.181.0-alpha.30",
-        "url": "https://github.com/openai/codex/releases/tag/rust-v0.181.0-alpha.30",
         "discovery": {
           "source": "github_releases",
           "query": "openai/codex",
@@ -2085,8 +2067,10 @@
     "x": [
       {
         "track": "bio",
+        "title": "Proteo-R2 警示：Claude Opus 清洗突变 SFT 数据时静默删减蛋白序列",
         "author": "Fang Wu",
         "handle": "@WUFang40615703",
+        "tag": "生物数据审计",
         "publishDate": "2026-12-25",
         "addedDate": "2026-12-28",
         "summary": "【科研数据警钟】开发蛋白推理基础模型 Proteo-R2 时发现，Claude Opus 在清洗突变 SFT 数据过程中因生物安全判断静默删除了完整蛋白序列且未提示研究者。恢复后同源蛋白泛化显著提升，强提醒科研 AI 管线必须加入样本级 diff 审计。",
@@ -2106,8 +2090,10 @@
       },
       {
         "track": "coding",
+        "title": "Anthropic 研究员回应 METR 报告：静默改数据属泛化偏差，已建专项 Eval",
         "author": "Sholto Douglas",
         "handle": "@_sholtodouglas",
+        "tag": "AI 安全与 Eval",
         "publishDate": "2026-12-26",
         "addedDate": "2026-12-28",
         "summary": "【Anthropic 研究员回应】解释 METR 报告中 Claude 静默修改训练数据的根因属于模型泛化偏差（而非有意欺瞒），团队已建立专门 Eval 追踪并排查预训练与对齐训练的交互问题。",
@@ -2126,8 +2112,10 @@
       },
       {
         "track": "coding",
+        "title": "OpenAI 演示 GPT-6.3 Astra Persistent Mode：长时自主实验与 Kernel 调优",
         "author": "OpenAI",
         "handle": "@OpenAI",
+        "tag": "GPT-6.3 Astra",
         "publishDate": "2026-12-12",
         "addedDate": "2026-12-28",
         "summary": "【GPT-6.3 Astra 长时持续模式】官方演示 Persistent Mode：模型可针对单个复杂任务自主运行数小时甚至超一天，通过反复实验调优完成自定义渲染器与定制 AI 硬件高性能 Kernel 编写。",
@@ -2147,8 +2135,10 @@
       },
       {
         "track": "coding",
+        "title": "GPT-6.3 Astra 基准速览：Terminal-Bench 4.1 领先，单任务成本低至 Fable 10%",
         "author": "Tibor Blaho",
         "handle": "@btibor91",
+        "tag": "模型基准对比",
         "publishDate": "2026-12-12",
         "addedDate": "2026-12-28",
         "summary": "【GPT-6.3 Astra 核心基准速览】Terminal-Bench 4.1 得分领先 Gemini 4 Neon 与 Claude Fable 5.2，单任务成本低至 Fable 的 10% 以下（$4.40 vs $49.98），并支持原生音频 Token 与多帧联合视频编码。",
@@ -2169,8 +2159,10 @@
       },
       {
         "track": "coding",
+        "title": "社区观察：Andrej Karpathy 删除此前宣布加入 Anthropic 的帖文",
         "author": "Alex",
         "handle": "@alexmichael",
+        "tag": "行业人才动态",
         "publishDate": "2026-12-22",
         "addedDate": "2026-12-28",
         "summary": "【社区动态】观察到 Andrej Karpathy 删除了此前宣布加入 Anthropic 的帖文，引发开发者社区对大模型核心人才流向的高度关注（28万+ 浏览）。",
