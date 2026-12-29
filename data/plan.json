@@ -7,7 +7,7 @@
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 523,
+    "totalSources": 532,
     "paceMode": "continuous_atomic_with_systematic_courses"
   },
   "tracks": [
@@ -98,7 +98,7 @@
       "title": "4. AI原生软件工程与全栈开发实践",
       "category": "核心底座",
       "track": "coding",
-      "sources": 149,
+      "sources": 158,
       "artifacts": [
         "信息图"
       ],
@@ -596,6 +596,149 @@
   ],
   "resources": {
     "youtube": [
+      {
+        "title": "Claude Duet just released a MASSIVE update（Claude Duet 最新重大更新实操）",
+        "channel": "Alex Finn",
+        "url": "https://www.youtube.com/watch?v=qtJetymEFl4",
+        "viewsLabel": "14.6万+ 播放",
+        "tool": "Claude Duet",
+        "track": "coding",
+        "publishDate": "2026-12-26",
+        "addedDate": "2026-12-29",
+        "summary": "14.6 万播放（2026-12-26 最新）：实测拆解 Anthropic Claude Duet 最新重大更新特性、云端后台任务编排与日常自动化工作流。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Duet Anthropic tutorial review 2026",
+          "matchedKeywords": [
+            "claude duet",
+            "personal agent"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "title": "I Lead Claude Duet. Here Are My 10 Favorite Use Cases（负责人 Karan Ahuja 亲讲 10 大用法）",
+        "channel": "Peter Yang",
+        "url": "https://www.youtube.com/watch?v=0mBU9pch-SI",
+        "viewsLabel": "8.8万+ 播放",
+        "tool": "Claude Duet",
+        "track": "coding",
+        "publishDate": "2026-12-20",
+        "addedDate": "2026-12-29",
+        "summary": "8.8 万播放官方一手访谈：Claude Duet 产品负责人 Karan Ahuja 亲自演示 10 个高频实战用例、晨间简报配置与安全审批最佳实践。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Duet personal agent workflow 2026",
+          "matchedKeywords": [
+            "claude duet",
+            "anthropic"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "title": "Getting started with dots（OpenAI 官方入门指南：玩转主动式个人智能体 Dots）",
+        "channel": "OpenAI",
+        "url": "https://www.youtube.com/watch?v=HyOg_PdrvGg",
+        "viewsLabel": "60.3万+ 播放",
+        "tool": "OpenAI Dots",
+        "track": "coding",
+        "publishDate": "2026-12-04",
+        "addedDate": "2026-12-29",
+        "summary": "OpenAI 官方 60.3 万播放权威教程：完整演示如何创建、授权连接外部应用并管理你的 24/7 主动式个人智能体 Dots。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "OpenAI Dots personal agent tutorial 2026",
+          "matchedKeywords": [
+            "openai dots",
+            "personal agent"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "title": "ChatGPT Dots: The ULTIMATE Guide (Everything Explained) - 2026",
+        "channel": "Hostinger Academy",
+        "url": "https://www.youtube.com/watch?v=FW5WvY_aoxk",
+        "viewsLabel": "9.8万+ 播放",
+        "tool": "OpenAI Dots",
+        "track": "coding",
+        "publishDate": "2026-11-10",
+        "addedDate": "2026-12-29",
+        "summary": "9.8 万播放全流程解析：从隐私边界设置、第三方工具连接到跨会话后台任务执行，系统讲清 OpenAI Dots 与普通聊天的区别。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "ChatGPT Dots review workflow 2026",
+          "matchedKeywords": [
+            "chatgpt dots",
+            "openai dots"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "title": "Grok Bot Agents - Full Tutorial for Beginners（Grok Bot 零基础完整实战）",
+        "channel": "Sabrina Ramonov",
+        "url": "https://www.youtube.com/watch?v=7pb-RT4ADA8",
+        "viewsLabel": "7.0万+ 播放",
+        "tool": "Grok Bot",
+        "track": "coding",
+        "publishDate": "2026-12-04",
+        "addedDate": "2026-12-29",
+        "summary": "7.0 万播放新手友好教程：手把手搭建第一个 xAI Grok Bot 云端个人智能体，打通邮箱、日程与多步自动化任务。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Grok Bot xAI personal agent tutorial 2026",
+          "matchedKeywords": [
+            "grok bot",
+            "xai"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "title": "Grok Bot Tutorial: How to Use Grok Bot (AI Agents for Beginners)",
+        "channel": "AI Master",
+        "url": "https://www.youtube.com/watch?v=PDIjxbh5gHA",
+        "viewsLabel": "7.2万+ 播放",
+        "tool": "Grok Bot",
+        "track": "coding",
+        "publishDate": "2026-11-23",
+        "addedDate": "2026-12-29",
+        "summary": "7.2 万播放实战指南：拆解 Grok Bot 云端虚拟桌面操控（Computer Use）、语音交互与跨应用授权工作流。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Grok Bot review workflow 2026",
+          "matchedKeywords": [
+            "grok bot"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
       {
         "title": "This NEW Google Antigravity update is ABSURD!",
         "channel": "Julian Goldie SEO",
@@ -1207,6 +1350,152 @@
     ],
     "bilibili": [
       {
+        "title": "支持乐鑫 ESP 生态的软硬一体个人智能体 OneSay·喜宝（聊天之外真正替你做事）",
+        "author": "一说科技",
+        "bvid": "BV1iZ2LzrEej",
+        "url": "https://www.bilibili.com/video/BV1iZ2LzrEej/",
+        "tag": "ESP32 × 个人智能体 · 1.2万播放",
+        "track": "hardware",
+        "publishDate": "2026-12-27",
+        "addedDate": "2026-12-29",
+        "summary": "1.2 万播放（2026-12-27 最新）：解析软硬一体个人智能体如何接入乐鑫 ESP 硬件生态，从纯聊天走向物理世界主动执行。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "个人智能体 Personal Agent 实战 2026",
+          "matchedKeywords": [
+            "esp",
+            "个人智能体",
+            "智能体"
+          ],
+          "aiAnchors": [
+            "agent",
+            "智能体"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "title": "ChatGPT Dots 新手教学，15分钟学会！",
+        "author": "李厂长来了",
+        "bvid": "BV1CzC4zkEi9",
+        "url": "https://www.bilibili.com/video/BV1CzC4zkEi9/",
+        "tag": "OpenAI Dots · 1.7万播放",
+        "track": "coding",
+        "publishDate": "2026-12-12",
+        "addedDate": "2026-12-29",
+        "summary": "1.7 万播放中文速成教程：15 分钟手把手配置 OpenAI Dots（ChatGPT Dots）后台任务、应用连接与权限审批。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "ChatGPT Dots 个人智能体",
+          "matchedKeywords": [
+            "chatgpt dots",
+            "openai dots"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "title": "从 Grok Bot 架构原理到落地实战（2026 个人 Agent 开发项目）",
+        "author": "grokbot",
+        "bvid": "BV1W7sM6cEQU",
+        "url": "https://www.bilibili.com/video/BV1W7sM6cEQU/",
+        "tag": "Grok Bot 架构 · 1.2万播放",
+        "track": "coding",
+        "publishDate": "2026-11-17",
+        "addedDate": "2026-12-29",
+        "summary": "1.2 万播放硬核拆解：从 Grok Bot 云端持久化沙箱架构原理出发，讲解个人 Agent 工程设计与落地实践。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Grok Bot 教程 实测 2026",
+          "matchedKeywords": [
+            "grok bot",
+            "personal agent"
+          ],
+          "aiAnchors": [
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "title": "Anthropic 公开 Claude Duet 架构：让 Agent 按事件醒来，持续跟进任务",
+        "author": "Agent智能体深度研究院",
+        "bvid": "BV15rsJ6VE5B",
+        "url": "https://www.bilibili.com/video/BV15rsJ6VE5B/",
+        "tag": "Claude Duet 架构 · 1.2万播放",
+        "track": "coding",
+        "publishDate": "2026-11-15",
+        "addedDate": "2026-12-29",
+        "summary": "1.2 万播放架构精讲：深度剖析 Claude Duet 的事件驱动唤醒机制、后台云电脑执行与长任务持续跟进设计。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Anthropic Claude Duet 个人智能体",
+          "matchedKeywords": [
+            "claude duet",
+            "anthropic",
+            "agent"
+          ],
+          "aiAnchors": [
+            "agent",
+            "智能体"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "title": "Claude Duet 华语区首测！Anthropic 云电脑能否超越 Dots、Grok Bot、Meta Muse",
+        "author": "AI超元域",
+        "bvid": "BV1Hux76nEmy",
+        "url": "https://www.bilibili.com/video/BV1Hux76nEmy/",
+        "tag": "三大 Personal Agent 横评 · 3.8万播放",
+        "track": "coding",
+        "publishDate": "2026-10-28",
+        "addedDate": "2026-12-29",
+        "summary": "3.8 万播放重磅横评：同台实测 Claude Duet、OpenAI Dots、Grok Bot 与 Meta Muse 四大云电脑个人智能体的自主能力与边界。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Claude Duet 教程 实测 2026",
+          "matchedKeywords": [
+            "claude duet",
+            "dots",
+            "grok bot"
+          ],
+          "aiAnchors": [
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "title": "3.6万年压缩至0.25秒！突破 AlphaFold 盲区：分子之心发布 Quanta 化学反应模型",
+        "author": "科技最前线-V",
+        "bvid": "BV14BaR6mE1Y",
+        "url": "https://www.bilibili.com/video/BV14BaR6mE1Y/",
+        "tag": "AI 生物计算 · 2.1万播放",
+        "track": "bio",
+        "publishDate": "2026-09-30",
+        "addedDate": "2026-12-29",
+        "summary": "2.1 万播放生物 AI 科普：解析分子之心 Quanta 如何弥补静态结构预测盲区，实现超高速 AI 化学反应建模与药物研发加速。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "AlphaFold 3 教程 实战",
+          "matchedKeywords": [
+            "alphafold",
+            "ai"
+          ],
+          "aiAnchors": [
+            "ai",
+            "alphafold",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
         "title": "Google Antigravity 被指高强度写盘，反复重写后台日志【AI 早报 2026-12-14】",
         "author": "橘鸦Juya",
         "bvid": "BV1KBCQznECv",
@@ -1570,6 +1859,79 @@
       }
     ],
     "blogs": [
+      {
+        "title": "Claude Duet | Proactive AI agent for work（Anthropic 官方主动式个人智能体）",
+        "org": "Anthropic Official",
+        "url": "https://claude.com/product/claude-duet",
+        "tag": "Personal Agent · 官方",
+        "track": "coding",
+        "publishDate": "2026-11-20",
+        "addedDate": "2026-12-29",
+        "summary": "Anthropic 主动式个人智能体 Claude Duet 官方产品与架构总览：运行于独立云端电脑，支持晨间简报、后台多步执行与高风险操作人工审批确认（覆盖 Pro/Max/Ultra/Team 订阅）。",
+        "excerpt": "Claude Duet is a proactive AI agent for professionals. It comes to you first, picks up tasks before you ask, and keeps work moving while you’re away.",
+        "discovery": {
+          "source": "agent_tool_watch",
+          "query": "site:claude.com Claude Duet",
+          "matchedKeywords": [
+            "claude duet",
+            "personal agent"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "title": "Introducing dots | OpenAI（OpenAI 主动式个人智能体 Dots 官方发布）",
+        "org": "OpenAI Official",
+        "url": "https://openai.com/index/introducing-dots/",
+        "tag": "Personal Agent · 官方",
+        "track": "coding",
+        "publishDate": "2026-09-29",
+        "addedDate": "2026-12-29",
+        "summary": "OpenAI 官方发布主动式个人智能体 Dots：基于独立云电脑与浏览器，接入 4,000+ 第三方应用生态并配 Dots Privacy Center，在跨项目复杂任务与日常协作中持续后台推进。",
+        "excerpt": "Dots by OpenAI are proactive assistants that can keep working across complex projects and everyday tasks. Learn how dots help you stay in control while work moves forward.",
+        "discovery": {
+          "source": "agent_tool_watch",
+          "query": "Introducing dots openai.com",
+          "matchedKeywords": [
+            "openai dots",
+            "personal agent"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "title": "Introducing Grok Bot | xAI（24/7 云端常驻个人智能体团队官方发布）",
+        "org": "xAI Official",
+        "url": "https://x.ai/news/introducing-grok-bot",
+        "tag": "Personal Agent · 官方",
+        "track": "coding",
+        "publishDate": "2026-08-11",
+        "addedDate": "2026-12-29",
+        "summary": "xAI 官方发布 Grok Bot：为每个智能体配备持久化云端虚拟机、浏览器与终端，连接邮箱/日历/GitHub/CRM 与支付工具，支持 7×24 后台自主工作与可调审批阈值。",
+        "excerpt": "Grok Bot is your team of always-on agents. They have their own computer, work inside tools and apps like you do, and keep working 24/7.",
+        "discovery": {
+          "source": "agent_tool_watch",
+          "query": "x.ai/news/introducing-grok-bot",
+          "matchedKeywords": [
+            "grok bot",
+            "xai",
+            "personal agent"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
       {
         "title": "OpenAI Codex CLI Release 0.181.0-alpha.34",
         "org": "OpenAI Codex",
@@ -2157,6 +2519,105 @@
       }
     ],
     "x": [
+      {
+        "track": "coding",
+        "title": "Anthropic 官方发布 Claude Duet 研究预览：主动式后台个人智能体 App",
+        "author": "Claude",
+        "handle": "@claudeai",
+        "tag": "Claude Duet · 5.5万赞",
+        "publishDate": "2026-10-22",
+        "addedDate": "2026-12-29",
+        "summary": "Anthropic 官方（5.5 万赞）宣布开放主动式个人智能体 Claude Duet 研究预览：能在后台持续跟进任务并主动向你汇报进展。",
+        "excerpt": "We’re opening a research preview of Claude Duet, a new app where Claude works as a proactive agent.",
+        "url": "https://x.com/claudeai/status/2112984664256241837",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"Claude Duet\" status",
+          "matchedKeywords": [
+            "claude duet",
+            "claude",
+            "agent"
+          ],
+          "aiAnchors": [
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "Grok Bot 桌面端安全避坑：安装后第一时间关掉这两项本机权限",
+        "author": "fankaishuoai",
+        "handle": "@fankaishuoai",
+        "tag": "Grok Bot 安全 · 110赞",
+        "publishDate": "2026-10-18",
+        "addedDate": "2026-12-29",
+        "summary": "实战安全提醒：安装 Grok Bot 桌面端 App 后建议立即关闭「在这台电脑上执行」与「经此电脑转发流量」，确保任务严格隔离在云端虚拟机内。",
+        "excerpt": "如何让 Grok Bot 更安全，这是你一安装好就设置的。如果你安装了 Grok Bot 桌面端 App，切记一定要关掉：“在这台电脑上执行”，也关掉“经此电脑转发流量”。",
+        "url": "https://x.com/fankaishuoai/status/2111740064409756037",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"Grok Bot\" status",
+          "matchedKeywords": [
+            "grok bot"
+          ],
+          "aiAnchors": [
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "Artificial Analysis 编程智能体榜单：Claude Opus 5.6 (60) 小胜 Antigravity CLI Gemini 4 Neon (59)",
+        "author": "Artificial Analysis",
+        "handle": "@ArtificialAnlys",
+        "tag": "Agent 基准评测 · 1.9万浏览",
+        "publishDate": "2026-12-22",
+        "addedDate": "2026-12-29",
+        "summary": "Artificial Analysis Coding Agent Index 最新实测：Claude Code 中 Opus 5.6 (max) 得 60 分，略领先 Antigravity CLI 中 Gemini 4 Neon (xhigh) 的 59 分，Sonnet 5.6 达 57 分。",
+        "excerpt": "In Claude Code, Opus 5.6 (max) scores 60 on the Artificial Analysis Coding Agent Index, ahead of Gemini 4 Neon (xhigh) in Antigravity CLI at 59.",
+        "url": "https://x.com/ArtificialAnlys/status/2135099275944014044",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "claude",
+            "antigravity",
+            "agent",
+            "coding",
+            "gemini"
+          ],
+          "aiAnchors": [
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "Ryan Greenblatt 深度解读 Model 7 无思维链（no-CoT）实验与隐式推理能力",
+        "author": "Ryan Greenblatt",
+        "handle": "@RyanGreenblatt",
+        "tag": "推理机制 · 14.7万浏览",
+        "publishDate": "2026-12-26",
+        "addedDate": "2026-12-29",
+        "summary": "14.7 万浏览、1,058 赞技术长帖：通过无意义填充 Token 测量 Model 7 在不输出显式 CoT 时内部能完成多深的前向推理与反例构造。",
+        "excerpt": "In this post, I'll discuss how to interpret our no-chain-of-thought (no-CoT) results from Model 7.",
+        "url": "https://x.com/RyanGreenblatt/status/2136583000314003523",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "model",
+            "reasoning"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
       {
         "track": "coding",
         "title": "OpenAI 启动 Voyager 计划并首发 GPT-Ada：主攻芯片设计、内核优化与工程研发",

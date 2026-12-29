@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-29",
   "description": "AI Mastery Hub 统一配置文件（前端展示规则、打卡缺省时长、精选资源 NEW/保留规则、三赛道权重与抓源关键字统一管理；后期可直接映射为网页统一配置界面）",
   "study": {
     "dailyGoalMinutes": 120,
@@ -80,10 +80,12 @@
       "coding": [
         "claude", "codex", "cursor", "antigravity", "langgraph", "langchain", "mcp",
         "agent", "agentic", "llm", "prompt", "harness", "eval", "rag", "coding",
-        "swe", "openai", "anthropic", "gemini", "skill", "subagent", "编程", "智能体", "大模型"
+        "swe", "openai", "anthropic", "gemini", "skill", "subagent", "编程", "智能体", "大模型",
+        "claude duet", "duet", "openai dot", "openai dots", "chatgpt dots",
+        "grok bot", "grok build", "personal agent", "个人智能体", "数字员工"
       ],
       "bio": [
-        "alphafold", "medgemma", "boltz", "chai", "evo 2", "evo2", "protein", "peptide",
+        "alphafold", "medgemma", "boltz", "chai-1", "chai-2", "chai-3", "chai discovery", "evo 2", "evo2", "protein", "peptide",
         "drug", "clinical", "medical", "fhir", "biotech", "genomic", "biology", "molecule",
         "kinase", "cell", "wet lab", "制药", "医疗", "蛋白", "环肽", "生物", "基因", "临床", "湿实验"
       ],
@@ -96,12 +98,13 @@
     },
     "noiseKeywords": [
       "nemesiis", "webshell", "iis2bleed", "ransomware", "cobalt strike",
-      "快递", "投资策略", "镜片", "股票", "涨停", "实习费", "实习证明"
+      "快递", "投资策略", "镜片", "股票", "涨停", "实习费", "实习证明",
+      "黑五", "5折", "半价", "充值", "防封", "学生优惠", "白嫖", "早鸟", "拼车", "代充", "国内注册"
     ],
     "requireAiAnchorTracks": ["bio"],
     "aiRelevanceAnchors": [
       "ai", "人工智能", "大模型", "llm", "agent", "智能体", "模型", "机器学习",
-      "深度学习", "神经网络", "算法", "alphafold", "boltz", "chai", "evo 2", "evo2",
+      "深度学习", "神经网络", "算法", "alphafold", "boltz", "chai-1", "chai-2", "chai-3", "chai discovery", "evo 2", "evo2",
       "medgemma", "openfold", "rosetta", "生信", "计算生物", "aidrug", "ai制药",
       "ai医疗", "干湿闭环", "数字孪生", "蛋白质设计", "分子生成", "虚拟筛选", "fhir",
       "foundation model", "transformer", "diffusion", "generative", "computational"
@@ -115,6 +118,10 @@
       { "track": "coding", "query": "x.com karpathy" },
       { "track": "coding", "query": "x.com simonw" },
       { "track": "coding", "query": "x.com swyx" },
+      { "track": "coding", "query": "x.com \"Claude Duet\"" },
+      { "track": "coding", "query": "x.com \"OpenAI Dots\"" },
+      { "track": "coding", "query": "x.com \"Grok Bot\"" },
+      { "track": "coding", "query": "x.com xai" },
       { "track": "bio", "query": "x.com GoogleDeepMind" },
       { "track": "bio", "query": "x.com AlphaFold" },
       { "track": "bio", "query": "x.com IsomorphicLabs" },
@@ -131,19 +138,55 @@
     ],
     "ghQueries": [
       { "kind": "x", "track": "coding", "query": "\"x.com/\" \"{month}\" Anthropic" },
+      { "kind": "x", "track": "coding", "query": "\"x.com/\" \"{month}\" \"Claude Duet\"" },
+      { "kind": "x", "track": "coding", "query": "\"x.com/\" \"{month}\" \"OpenAI Dots\"" },
+      { "kind": "x", "track": "coding", "query": "\"x.com/\" \"{month}\" \"Grok Bot\"" },
       { "kind": "x", "track": "bio", "query": "\"x.com/\" \"{month}\" protein" },
       { "kind": "x", "track": "hardware", "query": "\"x.com/\" \"{month}\" robotics" },
       { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" Agent" },
+      { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" LangGraph" },
+      { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" MCP" },
+      { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" \"Claude Duet\"" },
+      { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" \"OpenAI Dot\"" },
+      { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" \"Grok Bot\"" },
+      { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" 个人智能体" },
       { "kind": "wx", "track": "bio", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" AI制药" },
-      { "kind": "wx", "track": "hardware", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" 机器人" }
+      { "kind": "wx", "track": "bio", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" AlphaFold" },
+      { "kind": "wx", "track": "bio", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" MedGemma" },
+      { "kind": "wx", "track": "bio", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" AI医疗" },
+      { "kind": "wx", "track": "hardware", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" 机器人" },
+      { "kind": "wx", "track": "hardware", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" ESP32" },
+      { "kind": "wx", "track": "hardware", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" 具身智能" },
+      { "kind": "wx", "track": "hardware", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" 端侧AI" }
     ]
   },
   "agentToolWatch": {
-    "description": "面向 Claude/Claude Code、OpenAI Codex、Google Antigravity 三大主流 Agent 工具的新功能追踪与多渠道教程自动发现配置",
+    "description": "面向 Coding Agents（Claude Code / OpenAI Codex / Google Antigravity）、Personal Agents（Claude Duet / OpenAI Dots / Grok Bot）及三赛道 B 站高质教程的自动追踪与多渠道发现配置",
     "defaultOutputPath": "/tmp/agent_tool_updates.json",
     "minYoutubeViews": 10000,
     "minBilibiliViews": 10000,
     "maxPerChannel": 4,
+    "bilibiliNoiseKeywords": [
+      "黑五", "5折", "半价", "充值", "防封", "学生优惠", "白嫖", "早鸟", "拼车", "代充", "国内注册", "订阅攻略"
+    ],
+    "trackBilibiliQueries": {
+      "coding": [
+        "LangGraph 实战 教程 2026",
+        "MCP 协议 开发 实战 2026",
+        "AI Agent 智能体 评测 实战 2026",
+        "个人智能体 Personal Agent 实战 2026"
+      ],
+      "bio": [
+        "AlphaFold 3 教程 实战",
+        "AI制药 蛋白质设计 教程",
+        "AI医疗 大模型 临床 实战"
+      ],
+      "hardware": [
+        "ESP32 AI 实战 教程 2026",
+        "具身智能 机器人 端侧部署 2026",
+        "ExecuTorch Jetson 端侧 AI 部署"
+      ]
+    },
     "tools": [
       {
         "id": "claude",
@@ -195,6 +238,57 @@
           "Antigravity 最新功能 实战"
         ],
         "wxGhQuery": "\"mp.weixin.qq.com/s/\" \"{month}\" \"Antigravity\""
+      },
+      {
+        "id": "claude-duet",
+        "name": "Claude Duet",
+        "keywords": ["claude duet", "duet", "personal agent", "anthropic", "个人智能体"],
+        "githubRepo": "",
+        "changelogUrl": "https://claude.ai/duet",
+        "docsUrl": "https://claude.ai/duet",
+        "youtubeQueries": [
+          "Claude Duet Anthropic tutorial review 2026",
+          "Claude Duet personal agent workflow 2026"
+        ],
+        "bilibiliQueries": [
+          "Claude Duet 教程 实测 2026",
+          "Anthropic Claude Duet 个人智能体"
+        ],
+        "wxGhQuery": "\"mp.weixin.qq.com/s/\" \"{month}\" \"Claude Duet\""
+      },
+      {
+        "id": "openai-dots",
+        "name": "OpenAI Dots",
+        "keywords": ["openai dots", "openai dot", "chatgpt dots", "personal agent", "个人智能体"],
+        "githubRepo": "",
+        "changelogUrl": "https://openai.com/",
+        "docsUrl": "https://openai.com/",
+        "youtubeQueries": [
+          "OpenAI Dots personal agent tutorial 2026",
+          "ChatGPT Dots review workflow 2026"
+        ],
+        "bilibiliQueries": [
+          "OpenAI Dots 教程 实测 2026",
+          "ChatGPT Dots 个人智能体"
+        ],
+        "wxGhQuery": "\"mp.weixin.qq.com/s/\" \"{month}\" \"OpenAI Dot\""
+      },
+      {
+        "id": "grok-bot",
+        "name": "Grok Bot",
+        "keywords": ["grok bot", "xai", "personal agent", "数字员工", "个人智能体"],
+        "githubRepo": "",
+        "changelogUrl": "https://grok.com/",
+        "docsUrl": "https://grok.com/",
+        "youtubeQueries": [
+          "Grok Bot xAI personal agent tutorial 2026",
+          "Grok Bot review workflow 2026"
+        ],
+        "bilibiliQueries": [
+          "Grok Bot 教程 实测 2026",
+          "xAI Grok Bot 个人智能体"
+        ],
+        "wxGhQuery": "\"mp.weixin.qq.com/s/\" \"{month}\" \"Grok Bot\""
       }
     ]
   }

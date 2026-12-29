@@ -104,9 +104,9 @@
       "title": "AI原生软件工程全景指南"
     }
   ],
-  "sourceCount": 149,
-  "fullTextCount": 149,
-  "youtubeCount": 20,
+  "sourceCount": 158,
+  "fullTextCount": 158,
+  "youtubeCount": 26,
   "lastSynced": "2026-12-29",
   "sources": [
     {
@@ -297,6 +297,17 @@
       "readingMinutes": 44
     },
     {
+      "id": "be07b547-beeb-4da6-9fe7-73328df71b7c",
+      "title": "ChatGPT Dots: The ULTIMATE Guide (Everything Explained) - 2026",
+      "url": "https://www.youtube.com/watch?v=FW5WvY_aoxk",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "FW5WvY_aoxk",
+      "hasContent": true,
+      "charCount": 8656,
+      "readingMinutes": 5
+    },
+    {
       "id": "a1de86b7-c467-4765-94aa-b4a531f349db",
       "title": "Claude Code 2.0 MASSIVE Upgrade! (HUGE NEW UPDATES)",
       "url": "https://www.youtube.com/watch?v=j0r60lS0BiU",
@@ -416,6 +427,28 @@
       "hasContent": true,
       "charCount": 80066,
       "readingMinutes": 44
+    },
+    {
+      "id": "e25a84fb-322a-487b-87e9-8e32a9798f59",
+      "title": "Claude Duet just released a MASSIVE update",
+      "url": "https://www.youtube.com/watch?v=qtJetymEFl4",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "qtJetymEFl4",
+      "hasContent": true,
+      "charCount": 19543,
+      "readingMinutes": 11
+    },
+    {
+      "id": "884a8dbe-627b-477a-880e-b42195ccee34",
+      "title": "Claude Duet | Proactive AI agent for work",
+      "url": "https://claude.com/product/claude-duet",
+      "domain": "claude.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 58622,
+      "readingMinutes": 33
     },
     {
       "id": "47f93f54-69dd-406d-bcd7-6daab0a6aa89",
@@ -704,6 +737,17 @@
       "readingMinutes": 32
     },
     {
+      "id": "5c3c05fc-1525-4286-a361-9bb807ab1581",
+      "title": "Getting started with dots",
+      "url": "https://www.youtube.com/watch?v=HyOg_PdrvGg",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "HyOg_PdrvGg",
+      "hasContent": true,
+      "charCount": 6077,
+      "readingMinutes": 3
+    },
+    {
       "id": "baf43b75-8c42-43f7-b9e1-4492f00bfa30",
       "title": "Google Antigravity 2.0 Guide: Every New Update, Manager Mode & UI Change Explained (2026)",
       "url": "https://byharshal.com/blog/google-antigravity-2-0-updates-manager-mode-ui-guide",
@@ -781,6 +825,28 @@
       "readingMinutes": 16
     },
     {
+      "id": "c90481ca-ca7b-4d05-8178-8da7920dc605",
+      "title": "Grok Bot Agents - Full Tutorial for Beginners",
+      "url": "https://www.youtube.com/watch?v=7pb-RT4ADA8",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "7pb-RT4ADA8",
+      "hasContent": true,
+      "charCount": 23717,
+      "readingMinutes": 13
+    },
+    {
+      "id": "8b20566f-8f2c-4c2b-83e5-e6c8513ceffe",
+      "title": "Grok Bot Tutorial: How to Use Grok Bot (AI Agents for Beginners)",
+      "url": "https://www.youtube.com/watch?v=PDIjxbh5gHA",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "PDIjxbh5gHA",
+      "hasContent": true,
+      "charCount": 18361,
+      "readingMinutes": 10
+    },
+    {
       "id": "efcb807d-3067-4662-87f0-cd602ca61143",
       "title": "Highlights - Agentic Software Engineering (ASE)",
       "url": "https://ase.tools/highlights/",
@@ -847,6 +913,17 @@
       "readingMinutes": 3
     },
     {
+      "id": "f5852b52-4d64-40a9-92e4-9c425899a627",
+      "title": "I Lead Claude Duet. Here Are My 10 Favorite Use Cases | Karan Ahuja",
+      "url": "https://www.youtube.com/watch?v=0mBU9pch-SI",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "0mBU9pch-SI",
+      "hasContent": true,
+      "charCount": 47534,
+      "readingMinutes": 26
+    },
+    {
       "id": "f5582b17-cd9b-4cb2-a6a0-c80cb198d995",
       "title": "I/O 2026 developer highlights: Antigravity, Gemini API, AI Studio - Google Blog",
       "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-io-2026-developer-highlights/",
@@ -889,6 +966,28 @@
       "hasContent": true,
       "charCount": 32434,
       "readingMinutes": 18
+    },
+    {
+      "id": "db6bf829-9d3f-48df-b8dd-8eb658fa1220",
+      "title": "Introducing Grok Bot | Grok",
+      "url": "https://x.ai/news/introducing-grok-bot",
+      "domain": "x.ai",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 6295,
+      "readingMinutes": 3
+    },
+    {
+      "id": "7014e755-68d1-47e5-8f5a-c3dad27ddf51",
+      "title": "Introducing dots | OpenAI",
+      "url": "https://openai.com/index/introducing-dots/",
+      "domain": "openai.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 20322,
+      "readingMinutes": 11
     },
     {
       "id": "c7543ac9-39a2-42cd-8df2-b5e5abbe5157",

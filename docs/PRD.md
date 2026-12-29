@@ -1,6 +1,6 @@
 # AI Mastery Hub · 产品需求规格说明书（PRD）
 
-> **文档版本**：v1.25  
+> **文档版本**：v1.26  
 > **最后更新**：2026-12-29  
 > **线上地址**：https://harrisjiang.github.io/ai-learning-hub/  
 > **维护约定**：每次新增、修改或删除功能需求/配置项时，**必须**在同一次提交中同步更新本文件（含文末变更日志）、[DESIGN.md](./DESIGN.md) 与 [TEST_PLAN.md](./TEST_PLAN.md)。
@@ -152,7 +152,7 @@ flowchart LR
 - **定时任务**：`Daily AI Learning Coach` 每日 `00:30 (Asia/Shanghai)` 自动运行（以新会话直接锚定 `/Users/harris/Antigravity/ai-learning-hub`，禁用旧目录锁定的 `--reuse-conversation`，并对近 3 日前沿动态去重），配合宿主机 `Commands outside sandbox` 最小权限白名单实现端到端全自动。
 - **共享层（每日仅跑 1 次）**：
   1. 联网检索近 24–48 小时 3 赛道 4–6 条权威动态写入 `data/daily-updates.json` 与 `daily-log/<YYYY-MM-DD>.md`；
-  2. 执行 `scripts/discover_daily_feeds.py`（3 赛道 X + 微信）与 **`scripts/discover_agent_tool_updates.py`**（读取 `config.json -> agentToolWatch`，专项追踪 **Claude/Claude Code（含 Explore / Meetings / Cowork / Auto Mode）、OpenAI Codex、Google Antigravity** 的官方 GitHub Release/Changelog 以及全网实测 ≥1万播放的 YouTube / B站新功能教程与微信深度长文），不足 3 条时强制用 `search_web` + `weixin-reader` MCP 兜底，写入 `data/plan.json`（含 `addedDate` 与完整 `discovery` 溯源）；
+  2. 执行 `scripts/discover_daily_feeds.py`（3 赛道 + Personal Agents 的 X 与扩展 12 条微信检索词）与 **`scripts/discover_agent_tool_updates.py`**（读取 `config.json -> agentToolWatch`，专项追踪 **Claude/Claude Code、OpenAI Codex、Google Antigravity** 以及 **Personal Agents（Claude Duet、OpenAI Dots、Grok Bot）** 的官方 Release/公告及全网实测 ≥1万播放 YouTube / B站教程，**并内置 `trackBilibiliQueries` 三赛道 B 站双排序检索与前置负反馈/噪声过滤**），不足 3 条时强制用 `search_web` + `weixin-reader` MCP 兜底，写入 `data/plan.json`（含 `addedDate` 与完整 `discovery` 溯源）；
   3. 将新增 YouTube / 官方博客 / 微信公众号全文同步到对应赛道 NotebookLM（`NB-4` / `NB-7` / `NB-8`，立即清理任何 `http` 原始链接无效源），并执行 `python3 scripts/sync_kb_notebooks.py --incremental` 增量更新 `data/kb/`；
   4. 向 `data/curriculum/days.json` 增量追加 **+1 课静态讲义**（纯 Python 零 API Key 可运行 `practicePlaybook` 验证通过，且必须配齐 `review20` 折叠参考答案 `reviewGuide`）；
   5. 周日额外执行 1 次高优笔记本 Deep Research 快速增量刷新（`topics.json`）。
@@ -217,4 +217,5 @@ flowchart LR
 | 2026-12-27 | v1.22 | 根治每日 `00:30` 自动化断更与 Gist/抓源静默失败问题：移除 `Daily AI Learning Coach` 的 `--reuse-conversation` 旧目录锁定、修正 `docs/2-Month-AI-Study-Plan.md` 路径与补充 3 日动态去重和绝对路径脚本授权；5 个依赖 `gh` 的脚本新增 `resolve_gh_bin()` 优先调用 `/opt/homebrew/bin/gh` 规避插件 shim 失效 `GH_TOKEN` 劫持；同步补齐 `2026-12-27` 精选资源（+15 条）、去重 3 赛道新闻与 NotebookLM 增量同步（514/514） | `90a37d4` |
 | 2026-12-27 | v1.23 | 今日动态简报日期切换栏升级为按周分页（每次仅显示 7 天，左→右按从早到晚排列），新增 `‹`（前一周）/ `›`（后一周）切换箭头及历史周 `最新` 快捷返回按钮，移动端固定左右箭头并让日期轨道横向滚动 | `75f5325` |
 | 2026-12-27 | v1.24 | 优化今日简报周切换栏排版：桌面端与标题保持同行右对齐，日期去年代简写为 `MM-DD` 并在上方显示 `周一`–`周日`，周六/周日用暖色高亮（含选中态与深浅双主题适配） | `44598a5` |
-| 2026-12-29 | v1.25 | 修复每日 `00:30` 自动化 Git 提交被拒问题（移除误导性的 `/Library/Developer/CommandLineTools/usr/bin/git` 提示，统一使用标准 `git` + `BypassSandbox=true` 匹配宿主机白名单），在 `sidecar.json` 增加 5 渠道 JSON Schema 强校验规则防止 `undefined`，并补齐发布 `2026-12-29` 每日更新（Day 37 Evo 2 + 精选资源 + `NB-4` 增量同步至 523/523） | 本次提交 |
+| 2026-12-29 | v1.25 | 修复每日 `00:30` 自动化 Git 提交被拒问题（移除误导性的 `/Library/Developer/CommandLineTools/usr/bin/git` 提示，统一使用标准 `git` + `BypassSandbox=true` 匹配宿主机白名单），在 `sidecar.json` 增加 5 渠道 JSON Schema 强校验规则防止 `undefined`，并补齐发布 `2026-12-29` 每日更新（Day 37 Evo 2 + 精选资源 + `NB-4` 增量同步至 523/523） | `7d66668` |
+| 2026-12-29 | v1.26 | 扩展 B 站三赛道抓源（`trackBilibiliQueries` + `pubdate`/`click` 双排序 + 截断前负反馈与营销噪声过滤）、将微信公众号 GitHub 检索词扩至 12 条（覆盖三赛道与个人智能体），全频道新增 **Claude Duet / OpenAI Dots / Grok Bot** Personal Agent 追踪与首批 +17 条精选入库（`NB-4` 同步至 532/532）并修复 `chai` 误匹配 `chain` | 本次提交 |

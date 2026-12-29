@@ -1,6 +1,6 @@
 # AI Mastery Hub · 系统架构与技术设计文档（DESIGN）
 
-> **文档版本**：v1.25  
+> **文档版本**：v1.26  
 > **最后更新**：2026-12-29  
 > **关联文档**：[PRD.md](./PRD.md)（产品需求） · [TEST_PLAN.md](./TEST_PLAN.md)（测试验收） · [AGENTS.md](../AGENTS.md)（协作规范）  
 > **维护约定**：凡涉及系统架构、数据结构/JSON Schema、同步与冲突合并协议、UI 分层/响应式布局、自动化流水线或抓取脚本设计的改动，**必须**在同一次提交中同步更新本文件（含文末设计变更日志）。
@@ -167,7 +167,7 @@ flowchart TB
 
 每日 `00:30 (Asia/Shanghai)` 执行顺序：
 1. **拉取负反馈**：`scripts/sync_resource_feedback.py --user harris --prune-plan` → 更新 `data/feedback-rules.json` 并清理 `data/plan.json`；
-2. **检索与验真**：并行运行 `scripts/discover_daily_feeds.py`（3 赛道 X/微信，含 `aiRelevanceAnchors` 过滤）与 `scripts/discover_agent_tool_updates.py`（读取 `config.json -> agentToolWatch`，追踪 Claude/Codex/Antigravity 官方 Release 及实测 ≥1万播放 YouTube/B站/微信教程，写入 `youtube_search`/`bilibili_search`/`agent_tool_watch` 溯源）+ 不足时 `search_web` / `weixin-reader` 兜底；
+2. **检索与验真**：并行运行 `scripts/discover_daily_feeds.py`（3 赛道 + Personal Agents X/12 条微信检索词，含 `aiRelevanceAnchors` 过滤）与 `scripts/discover_agent_tool_updates.py`（读取 `config.json -> agentToolWatch`，覆盖 Coding Agents + Personal Agents `Claude Duet`/`OpenAI Dots`/`Grok Bot` + `trackBilibiliQueries` 三赛道 B 站双排序检索，并在截断前执行 `feedback-rules.json` 与 `bilibiliNoiseKeywords` 过滤）+ 不足时 `search_web` / `weixin-reader` 兜底；
 3. **知识库增量同步**：新入库 YouTube / Blog / 微信全文同步入 `NB-4/7/8` 并跑 `scripts/sync_kb_notebooks.py --incremental`；
 4. **课程 +1 增量**：向 `data/curriculum/days.json` 追加 `Day N+1`（含本地实跑通过的零 API Key `practicePlaybook` 与完整 `reviewGuide`）；
 5. **个人层零 Token 同步**：运行 `scripts/check_yesterday_progress.py --user harris` 与 `scripts/sync_user_workspace.py --all`；
@@ -188,4 +188,5 @@ flowchart TB
 | 2026-12-27 | v1.22 | 修复每日自动化工作区与 `gh` CLI 劫持故障：`sidecar.json` 切换为独立新会话模式并补齐绝对路径脚本白名单及 3 日动态去重约束；在 `check_yesterday_progress.py`、`sync_resource_feedback.py`、`discover_daily_feeds.py`、`discover_agent_tool_updates.py`、`sync_user_workspace.py` 中统一引入 `resolve_gh_bin()`（支持 `GH_BIN` 覆写并优先使用 `/opt/homebrew/bin/gh` 或 `/usr/local/bin/gh`），彻底规避 Antigravity 插件 shim 失效 `GH_TOKEN` 劫持 | `90a37d4` |
 | 2026-12-27 | v1.23 | 今日简报日期切换栏改为 7 天按周分页（`state.briefWeekPage`）：从倒序 `data.entries` 切片并反转为正序显示，配 `‹`/`›` 箭头（`.date-nav-btn`）与历史周 `最新` 返回胶囊（`.date-nav-latest`）；移动端固定两侧箭头、日期轨道 `.date-pills-track` 独立横滑；同步升级 `styles.css?v=20261227a` 与 `app.js?v=20261227a` | `75f5325` |
 | 2026-12-27 | v1.24 | 收敛 `#daily-brief .section-head` 桌面端为单行 `flex-wrap: nowrap`、右侧 `.daily-meta-bar` 纵向右对齐叠加同步时间与 7 日周切换；`.date-pill` 升级为双行 `MM-DD` + `周一..周日` 胶囊并新增 `.weekend` 深浅主题暖色令牌；升级 `styles.css?v=20261227b` 与 `app.js?v=20261227b` | `44598a5` |
-| 2026-12-29 | v1.25 | 修复 `Daily AI Learning Coach` Step 7 Git 提权指令（移除 `/Library/Developer/CommandLineTools/usr/bin/git` 路径偏差，统一 `BypassSandbox=true` 直调 `git` 命中 `Commands outside sandbox` 白名单），并在提交前增加 5 渠道必填字段 Schema 校验防止漏写 `title`/`tag`/`viewsLabel`/`tool`/`org` 导致前端 `undefined` | 本次提交 |
+| 2026-12-29 | v1.25 | 修复 `Daily AI Learning Coach` Step 7 Git 提权指令（移除 `/Library/Developer/CommandLineTools/usr/bin/git` 路径偏差，统一 `BypassSandbox=true` 直调 `git` 命中 `Commands outside sandbox` 白名单），并在提交前增加 5 渠道必填字段 Schema 校验防止漏写 `title`/`tag`/`viewsLabel`/`tool`/`org` 导致前端 `undefined` | `7d66668` |
+| 2026-12-29 | v1.26 | 升级 `data/config.json` 与 `scripts/discover_agent_tool_updates.py`：引入截断前负反馈/营销噪声/AI 锚点过滤、`order=pubdate+click` 双排序去重 B 站检索、`trackBilibiliQueries` 三赛道覆盖、12 条微信检索词、3 大 Personal Agent（`Claude Duet`/`OpenAI Dots`/`Grok Bot`）追踪，并将 `bio` 词 `chai` 精确化为 `chai-1/2/3/discovery` 消除 `chain` 误匹配 | 本次提交 |

@@ -160,61 +160,70 @@ def verify_youtube_video(vid: str, cutoff: str, min_views: int) -> dict | None:
         return None
 
 
-def search_bilibili_videos(query: str, cutoff: str, min_views: int, limit: int = 8) -> list[dict]:
+def search_bilibili_videos(
+    query: str,
+    cutoff: str,
+    min_views: int,
+    limit: int = 8,
+    orders: tuple[str, ...] = ("pubdate", "click"),
+) -> list[dict]:
     results = []
-    try:
-        params = urllib.parse.urlencode({
-            "search_type": "video",
-            "keyword": query,
-            "order": "click",
-            "page": 1,
-            "page_size": 15,
-        })
-        api = f"https://api.bilibili.com/x/web-interface/search/type?{params}"
-        raw = http_get(
-            api,
-            timeout=10,
-            extra_headers={
-                "Referer": "https://search.bilibili.com/",
-                "Cookie": "buvid3=AI-MASTERY-HUB-2026-COOKIE",
-            },
-        )
-        data = json.loads(raw)
-        items = (data.get("data") or {}).get("result") or []
-        for it in items:
-            bvid = (it.get("bvid") or "").strip()
-            if not bvid:
-                continue
-            play = int(it.get("play") or 0)
-            pub_ts = int(it.get("pubdate") or 0)
-            if not pub_ts:
-                continue
-            pub = datetime.datetime.fromtimestamp(
-                pub_ts, tz=datetime.timezone(datetime.timedelta(hours=8))
-            ).strftime("%Y-%m-%d")
-            if pub < cutoff or play < min_views:
-                continue
-            title = html_lib.unescape(re.sub(r"<[^>]+>", "", str(it.get("title") or ""))).strip()
-            author = html_lib.unescape(str(it.get("author") or "")).strip()
-            desc = html_lib.unescape(str(it.get("description") or "")).strip()
-            if not title:
-                continue
-            vlabel = f"{play / 10_000:.1f}万播放" if play >= 10_000 else f"{play}播放"
-            results.append({
-                "url": f"https://www.bilibili.com/video/{bvid}/",
-                "bvid": bvid,
-                "title": title,
-                "author": author,
-                "publishDate": pub,
-                "views": play,
-                "viewsLabel": vlabel,
-                "desc": desc[:240],
+    seen_bvids: set[str] = set()
+    for order in orders:
+        try:
+            params = urllib.parse.urlencode({
+                "search_type": "video",
+                "keyword": query,
+                "order": order,
+                "page": 1,
+                "page_size": 20,
             })
-            if len(results) >= limit:
-                break
-    except Exception:
-        pass
-    return results
+            api = f"https://api.bilibili.com/x/web-interface/search/type?{params}"
+            raw = http_get(
+                api,
+                timeout=10,
+                extra_headers={
+                    "Referer": "https://search.bilibili.com/",
+                    "Cookie": "buvid3=AI-MASTERY-HUB-2026-COOKIE",
+                },
+            )
+            data = json.loads(raw)
+            items = (data.get("data") or {}).get("result") or []
+            for it in items:
+                bvid = (it.get("bvid") or "").strip()
+                if not bvid or bvid in seen_bvids:
+                    continue
+                play = int(it.get("play") or 0)
+                pub_ts = int(it.get("pubdate") or 0)
+                if not pub_ts:
+                    continue
+                pub = datetime.datetime.fromtimestamp(
+                    pub_ts, tz=datetime.timezone(datetime.timedelta(hours=8))
+                ).strftime("%Y-%m-%d")
+                if pub < cutoff or play < min_views:
+                    continue
+                title = html_lib.unescape(re.sub(r"<[^>]+>", "", str(it.get("title") or ""))).strip()
+                author = html_lib.unescape(str(it.get("author") or "")).strip()
+                desc = html_lib.unescape(str(it.get("description") or "")).strip()
+                if not title:
+                    continue
+                seen_bvids.add(bvid)
+                vlabel = f"{play / 10_000:.1f}万播放" if play >= 10_000 else f"{play}播放"
+                results.append({
+                    "url": f"https://www.bilibili.com/video/{bvid}/",
+                    "bvid": bvid,
+                    "title": title,
+                    "author": author,
+                    "publishDate": pub,
+                    "views": play,
+                    "viewsLabel": vlabel,
+                    "desc": desc[:240],
+                })
+        except Exception:
+            pass
+        time.sleep(0.25)
+    results.sort(key=lambda x: (x.get("publishDate", ""), x.get("views", 0)), reverse=True)
+    return results[:limit] if limit > 0 else results
 
 
 def verify_bilibili_bvid(bvid: str, cutoff: str, min_views: int) -> dict | None:
@@ -297,8 +306,23 @@ def matches_tool_keywords(text: str, keywords: list[str]) -> list[str]:
     return [kw for kw in keywords if kw.lower() in low][:5]
 
 
+def find_keyword_matches(text: str, keywords: list[str], limit: int = 6) -> list[str]:
+    low = (text or "").lower()
+    hits = []
+    for kw in keywords:
+        kl = kw.lower()
+        if re.fullmatch(r"[a-z]{2,3}", kl):
+            if re.search(rf"(?<![a-z]){re.escape(kl)}(?![a-z])", low):
+                hits.append(kw)
+        elif kl in low:
+            hits.append(kw)
+        if len(hits) >= limit:
+            break
+    return hits
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Discover latest Claude/Codex/Antigravity feature tutorials across channels.")
+    parser = argparse.ArgumentParser(description="Discover latest Coding/Personal Agent & 3-track tutorials across channels.")
     parser.add_argument("--month", default=datetime.date.today().strftime("%Y-%m"))
     parser.add_argument("--out", default="")
     parser.add_argument("--verify-yt", nargs="*", default=[], help="Explicit YouTube URLs/IDs to live-verify")
@@ -309,7 +333,14 @@ def main():
     fb = load_json(FEEDBACK_PATH, {})
     plan = load_json(PLAN_PATH, {"resources": {}})
     watch = cfg.get("agentToolWatch") or {}
+    feed_cfg = cfg.get("feedDiscovery") or {}
     tools = watch.get("tools") or []
+    track_bili_queries: dict[str, list[str]] = watch.get("trackBilibiliQueries") or {}
+    track_keywords: dict[str, list[str]] = feed_cfg.get("trackKeywords") or {}
+    noise_keywords = [str(k).strip().lower() for k in (feed_cfg.get("noiseKeywords") or []) if str(k).strip()]
+    bili_noise = [str(k).strip().lower() for k in (watch.get("bilibiliNoiseKeywords") or []) if str(k).strip()]
+    require_ai_anchor_tracks = set(feed_cfg.get("requireAiAnchorTracks") or ["bio"])
+    ai_anchors_cfg = [str(k).strip().lower() for k in (feed_cfg.get("aiRelevanceAnchors") or []) if str(k).strip()]
     freshness_days = int((cfg.get("resources") or {}).get("freshnessMaxDays") or 183)
     min_yt_views = int(watch.get("minYoutubeViews") or 10000)
     min_bili_views = int(watch.get("minBilibiliViews") or 10000)
@@ -319,7 +350,41 @@ def main():
     today_str = today.strftime("%Y-%m-%d")
     cutoff = (today - datetime.timedelta(days=freshness_days)).strftime("%Y-%m-%d")
 
-    blocked_urls = {str(u).split("#")[0].rstrip("/") for u in (fb.get("blockedUrls") or [])}
+    blocked_urls = {str(u).split("#")[0].rstrip("/") for u in (fb.get("blockedUrls") or []) if u}
+    blocked_authors = {str(a).strip().lower() for a in (fb.get("blockedAuthors") or []) if str(a).strip()}
+    blocked_domains = {str(d).strip().lower() for d in (fb.get("blockedDomains") or []) if str(d).strip()}
+    neg_kw_by_track: dict[str, list[str]] = {
+        k: [str(w).strip().lower() for w in (v or []) if str(w).strip()]
+        for k, v in (fb.get("negativeKeywordsByTrack") or {}).items()
+    }
+
+    def is_filtered_out(url: str, author: str, text: str, track: str, extra_noise: list[str] | None = None) -> tuple[bool, str]:
+        nu = str(url or "").split("#")[0].rstrip("/")
+        if nu in blocked_urls or nu.split("?")[0] in blocked_urls:
+            return True, "blocked_url"
+        dom = urllib.parse.urlparse(nu).netloc.lower()
+        if dom and any(dom == bd or dom.endswith("." + bd) for bd in blocked_domains):
+            return True, f"blocked_domain:{dom}"
+        la = (author or "").strip().lower()
+        if la and any(ba == la or ba in la for ba in blocked_authors):
+            return True, f"blocked_author:{la}"
+        lt = (text or "").lower()
+        for nk in neg_kw_by_track.get("global", []):
+            if nk in lt:
+                return True, f"neg_kw_global:{nk}"
+        for nk in neg_kw_by_track.get(track, []):
+            if nk in lt:
+                return True, f"neg_kw_{track}:{nk}"
+        for nk in noise_keywords:
+            if nk in lt:
+                return True, f"noise:{nk}"
+        for nk in (extra_noise or []):
+            if nk in lt:
+                return True, f"channel_noise:{nk}"
+        if track in require_ai_anchor_tracks and ai_anchors_cfg and not find_keyword_matches(text, ai_anchors_cfg, limit=1):
+            return True, f"missing_ai_anchor_for_{track}"
+        return False, ""
+
     existing_yt = {it["url"].rstrip("/") for it in plan.get("resources", {}).get("youtube", [])} | blocked_urls
     existing_bili = {it["url"].rstrip("/") for it in plan.get("resources", {}).get("bilibili", [])} | blocked_urls
     existing_wx = {it["url"].split("?")[0].rstrip("/") for it in plan.get("resources", {}).get("wechat", [])} | blocked_urls
@@ -331,6 +396,7 @@ def main():
         "youtube": [],
         "bilibili": [],
         "wechat": [],
+        "filteredCount": 0,
     }
 
     if args.verify_yt or args.verify_bili:
@@ -353,6 +419,7 @@ def main():
 
         for tool in tools:
             tid = tool["id"]
+            t_track = tool.get("track") or "coding"
             if tool.get("githubRepo"):
                 out_data["releases"][tid] = fetch_github_latest_releases(tool["githubRepo"], limit=3)
 
@@ -364,66 +431,121 @@ def main():
                         seen_yt.add(u)
                         yt_cands.append((tool, vid, q))
 
-            # Bilibili search
+            # Bilibili search (dual-sort pubdate + click, filter BEFORE capping)
             for q in tool.get("bilibiliQueries") or []:
-                for b in search_bilibili_videos(q, cutoff, min_bili_views, limit=5):
+                raw_bili = search_bilibili_videos(q, cutoff, min_bili_views, limit=0)
+                kept = 0
+                for b in raw_bili:
                     if b["url"] in seen_bili:
                         continue
-                    hits = matches_tool_keywords(f"{b['title']} {b['desc']}", tool.get("keywords") or [])
+                    blob = f"{b['title']} {b['desc']}"
+                    blocked, _ = is_filtered_out(b["url"], b.get("author", ""), blob, t_track, extra_noise=bili_noise)
+                    if blocked:
+                        out_data["filteredCount"] += 1
+                        continue
+                    hits = matches_tool_keywords(blob, tool.get("keywords") or [])
                     if not hits:
                         continue
                     seen_bili.add(b["url"])
                     b["toolId"] = tid
                     b["toolName"] = tool["name"]
-                    b["track"] = "coding"
+                    b["track"] = t_track
                     b["discovery"] = {
                         "source": "bilibili_search",
                         "query": q,
                         "matchedKeywords": hits,
+                        "aiAnchors": find_keyword_matches(blob, ai_anchors_cfg, limit=4),
                         "discoveredAt": today_str,
                     }
                     out_data["bilibili"].append(b)
-                time.sleep(0.3)
+                    kept += 1
+                    if kept >= 5:
+                        break
 
             # WeChat GitHub Code Search
             wx_q = (tool.get("wxGhQuery") or "").replace("{month}", args.month)
             if wx_q:
-                time.sleep(0.5)
+                time.sleep(0.4)
                 for w in gh_search_wechat_for_tool(wx_q, cutoff, blocked_urls, existing_wx):
                     blob = f"{w['title']} {w['desc']} {w['preview']}"
+                    blocked, _ = is_filtered_out(w["url"], w.get("author", ""), blob, t_track)
+                    if blocked:
+                        out_data["filteredCount"] += 1
+                        continue
                     hits = matches_tool_keywords(blob, tool.get("keywords") or [])
                     if not hits:
                         continue
                     existing_wx.add(w["url"].split("?")[0].rstrip("/"))
                     w["toolId"] = tid
                     w["toolName"] = tool["name"]
-                    w["track"] = "coding"
+                    w["track"] = t_track
                     w["discovery"] = {
                         "source": "github_code_search",
                         "query": wx_q,
                         "matchedKeywords": hits,
+                        "aiAnchors": find_keyword_matches(blob, ai_anchors_cfg, limit=4),
                         "discoveredAt": today_str,
                     }
                     out_data["wechat"].append(w)
 
+        # 3-track Bilibili discovery (coding / bio / hardware)
+        for tr, queries in track_bili_queries.items():
+            tr_kws = track_keywords.get(tr) or []
+            for q in queries:
+                raw_bili = search_bilibili_videos(q, cutoff, min_bili_views, limit=0)
+                kept = 0
+                for b in raw_bili:
+                    if b["url"] in seen_bili:
+                        continue
+                    blob = f"{b['title']} {b['desc']}"
+                    blocked, _ = is_filtered_out(b["url"], b.get("author", ""), blob, tr, extra_noise=bili_noise)
+                    if blocked:
+                        out_data["filteredCount"] += 1
+                        continue
+                    hits = find_keyword_matches(blob, tr_kws, limit=5) if tr_kws else []
+                    if tr_kws and not hits:
+                        continue
+                    seen_bili.add(b["url"])
+                    b["toolId"] = f"track-{tr}"
+                    b["toolName"] = {"coding": "AI 编程", "bio": "AI 医疗生物", "hardware": "AIoT与AI硬件"}.get(tr, tr)
+                    b["track"] = tr
+                    b["discovery"] = {
+                        "source": "bilibili_search",
+                        "query": q,
+                        "matchedKeywords": hits,
+                        "aiAnchors": find_keyword_matches(blob, ai_anchors_cfg, limit=4),
+                        "discoveredAt": today_str,
+                    }
+                    out_data["bilibili"].append(b)
+                    kept += 1
+                    if kept >= 4:
+                        break
+
         # Concurrently live-verify YouTube videos
         with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
-            futs = {ex.submit(verify_youtube_video, vid, cutoff, min_yt_views): (tool, q) for tool, vid, q in yt_cands[:30]}
+            futs = {ex.submit(verify_youtube_video, vid, cutoff, min_yt_views): (tool, q) for tool, vid, q in yt_cands[:45]}
             for fut in concurrent.futures.as_completed(futs):
                 tool, q = futs[fut]
+                t_track = tool.get("track") or "coding"
                 res = fut.result()
                 if not res:
                     continue
-                hits = matches_tool_keywords(f"{res['title']} {res['desc']} {res['channel']}", tool.get("keywords") or [])
+                blob = f"{res['title']} {res['desc']} {res['channel']}"
+                blocked, _ = is_filtered_out(res["url"], res.get("channel", ""), blob, t_track)
+                if blocked:
+                    out_data["filteredCount"] += 1
+                    continue
+                hits = matches_tool_keywords(blob, tool.get("keywords") or [])
                 if not hits:
                     continue
                 res["toolId"] = tool["id"]
                 res["toolName"] = tool["name"]
-                res["track"] = "coding"
+                res["track"] = t_track
                 res["discovery"] = {
                     "source": "youtube_search",
                     "query": q,
                     "matchedKeywords": hits,
+                    "aiAnchors": find_keyword_matches(blob, ai_anchors_cfg, limit=4),
                     "discoveredAt": today_str,
                 }
                 out_data["youtube"].append(res)
@@ -431,18 +553,25 @@ def main():
         out_data["youtube"].sort(key=lambda x: (x.get("publishDate", ""), x.get("views", 0)), reverse=True)
         out_data["bilibili"].sort(key=lambda x: (x.get("publishDate", ""), x.get("views", 0)), reverse=True)
         out_data["wechat"].sort(key=lambda x: x.get("publishDate", ""), reverse=True)
-        out_data["youtube"] = out_data["youtube"][: max_per_ch * 3]
-        out_data["bilibili"] = out_data["bilibili"][: max_per_ch * 3]
-        out_data["wechat"] = out_data["wechat"][: max_per_ch * 3]
+        cap = max_per_ch * 4
+        out_data["youtube"] = out_data["youtube"][:cap]
+        out_data["bilibili"] = out_data["bilibili"][:cap]
+        out_data["wechat"] = out_data["wechat"][:cap]
 
     out_path = Path(args.out or watch.get("defaultOutputPath") or "/tmp/agent_tool_updates.json")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out_data, ensure_ascii=False, indent=2), encoding="utf-8")
+    bili_by_track: dict[str, int] = {}
+    for b in out_data["bilibili"]:
+        tr = b.get("track") or "coding"
+        bili_by_track[tr] = bili_by_track.get(tr, 0) + 1
     summary = {
         "releases": {k: [r["tag"] for r in v[:2]] for k, v in out_data["releases"].items()},
         "youtube": len(out_data["youtube"]),
         "bilibili": len(out_data["bilibili"]),
+        "bilibiliByTrack": bili_by_track,
         "wechat": len(out_data["wechat"]),
+        "filtered": out_data["filteredCount"],
     }
     print("OUT_FILE:", str(out_path))
     print("AGENT_TOOL_DISCOVERY_DONE:", json.dumps(summary, ensure_ascii=False))
