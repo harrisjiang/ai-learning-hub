@@ -7,7 +7,7 @@
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 519,
+    "totalSources": 523,
     "paceMode": "continuous_atomic_with_systematic_courses"
   },
   "tracks": [
@@ -98,7 +98,7 @@
       "title": "4. AI原生软件工程与全栈开发实践",
       "category": "核心底座",
       "track": "coding",
-      "sources": 145,
+      "sources": 149,
       "artifacts": [
         "信息图"
       ],
@@ -596,6 +596,76 @@
   ],
   "resources": {
     "youtube": [
+      {
+        "title": "This NEW Google Antigravity update is ABSURD!",
+        "channel": "Julian Goldie SEO",
+        "url": "https://www.youtube.com/watch?v=ojz9KceELxE",
+        "viewsLabel": "5.4万+ 播放",
+        "tool": "Google Antigravity",
+        "track": "coding",
+        "publishDate": "2026-12-24",
+        "addedDate": "2026-12-29",
+        "summary": "实测解析 Google Antigravity 2026 年 12 月最新功能更新与多智能体工作流用法。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Google Antigravity tutorial new features 2026",
+          "matchedKeywords": [
+            "antigravity",
+            "google antigravity"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "title": "How to Use Claude Code (Step-by-Step Tutorial)",
+        "channel": "Kevin Stratvert",
+        "url": "https://www.youtube.com/watch?v=orWqp7D_asg",
+        "viewsLabel": "7.4万+ 播放",
+        "tool": "Claude Code",
+        "track": "coding",
+        "publishDate": "2026-12-10",
+        "addedDate": "2026-12-29",
+        "summary": "面向新手的 Claude Code 桌面端分步实战教程，从简历生成个人网站到免费上线部署与持续更新博客。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Code new features tutorial 2026",
+          "matchedKeywords": [
+            "claude",
+            "claude code"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "title": "This Is The Only Claude Code Tutorial You Ever Need",
+        "channel": "AI LABS",
+        "url": "https://www.youtube.com/watch?v=Cm-aOd5qSyY",
+        "viewsLabel": "8.1万+ 播放",
+        "tool": "Claude Code",
+        "track": "coding",
+        "publishDate": "2026-12-04",
+        "addedDate": "2026-12-29",
+        "summary": "从安装到上线应用，全面覆盖 Claude Code 提示词、上下文管理、连接器、Skills 与子智能体协作。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Code new features tutorial 2026",
+          "matchedKeywords": [
+            "claude",
+            "claude code"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
       {
         "title": "Google Antigravity Just Became a Whole New App Again (13 New Features You Need to See)",
         "channel": "Vaibhav Sisinty",
@@ -1501,6 +1571,28 @@
     ],
     "blogs": [
       {
+        "title": "OpenAI Codex CLI Release 0.181.0-alpha.34",
+        "org": "OpenAI Codex",
+        "url": "https://github.com/openai/codex/releases/tag/rust-v0.181.0-alpha.34",
+        "tag": "官方 Release",
+        "track": "coding",
+        "publishDate": "2026-12-28",
+        "addedDate": "2026-12-29",
+        "summary": "OpenAI Codex Rust CLI 持续高频迭代至 0.181.0-alpha.34，跟进云端任务调度与稳定性修复。",
+        "excerpt": "Release 0.181.0-alpha.34",
+        "discovery": {
+          "source": "agent_tool_watch",
+          "query": "openai/codex releases",
+          "matchedKeywords": [
+            "codex"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
         "title": "Claude Code v2.1.358 发布：改进 Windows Git Bash auto mode 安全校验",
         "org": "Anthropic GitHub Release",
         "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
@@ -2065,6 +2157,53 @@
       }
     ],
     "x": [
+      {
+        "track": "coding",
+        "title": "OpenAI 启动 Voyager 计划并首发 GPT-Ada：主攻芯片设计、内核优化与工程研发",
+        "author": "OpenAI",
+        "handle": "@OpenAI",
+        "tag": "GPT-Ada · Voyager",
+        "publishDate": "2026-12-21",
+        "addedDate": "2026-12-29",
+        "summary": "OpenAI 官方宣布启动 Voyager 计划并首发 GPT-Ada 模型，早期测试已在芯片设计、内核优化、软件工程与物理工程领域展现突破性表现。",
+        "excerpt": "We are extending the frontier of AI beyond our lab with a new program, OpenAI Voyager... The first model in this program is GPT-Ada.",
+        "url": "https://x.com/OpenAI/status/2135014448427565210",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "openai"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "Noam Brown 实测 GPT-Ada：一个周末造出超越 6 年博士研究的德州扑克 AI",
+        "author": "Noam Brown",
+        "handle": "@polynoamial",
+        "tag": "实测 Eval · GPT-Ada",
+        "publishDate": "2026-12-21",
+        "addedDate": "2026-12-29",
+        "summary": "OpenAI 研究员 Noam Brown 分享自用 eval 实测：GPT-Ada 仅用一个周末便造出了超越其 6 年博士研究的德州扑克机器人，并跑通此前被放弃的研究思路。",
+        "excerpt": "I spent 6 years of my PhD researching how to make superhuman poker bots. GPT-Ada, the model in the @OpenAI Voyager program, made a better one in a weekend.",
+        "url": "https://x.com/polynoamial/status/2135017304492564807",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" protein",
+          "matchedKeywords": [
+            "eval",
+            "openai"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
       {
         "track": "bio",
         "title": "Proteo-R2 警示：Claude Opus 清洗突变 SFT 数据时静默删减蛋白序列",
@@ -2922,6 +3061,76 @@
     ],
     "wechat": [
       {
+        "url": "https://mp.weixin.qq.com/s/pQq71Huwv9-aP-sNnRTyrQ",
+        "title": "从代码生成到可信交付：美团 AIDE 数据研发 Agent 实践",
+        "author": "美团技术团队",
+        "category": "AI 编程",
+        "track": "coding",
+        "publishDate": "2026-12-03",
+        "addedDate": "2026-12-29",
+        "wordCount": "5,546 字",
+        "summary": "美团 QCon 实战分享：将跨 6+ 系统的数据研发重组为 AI-Native Agent 流程，拆分 User/Rule/资产三体系，靠业务语义层+三层评测把准确率从 73% 提到 90%+，累计完成约 13 万次安全生产交付。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" Agent",
+          "matchedKeywords": [
+            "agent"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "url": "https://mp.weixin.qq.com/s/V0Gaxq7d0KlFu8mlwd4cbw",
+        "title": "Codex 额度合并后，实测少烧 1/3 Token 的方法",
+        "author": "老纪的技术唠嗑局",
+        "category": "AI 编程",
+        "track": "coding",
+        "publishDate": "2026-12-15",
+        "addedDate": "2026-12-29",
+        "wordCount": "4,840 字",
+        "summary": "针对 ChatGPT 与 Codex 共享额度池痛点，基于 PowerContext 1.6 网关（前缀缓存提取 + one_pass 记忆整理）在 SWE-bench Pro 24 题对比中总 Token 减少 32.57%（节省约 860 万 Token）。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" \"Codex\"",
+          "matchedKeywords": [
+            "codex"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
+        "url": "https://mp.weixin.qq.com/s/Utkz1OgOCdaQTOiObd9B1w",
+        "title": "给智能体做减法：Claude Code 官方推出 harness-audit，顶级团队正在拆掉自己写的 Harness",
+        "author": "随机比特",
+        "category": "AI 编程",
+        "track": "coding",
+        "publishDate": "2026-12-04",
+        "addedDate": "2026-12-29",
+        "wordCount": "2,577 字",
+        "summary": "剖析 Claude Code `/claude-api harness-audit` 诊断思路：删除为旧模型堆叠的 380 行冗余防御脚手架后，15 组重构任务输入 Token 降低 56.3%、超时率降至 0%、端到端成功率从 66.7% 升至 93.3%。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" \"Claude\"",
+          "matchedKeywords": [
+            "claude",
+            "claude code"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-29"
+        }
+      },
+      {
         "track": "coding",
         "title": "49个游戏代理人帮你开发各种小游戏",
         "author": "一人AI作坊",
@@ -3708,5 +3917,6 @@
         }
       }
     ]
-  }
+  },
+  "lastUpdated": "2026-12-29"
 }

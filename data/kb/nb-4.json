@@ -104,10 +104,10 @@
       "title": "AI原生软件工程全景指南"
     }
   ],
-  "sourceCount": 145,
-  "fullTextCount": 145,
-  "youtubeCount": 17,
-  "lastSynced": "2026-12-28",
+  "sourceCount": 149,
+  "fullTextCount": 149,
+  "youtubeCount": 20,
+  "lastSynced": "2026-12-29",
   "sources": [
     {
       "id": "8a57df27-d18d-4fe3-8c44-bbcab08ae70b",
@@ -825,6 +825,17 @@
       "readingMinutes": 5
     },
     {
+      "id": "53575ae9-0e90-4b7e-84f5-1753713d96a0",
+      "title": "How to Use Claude Code (Step-by-Step Tutorial)",
+      "url": "https://www.youtube.com/watch?v=orWqp7D_asg",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "orWqp7D_asg",
+      "hasContent": true,
+      "charCount": 11119,
+      "readingMinutes": 6
+    },
+    {
       "id": "0ee808a5-e3a1-47f6-bcfc-90137fdff056",
       "title": "I Invited Claude To My Meetings and Was Totally Worth It (Full Tutorial)",
       "url": "https://www.youtube.com/watch?v=IA_aE8oqBCM",
@@ -1100,6 +1111,17 @@
       "readingMinutes": 14
     },
     {
+      "id": "f3023d87-e26f-41fb-a466-66ed88008b84",
+      "title": "Release 0.181.0-alpha.34 · openai/codex · GitHub",
+      "url": "https://github.com/openai/codex/releases/tag/rust-v0.181.0-alpha.34",
+      "domain": "github.com",
+      "kind": "web",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 58259,
+      "readingMinutes": 32
+    },
+    {
       "id": "2f8e8b5d-bb0a-4826-8553-e93f65aa0084",
       "title": "Research Posts · Cursor",
       "url": "https://cursor.com/blog/topic/research",
@@ -1373,6 +1395,28 @@
       "hasContent": true,
       "charCount": 37860,
       "readingMinutes": 21
+    },
+    {
+      "id": "e1367bcd-46ec-419d-83a8-f68de4243913",
+      "title": "This Is The Only Claude Code Tutorial You Ever Need",
+      "url": "https://www.youtube.com/watch?v=Cm-aOd5qSyY",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "Cm-aOd5qSyY",
+      "hasContent": true,
+      "charCount": 31141,
+      "readingMinutes": 17
+    },
+    {
+      "id": "9436d254-07f9-4077-b074-22f3787b947b",
+      "title": "This NEW Google Antigravity update is ABSURD!",
+      "url": "https://www.youtube.com/watch?v=ojz9KceELxE",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "ojz9KceELxE",
+      "hasContent": true,
+      "charCount": 8299,
+      "readingMinutes": 5
     },
     {
       "id": "fb250ca1-67d1-4f35-931d-2031d573ae7e",

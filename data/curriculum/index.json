@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-28",
-  "totalDays": 36,
+  "lastUpdated": "2026-12-29",
+  "totalDays": 37,
   "catalog": [
     {
       "dayNumber": 1,
@@ -362,6 +362,16 @@
       "focusTrack": "bio",
       "focusNotebook": "NB-7",
       "starterFilename": "day36_ensemble_screening.py"
+    },
+    {
+      "dayNumber": 37,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 7,
+      "badge": "Day 37 · AI 医疗生物 07",
+      "headline": "基因组基础模型 Evo 2 原理：超长 DNA 上下文与序列变体效应评估",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "starterFilename": "day37_evo2_variant_scorer.py"
     }
   ]
 }

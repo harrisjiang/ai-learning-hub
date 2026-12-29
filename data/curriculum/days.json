@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-28",
-  "totalDays": 36,
+  "lastUpdated": "2026-12-29",
+  "totalDays": 37,
   "days": [
     {
       "dayNumber": 1,
@@ -4994,6 +4994,140 @@
             "label": "NB-7 AI 医疗与生物研发前沿",
             "nbCode": "NB-7",
             "sourceId": ""
+          }
+        ]
+      }
+    },
+    {
+      "dayNumber": 37,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 7,
+      "badge": "Day 37 · AI 医疗生物 07",
+      "headline": "基因组基础模型 Evo 2 原理：超长 DNA 上下文与序列变体效应评估",
+      "focusNotebook": "NB-7",
+      "focusTrack": "bio",
+      "mission": {
+        "input40": "先建立白话心智模型（零基础前置桥接）：把 DNA 看作只含 `A/C/G/T` 四个字母的超长小说，Evo 2 用 **StripedHyena 2 多尺度混合架构**（短卷积看词组、中卷积看段落、长卷积/注意力拉远线索）把上下文拉长到 **100 万个碱基（1M bp）**，实现计算量近似线性扩展。精读 NB-7 中 Evo 2 论文与 Arc Institute 介绍，重点掌握：1）两阶段训练（8k 预训练 → 1M 中期扩展）；2）零样本突变效应评估 `Δ log P = log P(MUT) - log P(WT)`；3）推理时束搜索引导生成与剔除真核病毒的原生生物安全控制。",
+        "practice60": "按下方 `practicePlaybook` 零 API Key 本地运行 `day37_evo2_variant_scorer.py`（纯 Python 标准库）：亲手完成 2 处 TODO（补全 `Δ log P` 突变打分与禁用基序安全拦截），对比 4 个单碱基突变的风险排序、验证长程大海捞针召回，并跑出 `beam_width=2` 的引导 DNA 序列。",
+        "review20": "用 3 句话写下你的复盘并存入 NB-7：1）为什么 Evo 2 要用 StripedHyena 2 而不是传统全注意力 Transformer？2）零样本突变评估里的 `Δ log P` 为何能判断一个突变是否可能致病？3）Evo 2 在生成设计阶段如何兼顾“可控性”与“生物安全”？"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://arcinstitute.org/tools/evo",
+          "label": "🧬 Arc Institute · Evo 2 Genomic Foundation Model",
+          "track": "bio",
+          "nbCode": "NB-7",
+          "sourceId": "9131635b-5576-44f3-a099-0db836f95a2f",
+          "links": [
+            {
+              "label": "🧬 Arc Institute · Evo 2 官方页面",
+              "url": "https://arcinstitute.org/tools/evo",
+              "nbCode": "NB-7",
+              "sourceId": "9131635b-5576-44f3-a099-0db836f95a2f"
+            },
+            {
+              "label": "📚 打开 NB-7（AI 医疗生物）站内精读",
+              "url": "https://notebooklm.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+              "nbCode": "NB-7"
+            }
+          ]
+        },
+        "practice60": {
+          "url": "https://arcinstitute.org/tools/evo",
+          "label": "参考文档 · Day 37 · Evo 2 零样本突变打分与束搜索",
+          "track": "bio",
+          "nbCode": "NB-7",
+          "sourceId": "ebd019b6-c2f0-4c32-9aea-b3f9cc3611e2",
+          "links": [
+            {
+              "label": "🧬 Evo 2 官方技术概览",
+              "url": "https://arcinstitute.org/tools/evo",
+              "nbCode": "NB-7",
+              "sourceId": "ebd019b6-c2f0-4c32-9aea-b3f9cc3611e2"
+            }
+          ]
+        },
+        "review20": {
+          "url": "https://notebooklm.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+          "label": "打开 NB-7 保存 Day 37 复盘笔记",
+          "track": "bio"
+        }
+      },
+      "studyTips": [
+        "零基础类比：把基因组当成一本没有标点的超长小说，Evo 2 的 `k`-mer / 混合卷积就是在“边读上下文边猜下一个字母”；保守区改错一个字母，模型的惊讶度（似然跌落）会非常大。",
+        "安全意识：AI 生物设计模型在工程上必须把“禁用基序/危险序列过滤”写进生成闭环，而不是仅靠口头提示。",
+        "与前课衔接：Day 36 关注蛋白质 3D 复合物虚拟筛选（Boltz-2 + Chai-1），Day 37 向上游跨越到 1M bp DNA 语言模型，形成“序列 → 结构 → 药物”完整视野。"
+      ],
+      "practicePlaybook": {
+        "title": "纯 Python 模拟 Evo 2 零样本突变打分（Δ log P）与束搜索引导设计",
+        "modeBadge": "🟢 零 API Key · 纯 Python 标准库离线可运行",
+        "estimatedMinutes": 60,
+        "goalPlain": "不需要 GPU、不需要下载 40B 模型权重、也不花一分钱 API 费用，用不到 110 行纯 Python 复现 Evo 2 的三个核心工程机制：k-mer DNA 语言模型零样本突变打分（Δ log P）、长程大海捞针召回验证、以及带生物安全基序拦截的束搜索引导生成。",
+        "architectureFlow": "参考 DNA 序列 → train_kmer_lm(k=4) → log_likelihood(WT vs MUT) → Δ log P 突变风险排序 → needle_in_haystack_check() → beam_search_guided_design(banned_motif='CCCC')",
+        "prerequisites": [
+          {
+            "label": "确认 Python 3.10+ 可用（零第三方依赖）",
+            "cmd": "python3 --version"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "保存起始模板并定位 2 处 TODO",
+            "explain": "将 starterCode 保存为 day37_evo2_variant_scorer.py，查看 score_variant 与 beam_search_guided_design 两处引导空白。",
+            "cmd": "python3 day37_evo2_variant_scorer.py",
+            "expectedOutput": "可先跑通脚本骨架，此时 ΔlogP 全为 0.0。"
+          },
+          {
+            "step": 2,
+            "title": "补全 TODO 1：计算对数似然差值 Δ log P",
+            "explain": "在 score_variant 中将 delta = 0.0 改为 delta = ll_mut - ll_wt。负值越大说明突变让模型越“意外”，越可能破坏进化保守模式。",
+            "cmd": "python3 day37_evo2_variant_scorer.py",
+            "expectedOutput": "pos=15/40/80 出现显著负值并标记为“高风险(破坏保守模式)”。"
+          },
+          {
+            "step": 3,
+            "title": "补全 TODO 2：开启禁用基序安全护栏并核对束搜索输出",
+            "explain": "将 if False: 改为 if banned_motif in nxt:，验证束搜索（beam_width=2）生成的候选序列既满足 GC 含量/ATG 基序目标，又绝不包含禁用基序 'CCCC'。",
+            "cmd": "python3 day37_evo2_variant_scorer.py",
+            "expectedOutput": "输出 Top-2 序列 ATGGCACT 与 ATGGCAGA（score=0.4500）。"
+          }
+        ],
+        "starterFilename": "day37_evo2_variant_scorer.py",
+        "starterCode": "\"\"\"Day 37 · 基因组基础模型 Evo 2 零样本突变打分与束搜索设计模拟器（纯 Python 标准库，零 API Key）\"\"\"\nfrom collections import Counter\nimport math\nimport random\n\n# 1. 参考基因序列（模拟保守编码区 + 剪接/启动子基序）\nREF_DNA = (\n    \"ATGACCATGATTACGCCAAGCTTGCATGCCTGCAGGTCGACTCTAGAGGATCCCCGGGTACCGAGCTCGAATTC\"\n    \"ATGGCTAAGCGCGTGAACTTCACCCTGGAAGGCCTGCTGAGCGCCATCACCCGCAGCTACGACGTGGTGAAGGG\"\n    \"CGAGATCGCCCGCCAGTACGGCCTGAGCGCCATCCAGGCCATGAAGGCCACCGAGCTGCTGCGCCAGAAGTAA\"\n)\n\ndef train_kmer_lm(seq: str, k: int = 4) -> dict[str, Counter]:\n    \"\"\"用 k-mer 频次模拟 DNA 自回归语言模型 P(next_base | context)。\"\"\"\n    table: dict[str, Counter] = {}\n    for i in range(len(seq) - k):\n        ctx = seq[i : i + k]\n        nxt = seq[i + k]\n        table.setdefault(ctx, Counter())[nxt] += 1\n    return table\n\ndef log_likelihood(seq: str, lm: dict[str, Counter], k: int = 4, alpha: float = 0.5) -> float:\n    \"\"\"计算序列总对数似然（拉普拉斯平滑防止 log(0)）。\"\"\"\n    total = 0.0\n    for i in range(len(seq) - k):\n        ctx = seq[i : i + k]\n        nxt = seq[i + k]\n        counts = lm.get(ctx)\n        if counts:\n            denom = sum(counts.values()) + 4 * alpha\n            num = counts.get(nxt, 0) + alpha\n        else:\n            denom = 4 * alpha\n            num = alpha\n        total += math.log(num / denom)\n    return total\n\ndef score_variant(wt_seq: str, pos: int, alt_base: str, lm: dict[str, Counter], k: int = 4) -> dict:\n    \"\"\"零样本突变效应评估：Δ log P = log P(MUT) - log P(WT)。\"\"\"\n    wt_base = wt_seq[pos]\n    mut_seq = wt_seq[:pos] + alt_base + wt_seq[pos + 1 :]\n    ll_wt = log_likelihood(wt_seq, lm, k=k)\n    ll_mut = log_likelihood(mut_seq, lm, k=k)\n    # TODO 1: 计算突变序列与野生型序列的对数似然差值（Δ log P = ll_mut - ll_wt）\n    delta = 0.0  # 请替换\n    return {\n        \"pos\": pos,\n        \"change\": f\"{wt_base}->{alt_base}\",\n        \"delta_ll\": round(delta, 4),\n        \"risk\": \"高风险(破坏保守模式)\" if delta < -2.5 else (\"中风险\" if delta < -1.0 else \"低风险(近似中性)\"),\n    }\n\ndef needle_in_haystack_check(haystack_len: int = 1000, needle: str = \"GCTTAGCTAA\") -> tuple[bool, int]:\n    \"\"\"模拟长程上下文召回验证（StripedHyena 2 在 1M bp 下定位 100 bp 目标片段）。\"\"\"\n    rng = random.Random(42)\n    haystack = \"\".join(rng.choices(\"ACGT\", k=haystack_len))\n    insert_at = 731\n    doc = haystack[:insert_at] + needle + haystack[insert_at:]\n    found_at = doc.find(needle)\n    return found_at == insert_at, found_at\n\ndef beam_search_guided_design(steps: int = 6, beam_width: int = 2, banned_motif: str = \"CCCC\") -> list[tuple[str, float]]:\n    \"\"\"推理时搜索引导生成 + 原生生物安全基序拦截。\"\"\"\n    rng = random.Random(7)\n    def score_seq(s: str) -> float:\n        gc = (s.count(\"G\") + s.count(\"C\")) / max(1, len(s))\n        motif_bonus = 0.5 if \"ATG\" in s else 0.0\n        return -abs(gc - 0.55) + motif_bonus\n\n    beams = [\"AT\"]\n    for _ in range(steps):\n        candidates = []\n        for seq in beams:\n            for base in \"ACGT\":\n                nxt = seq + base\n                # TODO 2: 若 nxt 包含 banned_motif，请跳过该候选（原生生物安全拦截）\n                if False:\n                    continue\n                candidates.append((nxt, score_seq(nxt) + rng.uniform(-0.01, 0.01)))\n        candidates.sort(key=lambda x: x[1], reverse=True)\n        beams = [c[0] for c in candidates[:beam_width]]\n    return [(b, round(score_seq(b), 4)) for b in beams]\n\nif __name__ == \"__main__\":\n    lm = train_kmer_lm(REF_DNA, k=4)\n    variants = [\n        (0, \"C\"),    # 起始密码子 ATG 第1位突变\n        (15, \"T\"),   # 启动子/保守区单点突变\n        (40, \"G\"),   # 常规位点突变\n        (80, \"T\"),   # 内部编码区突变\n    ]\n    print(\"=== 1) Evo 2 风格零样本突变效应评估 (Δ log P) ===\")\n    for pos, alt in variants:\n        r = score_variant(REF_DNA, pos, alt, lm, k=4)\n        print(f\"pos={r['pos']:3d} {r['change']}  ΔlogP={r['delta_ll']:7.4f}  => {r['risk']}\")\n\n    ok, idx = needle_in_haystack_check()\n    print(f\"\\n=== 2) 长程上下文大海捞针召回 ===\")\n    print(f\"recall_ok={ok}  found_at={idx}\")\n\n    designs = beam_search_guided_design()\n    print(f\"\\n=== 3) 束搜索引导生成 (beam_width=2, 禁用基序='CCCC') ===\")\n    for seq, sc in designs:\n        print(f\"seq={seq}  score={sc:.4f}\")\n",
+        "solutionCode": "\"\"\"Day 37 · 基因组基础模型 Evo 2 零样本突变打分与束搜索设计模拟器（纯 Python 标准库，零 API Key）\"\"\"\nfrom collections import Counter\nimport math\nimport random\n\n# 1. 参考基因序列（模拟保守编码区 + 剪接/启动子基序）\nREF_DNA = (\n    \"ATGACCATGATTACGCCAAGCTTGCATGCCTGCAGGTCGACTCTAGAGGATCCCCGGGTACCGAGCTCGAATTC\"\n    \"ATGGCTAAGCGCGTGAACTTCACCCTGGAAGGCCTGCTGAGCGCCATCACCCGCAGCTACGACGTGGTGAAGGG\"\n    \"CGAGATCGCCCGCCAGTACGGCCTGAGCGCCATCCAGGCCATGAAGGCCACCGAGCTGCTGCGCCAGAAGTAA\"\n)\n\ndef train_kmer_lm(seq: str, k: int = 4) -> dict[str, Counter]:\n    \"\"\"用 k-mer 频次模拟 DNA 自回归语言模型 P(next_base | context)。\"\"\"\n    table: dict[str, Counter] = {}\n    for i in range(len(seq) - k):\n        ctx = seq[i : i + k]\n        nxt = seq[i + k]\n        table.setdefault(ctx, Counter())[nxt] += 1\n    return table\n\ndef log_likelihood(seq: str, lm: dict[str, Counter], k: int = 4, alpha: float = 0.5) -> float:\n    \"\"\"计算序列总对数似然（拉普拉斯平滑防止 log(0)）。\"\"\"\n    total = 0.0\n    for i in range(len(seq) - k):\n        ctx = seq[i : i + k]\n        nxt = seq[i + k]\n        counts = lm.get(ctx)\n        if counts:\n            denom = sum(counts.values()) + 4 * alpha\n            num = counts.get(nxt, 0) + alpha\n        else:\n            denom = 4 * alpha\n            num = alpha\n        total += math.log(num / denom)\n    return total\n\ndef score_variant(wt_seq: str, pos: int, alt_base: str, lm: dict[str, Counter], k: int = 4) -> dict:\n    \"\"\"零样本突变效应评估：Δ log P = log P(MUT) - log P(WT)。\"\"\"\n    wt_base = wt_seq[pos]\n    mut_seq = wt_seq[:pos] + alt_base + wt_seq[pos + 1 :]\n    ll_wt = log_likelihood(wt_seq, lm, k=k)\n    ll_mut = log_likelihood(mut_seq, lm, k=k)\n    delta = ll_mut - ll_wt\n    return {\n        \"pos\": pos,\n        \"change\": f\"{wt_base}->{alt_base}\",\n        \"delta_ll\": round(delta, 4),\n        \"risk\": \"高风险(破坏保守模式)\" if delta < -2.5 else (\"中风险\" if delta < -1.0 else \"低风险(近似中性)\"),\n    }\n\ndef needle_in_haystack_check(haystack_len: int = 1000, needle: str = \"GCTTAGCTAA\") -> tuple[bool, int]:\n    \"\"\"模拟长程上下文召回验证（StripedHyena 2 在 1M bp 下定位 100 bp 目标片段）。\"\"\"\n    rng = random.Random(42)\n    haystack = \"\".join(rng.choices(\"ACGT\", k=haystack_len))\n    insert_at = 731\n    doc = haystack[:insert_at] + needle + haystack[insert_at:]\n    found_at = doc.find(needle)\n    return found_at == insert_at, found_at\n\ndef beam_search_guided_design(steps: int = 6, beam_width: int = 2, banned_motif: str = \"CCCC\") -> list[tuple[str, float]]:\n    \"\"\"推理时搜索引导生成 + 原生生物安全基序拦截。\"\"\"\n    rng = random.Random(7)\n    def score_seq(s: str) -> float:\n        gc = (s.count(\"G\") + s.count(\"C\")) / max(1, len(s))\n        motif_bonus = 0.5 if \"ATG\" in s else 0.0\n        return -abs(gc - 0.55) + motif_bonus\n\n    beams = [\"AT\"]\n    for _ in range(steps):\n        candidates = []\n        for seq in beams:\n            for base in \"ACGT\":\n                nxt = seq + base\n                if banned_motif in nxt:  # 安全护栏：拦截高风险/禁用基序\n                    continue\n                candidates.append((nxt, score_seq(nxt) + rng.uniform(-0.01, 0.01)))\n        candidates.sort(key=lambda x: x[1], reverse=True)\n        beams = [c[0] for c in candidates[:beam_width]]\n    return [(b, round(score_seq(b), 4)) for b in beams]\n\nif __name__ == \"__main__\":\n    lm = train_kmer_lm(REF_DNA, k=4)\n    variants = [\n        (0, \"C\"),    # 起始密码子 ATG 第1位突变\n        (15, \"T\"),   # 启动子/保守区单点突变\n        (40, \"G\"),   # 常规位点突变\n        (80, \"T\"),   # 内部编码区突变\n    ]\n    print(\"=== 1) Evo 2 风格零样本突变效应评估 (Δ log P) ===\")\n    for pos, alt in variants:\n        r = score_variant(REF_DNA, pos, alt, lm, k=4)\n        print(f\"pos={r['pos']:3d} {r['change']}  ΔlogP={r['delta_ll']:7.4f}  => {r['risk']}\")\n\n    ok, idx = needle_in_haystack_check()\n    print(f\"\\n=== 2) 长程上下文大海捞针召回 ===\")\n    print(f\"recall_ok={ok}  found_at={idx}\")\n\n    designs = beam_search_guided_design()\n    print(f\"\\n=== 3) 束搜索引导生成 (beam_width=2, 禁用基序='CCCC') ===\")\n    for seq, sc in designs:\n        print(f\"seq={seq}  score={sc:.4f}\")\n",
+        "expectedConsoleOutput": "=== 1) Evo 2 风格零样本突变效应评估 (Δ log P) ===\npos=  0 A->C  ΔlogP=-0.8755  => 低风险(近似中性)\npos= 15 C->T  ΔlogP=-3.4965  => 高风险(破坏保守模式)\npos= 40 C->G  ΔlogP=-4.4998  => 高风险(破坏保守模式)\npos= 80 A->T  ΔlogP=-3.7013  => 高风险(破坏保守模式)\n\n=== 2) 长程上下文大海捞针召回 ===\nrecall_ok=True  found_at=731\n\n=== 3) 束搜索引导生成 (beam_width=2, 禁用基序='CCCC') ===\nseq=ATGGCACT  score=0.4500\nseq=ATGGCAGA  score=0.4500",
+        "troubleshooting": [
+          {
+            "issue": "出现 ValueError: math domain error",
+            "fix": "检查拉普拉斯平滑参数 alpha > 0，确保分子 num 永远大于 0 再传入 math.log。"
+          },
+          {
+            "issue": "为什么 pos=0 A->C 看起来像低风险？",
+            "fix": "因为本实验只用了 1 条迷你参考序列且 k=4，前 4 位之前没有足够上下文窗口；真实 Evo 2 在 9.3 万亿碱基预训练后会准确捕捉起始密码子约束。"
+          }
+        ],
+        "realModelUpgrade": "若后续拥有 GPU 或算力平台，可直接使用 Arc Institute 开源的 Evo 2 7B/40B 权重或 NVIDIA BioNeMo NIM 容器替换 train_kmer_lm / log_likelihood，输入真实 BRCA1 序列计算零样本突变效应。",
+        "bonusChallenge": "在 REF_DNA 内部模拟插入一个提前终止密码子（如 'TAA'/'TAG'/'TGA'），观察 Δ log P 是否骤降；再尝试把 k 从 4 改为 3 和 5，对比风险区分度的变化。"
+      },
+      "reviewGuide": {
+        "question": "为什么 Evo 2 要用 StripedHyena 2 而不是传统全注意力 Transformer？零样本突变评估 Δ log P 的原理是什么？生成设计阶段如何兼顾可控性与生物安全？",
+        "referenceAnswer": [
+          "1. 为什么用 StripedHyena 2：传统 Transformer 的自注意力在百万级长度（1M bp）下计算与显存呈二次方爆炸。StripedHyena 2 交替堆叠短程显式卷积（窗口 7）、中程正则化卷积（窗口 128）、长程隐式卷积与旋转注意力，实现近似线性扩展，40B 参数在 1M 上下文下比 Transformer 最高提速约 3×。",
+          "2. 零样本突变评估 `Δ log P` 的原理：Evo 2 在 9.3 万亿碱基无标注进化序列上做自回归训练，学会了“自然界常见且合法的 DNA 句子”。评估突变时不需要微调，只需分别算野生型与突变型的对数似然差值 `log P(MUT) - log P(WT)`；若跌落显著，说明突变破坏了高度保守的功能/剪接约束（例如 BRCA1 变异分类准确率 >90%）。",
+          "3. 可控性与生物安全并重：可控性靠推理时束搜索（每生成 128 bp 用 Enformer+Borzoi 打分，仅留 Top-2 候选）；生物安全则靠“源头剔除真核宿主病毒序列”+“嵌入探针/SAE 筛查 AMR 耐药风险”，从数据与闭环两层堵住滥用。"
+        ],
+        "summaryTemplate": "【Day 37 复盘】Evo 2 用 StripedHyena 2（多尺度卷积+注意力）将 DNA 上下文扩至 1M bp；零样本突变评估靠 Δ log P = log P(MUT) - log P(WT) 衡量进化约束跌落；设计阶段用束搜索引导可控生成，并剔除真核病毒序列守住生物安全底线。",
+        "sourceRefs": [
+          {
+            "label": "🧬 Evo 2 官方论文（StripedHyena 2 / BRCA1 / 束搜索）",
+            "nbCode": "NB-7",
+            "sourceId": "9131635b-5576-44f3-a099-0db836f95a2f"
+          },
+          {
+            "label": "📘 Evo 2 架构与生物安全解读",
+            "nbCode": "NB-7",
+            "sourceId": "ebd019b6-c2f0-4c32-9aea-b3f9cc3611e2"
           }
         ]
       }

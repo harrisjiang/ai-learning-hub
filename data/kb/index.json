@@ -1,9 +1,9 @@
 {
-  "lastSynced": "2026-12-28",
+  "lastSynced": "2026-12-29",
   "totalNotebooks": 8,
-  "totalSources": 519,
-  "totalFullTextSources": 519,
-  "totalYoutubeSources": 34,
+  "totalSources": 523,
+  "totalFullTextSources": 523,
+  "totalYoutubeSources": 37,
   "totalZhSources": 92,
   "notebooks": {
     "NB-1": {
@@ -46,13 +46,13 @@
       "code": "NB-4",
       "id": "17fcb19e-a781-4572-aeb9-3e0b9aafebef",
       "track": "coding",
-      "sourceCount": 145,
-      "fullTextCount": 145,
-      "youtubeCount": 17,
+      "sourceCount": 149,
+      "fullTextCount": 149,
+      "youtubeCount": 20,
       "zhCount": 6,
       "readingMinutes": 25,
       "infographicPath": "assets/infographics/nb-4.png",
-      "lastSynced": "2026-12-28"
+      "lastSynced": "2026-12-29"
     },
     "NB-5": {
       "code": "NB-5",
@@ -88,7 +88,7 @@
       "zhCount": 7,
       "readingMinutes": 28,
       "infographicPath": "assets/infographics/nb-7.png",
-      "lastSynced": "2026-12-27"
+      "lastSynced": "2026-12-29"
     },
     "NB-8": {
       "code": "NB-8",
@@ -100,7 +100,7 @@
       "zhCount": 3,
       "readingMinutes": 26,
       "infographicPath": "assets/infographics/nb-8.png",
-      "lastSynced": "2026-12-27"
+      "lastSynced": "2026-12-29"
     }
   }
 }

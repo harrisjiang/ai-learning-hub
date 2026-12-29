@@ -1,7 +1,7 @@
 # AI Mastery Hub · 功能测试与回归验收文档（TEST PLAN）
 
-> **文档版本**：v1.24  
-> **最后更新**：2026-12-27  
+> **文档版本**：v1.25  
+> **最后更新**：2026-12-29  
 > **对应文档**：[PRD.md](./PRD.md) · [DESIGN.md](./DESIGN.md)  
 > **维护约定**：每次修改功能需求、架构设计或修复 Bug 时，**必须**同步补充/更新 `PRD.md`、`DESIGN.md` 与本文件中的测试用例及验证记录，并在推送前执行第 1 节快速回归门禁。
 
@@ -166,3 +166,4 @@ python3 -m http.server 8765
 | 2026-12-27 | 修复每日 `00:30` 自动化、`resolve_gh_bin()` 规避插件 `gh` shim 与补齐 `2026-12-27` 更新（TC-11.1~11.3 + 门禁） | **全部通过** | `sidecar.json` 已热重载（`SIDECAR_STATUS_RUNNING`、`has_reuse: False`、`grants: 38`）；无 `PATH` 覆写实跑 `sync_resource_feedback.py`（`gist_found: true`）、`check_yesterday_progress.py`（`source: github_gist`）、`discover_agent_tool_updates.py` 全通；补齐 15 条 `2026-12-27` 精选资源与去重 3 赛道新闻；`NB-4/7/8` 增量同步至 **514/514** 全文；`node --check`、`py_compile`、37/37 `--audit`、`ALL_JSON_OK` 全绿 |
 | 2026-12-27 | 今日简报日期栏按周分页（7 天）与 `‹`/`›`/`最新` 切换（TC-02.7 + 门禁） | **全部通过** | `node --check app.js`、`py_compile`、37/37 `--audit`、`ALL_JSON_OK`、`CSS_OK`、`CACHE_BUST_OK` 与 9 条实际数据 2 周分页断言（第 0 周 `2026-12-21..2026-12-27`、第 1 周 `2026-12-19..2026-12-20`）全绿 |
 | 2026-12-27 | 今日简报日期栏同行布局、`MM-DD` + 周几与周末高亮（TC-02.7 + 门禁） | **全部通过** | `node --check app.js`、`py_compile`、37/37 `--audit`、`ALL_JSON_OK`、`CSS_OK`、`CACHE_BUST_OK`（`?v=20261227b`）及 `WEEKDAY_MATH_OK`（`12-21`=周一、`12-26`=周六、`12-27`=周日）全绿 |
+| 2026-12-29 | 修复自动化 Git 提权与 5 渠道 Schema 规则 + 发布 `2026-12-29` 更新（门禁 + Schema 校验） | **全部通过** | `sidecar.json` 已热重载（`SIDECAR_STATUS_RUNNING`、`has_schema_rule: True`、`lastError: None`）；补全 9 条 `2026-12-29` 新资源字段（`x` 2、`youtube` 3、`blogs` 1、`wechat` 3）并通过严格 Schema 校验；`node --check app.js`、`py_compile`、37/37 `--audit`、全量 JSON 与零重复 URL 全绿 |

@@ -1,15 +1,19 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "description": "由用户在网页端点击「👎 不喜欢」并云同步至 Gist 后自动聚合生成的负反馈过滤规则；scripts/discover_daily_feeds.py 与 Daily AI Learning Coach 每次检索前必须加载并严格遵守。",
   "blockedUrls": [
-    "https://mp.weixin.qq.com/s/LERhtW9xdHjG5pUB2BVLPw"
+    "https://mp.weixin.qq.com/s/LERhtW9xdHjG5pUB2BVLPw",
+    "https://www.bilibili.com/video/BV1FM2VzMEMD"
   ],
   "blockedAuthors": [],
   "blockedDomains": [],
   "negativeKeywordsByTrack": {
     "global": [],
-    "coding": [],
+    "coding": [
+      "早报",
+      "日报"
+    ],
     "bio": [
       "良好审查指南",
       "新药申请（NDA）",
@@ -19,6 +23,34 @@
     "hardware": []
   },
   "recentDislikes": [
+    {
+      "url": "https://www.bilibili.com/video/BV1FM2VzMEMD",
+      "title": "Google Antigravity 支持直接部署全栈 Web 应用【AI 早报 2026-12-27】",
+      "platform": "bilibili",
+      "track": "coding",
+      "author": "橘鸦Juya",
+      "reasons": [
+        "duplicate_content"
+      ],
+      "excludeKeywords": [
+        "早报",
+        "日报"
+      ],
+      "note": "",
+      "discovery": {
+        "source": "bilibili_search",
+        "query": "Google Antigravity 教程 2026",
+        "matchedKeywords": [
+          "antigravity",
+          "google antigravity"
+        ],
+        "aiAnchors": [
+          "ai"
+        ],
+        "discoveredAt": "2026-12-28"
+      },
+      "dislikedAt": "2026-12-28T03:01:10.175Z"
+    },
     {
       "url": "https://mp.weixin.qq.com/s/LERhtW9xdHjG5pUB2BVLPw",
       "title": "FDA发布《良好审查指南：新药申请（NDA）和生物制品许可申请（BLA）》！",
