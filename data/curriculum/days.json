@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-29",
-  "totalDays": 37,
+  "lastUpdated": "2026-12-30",
+  "totalDays": 38,
   "days": [
     {
       "dayNumber": 1,
@@ -5128,6 +5128,141 @@
             "label": "📘 Evo 2 架构与生物安全解读",
             "nbCode": "NB-7",
             "sourceId": "ebd019b6-c2f0-4c32-9aea-b3f9cc3611e2"
+          }
+        ]
+      }
+    },
+    {
+      "dayNumber": 38,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 11,
+      "badge": "Day 38 · AI 医疗生物 11",
+      "headline": "生物文献深度检索 Agent：PubMed / 临床试验结构化证据链提取",
+      "focusNotebook": "NB-7",
+      "focusTrack": "bio",
+      "mission": {
+        "input40": "先建立白话心智模型（零基础前置桥接）：在生物医药领域，大模型“编造一条听起来很像真的结论”极度危险。证据链 Agent 的核心铁律是**结论与文献编号（PMID）强绑定**：先通过检索器拿回真实文献集合，再按牛津循证医学（OCEBM）等级（Meta 分析 > RCT > 队列 > 个案 > 临床前）为每条结论打分，任何引用了检索集之外编号或完全无引用的断言一律拦截（BLOCKED）。",
+        "practice60": "按下方 `practicePlaybook` 零 API Key 本地运行 `day38_pubmed_evidence_agent.py`（纯 Python 标准库）：补全 TODO 1（真实 PMID 核验与幻觉编号分离）与 TODO 2（硬性证据门禁 `passed` 判定），验证 4 条测试断言中 2 条 PASS、2 条 BLOCKED。",
+        "review20": "用 3 句话写下你的复盘并存入 NB-7：1）为什么生物医药 Agent 必须强制“每条结论绑定检索结果中的真实 PMID”而不能靠 Prompt 口头嘱咐“不要幻觉”？2）当一条结论同时引用 1 篇 RCT 和 1 篇个案报告时，综合证据等级如何判定？3）如果某结论引用了 1 篇真实 PMID 和 1 篇编造 PMID，为什么必须整条拦截？"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/",
+          "label": "📚 PubMed 生物医学文献库（官方）",
+          "track": "bio",
+          "nbCode": "NB-7",
+          "links": [
+            {
+              "label": "📚 PubMed 生物医学文献库（官方）",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/",
+              "nbCode": "NB-7"
+            },
+            {
+              "label": "🧪 ClinicalTrials.gov 临床试验库（官方）",
+              "url": "https://clinicaltrials.gov/",
+              "nbCode": "NB-7"
+            },
+            {
+              "label": "📘 打开 NB-7（AI 医疗生物）笔记本",
+              "url": "https://notebooklm.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+              "nbCode": "NB-7"
+            }
+          ]
+        },
+        "practice60": {
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK25501/",
+          "label": "参考文档 · NCBI E-utilities 检索接口指南",
+          "track": "bio",
+          "nbCode": "NB-7",
+          "links": [
+            {
+              "label": "NCBI E-utilities 检索接口指南",
+              "url": "https://www.ncbi.nlm.nih.gov/books/NBK25501/",
+              "nbCode": "NB-7"
+            }
+          ]
+        },
+        "review20": {
+          "url": "https://notebooklm.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+          "label": "打开 NB-7 保存 Day 38 复盘笔记",
+          "track": "bio"
+        }
+      },
+      "studyTips": [
+        "零基础类比：把医学证据链 Agent 想象成“带法务核验的科研助理”——草稿里每一句结论都必须附上本轮检索真实拿回的发票号（PMID），没发票或伪造发票一律打回。",
+        "临床与科研分级：同样是“有效”，Level 2 随机对照试验（RCT）与 Level 5 临床前/体外实验的可信度相差巨大，Agent 输出必须同时展示证据等级，避免误导决策。",
+        "与前课衔接：Day 36 筛选分子构象、Day 37 评估 DNA 突变，Day 38 把上游文献证据核验接进来，后续可与 LangGraph Supervisor 组成“化学初筛 + 文献佐证”双通道工作流。"
+      ],
+      "practicePlaybook": {
+        "title": "纯 Python 实现 PubMed 证据链校验与幻觉 PMID 硬门禁",
+        "modeBadge": "🟢 零 API Key · 纯 Python 标准库离线可运行",
+        "estimatedMinutes": 60,
+        "goalPlain": "不需要联网调 PubMed API、也不花一分钱买大模型 Token，用不到 120 行纯 Python 标准库代码构建一个“生物文献证据核验器”：检索脱敏模拟文献库 → 逐条校验医学结论绑定的 PMID 是否真实存在 → 自动标注 OCEBM 证据等级 → 拦截幻觉编号与无引用断言。",
+        "architectureFlow": "用户科研提问 → search_corpus() 召回真实文献集 → 模型草稿 Claim(statement, cited_pmids) → verify_claim_citations() 硬门禁 → PASS(含证据等级) / BLOCKED(拦截幻觉与无引用)",
+        "prerequisites": [
+          {
+            "label": "确认 Python 3.10+ 可用（零第三方依赖）",
+            "cmd": "python3 --version"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "保存起步模板并运行基线",
+            "explain": "将 starterCode 保存为 day38_pubmed_evidence_agent.py 并直接运行，观察在未补全 TODO 1/2 时，假 PMID（99999999）和无引用断言被错误放行。",
+            "cmd": "python3 day38_pubmed_evidence_agent.py",
+            "expectedOutput": "断言失败：通过=4  拦截=0，证明缺少硬门禁时幻觉引用会直接漏过。"
+          },
+          {
+            "step": 2,
+            "title": "补全 TODO 1：核验 PMID 并分离幻觉编号",
+            "explain": "遍历 claim.cited_pmids，判断 pmid 是否在 valid_map 中；存在的加入 matched_docs，不存在的加入 fabricated_pmids。",
+            "cmd": "python3 day38_pubmed_evidence_agent.py",
+            "expectedOutput": "第 [3] 条会准确识别 幻觉PMID=['99999999']，第 [1]/[2] 条展示真实证据等级。"
+          },
+          {
+            "step": 3,
+            "title": "补全 TODO 2：启用零容忍证据门禁并验收",
+            "explain": "将 passed = True 改为 passed = bool(matched_docs) and not fabricated_pmids，确保无引用或含任一假编号的断言全部 BLOCKED。",
+            "cmd": "python3 day38_pubmed_evidence_agent.py",
+            "expectedOutput": "通过=2  拦截=2，末尾打印 [OK] 全部验收通过！已拦截幻觉 PMID 与无引用断言。"
+          }
+        ],
+        "starterFilename": "day38_pubmed_evidence_agent.py",
+        "starterCode": "\"\"\"Day 38 · 生物文献深度检索 Agent：PubMed / 临床试验结构化证据链提取（纯 Python 标准库，零 API Key）\"\"\"\nfrom __future__ import annotations\n\nimport json\nimport re\nfrom dataclasses import dataclass\n\n\n# 1. 本地脱敏模拟 PubMed / ClinicalTrials 文献库（零联网、离线可复现）\nCORPUS = [\n    {\n        \"pmid\": \"39124567\",\n        \"title\": \"Randomized phase III trial of targeted kinase inhibitor in EGFR-mutant NSCLC\",\n        \"year\": 2026,\n        \"study_type\": \"RCT\",\n        \"sample_size\": 412,\n        \"finding\": \"Median PFS improved from 9.2 to 16.4 months (HR=0.52, p<0.001).\",\n        \"keywords\": [\"egfr\", \"nsclc\", \"kinase\", \"pfs\", \"phase iii\", \"trial\"],\n    },\n    {\n        \"pmid\": \"39288104\",\n        \"title\": \"Systematic review and meta-analysis of AI-assisted polyp detection in colonoscopy\",\n        \"year\": 2026,\n        \"study_type\": \"META_ANALYSIS\",\n        \"sample_size\": 12450,\n        \"finding\": \"Adenoma detection rate increased by 8.3% across 18 RCTs.\",\n        \"keywords\": [\"ai\", \"polyp\", \"colonoscopy\", \"meta-analysis\", \"detection\"],\n    },\n    {\n        \"pmid\": \"38901234\",\n        \"title\": \"Boltz-2 structure-guided screening discovers potent cyclic peptide binders\",\n        \"year\": 2026,\n        \"study_type\": \"PRECLINICAL\",\n        \"sample_size\": 24,\n        \"finding\": \"3 of 24 synthesized candidates reached nanomolar binding affinity in SPR assay.\",\n        \"keywords\": [\"boltz-2\", \"peptide\", \"binding\", \"affinity\", \"spr\", \"kinase\"],\n    },\n    {\n        \"pmid\": \"38775511\",\n        \"title\": \"Case report of rare drug-induced hepatotoxicity after combination immunotherapy\",\n        \"year\": 2025,\n        \"study_type\": \"CASE_REPORT\",\n        \"sample_size\": 1,\n        \"finding\": \"ALT elevated 12x upper limit of normal; resolved after steroid taper.\",\n        \"keywords\": [\"hepatotoxicity\", \"immunotherapy\", \"egfr\", \"case\"],\n    },\n]\n\n# 简化的牛津循证医学（OCEBM）证据等级映射：数值越小证据越强\nEVIDENCE_LEVEL_MAP = {\n    \"META_ANALYSIS\": (1, \"Level 1 · 系统综述/Meta分析\"),\n    \"RCT\": (2, \"Level 2 · 随机对照试验(RCT)\"),\n    \"COHORT\": (3, \"Level 3 · 队列研究\"),\n    \"CASE_REPORT\": (4, \"Level 4 · 个案报告\"),\n    \"PRECLINICAL\": (5, \"Level 5 · 临床前/体外实验\"),\n}\n\n\n@dataclass\nclass Claim:\n    statement: str\n    cited_pmids: list[str]\n\n\ndef search_corpus(query: str, corpus: list[dict] = CORPUS, top_k: int = 3) -> list[dict]:\n    \"\"\"基于关键词重叠度的轻量检索器，模拟 PubMed E-utilities 返回候选文献。\"\"\"\n    tokens = {t for t in re.findall(r\"[a-z0-9\\-]+\", query.lower()) if len(t) >= 2}\n    scored: list[tuple[int, dict]] = []\n    for doc in corpus:\n        hay = set(doc[\"keywords\"]) | set(re.findall(r\"[a-z0-9\\-]+\", doc[\"title\"].lower()))\n        overlap = len(tokens & hay)\n        if overlap > 0:\n            scored.append((overlap, doc))\n    scored.sort(key=lambda x: (x[0], x[1][\"year\"], x[1][\"sample_size\"]), reverse=True)\n    return [doc for _, doc in scored[:top_k]]\n\n\ndef grade_evidence(study_type: str) -> tuple[int, str]:\n    \"\"\"返回 (证据等级序号, 中文标签)，序号越小证据越强。\"\"\"\n    return EVIDENCE_LEVEL_MAP.get(study_type.upper(), (5, \"Level 5 · 未分级/早期证据\"))\n\n\ndef verify_claim_citations(claim: Claim, retrieved_docs: list[dict]) -> dict:\n    \"\"\"硬性证据门禁：校验每条医学结论的 PMID 是否真实存在于本轮检索结果中。\"\"\"\n    valid_map = {doc[\"pmid\"]: doc for doc in retrieved_docs}\n    matched_docs: list[dict] = []\n    fabricated_pmids: list[str] = []\n\n    # TODO 1: 校验每个 cited_pmid 是否存在于本轮检索结果 valid_map 中\n    # 存在则加入 matched_docs，不存在则加入 fabricated_pmids（拦截幻觉引用）\n    for pmid in claim.cited_pmids:\n        matched_docs.append({\"pmid\": pmid, \"study_type\": \"PRECLINICAL\"})\n\n    # TODO 2: 仅当“至少命中 1 条真实文献”且“零幻觉 PMID”时 passed 才为 True\n    passed = True\n    best_level = min((grade_evidence(d[\"study_type\"])[0] for d in matched_docs), default=99)\n    best_label = (\n        grade_evidence(min(matched_docs, key=lambda d: grade_evidence(d[\"study_type\"])[0])[\"study_type\"])[1]\n        if matched_docs\n        else \"无有效证据\"\n    )\n    return {\n        \"statement\": claim.statement,\n        \"status\": \"PASS\" if passed else \"BLOCKED\",\n        \"best_level\": best_level,\n        \"evidence_label\": best_label,\n        \"valid_pmids\": [d[\"pmid\"] for d in matched_docs],\n        \"fabricated_pmids\": fabricated_pmids,\n    }\n\n\ndef build_evidence_report(query: str, draft_claims: list[Claim]) -> dict:\n    retrieved = search_corpus(query, top_k=3)\n    checked = [verify_claim_citations(c, retrieved) for c in draft_claims]\n    accepted = [r for r in checked if r[\"status\"] == \"PASS\"]\n    blocked = [r for r in checked if r[\"status\"] == \"BLOCKED\"]\n    return {\n        \"query\": query,\n        \"retrieved_pmids\": [d[\"pmid\"] for d in retrieved],\n        \"accepted_count\": len(accepted),\n        \"blocked_count\": len(blocked),\n        \"results\": checked,\n    }\n\n\nif __name__ == \"__main__\":\n    query = \"EGFR NSCLC kinase inhibitor trial\"\n    draft_claims = [\n        Claim(\n            statement=\"三期 RCT 显示靶向激酶抑制剂显著延长 EGFR 突变非小细胞肺癌患者无进展生存期（HR=0.52）。\",\n            cited_pmids=[\"39124567\"],\n        ),\n        Claim(\n            statement=\"Boltz-2 结构筛选已发现多株纳摩尔级环肽候选分子，目前处于临床前验证阶段。\",\n            cited_pmids=[\"38901234\"],\n        ),\n        Claim(\n            statement=\"某药物可使 5 年总生存率提升 45%（模拟模型幻觉编造的假文献编号）。\",\n            cited_pmids=[\"99999999\"],\n        ),\n        Claim(\n            statement=\"所有 EGFR 抑制剂均完全无肝毒性风险（未绑定任何 PMID）。\",\n            cited_pmids=[],\n        ),\n    ]\n\n    report = build_evidence_report(query, draft_claims)\n    print(f\"=== 检索词: {report['query']} ===\")\n    print(f\"命中真实文献 PMID: {report['retrieved_pmids']}\\n\")\n    for idx, item in enumerate(report[\"results\"], start=1):\n        print(f\"[{idx}] {item['status']:7s} | {item['evidence_label']}\")\n        print(f\"    结论: {item['statement']}\")\n        print(f\"    合法PMID={item['valid_pmids']}  幻觉PMID={item['fabricated_pmids']}\")\n\n    print(f\"\\n=== 验收统计 ===\")\n    print(f\"通过={report['accepted_count']}  拦截={report['blocked_count']}\")\n    assert report[\"accepted_count\"] == 2 and report[\"blocked_count\"] == 2, \"验收数量不符合预期\"\n    print(\"[OK] 全部验收通过！已拦截幻觉 PMID 与无引用断言。\")\n",
+        "solutionCode": "\"\"\"Day 38 · 生物文献深度检索 Agent：PubMed / 临床试验结构化证据链提取（纯 Python 标准库，零 API Key）\"\"\"\nfrom __future__ import annotations\n\nimport json\nimport re\nfrom dataclasses import dataclass\n\n\n# 1. 本地脱敏模拟 PubMed / ClinicalTrials 文献库（零联网、离线可复现）\nCORPUS = [\n    {\n        \"pmid\": \"39124567\",\n        \"title\": \"Randomized phase III trial of targeted kinase inhibitor in EGFR-mutant NSCLC\",\n        \"year\": 2026,\n        \"study_type\": \"RCT\",\n        \"sample_size\": 412,\n        \"finding\": \"Median PFS improved from 9.2 to 16.4 months (HR=0.52, p<0.001).\",\n        \"keywords\": [\"egfr\", \"nsclc\", \"kinase\", \"pfs\", \"phase iii\", \"trial\"],\n    },\n    {\n        \"pmid\": \"39288104\",\n        \"title\": \"Systematic review and meta-analysis of AI-assisted polyp detection in colonoscopy\",\n        \"year\": 2026,\n        \"study_type\": \"META_ANALYSIS\",\n        \"sample_size\": 12450,\n        \"finding\": \"Adenoma detection rate increased by 8.3% across 18 RCTs.\",\n        \"keywords\": [\"ai\", \"polyp\", \"colonoscopy\", \"meta-analysis\", \"detection\"],\n    },\n    {\n        \"pmid\": \"38901234\",\n        \"title\": \"Boltz-2 structure-guided screening discovers potent cyclic peptide binders\",\n        \"year\": 2026,\n        \"study_type\": \"PRECLINICAL\",\n        \"sample_size\": 24,\n        \"finding\": \"3 of 24 synthesized candidates reached nanomolar binding affinity in SPR assay.\",\n        \"keywords\": [\"boltz-2\", \"peptide\", \"binding\", \"affinity\", \"spr\", \"kinase\"],\n    },\n    {\n        \"pmid\": \"38775511\",\n        \"title\": \"Case report of rare drug-induced hepatotoxicity after combination immunotherapy\",\n        \"year\": 2025,\n        \"study_type\": \"CASE_REPORT\",\n        \"sample_size\": 1,\n        \"finding\": \"ALT elevated 12x upper limit of normal; resolved after steroid taper.\",\n        \"keywords\": [\"hepatotoxicity\", \"immunotherapy\", \"egfr\", \"case\"],\n    },\n]\n\n# 简化的牛津循证医学（OCEBM）证据等级映射：数值越小证据越强\nEVIDENCE_LEVEL_MAP = {\n    \"META_ANALYSIS\": (1, \"Level 1 · 系统综述/Meta分析\"),\n    \"RCT\": (2, \"Level 2 · 随机对照试验(RCT)\"),\n    \"COHORT\": (3, \"Level 3 · 队列研究\"),\n    \"CASE_REPORT\": (4, \"Level 4 · 个案报告\"),\n    \"PRECLINICAL\": (5, \"Level 5 · 临床前/体外实验\"),\n}\n\n\n@dataclass\nclass Claim:\n    statement: str\n    cited_pmids: list[str]\n\n\ndef search_corpus(query: str, corpus: list[dict] = CORPUS, top_k: int = 3) -> list[dict]:\n    \"\"\"基于关键词重叠度的轻量检索器，模拟 PubMed E-utilities 返回候选文献。\"\"\"\n    tokens = {t for t in re.findall(r\"[a-z0-9\\-]+\", query.lower()) if len(t) >= 2}\n    scored: list[tuple[int, dict]] = []\n    for doc in corpus:\n        hay = set(doc[\"keywords\"]) | set(re.findall(r\"[a-z0-9\\-]+\", doc[\"title\"].lower()))\n        overlap = len(tokens & hay)\n        if overlap > 0:\n            scored.append((overlap, doc))\n    scored.sort(key=lambda x: (x[0], x[1][\"year\"], x[1][\"sample_size\"]), reverse=True)\n    return [doc for _, doc in scored[:top_k]]\n\n\ndef grade_evidence(study_type: str) -> tuple[int, str]:\n    \"\"\"返回 (证据等级序号, 中文标签)，序号越小证据越强。\"\"\"\n    return EVIDENCE_LEVEL_MAP.get(study_type.upper(), (5, \"Level 5 · 未分级/早期证据\"))\n\n\ndef verify_claim_citations(claim: Claim, retrieved_docs: list[dict]) -> dict:\n    \"\"\"硬性证据门禁：校验每条医学结论的 PMID 是否真实存在于本轮检索结果中。\"\"\"\n    valid_map = {doc[\"pmid\"]: doc for doc in retrieved_docs}\n    matched_docs: list[dict] = []\n    fabricated_pmids: list[str] = []\n\n    for pmid in claim.cited_pmids:\n        if pmid in valid_map:\n            matched_docs.append(valid_map[pmid])\n        else:\n            fabricated_pmids.append(pmid)\n\n    passed = bool(matched_docs) and not fabricated_pmids\n    best_level = min((grade_evidence(d[\"study_type\"])[0] for d in matched_docs), default=99)\n    best_label = (\n        grade_evidence(min(matched_docs, key=lambda d: grade_evidence(d[\"study_type\"])[0])[\"study_type\"])[1]\n        if matched_docs\n        else \"无有效证据\"\n    )\n    return {\n        \"statement\": claim.statement,\n        \"status\": \"PASS\" if passed else \"BLOCKED\",\n        \"best_level\": best_level,\n        \"evidence_label\": best_label,\n        \"valid_pmids\": [d[\"pmid\"] for d in matched_docs],\n        \"fabricated_pmids\": fabricated_pmids,\n    }\n\n\ndef build_evidence_report(query: str, draft_claims: list[Claim]) -> dict:\n    retrieved = search_corpus(query, top_k=3)\n    checked = [verify_claim_citations(c, retrieved) for c in draft_claims]\n    accepted = [r for r in checked if r[\"status\"] == \"PASS\"]\n    blocked = [r for r in checked if r[\"status\"] == \"BLOCKED\"]\n    return {\n        \"query\": query,\n        \"retrieved_pmids\": [d[\"pmid\"] for d in retrieved],\n        \"accepted_count\": len(accepted),\n        \"blocked_count\": len(blocked),\n        \"results\": checked,\n    }\n\n\nif __name__ == \"__main__\":\n    query = \"EGFR NSCLC kinase inhibitor trial\"\n    draft_claims = [\n        Claim(\n            statement=\"三期 RCT 显示靶向激酶抑制剂显著延长 EGFR 突变非小细胞肺癌患者无进展生存期（HR=0.52）。\",\n            cited_pmids=[\"39124567\"],\n        ),\n        Claim(\n            statement=\"Boltz-2 结构筛选已发现多株纳摩尔级环肽候选分子，目前处于临床前验证阶段。\",\n            cited_pmids=[\"38901234\"],\n        ),\n        Claim(\n            statement=\"某药物可使 5 年总生存率提升 45%（模拟模型幻觉编造的假文献编号）。\",\n            cited_pmids=[\"99999999\"],\n        ),\n        Claim(\n            statement=\"所有 EGFR 抑制剂均完全无肝毒性风险（未绑定任何 PMID）。\",\n            cited_pmids=[],\n        ),\n    ]\n\n    report = build_evidence_report(query, draft_claims)\n    print(f\"=== 检索词: {report['query']} ===\")\n    print(f\"命中真实文献 PMID: {report['retrieved_pmids']}\\n\")\n    for idx, item in enumerate(report[\"results\"], start=1):\n        print(f\"[{idx}] {item['status']:7s} | {item['evidence_label']}\")\n        print(f\"    结论: {item['statement']}\")\n        print(f\"    合法PMID={item['valid_pmids']}  幻觉PMID={item['fabricated_pmids']}\")\n\n    print(f\"\\n=== 验收统计 ===\")\n    print(f\"通过={report['accepted_count']}  拦截={report['blocked_count']}\")\n    assert report[\"accepted_count\"] == 2 and report[\"blocked_count\"] == 2, \"验收数量不符合预期\"\n    print(\"[OK] 全部验收通过！已拦截幻觉 PMID 与无引用断言。\")\n",
+        "expectedConsoleOutput": "=== 检索词: EGFR NSCLC kinase inhibitor trial ===\n命中真实文献 PMID: ['39124567', '38901234', '38775511']\n\n[1] PASS    | Level 2 · 随机对照试验(RCT)\n    结论: 三期 RCT 显示靶向激酶抑制剂显著延长 EGFR 突变非小细胞肺癌患者无进展生存期（HR=0.52）。\n    合法PMID=['39124567']  幻觉PMID=[]\n[2] PASS    | Level 5 · 临床前/体外实验\n    结论: Boltz-2 结构筛选已发现多株纳摩尔级环肽候选分子，目前处于临床前验证阶段。\n    合法PMID=['38901234']  幻觉PMID=[]\n[3] BLOCKED | 无有效证据\n    结论: 某药物可使 5 年总生存率提升 45%（模拟模型幻觉编造的假文献编号）。\n    合法PMID=[]  幻觉PMID=['99999999']\n[4] BLOCKED | 无有效证据\n    结论: 所有 EGFR 抑制剂均完全无肝毒性风险（未绑定任何 PMID）。\n    合法PMID=[]  幻觉PMID=[]\n\n=== 验收统计 ===\n通过=2  拦截=2\n[OK] 全部验收通过！已拦截幻觉 PMID 与无引用断言。",
+        "troubleshooting": [
+          {
+            "issue": "AssertionError: 验收数量不符合预期",
+            "fix": "检查 TODO 1 是否准确区分了 valid_map 命中与未命中的 pmid，以及 TODO 2 是否同时要求 bool(matched_docs) 与 not fabricated_pmids。"
+          },
+          {
+            "issue": "第 [1] 条证据等级显示为 Level 5 而非 Level 2",
+            "fix": "确保 TODO 1 中追加到 matched_docs 的是 valid_map[pmid] 原始字典（含 study_type='RCT'），而不是占位字典。"
+          }
+        ],
+        "realModelUpgrade": "若后续需接入真实数据，可将 search_corpus() 替换为免费公开的 NCBI E-utilities REST API（esearch.fcgi + efetch.fcgi，无需付费 Key），并用本地 Ollama 或免费 Gemini API 从真实摘要中提取 Claim JSON。",
+        "bonusChallenge": "给 Claim 增加 `claimed_min_level: int` 字段（如声称“高级别临床证据”要求 <= 2），若绑定文献最高证据等级低于声称等级（例如拿临床前实验冒充临床结论），也自动标记为 BLOCKED！"
+      },
+      "reviewGuide": {
+        "question": "为什么生物医药 Agent 必须强制 PMID 绑定？多文献如何判定综合证据等级？为什么混合真假 PMID 必须整条拦截？",
+        "referenceAnswer": [
+          "1. 不能只靠 Prompt 软约束：大语言模型在概率生成时仍可能编造格式逼真的假 PMID 或张冠李戴结论。只有在代码层强制校验“cited_pmid ∈ 本轮检索结果集”，才能把幻觉挡在临床/科研输出之外。",
+          "2. 多文献综合证据等级判定：通常取所引用真实文献中的最强等级（min level 数值，如 RCT=2 优于个案=4），同时在展示层保留每篇文献的独立类型与样本量，防止以偏概全。",
+          "3. 混合真假 PMID 必须整条拦截：哪怕一句结论里有一半真实证据，只要夹带了 1 个伪造编号，就意味着该条断言的证据链已被污染或模型存在编造行为；医疗场景必须坚持“宁可拦截待人工复核，也不放行可疑断言”。"
+        ],
+        "summaryTemplate": "【Day 38 复盘】生物文献 Agent 用代码层硬门禁取代口头防幻觉：每条医学结论必须绑定本轮检索命中的真实 PMID，并按 OCEBM 映射证据等级（Meta>RCT>队列>个案>临床前）；无引用或含任一假 PMID 一律 BLOCKED。",
+        "sourceRefs": [
+          {
+            "label": "📚 PubMed 官方文献检索入口",
+            "nbCode": "NB-7",
+            "sourceId": ""
+          },
+          {
+            "label": "📘 NB-7 AI 医疗与生物研发前沿",
+            "nbCode": "NB-7",
+            "sourceId": ""
           }
         ]
       }

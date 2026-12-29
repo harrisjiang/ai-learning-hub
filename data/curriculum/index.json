@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-29",
-  "totalDays": 37,
+  "lastUpdated": "2026-12-30",
+  "totalDays": 38,
   "catalog": [
     {
       "dayNumber": 1,
@@ -372,6 +372,16 @@
       "focusTrack": "bio",
       "focusNotebook": "NB-7",
       "starterFilename": "day37_evo2_variant_scorer.py"
+    },
+    {
+      "dayNumber": 38,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 11,
+      "badge": "Day 38 · AI 医疗生物 11",
+      "headline": "生物文献深度检索 Agent：PubMed / 临床试验结构化证据链提取",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "starterFilename": "day38_pubmed_evidence_agent.py"
     }
   ]
 }

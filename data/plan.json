@@ -597,6 +597,71 @@
   "resources": {
     "youtube": [
       {
+        "title": "How to get the most out of Claude Duet",
+        "channel": "Claude",
+        "url": "https://www.youtube.com/watch?v=GdhaI9s6Unc",
+        "viewsLabel": "40.7万+ 播放",
+        "tool": "Claude Duet",
+        "track": "coding",
+        "publishDate": "2026-12-12",
+        "addedDate": "2026-12-30",
+        "summary": "Anthropic 官方频道演示走出研究预览后的 Claude Duet 完整工作日流：主动发消息跟进任务、跨 iOS/Android/Mac/Web 协同。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Duet Anthropic tutorial review 2026",
+          "matchedKeywords": [
+            "claude duet",
+            "duet"
+          ],
+          "aiAnchors": [
+            "agent"
+          ],
+          "discoveredAt": "2026-12-30"
+        }
+      },
+      {
+        "title": "The Best Google Antigravity Course In The World",
+        "channel": "Owain Lewis - 100x",
+        "url": "https://www.youtube.com/watch?v=ocDKAY0W8fw",
+        "viewsLabel": "14.0万+ 播放",
+        "tool": "Google Antigravity",
+        "track": "coding",
+        "publishDate": "2026-12-11",
+        "addedDate": "2026-12-30",
+        "summary": "系统实战课程（14万+ 播放）：从工作区配置、规划模式到多智能体协同开发完整走通 Google Antigravity。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Google Antigravity tutorial new features 2026",
+          "matchedKeywords": [
+            "antigravity",
+            "google antigravity"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-30"
+        }
+      },
+      {
+        "title": "Claude Code for Beginners: Full Tutorial",
+        "channel": "Luke Barousse",
+        "url": "https://www.youtube.com/watch?v=M4AEsP5EX4Y",
+        "viewsLabel": "8.1万+ 播放",
+        "tool": "Claude Code",
+        "track": "coding",
+        "publishDate": "2026-12-09",
+        "addedDate": "2026-12-30",
+        "summary": "面向数据与工程初学者的 Claude Code 完整上手课（8.1万+ 播放），结合 DuckDB 数据集演示从零分析与自动化工作流。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Code new features tutorial 2026",
+          "matchedKeywords": [
+            "claude",
+            "claude code"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-30"
+        }
+      },
+      {
         "title": "Claude Duet just released a MASSIVE update（Claude Duet 最新重大更新实操）",
         "channel": "Alex Finn",
         "url": "https://www.youtube.com/watch?v=qtJetymEFl4",
@@ -1349,6 +1414,49 @@
       }
     ],
     "bilibili": [
+      {
+        "title": "我把Codex换成了Antigravity：6大核心功能实测，Rules/Plan/Grill-me/Boost/Teamwork/Goal，附避坑清单",
+        "author": "Deepseek插件",
+        "bvid": "BV1E918zmEvD",
+        "url": "https://www.bilibili.com/video/BV1E918zmEvD/",
+        "tag": "Google Antigravity · 2.3万播放",
+        "track": "coding",
+        "publishDate": "2026-12-01",
+        "addedDate": "2026-12-30",
+        "summary": "从 Codex 迁移到 Antigravity 的实测对比，逐项拆解 Rules、Plan、Grill-me、Boost、Teamwork、Goal 六大功能与避坑经验。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Antigravity 最新功能 实战",
+          "matchedKeywords": [
+            "antigravity"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-30"
+        }
+      },
+      {
+        "title": "Gemini发大力，Antigravity新功能使用指南与避坑经验~",
+        "author": "俯仰观照",
+        "bvid": "BV1q91Nz6EAN",
+        "url": "https://www.bilibili.com/video/BV1q91Nz6EAN/",
+        "tag": "Google Antigravity · 1.7万播放",
+        "track": "coding",
+        "publishDate": "2026-11-28",
+        "addedDate": "2026-12-30",
+        "summary": "拆解 Antigravity 内置工作流（Workflow）、Swarm 公共黑板协作与 Teamwork 里程碑评审，讲清额度消耗与适用场景。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Antigravity 最新功能 实战",
+          "matchedKeywords": [
+            "antigravity"
+          ],
+          "aiAnchors": [
+            "agent",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-30"
+        }
+      },
       {
         "title": "支持乐鑫 ESP 生态的软硬一体个人智能体 OneSay·喜宝（聊天之外真正替你做事）",
         "author": "一说科技",
@@ -3521,6 +3629,48 @@
       }
     ],
     "wechat": [
+      {
+        "title": "如何使用 Codex + UE5 自动开发游戏",
+        "author": "微信公众号",
+        "category": "AI 编程实战",
+        "wordCount": "待核验",
+        "url": "https://mp.weixin.qq.com/s/-ZUapxSir5DPkROTV70fHA",
+        "track": "coding",
+        "publishDate": "2026-12-26",
+        "addedDate": "2026-12-30",
+        "summary": "实操演示在 Unreal Engine 5.9 中开启 Unreal MCP 插件并写入 `.codex/config.toml`，让 OpenAI Codex 读取编辑器实时选中对象并驱动自动化开发。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" \"Codex\"",
+          "matchedKeywords": [
+            "codex"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-30"
+        }
+      },
+      {
+        "title": "方鑫一人公司纪实 No.224 | 我的每月AI订阅花销",
+        "author": "方鑫同学",
+        "category": "AI 工具评测",
+        "wordCount": "2,335 字",
+        "url": "https://mp.weixin.qq.com/s/rg_7l3KAQGwMIKbShilRhg",
+        "track": "coding",
+        "publishDate": "2026-12-07",
+        "addedDate": "2026-12-30",
+        "summary": "作者公开每日 10 亿 Token 消耗下的真实工具账单与分工评测：Google 反重力（文案写作）、Codex（生图/剪辑）、Claude Pro、Grok Bot + Cursor 与 DeepSeek Harness。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" \"Grok Bot\"",
+          "matchedKeywords": [
+            "grok bot"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-30"
+        }
+      },
       {
         "url": "https://mp.weixin.qq.com/s/pQq71Huwv9-aP-sNnRTyrQ",
         "title": "从代码生成到可信交付：美团 AIDE 数据研发 Agent 实践",
