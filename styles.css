@@ -2053,6 +2053,8 @@ a.detail-item:hover {
   padding-top: 11vh;
 }
 #playbook-modal { z-index: 340; }
+#bookmark-modal,
+#dislike-modal { z-index: 340; }
 #duration-modal { z-index: 380; }
 .cmdk-box {
   width: min(620px, calc(100% - 28px));
@@ -4098,12 +4100,18 @@ a.detail-item:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.res-dislike-btn,
-.res-undo-dislike-btn {
+.res-card-actions {
   position: absolute;
   top: 10px;
   right: 10px;
   z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.res-bookmark-btn,
+.res-dislike-btn,
+.res-undo-dislike-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4118,10 +4126,26 @@ a.detail-item:hover {
   opacity: 0.62;
   transition: all 0.16s ease;
 }
+.res-bookmark-btn {
+  font-size: 13.5px;
+  line-height: 1;
+}
+.res-card:hover .res-bookmark-btn,
+.res-bookmark-btn:focus-visible,
+.res-bookmark-btn.active,
 .res-card:hover .res-dislike-btn,
 .res-dislike-btn:focus-visible,
 .res-undo-dislike-btn {
   opacity: 1;
+}
+.res-bookmark-btn:hover,
+.res-bookmark-btn.active {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.15);
+  color: var(--amber);
+}
+.res-bookmark-btn:hover {
+  transform: scale(1.06);
 }
 .res-dislike-btn:hover {
   border-color: rgba(251, 113, 133, 0.55);
@@ -4139,12 +4163,110 @@ a.detail-item:hover {
 .res-undo-dislike-btn:hover {
   background: rgba(52, 211, 153, 0.22);
 }
+.res-card.bookmarked {
+  border-color: rgba(251, 191, 36, 0.34);
+}
 .res-card.disliked {
   opacity: 0.86;
   border-style: dashed;
 }
 .res-card .res-badges {
-  padding-right: 36px;
+  padding-right: 68px;
+}
+.res-bookmark-banner {
+  margin-top: 2px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  background: rgba(251, 191, 36, 0.09);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  font-size: 11.5px;
+  min-width: 0;
+  max-width: 100%;
+}
+.res-bookmark-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: var(--amber);
+  white-space: nowrap;
+}
+.res-bookmark-note {
+  color: var(--text-secondary);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.status-seg-bookmark.active {
+  border-color: rgba(251, 191, 36, 0.48);
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--amber);
+}
+.resource-bookmark-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 14px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+.bm-cat-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.bm-cat-filter-chip span {
+  font-family: var(--font-mono);
+  font-size: 10.8px;
+  opacity: 0.78;
+}
+.bm-cat-filter-chip:hover {
+  border-color: rgba(251, 191, 36, 0.45);
+  color: var(--text);
+}
+.bm-cat-filter-chip.active {
+  border-color: var(--amber);
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--amber);
+}
+.bm-cat-filter-chip.is-empty {
+  opacity: 0.52;
+}
+.bm-cross-platform-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(129, 140, 248, 0.38);
+  background: rgba(129, 140, 248, 0.12);
+  color: var(--indigo);
+  font-size: 11.8px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+.bm-cross-platform-btn:hover {
+  border-color: var(--indigo);
+  background: rgba(129, 140, 248, 0.22);
 }
 .res-disliked-banner {
   margin-top: 6px;
@@ -4272,6 +4394,114 @@ a.detail-item:hover {
 }
 .dislike-textarea:focus {
   border-color: var(--indigo);
+}
+
+/* Bookmark Modal */
+.bookmark-box {
+  width: min(540px, calc(100vw - 24px));
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 20px 22px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.bookmark-categories-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.bookmark-cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 12.2px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.bookmark-cat-chip:hover {
+  border-color: rgba(251, 191, 36, 0.48);
+  color: var(--text);
+}
+.bookmark-cat-chip.active {
+  border-color: var(--amber);
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--amber);
+}
+.bm-cat-del {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 2px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0.7;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.bm-cat-del:hover {
+  opacity: 1;
+  background: rgba(251, 113, 133, 0.24);
+  color: var(--rose);
+}
+.bookmark-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bookmark-custom-row .sync-input {
+  flex: 1;
+  min-width: 0;
+}
+.bookmark-custom-row .btn-ghost-sm {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.bookmark-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+}
+.bookmark-modal-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.bookmark-remove-btn {
+  color: var(--rose);
+  border-color: rgba(251, 113, 133, 0.34);
+}
+.bookmark-remove-btn:hover {
+  border-color: var(--rose);
+  background: rgba(251, 113, 133, 0.14);
+}
+[data-theme="light"] .res-bookmark-btn.active,
+[data-theme="light"] .res-bookmark-cat-pill,
+[data-theme="light"] .status-seg-bookmark.active,
+[data-theme="light"] .bookmark-cat-chip.active,
+[data-theme="light"] .bm-cat-filter-chip.active {
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.45);
+  background: rgba(217, 119, 6, 0.12);
+}
+[data-theme="light"] .res-bookmark-banner {
+  border-color: rgba(217, 119, 6, 0.3);
+  background: rgba(217, 119, 6, 0.06);
+}
+[data-theme="light"] .res-card.bookmarked {
+  border-color: rgba(217, 119, 6, 0.38);
 }
 
 .toast {
@@ -4784,8 +5014,26 @@ a.detail-item:hover {
   .curr-coming-pill {
     margin-left: auto;
   }
+  .resource-bookmark-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .resource-bookmark-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .bm-cat-filter-chip,
+  .bm-cross-platform-btn {
+    flex-shrink: 0;
+  }
+  .bm-cross-platform-btn {
+    margin-left: 0;
+  }
   .sync-box,
-  .duration-box {
+  .duration-box,
+  .bookmark-box,
+  .dislike-box {
     width: calc(100vw - 20px);
     max-height: 90dvh;
     border-radius: 16px;
@@ -4808,5 +5056,11 @@ a.detail-item:hover {
   }
   .nav-links a {
     font-size: 10.8px;
+  }
+  .bookmark-custom-row {
+    flex-wrap: wrap;
+  }
+  .bookmark-custom-row .btn-ghost-sm {
+    width: 100%;
   }
 }

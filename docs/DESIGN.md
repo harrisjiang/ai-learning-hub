@@ -1,7 +1,7 @@
 # AI Mastery Hub · 系统架构与技术设计文档（DESIGN）
 
-> **文档版本**：v1.26  
-> **最后更新**：2026-12-29  
+> **文档版本**：v1.27  
+> **最后更新**：2026-12-30  
 > **关联文档**：[PRD.md](./PRD.md)（产品需求） · [TEST_PLAN.md](./TEST_PLAN.md)（测试验收） · [AGENTS.md](../AGENTS.md)（协作规范）  
 > **维护约定**：凡涉及系统架构、数据结构/JSON Schema、同步与冲突合并协议、UI 分层/响应式布局、自动化流水线或抓取脚本设计的改动，**必须**在同一次提交中同步更新本文件（含文末设计变更日志）。
 
@@ -117,11 +117,11 @@ flowchart TB
 
 ### 3.1 本地按用户命名空间隔离（`storageKeyForUser(baseKey, uid)`）
 - `default` 用户使用原 Key 保持向下兼容；具名用户使用 `<baseKey>::u::<uid>`。
-- 核心持久化键覆盖：`dailyRecords`、`completedTasks`、`completedResources`、`dislikedResources`、`missionsDone`、`completedDays`、`dayLessonMap`、`kbNotes` / `kbNotesMeta`、`kbScrollProgress`、`uiTabs`、`deletedItems`、`lastChosenMinutesByCategory` / `Meta`、`playbookSteps`。
+- 核心持久化键覆盖：`dailyRecords`、`completedTasks`、`completedResources`、`dislikedResources`、`bookmarkedResources`、`customBookmarkCategories`、`missionsDone`、`completedDays`、`dayLessonMap`、`kbNotes` / `kbNotesMeta`、`kbScrollProgress`、`uiTabs`、`deletedItems`、`lastChosenMinutesByCategory` / `Meta`、`playbookSteps`。
 
 ### 3.2 Gist 云同步合并算法（`mergeProgressPayloads`）
 云端文件名为 `ai-learning-hub-progress-<username>.json`（`schema_version: 3`），核心冲突解决策略：
-1. **防删除复活墓碑（`deleted_items`）**：取消勾选任务/资源或撤销屏蔽（`dislike::<id>`）均记录 ISO 时间戳墓碑，仅当对方完成/屏蔽时间严格晚于墓碑时间才允许重新生效。
+1. **防删除复活墓碑（`deleted_items`）**：取消勾选任务/资源、撤销屏蔽（`dislike::<id>`）、取消收藏（`bookmark::<id>`）或删除自定义收藏类别（`bookmark_cat::<id>`）均记录 ISO 时间戳墓碑，仅当对方操作时间严格晚于墓碑时间才允许重新生效；`bookmarked_resources` 按 `updatedAt`/`bookmarkedAt` 取最新修改，`custom_bookmark_categories` 按 `id` 并集融合。
 2. **时间戳优先尊重清空（Summary & KB Notes）**：`daily_records[d].summary` 与 `kb_notes[code]` 比较 `summaryUpdatedAt` / `kb_notes_meta[code]`，**仅当本地无时间戳（全新设备）且内容为空时才回填旧云端文本**，彻底杜绝清空总结后被旧云端文本覆盖回弹。
 3. **消除网络请求期竞态（`syncWithCloud`）**：拉取 `GET /gists/:id` 返回后再实时调用 `buildProgressPayload()` 构造最新本地快照合并；若同步在途期间又有新编辑，通过 `dirtyWhileInFlight = true` 在 `finally` 中自动补发一次同步；后台重绘时检测 `document.activeElement` 保护当前聚焦输入框不被打断。
 4. **阅读滚动与多 Tab 状态合并**：
@@ -137,7 +137,7 @@ flowchart TB
 - **弹窗 Z-Index 严格阶梯**（防遮罩互相覆盖）：
   - Sticky Navbar：`100`
   - Mobile Bottom Dock：`120`
-  - 通用 Modal Backdrop / Playbook / Curriculum / Dislike：`300` ~ `340`
+  - 通用 Modal Backdrop / Playbook / Curriculum / Bookmark / Dislike：`300` ~ `340`（`#bookmark-modal` 与 `#dislike-modal` 为 `340`）
   - 站内精读阅读器（`#kb-reader-modal`）：`320`
   - 时长选择确认弹窗（`#duration-modal`）：**`380`**（确保从精读阅读器内点击打卡时浮于顶层）
   - Toast 提示：`400`；Confetti Canvas：`999`
@@ -189,4 +189,5 @@ flowchart TB
 | 2026-12-27 | v1.23 | 今日简报日期切换栏改为 7 天按周分页（`state.briefWeekPage`）：从倒序 `data.entries` 切片并反转为正序显示，配 `‹`/`›` 箭头（`.date-nav-btn`）与历史周 `最新` 返回胶囊（`.date-nav-latest`）；移动端固定两侧箭头、日期轨道 `.date-pills-track` 独立横滑；同步升级 `styles.css?v=20261227a` 与 `app.js?v=20261227a` | `75f5325` |
 | 2026-12-27 | v1.24 | 收敛 `#daily-brief .section-head` 桌面端为单行 `flex-wrap: nowrap`、右侧 `.daily-meta-bar` 纵向右对齐叠加同步时间与 7 日周切换；`.date-pill` 升级为双行 `MM-DD` + `周一..周日` 胶囊并新增 `.weekend` 深浅主题暖色令牌；升级 `styles.css?v=20261227b` 与 `app.js?v=20261227b` | `44598a5` |
 | 2026-12-29 | v1.25 | 修复 `Daily AI Learning Coach` Step 7 Git 提权指令（移除 `/Library/Developer/CommandLineTools/usr/bin/git` 路径偏差，统一 `BypassSandbox=true` 直调 `git` 命中 `Commands outside sandbox` 白名单），并在提交前增加 5 渠道必填字段 Schema 校验防止漏写 `title`/`tag`/`viewsLabel`/`tool`/`org` 导致前端 `undefined` | `7d66668` |
-| 2026-12-29 | v1.26 | 升级 `data/config.json` 与 `scripts/discover_agent_tool_updates.py`：引入截断前负反馈/营销噪声/AI 锚点过滤、`order=pubdate+click` 双排序去重 B 站检索、`trackBilibiliQueries` 三赛道覆盖、12 条微信检索词、3 大 Personal Agent（`Claude Duet`/`OpenAI Dots`/`Grok Bot`）追踪，并将 `bio` 词 `chai` 精确化为 `chai-1/2/3/discovery` 消除 `chain` 误匹配 | 本次提交 |
+| 2026-12-29 | v1.26 | 升级 `data/config.json` 与 `scripts/discover_agent_tool_updates.py`：引入截断前负反馈/营销噪声/AI 锚点过滤、`order=pubdate+click` 双排序去重 B 站检索、`trackBilibiliQueries` 三赛道覆盖、12 条微信检索词、3 大 Personal Agent（`Claude Duet`/`OpenAI Dots`/`Grok Bot`）追踪，并将 `bio` 词 `chai` 精确化为 `chai-1/2/3/discovery` 消除 `chain` 误匹配 | `8635a3c` |
+| 2026-12-30 | v1.27 | 精选资源收藏架构设计：在 `data/config.json` 新增 `resources.bookmarkCategories` 并在前端 `DEFAULT_APP_CONFIG` 兜底；本地新增 `BOOKMARKED_RESOURCES_KEY`/`BOOKMARK_CATEGORIES_KEY`，Gist 合并新增 `bookmarked_resources`/`custom_bookmark_categories` 与 `bookmark::`/`bookmark_cat::` 墓碑协议；卡片右上角重构为 `.res-card-actions`（`☆/★` + `👎`，`.res-badges` `padding-right: 68px`），新增非嵌套 `.res-bookmark-banner`、`#resource-bookmark-bar` 与 `#bookmark-modal`（`z-index: 340`），深浅主题与移动端竖屏横滑适配，升级 `?v=20261230a` | 本次提交 |

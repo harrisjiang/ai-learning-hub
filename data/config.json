@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-30",
   "description": "AI Mastery Hub 统一配置文件（前端展示规则、打卡缺省时长、精选资源 NEW/保留规则、三赛道权重与抓源关键字统一管理；后期可直接映射为网页统一配置界面）",
   "study": {
     "dailyGoalMinutes": 120,
@@ -33,7 +33,15 @@
     "dailyTargetPerChannel": {
       "x": { "min": 3, "max": 5 },
       "wechat": { "min": 3, "max": 5 }
-    }
+    },
+    "bookmarkCategories": [
+      { "id": "core", "label": "核心必学", "icon": "🧠" },
+      { "id": "practice", "label": "动手实战", "icon": "🛠️" },
+      { "id": "architecture", "label": "架构参考", "icon": "🏗️" },
+      { "id": "tools", "label": "工具与效率", "icon": "⚡" },
+      { "id": "review", "label": "高频复盘", "icon": "🔁" },
+      { "id": "later", "label": "稍后精读", "icon": "📌" }
+    ]
   },
   "tracks": {
     "weights": {

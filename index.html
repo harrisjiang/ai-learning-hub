@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261227b" />
+  <link rel="stylesheet" href="./styles.css?v=20261230a" />
 </head>
 <body>
   <!-- Ambient Background -->
@@ -399,6 +399,7 @@
             <button class="status-seg active" data-status="all">全部 <span id="res-count-all">0</span></button>
             <button class="status-seg" data-status="todo">未完成 <span id="res-count-todo">0</span></button>
             <button class="status-seg" data-status="done">已完成 <span id="res-count-done">0</span></button>
+            <button class="status-seg status-seg-bookmark" data-status="bookmarked">⭐ 已收藏 <span id="res-count-bookmarked">0</span></button>
             <button class="status-seg" data-status="disliked">已屏蔽 <span id="res-count-disliked">0</span></button>
           </div>
         </div>
@@ -411,6 +412,7 @@
         </div>
       </div>
 
+      <div id="resource-bookmark-bar" class="resource-bookmark-bar hidden" aria-label="按收藏类别筛选"></div>
       <div id="resource-notice" class="resource-notice hidden"></div>
       <div id="resources-grid" class="resources-grid"></div>
       <nav id="resources-pagination" class="resources-pagination hidden" aria-label="精选资源分页"></nav>
@@ -652,9 +654,52 @@
     </div>
   </div>
 
+  <!-- Resource Bookmark & Category Modal -->
+  <div id="bookmark-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="收藏精选资源并选择学习类别">
+    <div class="bookmark-box glass">
+      <div class="sync-head">
+        <div>
+          <span class="eyebrow">SAVE FOR REPEATED STUDY</span>
+          <h3 id="bookmark-modal-heading">⭐ 收藏资源 · 选择学习类别</h3>
+        </div>
+        <button type="button" id="bookmark-close-btn" class="icon-btn" aria-label="关闭收藏窗口">✕</button>
+      </div>
+
+      <div id="bookmark-item-title" class="dislike-item-title"></div>
+
+      <div class="dislike-section">
+        <span class="dislike-label">选择收藏类别（便于后续按主题集中复习）：</span>
+        <div id="bookmark-categories-grid" class="bookmark-categories-grid"></div>
+      </div>
+
+      <div class="dislike-section">
+        <label class="dislike-label" for="bookmark-custom-cat-input">或新建自定义类别（同步至个人云端）</label>
+        <div class="bookmark-custom-row">
+          <input id="bookmark-custom-cat-input" class="sync-input" type="text" maxlength="16" placeholder="例如：Agent 面试 / 论文精读 / 硬件选型" autocomplete="off" />
+          <button type="button" id="bookmark-add-cat-btn" class="btn-ghost-sm">+ 添加类别</button>
+        </div>
+      </div>
+
+      <div class="dislike-section">
+        <label class="dislike-label" for="bookmark-note-input">复盘备注（选填，会展示在卡片上方便下次精读）</label>
+        <textarea id="bookmark-note-input" class="dislike-textarea" rows="2" placeholder="例如：重点反复看 State Reducer 并发合并与实战代码"></textarea>
+      </div>
+
+      <p class="sync-hint">已收藏的资源将按当前账号保存并云同步至私密 Gist；即使标记完成超过 7 天，也会永久保留在「⭐ 已收藏」中便于反复学习。</p>
+
+      <div class="bookmark-modal-actions">
+        <button type="button" id="bookmark-remove-btn" class="btn-ghost-sm bookmark-remove-btn hidden">取消收藏</button>
+        <div class="bookmark-modal-actions-right">
+          <button type="button" id="bookmark-cancel-btn" class="btn-ghost-sm">取消</button>
+          <button type="button" id="bookmark-confirm-btn" class="btn btn-primary btn-sm">⭐ 保存收藏</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./app.js?v=20261227b"></script>
+  <script type="module" src="./app.js?v=20261230a"></script>
 </body>
 </html>

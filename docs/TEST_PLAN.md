@@ -1,7 +1,7 @@
 # AI Mastery Hub · 功能测试与回归验收文档（TEST PLAN）
 
-> **文档版本**：v1.26  
-> **最后更新**：2026-12-29  
+> **文档版本**：v1.27  
+> **最后更新**：2026-12-30  
 > **对应文档**：[PRD.md](./PRD.md) · [DESIGN.md](./DESIGN.md)  
 > **维护约定**：每次修改功能需求、架构设计或修复 Bug 时，**必须**同步补充/更新 `PRD.md`、`DESIGN.md` 与本文件中的测试用例及验证记录，并在推送前执行第 1 节快速回归门禁。
 
@@ -110,6 +110,7 @@ python3 -m http.server 8765
 | `TC-08.4` | P1 | 多页分页与组合筛选 | 切换赛道、状态、搜索关键词及翻页按钮 | 页码总数准确，筛选后页码自动复位不越界 | ✅ 已验 |
 | `TC-08.5` | P0 | 资源检索溯源展示、`👎` 多选负反馈与自动抓源闭环拦截 | ① 检查资源卡片 `🔍` 检索溯源标签；② 点击某条无关文章右上角 `👎` → 多选原因并填写排除词 → 确认屏蔽；③ 切换至「已屏蔽」查看并测试「↩ 恢复」；④ 用 `discover_daily_feeds.py` 测试非 AI FDA 药政文章 vs 真实 AI 医疗文章 | ① 每张卡片展示来源渠道与命中词，弹窗展示完整 Query；② 确认后立即隐藏、计入 `已屏蔽` 并写入 Gist `disliked_resources`；③ 恢复后走 `dislike::` 墓碑不复活；④ 非 AI 传统 FDA 文章被负向词与 `missing_ai_anchor_for_bio` 双重拦截，真实 AI 医疗文章正常通过并携带完整 `discovery` 字段 | ✅ 已验 |
 | `TC-08.6` | P0 | 精选资源卡片全断点防横向溢出（含 YouTube / 微信公众号） | 分别在桌面 3 列、平板 2 列（`<=1060px`）、手机 1 列（`<=680px`）切换全部 5 个渠道（重点检查含较长 `discovery` 溯源标签的 YouTube 与微信公众号卡片） | 所有卡片严格收敛在容器宽度内、第 3 列右侧与 `👎` 按钮零裁剪；`.res-provenance` 在单行超宽时以 `...` 省略号优雅截断并保留悬停 `title` 全文；长英文/URL 自动换行 | ✅ 待浏览器目检（CSS/门禁已验） |
+| `TC-08.7` | P0 | 精选资源收藏、预设/自定义类别、复盘备注、7 日归档豁免与 Gist 合并 | ① 点击卡片右上角 `☆` 选择预设类别并填写复盘备注保存；② 新建/删除自定义类别；③ 切换 `⭐ 已收藏` 标签按类别筛选，在单渠道下点击「🌐 查看全渠道收藏」，并搜索备注/类别词；④ 模拟已完成 ≥ 7 天的已收藏资源；⑤ 执行 `mergeProgressPayloads` 校验云同步更新与 `bookmark::`/`bookmark_cat::` 墓碑防复活 | ① 卡片亮起 `★` 与类别/备注横幅（`.res-badges` 右侧预留 `68px` 不与 `☆`/`👎` 重叠）；② 自定义类别可增删并同步；③ 类别计数准确、跨全渠道跳转生效、搜索命中备注/类别；④ 满 7 天已完成项在普通列表隐藏但在 `⭐ 已收藏` 永久保留；⑤ 新时间戳覆盖旧记录，墓碑阻止旧端复活 | ✅ 单测/门禁已验（待浏览器目检） |
 
 ### TC-09 · 多用户隔离与 GitHub Gist 云同步（对应 FR-09）
 | 用例 ID | 优先级 | 测试场景 | 操作步骤 | 预期结果 | 最近状态 |
@@ -168,3 +169,4 @@ python3 -m http.server 8765
 | 2026-12-27 | 今日简报日期栏同行布局、`MM-DD` + 周几与周末高亮（TC-02.7 + 门禁） | **全部通过** | `node --check app.js`、`py_compile`、37/37 `--audit`、`ALL_JSON_OK`、`CSS_OK`、`CACHE_BUST_OK`（`?v=20261227b`）及 `WEEKDAY_MATH_OK`（`12-21`=周一、`12-26`=周六、`12-27`=周日）全绿 |
 | 2026-12-29 | 修复自动化 Git 提权与 5 渠道 Schema 规则 + 发布 `2026-12-29` 更新（门禁 + Schema 校验） | **全部通过** | `sidecar.json` 已热重载（`SIDECAR_STATUS_RUNNING`、`has_schema_rule: True`、`lastError: None`）；补全 9 条 `2026-12-29` 新资源字段（`x` 2、`youtube` 3、`blogs` 1、`wechat` 3）并通过严格 Schema 校验；`node --check app.js`、`py_compile`、37/37 `--audit`、全量 JSON 与零重复 URL 全绿 |
 | 2026-12-29 | 扩展 B 站三赛道/前置过滤、12 条微信检索词与 Personal Agents 全频道入库（TC-11.2 + 门禁） | **全部通过** | 实跑 `discover_agent_tool_updates.py` 自动过滤 35 条噪声/早报并返回 16 YT + 16 B站；修复 `chai` 误匹配 `chain`；首批补入 19 条 Personal Agent（`Claude Duet`/`OpenAI Dots`/`Grok Bot`）及三赛道 B 站精品（`blogs+3`、`youtube+6`、`bilibili+6`、`x+4` 累计 `2026-12-29` 共 28 条）；`NB-4` 增量同步至 **532/532** 全文；`node --check`、`py_compile`、37/37 `--audit`、严格 5 渠道 Schema 与零噪声泄漏断言全绿 |
+| 2026-12-30 | 精选资源收藏与分类反复学习功能（TC-08.7 + 全量门禁） | **全部通过** | `node --check app.js`、`py_compile`（7 脚本）、`fetch_clean_en_markdown.py --audit`（37/37）、`ALL_JSON_CSS_HTML_OK (cats=6, braces=954)`、`BOOKMARK_MERGE_TESTS_OK (4/4)`（验证更新覆盖、`bookmark::` 墓碑防复活、重新收藏覆盖旧墓碑、`custom_bookmark_categories` 并集与 `bookmark_cat::` 墓碑删除）全绿 |

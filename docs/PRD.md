@@ -1,7 +1,7 @@
 # AI Mastery Hub · 产品需求规格说明书（PRD）
 
-> **文档版本**：v1.26  
-> **最后更新**：2026-12-29  
+> **文档版本**：v1.27  
+> **最后更新**：2026-12-30  
 > **线上地址**：https://harrisjiang.github.io/ai-learning-hub/  
 > **维护约定**：每次新增、修改或删除功能需求/配置项时，**必须**在同一次提交中同步更新本文件（含文末变更日志）、[DESIGN.md](./DESIGN.md) 与 [TEST_PLAN.md](./TEST_PLAN.md)。
 
@@ -137,11 +137,16 @@ flowchart LR
   - 完成当天（Day 0）：保留在列表，可取消勾选或修改；
   - 次日起至第 6 天（Day 1–6）：复选框显示 `🔒` 只读锁定，不可再改状态，并提示剩余隐藏天数；
   - 满 `doneRetentionDays`（默认第 7 天起）：自动从精选资源列表隐藏归档，**但历史日历当日完成清单中永久保留**。
+- **⭐ 精选资源收藏与分类反复学习**：
+  - 每张未屏蔽资源卡片右上角与 `👎` 并列提供 `☆`/`★` 收藏按钮（`.res-card-actions`），点击弹出 `#bookmark-modal` 选择收藏类别并可填写复盘备注；
+  - `data/config.json -> resources.bookmarkCategories` 内置 6 个预设学习类别（`🧠 核心必学`、`🛠️ 动手实战`、`🏗️ 架构参考`、`⚡ 工具与效率`、`🔁 高频复盘`、`📌 稍后精读`），支持用户新建/删除**自定义类别**并按账号云同步；
+  - 状态筛选栏新增 **`⭐ 已收藏`** 标签，切换后展示类别筛选条（含计数与空态弱化）并在当前处于单渠道时提供「🌐 查看全渠道收藏」快捷跳转，同时支持搜索收藏类别名与复盘备注；
+  - **7 日归档豁免**：已收藏资源即使标记完成超过 `doneRetentionDays`（默认 7 天），仍永久保留在 `⭐ 已收藏` 视图中并标注「收藏永久保留」，方便随时反复学习。
 
 ### FR-09 · 多用户账号体系与 GitHub Private Gist 云同步（`#sync-modal`）
 - **多用户隔离**：支持添加/切换多个账号（`user_id`），每个账号绑定独立的本地命名空间与独立的 GitHub Private Gist 文件 `ai-learning-hub-progress-<user_id>.json`。
 - **多浏览器无缝同步**：配置 GitHub Fine-grained / Classic PAT（仅需 `gist` 权限）后自动防抖上传、打开页面自动拉取合并；支持生成「一键免配置登录链接（URL Hash）」在手机/其他浏览器秒登。
-- **冲突合并与墓碑机制**：合并本地与云端记录时保留所有历史完成项，同时用 `deletedItems` 时间戳墓碑确保主动删除的项目不会被旧端同步复活；支持手动 JSON 导出/导入备份。
+- **冲突合并与墓碑机制**：合并本地与云端记录时保留所有历史完成项，同时用 `deletedItems` 时间戳墓碑（含 `bookmark::` 与 `bookmark_cat::` 墓碑）确保主动删除的完成项、收藏（`bookmarked_resources`）与自定义收藏类别（`custom_bookmark_categories`）不会被旧端同步复活；支持手动 JSON 导出/导入备份（含收藏与自定义类别）。
 - **多标签状态记忆（`uiTabs`）**：所有多 Tab 页面与弹窗（Playbook 代码区 `Starter / Solution / Output` 按课记忆、站内精读主 Tab `精读讲义 / 全库原文 / 全部来源 / 图谱笔记` 按笔记本记忆、原文语言视图 `中文版 / 英文原文 / 双语对照` 按篇+全局记忆、精选资源渠道 Tab、分阶段路线赛道 Tab、总体课程计划筛选 Tab）均按用户隔离持久化至 `localStorage` 并同步至个人 Private Gist（`ui_tabs`），再次进入页面时自动停留在上次查看的 Tab，不重置回第一个 Tab。
 
 ### FR-10 · 统一配置中心（`data/config.json`）
@@ -218,4 +223,5 @@ flowchart LR
 | 2026-12-27 | v1.23 | 今日动态简报日期切换栏升级为按周分页（每次仅显示 7 天，左→右按从早到晚排列），新增 `‹`（前一周）/ `›`（后一周）切换箭头及历史周 `最新` 快捷返回按钮，移动端固定左右箭头并让日期轨道横向滚动 | `75f5325` |
 | 2026-12-27 | v1.24 | 优化今日简报周切换栏排版：桌面端与标题保持同行右对齐，日期去年代简写为 `MM-DD` 并在上方显示 `周一`–`周日`，周六/周日用暖色高亮（含选中态与深浅双主题适配） | `44598a5` |
 | 2026-12-29 | v1.25 | 修复每日 `00:30` 自动化 Git 提交被拒问题（移除误导性的 `/Library/Developer/CommandLineTools/usr/bin/git` 提示，统一使用标准 `git` + `BypassSandbox=true` 匹配宿主机白名单），在 `sidecar.json` 增加 5 渠道 JSON Schema 强校验规则防止 `undefined`，并补齐发布 `2026-12-29` 每日更新（Day 37 Evo 2 + 精选资源 + `NB-4` 增量同步至 523/523） | `7d66668` |
-| 2026-12-29 | v1.26 | 扩展 B 站三赛道抓源（`trackBilibiliQueries` + `pubdate`/`click` 双排序 + 截断前负反馈与营销噪声过滤）、将微信公众号 GitHub 检索词扩至 12 条（覆盖三赛道与个人智能体），全频道新增 **Claude Duet / OpenAI Dots / Grok Bot** Personal Agent 追踪与首批 +17 条精选入库（`NB-4` 同步至 532/532）并修复 `chai` 误匹配 `chain` | 本次提交 |
+| 2026-12-29 | v1.26 | 扩展 B 站三赛道抓源（`trackBilibiliQueries` + `pubdate`/`click` 双排序 + 截断前负反馈与营销噪声过滤）、将微信公众号 GitHub 检索词扩至 12 条（覆盖三赛道与个人智能体），全频道新增 **Claude Duet / OpenAI Dots / Grok Bot** Personal Agent 追踪与首批 +17 条精选入库（`NB-4` 同步至 532/532）并修复 `chai` 误匹配 `chain` | `8635a3c` |
+| 2026-12-30 | v1.27 | 精选资源新增「⭐ 收藏与分类反复学习」功能：`config.json` 配置 6 大预设学习类别并支持新建/删除自定义类别与复盘备注，卡片右上角 `.res-card-actions` 并列 `☆/★` 与 `👎`，新增 `⭐ 已收藏` 筛选页、类别筛选条与跨全渠道快捷跳转，已收藏项豁免 7 日完成归档，本地按用户隔离 + Gist 云同步（`bookmarked_resources`/`custom_bookmark_categories` + 墓碑）及 JSON 导入导出全打通 | 本次提交 |

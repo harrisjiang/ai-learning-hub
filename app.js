@@ -6,6 +6,8 @@ const DAILY_RECORDS_KEY = 'ai_mastery_hub_daily_records_v2';
 const TASKS_DONE_KEY = 'ai_mastery_hub_tasks_done_v2';
 const RESOURCES_KEY = 'ai_mastery_hub_resources_v1';
 const DISLIKED_RESOURCES_KEY = 'ai_mastery_hub_disliked_resources_v1';
+const BOOKMARKED_RESOURCES_KEY = 'ai_mastery_hub_bookmarked_resources_v1';
+const BOOKMARK_CATEGORIES_KEY = 'ai_mastery_hub_bookmark_categories_v1';
 const MISSIONS_KEY = 'ai_mastery_hub_missions_v1';
 const LAST_DURATION_KEY = 'ai_mastery_hub_last_duration_v1';
 const LAST_DURATION_BY_CAT_KEY = 'ai_mastery_hub_last_duration_by_cat_v1';
@@ -53,6 +55,14 @@ const DEFAULT_APP_CONFIG = {
     lockDoneAfterSameDay: true,
     pageSize: 9,
     freshnessMaxDays: 183,
+    bookmarkCategories: [
+      { id: 'core', label: '核心必学', icon: '🧠' },
+      { id: 'practice', label: '动手实战', icon: '🛠️' },
+      { id: 'architecture', label: '架构参考', icon: '🏗️' },
+      { id: 'tools', label: '工具与效率', icon: '⚡' },
+      { id: 'review', label: '高频复盘', icon: '🔁' },
+      { id: 'later', label: '稍后精读', icon: '📌' },
+    ],
   },
   reader: {
     defaultArticleLangMode: 'zh',
@@ -116,6 +126,45 @@ function getResourceDoneRetentionDays() {
 function getResourceLockAfterSameDay() {
   const v = getAppConfig().resources?.lockDoneAfterSameDay;
   return v !== false;
+}
+
+function getPresetBookmarkCategories() {
+  const list = getAppConfig().resources?.bookmarkCategories;
+  if (Array.isArray(list) && list.length) {
+    return list
+      .filter((c) => c && c.id && c.label)
+      .map((c) => ({ id: String(c.id), label: String(c.label), icon: c.icon ? String(c.icon) : '🏷️' }));
+  }
+  return DEFAULT_APP_CONFIG.resources.bookmarkCategories.map((c) => ({ ...c }));
+}
+
+function getAllBookmarkCategories() {
+  const seen = new Set();
+  const out = [];
+  getPresetBookmarkCategories().forEach((c) => {
+    if (seen.has(c.id)) return;
+    seen.add(c.id);
+    out.push({ ...c, isCustom: false });
+  });
+  (Array.isArray(state.customBookmarkCategories) ? state.customBookmarkCategories : []).forEach((c) => {
+    if (!c || !c.id || !c.label || seen.has(String(c.id))) return;
+    seen.add(String(c.id));
+    out.push({
+      id: String(c.id),
+      label: String(c.label),
+      icon: c.icon ? String(c.icon) : '🏷️',
+      createdAt: c.createdAt || '',
+      isCustom: true,
+    });
+  });
+  return out;
+}
+
+function getBookmarkCategoryMeta(categoryId, fallbackLabel = '') {
+  const id = categoryId ? String(categoryId) : 'core';
+  const match = getAllBookmarkCategories().find((c) => c.id === id);
+  if (match) return match;
+  return { id, label: fallbackLabel || '已收藏', icon: '🏷️', isCustom: true };
 }
 
 function getLocalDateStr(d = new Date()) {
@@ -204,6 +253,8 @@ const state = {
   completedTasks: {}, // { 'w1-t0': { date, completedAt } }
   completedResources: {}, // { resId: { date, completedAt } }
   dislikedResources: {}, // { resId: { id, url, title, platform, track, author, discovery, reasons, excludeKeywords, note, dislikedAt } }
+  bookmarkedResources: {}, // { resId: { id, url, title, platform, track, author, categoryId, categoryLabel, note, bookmarkedAt, updatedAt } }
+  customBookmarkCategories: [], // [{ id, label, icon, createdAt }]
   missionsDone: {}, // { 'YYYY-MM-DD': { input40: true } }
   completedDays: [], // ['YYYY-MM-DD', ...] dates where all 3 missions completed for active user
   dayLessonMap: {}, // { 'YYYY-MM-DD': dayNumber } per-user lesson assignment history
@@ -214,6 +265,8 @@ const state = {
   platformFilter: 'all',
   resourceTrackFilter: 'all',
   resourceStatusFilter: 'all',
+  resourceBookmarkCategoryFilter: 'all',
+  lastBookmarkCategoryId: 'core',
   resourceSearch: '',
   resourcePage: 1,
   resourcePageSize: 9,
@@ -476,6 +529,9 @@ function loadLocalState() {
     state.completedTasks = JSON.parse(localStorage.getItem(storageKeyForUser(TASKS_DONE_KEY, uid)) || '{}');
     state.completedResources = JSON.parse(localStorage.getItem(storageKeyForUser(RESOURCES_KEY, uid)) || '{}');
     state.dislikedResources = JSON.parse(localStorage.getItem(storageKeyForUser(DISLIKED_RESOURCES_KEY, uid)) || '{}');
+    state.bookmarkedResources = JSON.parse(localStorage.getItem(storageKeyForUser(BOOKMARKED_RESOURCES_KEY, uid)) || '{}');
+    const savedBookmarkCats = JSON.parse(localStorage.getItem(storageKeyForUser(BOOKMARK_CATEGORIES_KEY, uid)) || '[]');
+    state.customBookmarkCategories = Array.isArray(savedBookmarkCats) ? savedBookmarkCats : [];
     state.missionsDone = JSON.parse(localStorage.getItem(storageKeyForUser(MISSIONS_KEY, uid)) || '{}');
     state.completedDays = JSON.parse(localStorage.getItem(storageKeyForUser(COMPLETED_DAYS_KEY, uid)) || '[]');
     state.dayLessonMap = JSON.parse(localStorage.getItem(storageKeyForUser(DAY_LESSON_MAP_KEY, uid)) || '{}');
@@ -505,6 +561,8 @@ function loadLocalState() {
     state.completedTasks = {};
     state.completedResources = {};
     state.dislikedResources = {};
+    state.bookmarkedResources = {};
+    state.customBookmarkCategories = [];
     state.missionsDone = {};
     state.completedDays = [];
     state.dayLessonMap = {};
@@ -539,6 +597,8 @@ function saveLocalState(skipCloudSync = false) {
   localStorage.setItem(storageKeyForUser(TASKS_DONE_KEY, uid), JSON.stringify(state.completedTasks));
   localStorage.setItem(storageKeyForUser(RESOURCES_KEY, uid), JSON.stringify(state.completedResources));
   localStorage.setItem(storageKeyForUser(DISLIKED_RESOURCES_KEY, uid), JSON.stringify(state.dislikedResources || {}));
+  localStorage.setItem(storageKeyForUser(BOOKMARKED_RESOURCES_KEY, uid), JSON.stringify(state.bookmarkedResources || {}));
+  localStorage.setItem(storageKeyForUser(BOOKMARK_CATEGORIES_KEY, uid), JSON.stringify(state.customBookmarkCategories || []));
   localStorage.setItem(storageKeyForUser(MISSIONS_KEY, uid), JSON.stringify(state.missionsDone));
   localStorage.setItem(storageKeyForUser(COMPLETED_DAYS_KEY, uid), JSON.stringify(state.completedDays));
   localStorage.setItem(storageKeyForUser(DAY_LESSON_MAP_KEY, uid), JSON.stringify(state.dayLessonMap || {}));
@@ -578,6 +638,8 @@ function buildProgressPayload() {
     completed_tasks: state.completedTasks,
     completed_resources: state.completedResources,
     disliked_resources: state.dislikedResources || {},
+    bookmarked_resources: state.bookmarkedResources || {},
+    custom_bookmark_categories: state.customBookmarkCategories || [],
     missions_done: state.missionsDone,
     completed_days: recomputeCompletedDays(),
     day_lesson_map: state.dayLessonMap || {},
@@ -644,6 +706,39 @@ function mergeProgressPayloads(local, remote) {
   };
   mergeDislikes(local.disliked_resources);
   mergeDislikes(remote.disliked_resources);
+
+  // 3c. Merge bookmarked_resources (respecting 'bookmark::' undo tombstones)
+  const bookmarked = {};
+  const mergeBookmarks = (src, preferOnTie) => {
+    Object.entries(src || {}).forEach(([k, v]) => {
+      if (!v || typeof v !== 'object') return;
+      const ts = v.updatedAt || v.bookmarkedAt || '';
+      if (isDeletedAfter(`bookmark::${k}`, ts)) return;
+      const existingTs = bookmarked[k]?.updatedAt || bookmarked[k]?.bookmarkedAt || '';
+      if (!bookmarked[k] || (preferOnTie ? String(ts) >= String(existingTs) : String(ts) > String(existingTs))) {
+        bookmarked[k] = v;
+      }
+    });
+  };
+  mergeBookmarks(local.bookmarked_resources, true);
+  mergeBookmarks(remote.bookmarked_resources, false);
+
+  // 3d. Merge custom_bookmark_categories (union by id, respecting 'bookmark_cat::' tombstones)
+  const customCatMap = new Map();
+  const mergeCustomCats = (arr) => {
+    (Array.isArray(arr) ? arr : []).forEach((c) => {
+      if (!c || !c.id || !c.label) return;
+      const ts = c.createdAt || '';
+      if (isDeletedAfter(`bookmark_cat::${c.id}`, ts)) return;
+      const prev = customCatMap.get(c.id);
+      if (!prev || String(ts) > String(prev.createdAt || '')) {
+        customCatMap.set(c.id, { id: String(c.id), label: String(c.label), icon: c.icon || '🏷️', createdAt: ts });
+      }
+    });
+  };
+  mergeCustomCats(local.custom_bookmark_categories);
+  mergeCustomCats(remote.custom_bookmark_categories);
+  const mergedCustomBookmarkCategories = Array.from(customCatMap.values());
 
   // 4. Merge missions_done
   const missions = {};
@@ -806,6 +901,8 @@ function mergeProgressPayloads(local, remote) {
     completed_tasks: tasks,
     completed_resources: resources,
     disliked_resources: disliked,
+    bookmarked_resources: bookmarked,
+    custom_bookmark_categories: mergedCustomBookmarkCategories,
     missions_done: missions,
     completed_days: Array.from(mergedCompletedSet).sort(),
     day_lesson_map: mergedDayLessonMap,
@@ -840,6 +937,12 @@ function applyProgressPayload(payload) {
   state.dislikedResources = payload.disliked_resources && typeof payload.disliked_resources === 'object'
     ? { ...payload.disliked_resources }
     : {};
+  state.bookmarkedResources = payload.bookmarked_resources && typeof payload.bookmarked_resources === 'object'
+    ? { ...payload.bookmarked_resources }
+    : {};
+  state.customBookmarkCategories = Array.isArray(payload.custom_bookmark_categories)
+    ? payload.custom_bookmark_categories.map((c) => ({ ...c }))
+    : [];
   state.missionsDone = payload.missions_done || {};
   state.completedDays = Array.isArray(payload.completed_days) ? [...payload.completed_days] : [];
   state.dayLessonMap =
@@ -4541,6 +4644,84 @@ function renderResourcesPagination(totalItems, totalPages, startIdx, endIdx) {
   });
 }
 
+function matchesResourceSearch(it, q) {
+  if (!q) return true;
+  if (it.searchBlob.includes(q)) return true;
+  const bm = state.bookmarkedResources?.[it.id];
+  if (!bm) return false;
+  return `${bm.categoryLabel || ''} ${bm.note || ''}`.toLowerCase().includes(q);
+}
+
+function renderResourceBookmarkBar(bookmarkedItems, allPlatformBookmarkedCount, pf) {
+  const bar = $('#resource-bookmark-bar');
+  if (!bar) return;
+  if (state.resourceStatusFilter !== 'bookmarked') {
+    bar.classList.add('hidden');
+    bar.innerHTML = '';
+    return;
+  }
+
+  const countByCat = {};
+  const catList = getAllBookmarkCategories().map((c) => ({ ...c }));
+  const knownIds = new Set(catList.map((c) => c.id));
+  bookmarkedItems.forEach((it) => {
+    const bm = state.bookmarkedResources?.[it.id];
+    const cid = bm?.categoryId || 'core';
+    countByCat[cid] = (countByCat[cid] || 0) + 1;
+    if (!knownIds.has(cid)) {
+      knownIds.add(cid);
+      catList.push({
+        id: cid,
+        label: bm?.categoryLabel || '已收藏',
+        icon: '🏷️',
+        isCustom: true,
+      });
+    }
+  });
+
+  if (state.resourceBookmarkCategoryFilter !== 'all' && !knownIds.has(state.resourceBookmarkCategoryFilter)) {
+    state.resourceBookmarkCategoryFilter = 'all';
+  }
+
+  const activeCat = state.resourceBookmarkCategoryFilter;
+  const chipsHtml = [
+    `<button type="button" class="bm-cat-filter-chip${activeCat === 'all' ? ' active' : ''}" data-bm-cat="all">全部收藏 <span>${bookmarkedItems.length}</span></button>`,
+    ...catList.map((cat) => {
+      const cnt = countByCat[cat.id] || 0;
+      return `<button type="button" class="bm-cat-filter-chip${activeCat === cat.id ? ' active' : ''}${cnt === 0 ? ' is-empty' : ''}" data-bm-cat="${escapeHtml(cat.id)}">${escapeHtml(cat.icon)} ${escapeHtml(cat.label)} <span>${cnt}</span></button>`;
+    }),
+  ].join('');
+
+  const crossPlatformHtml =
+    pf !== 'all' && allPlatformBookmarkedCount > bookmarkedItems.length
+      ? `<button type="button" class="bm-cross-platform-btn" id="bm-show-all-platforms-btn">🌐 查看全渠道收藏 (${allPlatformBookmarkedCount})</button>`
+      : '';
+
+  bar.innerHTML = `${chipsHtml}${crossPlatformHtml}`;
+  bar.classList.remove('hidden');
+
+  bar.querySelectorAll('[data-bm-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.resourceBookmarkCategoryFilter = btn.dataset.bmCat || 'all';
+      state.resourcePage = 1;
+      renderResources();
+    });
+  });
+
+  const crossBtn = $('#bm-show-all-platforms-btn');
+  if (crossBtn) {
+    crossBtn.addEventListener('click', () => {
+      state.platformFilter = 'all';
+      state.resourcePage = 1;
+      syncTabButtonActiveStates();
+      state.uiTabs = normalizeUiTabs(state.uiTabs);
+      state.uiTabs.platformFilter = 'all';
+      persistUiTabs(true);
+      renderResources();
+    });
+  }
+}
+
 function renderResources() {
   const q = state.resourceSearch.trim().toLowerCase();
   const pf = state.platformFilter;
@@ -4565,8 +4746,17 @@ function renderResources() {
     return true;
   });
 
-  const searchedBeforeTrackAll = q ? platformScoped.filter((it) => it.searchBlob.includes(q)) : platformScoped;
+  const searchedBeforeTrackAll = q ? platformScoped.filter((it) => matchesResourceSearch(it, q)) : platformScoped;
   const searchedBeforeTrack = searchedBeforeTrackAll.filter((it) => !state.dislikedResources?.[it.id]);
+
+  // Bookmarked items are NEVER auto-hidden after 7 days of completion so they remain available for repeated study
+  const bookmarkedPlatformAll = platformScopedAll.filter(
+    (it) => Boolean(state.bookmarkedResources?.[it.id]) && !state.dislikedResources?.[it.id] && matchesResourceSearch(it, q)
+  );
+  const bookmarkedItems = tf === 'all' ? bookmarkedPlatformAll : bookmarkedPlatformAll.filter((it) => it.track === tf);
+  const allPlatformBookmarkedCount = allItems.filter(
+    (it) => Boolean(state.bookmarkedResources?.[it.id]) && !state.dislikedResources?.[it.id]
+  ).length;
 
   // Live track breakdown counts for current platform & search (active display list, excluding disliked)
   $('#res-track-all').textContent = searchedBeforeTrack.length;
@@ -4586,6 +4776,8 @@ function renderResources() {
   $('#res-count-all').textContent = totalCount;
   $('#res-count-todo').textContent = todoCount;
   $('#res-count-done').textContent = doneCount;
+  const bmCountEl = $('#res-count-bookmarked');
+  if (bmCountEl) bmCountEl.textContent = bookmarkedItems.length;
   const disCountEl = $('#res-count-disliked');
   if (disCountEl) disCountEl.textContent = dislikedItems.length;
   $('#res-progress-text').textContent = archivedCount
@@ -4593,27 +4785,49 @@ function renderResources() {
     : `${doneCount}/${totalCount} · ${pct}%`;
   $('#res-progress-bar').style.width = `${pct}%`;
 
-  const visibleSource = sf === 'disliked' ? dislikedItems : searched;
+  renderResourceBookmarkBar(bookmarkedItems, allPlatformBookmarkedCount, pf);
+
+  const visibleSource = sf === 'disliked' ? dislikedItems : sf === 'bookmarked' ? bookmarkedItems : searched;
   const visible = visibleSource
     .filter((it) => {
       if (sf === 'disliked') return true;
+      if (sf === 'bookmarked') {
+        const bmCatFilter = state.resourceBookmarkCategoryFilter;
+        if (bmCatFilter === 'all') return true;
+        return (state.bookmarkedResources?.[it.id]?.categoryId || 'core') === bmCatFilter;
+      }
       const isDone = Boolean(state.completedResources[it.id]);
       if (sf === 'done') return isDone;
       if (sf === 'todo') return !isDone;
       return true;
     })
-    .map((it, idx) => ({
-      it,
-      idx,
-      isNew: sf === 'disliked' ? 0 : isResourceNewToday(it, today) ? 1 : 0,
-      sortDate: parseResourceSortDate(it.addedDate || it.dateLabel),
-    }))
-    .sort((a, b) => (b.isNew !== a.isNew ? b.isNew - a.isNew : b.sortDate !== a.sortDate ? b.sortDate - a.sortDate : a.idx - b.idx))
+    .map((it, idx) => {
+      const bm = state.bookmarkedResources?.[it.id];
+      return {
+        it,
+        idx,
+        isNew: sf === 'disliked' || sf === 'bookmarked' ? 0 : isResourceNewToday(it, today) ? 1 : 0,
+        sortDate: parseResourceSortDate(it.addedDate || it.dateLabel),
+        bmTime: String(bm?.updatedAt || bm?.bookmarkedAt || ''),
+      };
+    })
+    .sort((a, b) => {
+      if (sf === 'bookmarked') {
+        return a.bmTime !== b.bmTime ? b.bmTime.localeCompare(a.bmTime) : a.idx - b.idx;
+      }
+      return b.isNew !== a.isNew ? b.isNew - a.isNew : b.sortDate !== a.sortDate ? b.sortDate - a.sortDate : a.idx - b.idx;
+    })
     .map((x) => x.it);
 
   if (!visible.length) {
     const emptyMsg =
-      sf === 'disliked'
+      sf === 'bookmarked'
+        ? bookmarkedItems.length === 0 && allPlatformBookmarkedCount > 0 && pf !== 'all'
+          ? `当前渠道下暂无已收藏资源（全渠道共 ${allPlatformBookmarkedCount} 条收藏）。点击上方「查看全渠道收藏」或切换到「全部精选」即可查看。`
+          : state.resourceBookmarkCategoryFilter !== 'all'
+          ? '该收藏类别下暂无资源，点击「全部收藏」查看其他类别，或在任意资源卡片右上角点击 ☆ 加入本类别。'
+          : '还没有收藏的精选资源。点击任意资源卡片右上角的 ☆ 按钮，即可按类别收藏，方便后续反复学习！'
+        : sf === 'disliked'
         ? '目前没有已屏蔽的资源。点击任意资源卡片右上角的 👎 按钮，可标记不喜欢并选择原因以优化后续检索。'
         : sf === 'done'
         ? archivedCount
@@ -4642,6 +4856,9 @@ function renderResources() {
       const isLocked = cs.isLocked;
       const dislikeRec = state.dislikedResources?.[it.id] || null;
       const isDisliked = Boolean(dislikeRec);
+      const bookmarkRec = !isDisliked ? state.bookmarkedResources?.[it.id] || null : null;
+      const isBookmarked = Boolean(bookmarkRec);
+      const bmCat = isBookmarked ? getBookmarkCategoryMeta(bookmarkRec.categoryId, bookmarkRec.categoryLabel) : null;
       const isNewToday = !isDisliked && isResourceNewToday(it, today);
       const newDays = getNewBadgeDays();
       const newTitle = newDays <= 1 ? '今日新更新入库' : `近 ${newDays} 天内新更新入库`;
@@ -4650,7 +4867,9 @@ function renderResources() {
         : '';
       const rec = cs.rec;
       const doneStamp = isDone
-        ? isLocked
+        ? cs.isArchived
+          ? `<span class="res-done-time locked">✓ 已学 · 完成于 ${cs.doneDate}${rec.minutes ? ` · ${rec.minutes}m` : ''} · 收藏永久保留</span>`
+          : isLocked
           ? `<span class="res-done-time locked">🔒 已锁定 · 完成于 ${cs.doneDate}${rec.minutes ? ` · ${rec.minutes}m` : ''} · ${cs.daysLeft}天后隐藏</span>`
           : `<span class="res-done-time">✓ 完成于 ${formatShortTime(rec.completedAt)}${rec.minutes ? ` · ${rec.minutes}m` : ''} · 今日可修改</span>`
         : '';
@@ -4660,6 +4879,12 @@ function renderResources() {
         ? '点击取消今日完成状态'
         : '点击复选框标记已完成';
       const provHtml = formatDiscoverySummaryHtml(it.discovery);
+      const bookmarkBannerHtml = isBookmarked
+        ? `<div class="res-bookmark-banner">
+            <span class="res-bookmark-cat-pill">⭐ ${escapeHtml(bmCat.icon)} ${escapeHtml(bmCat.label)}</span>
+            ${bookmarkRec.note ? `<span class="res-bookmark-note">${escapeHtml(bookmarkRec.note)}</span>` : ''}
+          </div>`
+        : '';
       const dislikeInfoHtml = isDisliked
         ? `<div class="res-disliked-banner">
             <strong>👎 已屏蔽</strong>：${(dislikeRec.reasons || []).map((r) => escapeHtml(DISLIKE_REASON_LABELS[r] || r)).join(' · ') || '已标记不喜欢'}
@@ -4677,6 +4902,7 @@ function renderResources() {
         ${provHtml}
         <p class="res-summary">${it.summary}</p>
         ${it.excerpt ? `<blockquote class="res-excerpt">“${escapeHtml(it.excerpt)}”</blockquote>` : ''}
+        ${bookmarkBannerHtml}
         ${dislikeInfoHtml}
         ${doneStamp}
         ${it.url ? `<span class="res-link">${it.linkText}</span>` : `<button type="button" class="copy-btn" data-copy="${it.copyKeyword}">复制搜一搜关键词</button>`}
@@ -4685,14 +4911,18 @@ function renderResources() {
       const bodyTag = it.url
         ? `<a class="res-body" href="${it.url}" target="_blank" rel="noopener noreferrer"${extAttr}>${bodyInner}</a>`
         : `<div class="res-body">${bodyInner}</div>`;
+      const bookmarkActionBtn = !isDisliked
+        ? `<button type="button" class="res-bookmark-btn${isBookmarked ? ' active' : ''}" data-bookmark-id="${encodeURIComponent(it.id)}" aria-label="${isBookmarked ? '管理收藏：' : '收藏：'}${escapeHtml(it.title)}" title="${isBookmarked ? escapeHtml(`已收藏至「${bmCat.label}」· 点击修改类别/备注或取消收藏`) : '收藏此资源并选择学习类别'}">${isBookmarked ? '★' : '☆'}</button>`
+        : '';
       const feedbackActionBtn = isDisliked
         ? `<button type="button" class="res-undo-dislike-btn" data-undo-dislike="${encodeURIComponent(it.id)}" title="撤销屏蔽并恢复显示">↩ 恢复</button>`
         : `<button type="button" class="res-dislike-btn" data-dislike-id="${encodeURIComponent(it.id)}" aria-label="不喜欢：${escapeHtml(it.title)}" title="不喜欢此来源并选择原因（优化后续检索）">👎</button>`;
+      const cardActionsHtml = `<div class="res-card-actions">${bookmarkActionBtn}${feedbackActionBtn}</div>`;
       return `
-        <article class="res-card glass spotlight ${isDone ? 'done' : ''} ${isLocked ? 'locked' : ''}${isNewToday ? ' is-new' : ''}${isDisliked ? ' disliked' : ''}" data-track="${it.track}">
+        <article class="res-card glass spotlight ${isDone ? 'done' : ''} ${isLocked ? 'locked' : ''}${isNewToday ? ' is-new' : ''}${isBookmarked ? ' bookmarked' : ''}${isDisliked ? ' disliked' : ''}" data-track="${it.track}">
           <button type="button" class="res-check ${isLocked ? 'locked' : ''}" data-resid="${encodeURIComponent(it.id)}" ${isLocked || isDisliked ? 'disabled aria-disabled="true"' : ''} aria-label="标记完成：${it.title}" title="${escapeHtml(checkTitle)}">${isLocked ? '🔒' : isDone ? '✓' : ''}</button>
           ${bodyTag}
-          ${feedbackActionBtn}
+          ${cardActionsHtml}
         </article>`;
     })
     .join('');
@@ -4702,6 +4932,14 @@ function renderResources() {
       e.stopPropagation();
       const item = allMap[decodeURIComponent(btn.dataset.resid)];
       if (item) toggleResourceDone(item);
+    });
+  });
+
+  $$('#resources-grid [data-bookmark-id]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const item = allMap[decodeURIComponent(btn.dataset.bookmarkId)];
+      if (item) openBookmarkModal(item);
     });
   });
 
@@ -4977,7 +5215,9 @@ function initProgressIO() {
       daily_records: state.dailyRecords,
       completed_tasks: state.completedTasks,
       completed_resources: state.completedResources,
-    disliked_resources: state.dislikedResources || {},
+      disliked_resources: state.dislikedResources || {},
+      bookmarked_resources: state.bookmarkedResources || {},
+      custom_bookmark_categories: state.customBookmarkCategories || [],
       missions_done: state.missionsDone,
       kb_notes: state.kbNotes,
       exported_at: new Date().toISOString(),
@@ -5003,6 +5243,19 @@ function initProgressIO() {
       }
       if (data.completed_resources && typeof data.completed_resources === 'object') {
         state.completedResources = { ...state.completedResources, ...data.completed_resources };
+      }
+      if (data.disliked_resources && typeof data.disliked_resources === 'object') {
+        state.dislikedResources = { ...state.dislikedResources, ...data.disliked_resources };
+      }
+      if (data.bookmarked_resources && typeof data.bookmarked_resources === 'object') {
+        state.bookmarkedResources = { ...state.bookmarkedResources, ...data.bookmarked_resources };
+      }
+      if (Array.isArray(data.custom_bookmark_categories)) {
+        const catMap = new Map();
+        [...(state.customBookmarkCategories || []), ...data.custom_bookmark_categories].forEach((c) => {
+          if (c && c.id && c.label) catMap.set(String(c.id), { ...c, id: String(c.id), label: String(c.label) });
+        });
+        state.customBookmarkCategories = Array.from(catMap.values());
       }
       if (data.missions_done && typeof data.missions_done === 'object') {
         state.missionsDone = { ...state.missionsDone, ...data.missions_done };
@@ -5903,6 +6156,184 @@ function initDislikeModal() {
   });
 }
 
+let pendingBookmarkItem = null;
+let selectedBookmarkCatId = 'core';
+
+function renderBookmarkCategoryChips() {
+  const grid = $('#bookmark-categories-grid');
+  if (!grid) return;
+  const cats = getAllBookmarkCategories();
+  if (!cats.some((c) => c.id === selectedBookmarkCatId)) {
+    selectedBookmarkCatId = cats[0]?.id || 'core';
+  }
+  grid.innerHTML = cats
+    .map((c) => {
+      const delHtml = c.isCustom
+        ? `<span class="bm-cat-del" data-del-bm-cat="${escapeHtml(c.id)}" title="删除此自定义类别" aria-label="删除类别 ${escapeHtml(c.label)}">×</span>`
+        : '';
+      return `<button type="button" class="bookmark-cat-chip${c.id === selectedBookmarkCatId ? ' active' : ''}" data-bm-cat-select="${escapeHtml(c.id)}">${escapeHtml(c.icon)} ${escapeHtml(c.label)}${delHtml}</button>`;
+    })
+    .join('');
+
+  grid.querySelectorAll('[data-bm-cat-select]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      selectedBookmarkCatId = chip.dataset.bmCatSelect;
+      renderBookmarkCategoryChips();
+    });
+  });
+
+  grid.querySelectorAll('[data-del-bm-cat]').forEach((delBtn) => {
+    delBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const catId = delBtn.dataset.delBmCat;
+      const target = (state.customBookmarkCategories || []).find((c) => String(c.id) === catId);
+      state.customBookmarkCategories = (state.customBookmarkCategories || []).filter((c) => String(c.id) !== catId);
+      state.deletedItems[`bookmark_cat::${catId}`] = new Date().toISOString();
+      if (selectedBookmarkCatId === catId) {
+        selectedBookmarkCatId = getPresetBookmarkCategories()[0]?.id || 'core';
+      }
+      saveLocalState();
+      renderBookmarkCategoryChips();
+      renderResources();
+      showToast(`已删除自定义类别${target?.label ? `「${target.label}」` : ''}`);
+    });
+  });
+}
+
+function openBookmarkModal(item) {
+  const modal = $('#bookmark-modal');
+  if (!modal || !item) return;
+  pendingBookmarkItem = item;
+  const existing = state.bookmarkedResources?.[item.id] || null;
+
+  const heading = $('#bookmark-modal-heading');
+  if (heading) {
+    heading.textContent = existing ? '⭐ 编辑收藏类别与备注' : '⭐ 收藏资源 · 选择学习类别';
+  }
+  const titleEl = $('#bookmark-item-title');
+  if (titleEl) {
+    titleEl.innerHTML = `${renderTrackBadge(item.track, true)} <strong>${escapeHtml(item.title)}</strong>`;
+  }
+
+  selectedBookmarkCatId =
+    existing?.categoryId || state.lastBookmarkCategoryId || getPresetBookmarkCategories()[0]?.id || 'core';
+  renderBookmarkCategoryChips();
+
+  const noteInput = $('#bookmark-note-input');
+  if (noteInput) noteInput.value = existing?.note || '';
+  const customInput = $('#bookmark-custom-cat-input');
+  if (customInput) customInput.value = '';
+  const removeBtn = $('#bookmark-remove-btn');
+  if (removeBtn) removeBtn.classList.toggle('hidden', !existing);
+
+  modal.classList.remove('hidden');
+}
+
+function closeBookmarkModal() {
+  pendingBookmarkItem = null;
+  $('#bookmark-modal')?.classList.add('hidden');
+}
+
+function handleAddCustomBookmarkCategory() {
+  const input = $('#bookmark-custom-cat-input');
+  if (!input) return;
+  const label = input.value.trim();
+  if (!label) {
+    showToast('请输入自定义类别名称');
+    return;
+  }
+  if (label.length > 16) {
+    showToast('类别名称最多 16 个字符');
+    return;
+  }
+  const existing = getAllBookmarkCategories().find((c) => c.label.toLowerCase() === label.toLowerCase());
+  if (existing) {
+    selectedBookmarkCatId = existing.id;
+    input.value = '';
+    renderBookmarkCategoryChips();
+    showToast(`已选中已有类别「${existing.label}」`);
+    return;
+  }
+  const newCat = {
+    id: `custom_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+    label,
+    icon: '🏷️',
+    createdAt: new Date().toISOString(),
+  };
+  state.customBookmarkCategories = Array.isArray(state.customBookmarkCategories)
+    ? [...state.customBookmarkCategories, newCat]
+    : [newCat];
+  delete state.deletedItems[`bookmark_cat::${newCat.id}`];
+  selectedBookmarkCatId = newCat.id;
+  input.value = '';
+  saveLocalState();
+  renderBookmarkCategoryChips();
+  showToast(`✅ 已新增类别「${label}」`);
+}
+
+function initBookmarkModal() {
+  const modal = $('#bookmark-modal');
+  if (!modal) return;
+  $('#bookmark-close-btn')?.addEventListener('click', closeBookmarkModal);
+  $('#bookmark-cancel-btn')?.addEventListener('click', closeBookmarkModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeBookmarkModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeBookmarkModal();
+  });
+
+  $('#bookmark-add-cat-btn')?.addEventListener('click', handleAddCustomBookmarkCategory);
+  $('#bookmark-custom-cat-input')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleAddCustomBookmarkCategory();
+    }
+  });
+
+  $('#bookmark-confirm-btn')?.addEventListener('click', () => {
+    if (!pendingBookmarkItem) return;
+    const it = pendingBookmarkItem;
+    const existing = state.bookmarkedResources?.[it.id] || null;
+    const catMeta = getBookmarkCategoryMeta(selectedBookmarkCatId, existing?.categoryLabel || '');
+    const note = ($('#bookmark-note-input')?.value || '').trim();
+    const now = new Date().toISOString();
+    state.bookmarkedResources = state.bookmarkedResources || {};
+    state.bookmarkedResources[it.id] = {
+      id: it.id,
+      url: it.url,
+      title: it.title,
+      platform: it.platform,
+      track: it.track,
+      author: it.author || '',
+      categoryId: catMeta.id,
+      categoryLabel: catMeta.label,
+      note,
+      bookmarkedAt: existing?.bookmarkedAt || now,
+      updatedAt: now,
+    };
+    state.lastBookmarkCategoryId = catMeta.id;
+    delete state.deletedItems[`bookmark::${it.id}`];
+    saveLocalState();
+    closeBookmarkModal();
+    renderResources();
+    showToast(`⭐ 已收藏至「${catMeta.icon} ${catMeta.label}」`);
+  });
+
+  $('#bookmark-remove-btn')?.addEventListener('click', () => {
+    if (!pendingBookmarkItem) return;
+    const id = pendingBookmarkItem.id;
+    if (state.bookmarkedResources?.[id]) {
+      delete state.bookmarkedResources[id];
+      state.deletedItems[`bookmark::${id}`] = new Date().toISOString();
+    }
+    saveLocalState();
+    closeBookmarkModal();
+    renderResources();
+    showToast('已取消收藏');
+  });
+}
+
 /* ---------- Bootstrap ---------- */
 async function init() {
   initTheme();
@@ -5929,6 +6360,7 @@ async function init() {
     initTimer();
     initDurationModal();
     initDislikeModal();
+    initBookmarkModal();
     initKbReader();
     initPracticePlaybook();
     initCurriculumModal();
