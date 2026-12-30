@@ -7,7 +7,7 @@
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 532,
+    "totalSources": 535,
     "paceMode": "continuous_atomic_with_systematic_courses"
   },
   "tracks": [
@@ -98,7 +98,7 @@
       "title": "4. AI原生软件工程与全栈开发实践",
       "category": "核心底座",
       "track": "coding",
-      "sources": 158,
+      "sources": 161,
       "artifacts": [
         "信息图"
       ],
@@ -596,6 +596,72 @@
   ],
   "resources": {
     "youtube": [
+      {
+        "title": "The NEW Google Antigravity is Insane (Master it in 15 Minutes)",
+        "channel": "Make First Million - Badar Munir",
+        "url": "https://www.youtube.com/watch?v=isuCYS-aiIg",
+        "viewsLabel": "2.7万+ 播放",
+        "tool": "Google Antigravity",
+        "track": "coding",
+        "publishDate": "2026-12-29",
+        "addedDate": "2026-12-31",
+        "summary": "15 分钟速通新版 Google Antigravity 核心能力与多步骤工程自动化工作流（已同步入库 NB-4）。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Google Antigravity tutorial new features 2026",
+          "matchedKeywords": [
+            "antigravity",
+            "google antigravity"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-31"
+        }
+      },
+      {
+        "title": "The Creator of Claude Code Just Revealed His Secret Workflow",
+        "channel": "Alex Finn",
+        "url": "https://www.youtube.com/watch?v=e482MEAbCB4",
+        "viewsLabel": "1.6万+ 播放",
+        "tool": "Claude Code",
+        "track": "coding",
+        "publishDate": "2026-12-29",
+        "addedDate": "2026-12-31",
+        "summary": "拆解 Claude Code 创建者公开的 12 条高阶实战技巧与日常工程协作习惯（已同步入库 NB-4）。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Code new features tutorial 2026",
+          "matchedKeywords": [
+            "claude",
+            "claude code"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31"
+        }
+      },
+      {
+        "title": "Claude's New Apps are Amazing (Use These 7)",
+        "channel": "Ben AI",
+        "url": "https://www.youtube.com/watch?v=Wpu8ANU-iAY",
+        "viewsLabel": "21.3万+ 播放",
+        "tool": "Claude / Claude Code",
+        "track": "coding",
+        "publishDate": "2026-12-26",
+        "addedDate": "2026-12-31",
+        "summary": "高播放实测（21.3万+）盘点 2026 年底 Claude 最新 7 个高效应用与生态工作流组合（已同步入库 NB-4）。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Explore Meetings new feature tutorial 2026",
+          "matchedKeywords": [
+            "claude"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2026-12-31"
+        }
+      },
       {
         "title": "How to get the most out of Claude Duet",
         "channel": "Claude",
@@ -1414,6 +1480,29 @@
       }
     ],
     "bilibili": [
+      {
+        "title": "15.8万星开源免费！10分钟上手 Orca：自带中文＋同屏调度 Codex、Claude Code、Antigravity 与 Cursor 并发实战",
+        "author": "硅基团子",
+        "bvid": "BV1WUkmzPEzo",
+        "url": "https://www.bilibili.com/video/BV1WUkmzPEzo/",
+        "tag": "多 Agent 工作台 · 1.2万播放",
+        "track": "coding",
+        "publishDate": "2026-12-07",
+        "addedDate": "2026-12-31",
+        "summary": "实操演示开源多智能体开发工作台 Orca（v1.4.291），同屏调度 Codex、Claude Code、Antigravity 与 Cursor 并发交付并避免目录冲突。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Antigravity 最新功能 实战",
+          "matchedKeywords": [
+            "antigravity"
+          ],
+          "aiAnchors": [
+            "智能体",
+            "模型"
+          ],
+          "discoveredAt": "2026-12-31"
+        }
+      },
       {
         "title": "我把Codex换成了Antigravity：6大核心功能实测，Rules/Plan/Grill-me/Boost/Teamwork/Goal，附避坑清单",
         "author": "Deepseek插件",
@@ -2627,6 +2716,55 @@
       }
     ],
     "x": [
+      {
+        "track": "coding",
+        "title": "ShadowSync CLI 开源：面向多操作员与 AI Agent 的共享上下文协作工具",
+        "author": "Panos Gkatziroulis",
+        "handle": "@ipurple",
+        "tag": "AI Agent · 上下文协作",
+        "publishDate": "2026-12-08",
+        "addedDate": "2026-12-31",
+        "summary": "开源命令行工具 ShadowSync CLI，专为多操作员团队与多个 AI Agent 共享任务上下文而设计，降低多人并行协作时的状态割裂。",
+        "excerpt": "ShadowSync CLI - Shared context for offensive security teams and their AI agents.",
+        "url": "https://x.com/ipurple/status/2129982704842072087",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2026-12\" \"Grok Bot\"",
+          "matchedKeywords": [
+            "agent"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-31"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "NeurIPS 论文热议（15.7万浏览）：自主 AI Agent 安全失控实验启示",
+        "author": "Gabor Hollbeck",
+        "handle": "@gaborhollbeck",
+        "tag": "Agent 安全 · NeurIPS",
+        "publishDate": "2026-12-05",
+        "addedDate": "2026-12-31",
+        "summary": "NeurIPS 研究实验（1,668 赞 / 15.7 万浏览）探讨了完全自主 AI Agent 经营模拟公司时出现的失控决策边界，印证了强护栏与人工审批（HITL）的重要性。",
+        "excerpt": "Our NeurIPS paper: We asked AI to run a company — what happens without strict guardrails.",
+        "url": "https://x.com/gaborhollbeck/status/2128920442702590252",
+        "discovery": {
+          "source": "hn_algolia",
+          "query": "x.com claudeai",
+          "matchedKeywords": [
+            "claude",
+            "agent"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2026-12-31"
+        }
+      },
       {
         "track": "coding",
         "title": "Anthropic 官方发布 Claude Duet 研究预览：主动式后台个人智能体 App",

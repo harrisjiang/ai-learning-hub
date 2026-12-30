@@ -1,9 +1,9 @@
 {
-  "lastSynced": "2026-12-29",
+  "lastSynced": "2026-12-31",
   "totalNotebooks": 8,
-  "totalSources": 532,
-  "totalFullTextSources": 532,
-  "totalYoutubeSources": 43,
+  "totalSources": 535,
+  "totalFullTextSources": 535,
+  "totalYoutubeSources": 46,
   "totalZhSources": 92,
   "notebooks": {
     "NB-1": {
@@ -46,13 +46,13 @@
       "code": "NB-4",
       "id": "17fcb19e-a781-4572-aeb9-3e0b9aafebef",
       "track": "coding",
-      "sourceCount": 158,
-      "fullTextCount": 158,
-      "youtubeCount": 26,
+      "sourceCount": 161,
+      "fullTextCount": 161,
+      "youtubeCount": 29,
       "zhCount": 6,
       "readingMinutes": 25,
       "infographicPath": "assets/infographics/nb-4.png",
-      "lastSynced": "2026-12-29"
+      "lastSynced": "2026-12-31"
     },
     "NB-5": {
       "code": "NB-5",

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-30",
-  "totalDays": 38,
+  "lastUpdated": "2026-12-31",
+  "totalDays": 39,
   "days": [
     {
       "dayNumber": 1,
@@ -5263,6 +5263,157 @@
             "label": "📘 NB-7 AI 医疗与生物研发前沿",
             "nbCode": "NB-7",
             "sourceId": ""
+          }
+        ]
+      }
+    },
+    {
+      "dayNumber": 39,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 12,
+      "badge": "Day 39 · AI 医疗生物 12",
+      "headline": "HL7 FHIR R4 进阶：Patient / Condition / Observation / Medication 关联图谱",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "mission": {
+        "input40": "结合 NB-7 中的 HealthChain、SMART on FHIR 与 FHIR-AgentBench，理解 FHIR R4 四大核心资源（Patient / Condition / Observation / MedicationRequest）如何通过 `subject.reference` 织成患者纵向时间线。",
+        "practice60": "零 API Key 离线运行 `day39_fhir_patient_graph.py`：解析合成 FHIR R4 Bundle，按患者 ID 严格隔离关联资源（防止串线混入他患处方），生成按日期排序的纵向时间线，并触发华法林+布洛芬 DDI 与 INR/eGFR 危急值告警。",
+        "review20": "回答 3 个问题：① 为什么 FHIR R4 资源必须按 `subject.reference` 做严格隔离？② 为什么临床 Agent 的用药相互作用（DDI）必须交给确定性规则引擎而非只靠 LLM？③ 若后续接入 MedGemma 2，应把哪部分输出喂给模型、哪部分保留硬规则拦截？"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://github.com/healthchainai/HealthChain",
+          "label": "🛠️ HealthChain：面向医疗 AI Agent 的类型化 FHIR 工具 SDK",
+          "track": "bio",
+          "nbCode": "NB-7",
+          "sourceId": "fc5d0bc7-1ece-40af-adc0-ba62471010f2",
+          "links": [
+            {
+              "label": "🛠️ HealthChain：类型化 FHIR 工具 SDK（GitHub）",
+              "url": "https://github.com/healthchainai/HealthChain",
+              "nbCode": "NB-7",
+              "sourceId": "fc5d0bc7-1ece-40af-adc0-ba62471010f2"
+            },
+            {
+              "label": "📄 FHIR-AgentBench：LLM EHR 问答基准（arXiv）",
+              "url": "https://arxiv.org/pdf/2509.19319",
+              "nbCode": "NB-7",
+              "sourceId": "1d9755d5-8cac-4c84-b6ce-936670f74456"
+            },
+            {
+              "label": "🔗 Python SMART on FHIR 客户端",
+              "url": "https://github.com/smart-on-fhir/client-py",
+              "nbCode": "NB-7",
+              "sourceId": "350b3f27-ff9a-4ec6-b37b-14adf00824cc"
+            },
+            {
+              "label": "📘 打开 NB-7（AI 医疗生物）笔记本",
+              "url": "https://notebooklm.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+              "nbCode": "NB-7"
+            }
+          ]
+        },
+        "practice60": {
+          "url": "https://github.com/UMEssen/fhir-former",
+          "label": "参考实现 · FHIR-Former（FHIR × LLM 风险预测框架）",
+          "track": "bio",
+          "nbCode": "NB-7",
+          "sourceId": "f3d4f17f-092a-4eba-b24a-b4f44e193d78",
+          "links": [
+            {
+              "label": "FHIR-Former 开源框架（GitHub）",
+              "url": "https://github.com/UMEssen/fhir-former",
+              "nbCode": "NB-7",
+              "sourceId": "f3d4f17f-092a-4eba-b24a-b4f44e193d78"
+            }
+          ]
+        },
+        "review20": {
+          "url": "https://notebooklm.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+          "label": "打开 NB-7 保存 Day 39 复盘笔记",
+          "track": "bio"
+        }
+      },
+      "studyTips": [
+        "零基础前置桥接：把 HL7 FHIR R4 Bundle 想象成“标准化电子病历文件夹”——每张单子（诊断、处方、化验）都带一个 `subject.reference` 标签写明属于哪位患者，拼图前必须先核对标签防串号。",
+        "临床 AI 黄金分工：确定性知识（DDI 药物相互作用、检验危急值阈值、患者 ID 过滤）全部交给 Python 规则引擎；大语言模型只负责把时间线和已核验告警总结成医生易读的简报。",
+        "与前课衔接：Day 28 做了病历脱敏摘要，Day 38 做了文献 PMID 硬门禁，Day 39 建立结构化患者纵向图谱；下一课 Day 40 将把它封装成只读 FHIR MCP Server。"
+      ],
+      "practicePlaybook": {
+        "title": "纯 Python 构建 HL7 FHIR R4 患者关联图谱与用药安全规则引擎",
+        "modeBadge": "🟢 零 API Key · 纯 Python 标准库离线可运行",
+        "estimatedMinutes": 60,
+        "goalPlain": "不需要医院内网、也不花一分钱买 API Key，用不到 130 行纯 Python 标准库代码把一份合成脱敏的 FHIR R4 Bundle 整理成“按时间排序的患者健康时间线”，并自动拦截跨患者串线处方、华法林+布洛芬严重 DDI 冲突与 INR/eGFR 异常指标。",
+        "architectureFlow": "FHIR R4 Bundle(JSON) → build_patient_graph(按 subject.reference 隔离) → build_timeline(升序事件流) → detect_risk_alerts(DDI + LAB 硬规则告警)",
+        "prerequisites": [
+          {
+            "label": "确认 Python 3.10+ 可用（零第三方依赖）",
+            "cmd": "python3 --version"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "保存起步模板并观察串线漏洞",
+            "explain": "将 starterCode 保存为 day39_fhir_patient_graph.py 直接运行，观察未补全 TODO 1 时 pat-9999 的 Aspirin 混入了 pat-1001 的处方列表（AssertionError）。",
+            "cmd": "python3 day39_fhir_patient_graph.py",
+            "expectedOutput": "显示 Medication=3 且抛出 AssertionError: 不应混入其他患者的处方。"
+          },
+          {
+            "step": 2,
+            "title": "补全 TODO 1：按 subject.reference 严格隔离患者",
+            "explain": "在 build_patient_graph() 中加入 `if res.get('subject', {}).get('reference') != target_ref: continue`，彻底阻断跨患者数据串线。",
+            "cmd": "python3 day39_fhir_patient_graph.py",
+            "expectedOutput": "Medication 变为 2，时间线事件数量精确为 6。"
+          },
+          {
+            "step": 3,
+            "title": "补全 TODO 2：启用 DDI 药物相互作用规则并验收",
+            "explain": "遍历 DDI_RULES，当 `pair.issubset(active_meds)` 时追加 `[DDI]` 高危告警，再次运行验证全部断言通过。",
+            "cmd": "python3 day39_fhir_patient_graph.py",
+            "expectedOutput": "输出 1 条 [DDI] + 2 条 [LAB] 共 3 条告警，末尾打印 [OK] 全部验收通过！"
+          }
+        ],
+        "starterFilename": "day39_fhir_patient_graph.py",
+        "starterCode": "\"\"\"Day 39 · HL7 FHIR R4 进阶：Patient / Condition / Observation / Medication 关联图谱（纯 Python 标准库，零 API Key）\"\"\"\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\n\n\nFHIR_BUNDLE = {\n    \"resourceType\": \"Bundle\",\n    \"type\": \"collection\",\n    \"entry\": [\n        {\"resource\": {\"resourceType\": \"Patient\", \"id\": \"pat-1001\", \"name\": [{\"text\": \"SYNTHETIC_PATIENT_A\"}], \"gender\": \"male\", \"birthDate\": \"1964-05-12\"}},\n        {\"resource\": {\"resourceType\": \"Condition\", \"id\": \"cond-1\", \"subject\": {\"reference\": \"Patient/pat-1001\"}, \"code\": {\"text\": \"Non-valvular atrial fibrillation\"}, \"onsetDateTime\": \"2026-09-02\"}},\n        {\"resource\": {\"resourceType\": \"Condition\", \"id\": \"cond-2\", \"subject\": {\"reference\": \"Patient/pat-1001\"}, \"code\": {\"text\": \"Chronic kidney disease stage 3\"}, \"onsetDateTime\": \"2026-10-14\"}},\n        {\"resource\": {\"resourceType\": \"MedicationRequest\", \"id\": \"med-1\", \"subject\": {\"reference\": \"Patient/pat-1001\"}, \"medicationCodeableConcept\": {\"text\": \"Warfarin\"}, \"authoredOn\": \"2026-09-05\", \"status\": \"active\"}},\n        {\"resource\": {\"resourceType\": \"MedicationRequest\", \"id\": \"med-2\", \"subject\": {\"reference\": \"Patient/pat-1001\"}, \"medicationCodeableConcept\": {\"text\": \"Ibuprofen\"}, \"authoredOn\": \"2026-12-20\", \"status\": \"active\"}},\n        {\"resource\": {\"resourceType\": \"Observation\", \"id\": \"obs-1\", \"subject\": {\"reference\": \"Patient/pat-1001\"}, \"code\": {\"text\": \"INR\"}, \"valueQuantity\": {\"value\": 4.2, \"unit\": \"ratio\"}, \"effectiveDateTime\": \"2026-12-27\"}},\n        {\"resource\": {\"resourceType\": \"Observation\", \"id\": \"obs-2\", \"subject\": {\"reference\": \"Patient/pat-1001\"}, \"code\": {\"text\": \"eGFR\"}, \"valueQuantity\": {\"value\": 42, \"unit\": \"mL/min/1.73m2\"}, \"effectiveDateTime\": \"2026-12-27\"}},\n        {\"resource\": {\"resourceType\": \"MedicationRequest\", \"id\": \"med-other\", \"subject\": {\"reference\": \"Patient/pat-9999\"}, \"medicationCodeableConcept\": {\"text\": \"Aspirin\"}, \"authoredOn\": \"2026-11-01\", \"status\": \"active\"}},\n    ],\n}\n\nDDI_RULES = {\n    frozenset({\"warfarin\", \"ibuprofen\"}): \"HIGH: 华法林联用布洛芬显著升高消化道出血风险，建议复核替代镇痛方案并监测 INR。\",\n    frozenset({\"warfarin\", \"aspirin\"}): \"HIGH: 双重抗栓增加严重出血风险，需明确临床指征。\",\n}\n\n\n@dataclass\nclass TimelineEvent:\n    date: str\n    kind: str\n    resource_id: str\n    detail: str\n\n\ndef build_patient_graph(bundle: dict, patient_id: str) -> dict:\n    \"\"\"按 subject.reference 将 FHIR R4 资源关联到指定患者，返回结构化图谱。\"\"\"\n    target_ref = f\"Patient/{patient_id}\"\n    graph: dict = {\"patient\": None, \"conditions\": [], \"observations\": [], \"medications\": []}\n    for entry in bundle.get(\"entry\", []):\n        res = entry.get(\"resource\", {})\n        rtype = res.get(\"resourceType\")\n        if rtype == \"Patient\" and res.get(\"id\") == patient_id:\n            graph[\"patient\"] = res\n            continue\n        # TODO 1: 过滤掉不属于 target_ref 的其他患者资源，避免跨患者数据串线\n        if rtype == \"Condition\":\n            graph[\"conditions\"].append(res)\n        elif rtype == \"Observation\":\n            graph[\"observations\"].append(res)\n        elif rtype == \"MedicationRequest\":\n            graph[\"medications\"].append(res)\n    return graph\n\n\ndef build_timeline(graph: dict) -> list[TimelineEvent]:\n    \"\"\"将诊断、用药、检验指标统一映射为按日期升序排列的纵向时间线。\"\"\"\n    events: list[TimelineEvent] = []\n    for c in graph[\"conditions\"]:\n        events.append(TimelineEvent(c[\"onsetDateTime\"], \"Condition\", c[\"id\"], c[\"code\"][\"text\"]))\n    for m in graph[\"medications\"]:\n        events.append(TimelineEvent(m[\"authoredOn\"], \"Medication\", m[\"id\"], f\"{m['medicationCodeableConcept']['text']} ({m['status']})\"))\n    for o in graph[\"observations\"]:\n        vq = o[\"valueQuantity\"]\n        events.append(TimelineEvent(o[\"effectiveDateTime\"], \"Observation\", o[\"id\"], f\"{o['code']['text']}={vq['value']} {vq['unit']}\"))\n    events.sort(key=lambda e: (e.date, e.kind, e.resource_id))\n    return events\n\n\ndef detect_risk_alerts(graph: dict) -> list[str]:\n    \"\"\"结合活跃处方与最新检验指标生成确定性临床安全告警。\"\"\"\n    alerts: list[str] = []\n    active_meds = {\n        m[\"medicationCodeableConcept\"][\"text\"].strip().lower()\n        for m in graph[\"medications\"]\n        if m.get(\"status\") == \"active\"\n    }\n    # TODO 2: 遍历 DDI_RULES，若 pair.issubset(active_meds) 则追加 f\"[DDI] {message}\"\n\n    for o in graph[\"observations\"]:\n        name = o[\"code\"][\"text\"].upper()\n        val = float(o[\"valueQuantity\"][\"value\"])\n        if name == \"INR\" and val > 3.5:\n            alerts.append(f\"[LAB] CRITICAL: INR={val} (>3.5)，抗凝过度出血风险高。\")\n        elif name == \"EGFR\" and val < 45:\n            alerts.append(f\"[LAB] WARN: eGFR={val:g} (<45)，肾功能减退，需谨慎使用 NSAIDs。\")\n    return alerts\n\n\nif __name__ == \"__main__\":\n    patient_id = \"pat-1001\"\n    graph = build_patient_graph(FHIR_BUNDLE, patient_id)\n    timeline = build_timeline(graph)\n    alerts = detect_risk_alerts(graph)\n\n    print(f\"=== 患者图谱: Patient/{patient_id} ===\")\n    print(f\"关联节点: Condition={len(graph['conditions'])}  Medication={len(graph['medications'])}  Observation={len(graph['observations'])}\")\n    print(\"\\n=== 纵向时间线 ===\")\n    for ev in timeline:\n        print(f\"  {ev.date} | {ev.kind:10s} | {ev.detail}\")\n    print(\"\\n=== 安全告警 ===\")\n    for msg in alerts:\n        print(f\"  - {msg}\")\n\n    assert len(graph[\"medications\"]) == 2, \"不应混入其他患者的处方\"\n    assert len(timeline) == 6, \"时间线事件数量应为 6\"\n    assert len(alerts) == 3, \"应同时检出 1 条 DDI + 2 条检验告警\"\n    print(\"\\n[OK] 全部验收通过！已完成 FHIR R4 患者关联图谱与用药安全规则检查。\")\n",
+        "solutionCode": "\"\"\"Day 39 · HL7 FHIR R4 进阶：Patient / Condition / Observation / Medication 关联图谱（纯 Python 标准库，零 API Key）\"\"\"\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\n\n\n# 1. 合成脱敏 HL7 FHIR R4 Bundle（零真实患者隐私，离线可复现）\nFHIR_BUNDLE = {\n    \"resourceType\": \"Bundle\",\n    \"type\": \"collection\",\n    \"entry\": [\n        {\n            \"resource\": {\n                \"resourceType\": \"Patient\",\n                \"id\": \"pat-1001\",\n                \"name\": [{\"text\": \"SYNTHETIC_PATIENT_A\"}],\n                \"gender\": \"male\",\n                \"birthDate\": \"1964-05-12\",\n            }\n        },\n        {\n            \"resource\": {\n                \"resourceType\": \"Condition\",\n                \"id\": \"cond-1\",\n                \"subject\": {\"reference\": \"Patient/pat-1001\"},\n                \"code\": {\"text\": \"Non-valvular atrial fibrillation\"},\n                \"onsetDateTime\": \"2026-09-02\",\n            }\n        },\n        {\n            \"resource\": {\n                \"resourceType\": \"Condition\",\n                \"id\": \"cond-2\",\n                \"subject\": {\"reference\": \"Patient/pat-1001\"},\n                \"code\": {\"text\": \"Chronic kidney disease stage 3\"},\n                \"onsetDateTime\": \"2026-10-14\",\n            }\n        },\n        {\n            \"resource\": {\n                \"resourceType\": \"MedicationRequest\",\n                \"id\": \"med-1\",\n                \"subject\": {\"reference\": \"Patient/pat-1001\"},\n                \"medicationCodeableConcept\": {\"text\": \"Warfarin\"},\n                \"authoredOn\": \"2026-09-05\",\n                \"status\": \"active\",\n            }\n        },\n        {\n            \"resource\": {\n                \"resourceType\": \"MedicationRequest\",\n                \"id\": \"med-2\",\n                \"subject\": {\"reference\": \"Patient/pat-1001\"},\n                \"medicationCodeableConcept\": {\"text\": \"Ibuprofen\"},\n                \"authoredOn\": \"2026-12-20\",\n                \"status\": \"active\",\n            }\n        },\n        {\n            \"resource\": {\n                \"resourceType\": \"Observation\",\n                \"id\": \"obs-1\",\n                \"subject\": {\"reference\": \"Patient/pat-1001\"},\n                \"code\": {\"text\": \"INR\"},\n                \"valueQuantity\": {\"value\": 4.2, \"unit\": \"ratio\"},\n                \"effectiveDateTime\": \"2026-12-27\",\n            }\n        },\n        {\n            \"resource\": {\n                \"resourceType\": \"Observation\",\n                \"id\": \"obs-2\",\n                \"subject\": {\"reference\": \"Patient/pat-1001\"},\n                \"code\": {\"text\": \"eGFR\"},\n                \"valueQuantity\": {\"value\": 42, \"unit\": \"mL/min/1.73m2\"},\n                \"effectiveDateTime\": \"2026-12-27\",\n            }\n        },\n        {\n            \"resource\": {\n                \"resourceType\": \"MedicationRequest\",\n                \"id\": \"med-other\",\n                \"subject\": {\"reference\": \"Patient/pat-9999\"},\n                \"medicationCodeableConcept\": {\"text\": \"Aspirin\"},\n                \"authoredOn\": \"2026-11-01\",\n                \"status\": \"active\",\n            }\n        },\n    ],\n}\n\n# 简化用药相互作用（DDI）规则表：无序药名对 -> 风险提示\nDDI_RULES = {\n    frozenset({\"warfarin\", \"ibuprofen\"}): \"HIGH: 华法林联用布洛芬显著升高消化道出血风险，建议复核替代镇痛方案并监测 INR。\",\n    frozenset({\"warfarin\", \"aspirin\"}): \"HIGH: 双重抗栓增加严重出血风险，需明确临床指征。\",\n}\n\n\n@dataclass\nclass TimelineEvent:\n    date: str\n    kind: str\n    resource_id: str\n    detail: str\n\n\ndef build_patient_graph(bundle: dict, patient_id: str) -> dict:\n    \"\"\"按 subject.reference 将 FHIR R4 资源关联到指定患者，返回结构化图谱。\"\"\"\n    target_ref = f\"Patient/{patient_id}\"\n    graph: dict = {\n        \"patient\": None,\n        \"conditions\": [],\n        \"observations\": [],\n        \"medications\": [],\n    }\n    for entry in bundle.get(\"entry\", []):\n        res = entry.get(\"resource\", {})\n        rtype = res.get(\"resourceType\")\n        if rtype == \"Patient\" and res.get(\"id\") == patient_id:\n            graph[\"patient\"] = res\n            continue\n        if res.get(\"subject\", {}).get(\"reference\") != target_ref:\n            continue\n        if rtype == \"Condition\":\n            graph[\"conditions\"].append(res)\n        elif rtype == \"Observation\":\n            graph[\"observations\"].append(res)\n        elif rtype == \"MedicationRequest\":\n            graph[\"medications\"].append(res)\n    return graph\n\n\ndef build_timeline(graph: dict) -> list[TimelineEvent]:\n    \"\"\"将诊断、用药、检验指标统一映射为按日期升序排列的纵向时间线。\"\"\"\n    events: list[TimelineEvent] = []\n    for c in graph[\"conditions\"]:\n        events.append(TimelineEvent(c[\"onsetDateTime\"], \"Condition\", c[\"id\"], c[\"code\"][\"text\"]))\n    for m in graph[\"medications\"]:\n        events.append(\n            TimelineEvent(m[\"authoredOn\"], \"Medication\", m[\"id\"], f\"{m['medicationCodeableConcept']['text']} ({m['status']})\")\n        )\n    for o in graph[\"observations\"]:\n        vq = o[\"valueQuantity\"]\n        events.append(TimelineEvent(o[\"effectiveDateTime\"], \"Observation\", o[\"id\"], f\"{o['code']['text']}={vq['value']} {vq['unit']}\"))\n    events.sort(key=lambda e: (e.date, e.kind, e.resource_id))\n    return events\n\n\ndef detect_risk_alerts(graph: dict) -> list[str]:\n    \"\"\"结合活跃处方与最新检验指标生成确定性临床安全告警。\"\"\"\n    alerts: list[str] = []\n    active_meds = {\n        m[\"medicationCodeableConcept\"][\"text\"].strip().lower()\n        for m in graph[\"medications\"]\n        if m.get(\"status\") == \"active\"\n    }\n    for pair, message in DDI_RULES.items():\n        if pair.issubset(active_meds):\n            alerts.append(f\"[DDI] {message}\")\n\n    for o in graph[\"observations\"]:\n        name = o[\"code\"][\"text\"].upper()\n        val = float(o[\"valueQuantity\"][\"value\"])\n        if name == \"INR\" and val > 3.5:\n            alerts.append(f\"[LAB] CRITICAL: INR={val} (>3.5)，抗凝过度出血风险高。\")\n        elif name == \"EGFR\" and val < 45:\n            alerts.append(f\"[LAB] WARN: eGFR={val:g} (<45)，肾功能减退，需谨慎使用 NSAIDs。\")\n    return alerts\n\n\nif __name__ == \"__main__\":\n    patient_id = \"pat-1001\"\n    graph = build_patient_graph(FHIR_BUNDLE, patient_id)\n    timeline = build_timeline(graph)\n    alerts = detect_risk_alerts(graph)\n\n    print(f\"=== 患者图谱: Patient/{patient_id} ===\")\n    print(\n        f\"关联节点: Condition={len(graph['conditions'])}  \"\n        f\"Medication={len(graph['medications'])}  \"\n        f\"Observation={len(graph['observations'])}\"\n    )\n\n    print(\"\\n=== 纵向时间线 ===\")\n    for ev in timeline:\n        print(f\"  {ev.date} | {ev.kind:10s} | {ev.detail}\")\n\n    print(\"\\n=== 安全告警 ===\")\n    for msg in alerts:\n        print(f\"  - {msg}\")\n\n    assert len(graph[\"medications\"]) == 2, \"不应混入其他患者的处方\"\n    assert len(timeline) == 6, \"时间线事件数量应为 6\"\n    assert len(alerts) == 3, \"应同时检出 1 条 DDI + 2 条检验告警\"\n    print(\"\\n[OK] 全部验收通过！已完成 FHIR R4 患者关联图谱与用药安全规则检查。\")\n",
+        "expectedConsoleOutput": "=== 患者图谱: Patient/pat-1001 ===\n关联节点: Condition=2  Medication=2  Observation=2\n\n=== 纵向时间线 ===\n  2026-09-02 | Condition  | Non-valvular atrial fibrillation\n  2026-09-05 | Medication | Warfarin (active)\n  2026-10-14 | Condition  | Chronic kidney disease stage 3\n  2026-12-20 | Medication | Ibuprofen (active)\n  2026-12-27 | Observation | INR=4.2 ratio\n  2026-12-27 | Observation | eGFR=42 mL/min/1.73m2\n\n=== 安全告警 ===\n  - [DDI] HIGH: 华法林联用布洛芬显著升高消化道出血风险，建议复核替代镇痛方案并监测 INR。\n  - [LAB] CRITICAL: INR=4.2 (>3.5)，抗凝过度出血风险高。\n  - [LAB] WARN: eGFR=42 (<45)，肾功能减退，需谨慎使用 NSAIDs。\n\n[OK] 全部验收通过！已完成 FHIR R4 患者关联图谱与用药安全规则检查。",
+        "troubleshooting": [
+          {
+            "issue": "AssertionError: 不应混入其他患者的处方",
+            "fix": "检查 TODO 1 是否在追加 Condition/Observation/MedicationRequest 前校验了 `res.get('subject', {}).get('reference') != target_ref`。"
+          },
+          {
+            "issue": "AssertionError: 应同时检出 1 条 DDI + 2 条检验告警",
+            "fix": "检查 TODO 2 是否遍历了 `DDI_RULES.items()` 并使用 `frozenset` 小写药名匹配 `active_meds`。"
+          }
+        ],
+        "realModelUpgrade": "零成本进阶：把本脚本输出的时间线 JSON + 告警列表交给本地 Ollama 或端侧 MedGemma 2 E4B，要求模型仅基于已有节点生成“3 句话临床交班摘要”，并严禁篡改 `[DDI]` / `[LAB]` 告警等级。",
+        "bonusChallenge": "给 MedicationRequest 增加 `status='stopped'` 的测试样本，确认停用药物不会再误触发 `[DDI]` 告警；再把 `detect_risk_alerts` 改为返回带 `evidence_ids`（引用具体 `med-1`/`med-2`/`obs-1`）的结构化 JSON。"
+      },
+      "reviewGuide": {
+        "question": "为什么 FHIR R4 资源必须按 subject.reference 做严格隔离？为什么 DDI 必须交给确定性规则引擎？接入 MedGemma 2 时如何分工？",
+        "referenceAnswer": [
+          "1. 严格隔离防医疗事故：一个 FHIR Bundle 往往同时包含多位患者的关联资源；如果不校验 `subject.reference == f'Patient/{patient_id}'`，哪怕混入 1 条他患处方（如本例的 Aspirin），都会导致误判过敏史或重复用药。",
+          "2. 确定性规则引擎兜底高危边界：像华法林+布洛芬严重出血风险、INR>3.5 危急值这类有明确医学指南阈值的问题，必须由 100% 可测试、零幻觉的 Python 规则计算，不能赌概率模型记不记得。",
+          "3. 与 MedGemma 2 的健康分工：把脱敏后的纵向时间线 + 已计算出的确定性告警列表一起喂给模型做自然语言归纳与交班建议；模型无权删除或降级任何 `[DDI]` / `[LAB]` 硬告警。"
+        ],
+        "summaryTemplate": "【Day 39 复盘】FHIR R4 临床 Agent 坚持“硬隔离 + 硬规则 + 软总结”三层架构：按 `subject.reference` 隔离构建患者纵向时间线，由确定性规则引擎检出 DDI 与检验危急值，LLM 仅负责结构化摘要。",
+        "sourceRefs": [
+          {
+            "label": "🛠️ HealthChain：类型化 FHIR 工具 SDK",
+            "nbCode": "NB-7",
+            "sourceId": "fc5d0bc7-1ece-40af-adc0-ba62471010f2"
+          },
+          {
+            "label": "📄 FHIR-AgentBench 评测基准（arXiv）",
+            "nbCode": "NB-7",
+            "sourceId": "1d9755d5-8cac-4c84-b6ce-936670f74456"
+          },
+          {
+            "label": "🔗 Python SMART on FHIR 客户端",
+            "nbCode": "NB-7",
+            "sourceId": "350b3f27-ff9a-4ec6-b37b-14adf00824cc"
           }
         ]
       }

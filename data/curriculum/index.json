@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-30",
-  "totalDays": 38,
+  "lastUpdated": "2026-12-31",
+  "totalDays": 39,
   "catalog": [
     {
       "dayNumber": 1,
@@ -382,6 +382,16 @@
       "focusTrack": "bio",
       "focusNotebook": "NB-7",
       "starterFilename": "day38_pubmed_evidence_agent.py"
+    },
+    {
+      "dayNumber": 39,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 12,
+      "badge": "Day 39 · AI 医疗生物 12",
+      "headline": "HL7 FHIR R4 进阶：Patient / Condition / Observation / Medication 关联图谱",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "starterFilename": "day39_fhir_patient_graph.py"
     }
   ]
 }

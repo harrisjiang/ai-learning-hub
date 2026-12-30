@@ -104,10 +104,10 @@
       "title": "AI原生软件工程全景指南"
     }
   ],
-  "sourceCount": 158,
-  "fullTextCount": 158,
-  "youtubeCount": 26,
-  "lastSynced": "2026-12-29",
+  "sourceCount": 161,
+  "fullTextCount": 161,
+  "youtubeCount": 29,
+  "lastSynced": "2026-12-31",
   "sources": [
     {
       "id": "8a57df27-d18d-4fe3-8c44-bbcab08ae70b",
@@ -460,6 +460,17 @@
       "hasContent": true,
       "charCount": 25207,
       "readingMinutes": 14
+    },
+    {
+      "id": "5f31f2ef-d972-4fcd-980a-d7e535c4260f",
+      "title": "Claude's New Apps are Amazing (Use These 7)",
+      "url": "https://www.youtube.com/watch?v=Wpu8ANU-iAY",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "Wpu8ANU-iAY",
+      "hasContent": true,
+      "charCount": 19790,
+      "readingMinutes": 11
     },
     {
       "id": "35429e03-038d-4f1b-bad8-da031372da20",
@@ -1452,6 +1463,17 @@
       "readingMinutes": 27
     },
     {
+      "id": "1f620d6d-31f2-46bd-86c2-a5b98cbeb30d",
+      "title": "The Creator of Claude Code Just Revealed His Secret Workflow",
+      "url": "https://www.youtube.com/watch?v=e482MEAbCB4",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "e482MEAbCB4",
+      "hasContent": true,
+      "charCount": 18891,
+      "readingMinutes": 10
+    },
+    {
       "id": "61371f18-7d3e-40a7-94d2-d29d9e330509",
       "title": "The Model Context Protocol (MCP) - YouTube",
       "url": "https://www.youtube.com/watch?v=CQywdSdi5iA",
@@ -1461,6 +1483,17 @@
       "hasContent": true,
       "charCount": 15593,
       "readingMinutes": 9
+    },
+    {
+      "id": "6b398267-72ab-426c-bcb6-f80563e61f4f",
+      "title": "The NEW Google Antigravity is Insane (Master it in 15 Minutes)",
+      "url": "https://www.youtube.com/watch?v=isuCYS-aiIg",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "isuCYS-aiIg",
+      "hasContent": true,
+      "charCount": 15203,
+      "readingMinutes": 8
     },
     {
       "id": "4fcb14b6-468f-47da-b48e-3dda4afd03ff",
