@@ -104,9 +104,9 @@
       "title": "AI原生软件工程全景指南"
     }
   ],
-  "sourceCount": 161,
-  "fullTextCount": 161,
-  "youtubeCount": 29,
+  "sourceCount": 168,
+  "fullTextCount": 168,
+  "youtubeCount": 31,
   "lastSynced": "2026-12-31",
   "sources": [
     {
@@ -130,6 +130,17 @@
       "hasContent": true,
       "charCount": 40516,
       "readingMinutes": 23
+    },
+    {
+      "id": "e6639c6e-2091-4e5f-ace7-c744cf1cf887",
+      "title": "A New UI for All Coding Agents",
+      "url": "https://www.youtube.com/watch?v=UmSLm44dfpc",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "UmSLm44dfpc",
+      "hasContent": true,
+      "charCount": 7726,
+      "readingMinutes": 4
     },
     {
       "id": "41fdac11-170f-4382-8ee8-c904f7bf355d",
@@ -1188,6 +1199,28 @@
       "readingMinutes": 9
     },
     {
+      "id": "48abc4c1-366d-4b3a-9085-d2c8a67a485a",
+      "title": "Orca Dev: The Workspace for All Your Coding Agents (It's VERY Powerful)",
+      "url": "https://www.youtube.com/watch?v=_kOkx7y333Q",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "_kOkx7y333Q",
+      "hasContent": true,
+      "charCount": 23650,
+      "readingMinutes": 13
+    },
+    {
+      "id": "2e2dc7c1-ad76-43e7-93f4-38acf09bf02b",
+      "title": "ParadevAI/Paradev (原 Superset) — 开源并行 Agent 工作台 (README)",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12012,
+      "readingMinutes": 7
+    },
+    {
       "id": "72d6eb45-a1aa-45f5-abe4-8233fda20aaa",
       "title": "QA Automation Engineering in 2026: Playwright AI Agents",
       "url": "https://www.refontelearning.com/blog/qa-automation-engineering-playwright-ai-test-agents",
@@ -1749,6 +1782,28 @@
       "readingMinutes": 1
     },
     {
+      "id": "802f9f50-6d9b-4a47-9d69-e357db655f26",
+      "title": "gastownhall/gastown — Steve Yegge 多 Agent 工厂与合并队列 (README)",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 11997,
+      "readingMinutes": 7
+    },
+    {
+      "id": "e1342f83-a7e5-4936-9b18-99057b3c37bd",
+      "title": "getpaseo/paseo — 自托管跨端多 AI Agent 编排环境 (README)",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12222,
+      "readingMinutes": 7
+    },
+    {
       "id": "1498fa23-0ecd-4f95-aa2d-594ccd725952",
       "title": "mcp.json Guide for Cursor and Claude Code - AIPM",
       "url": "https://www.aipm-registry.com/guides/mcp-json-guide-cursor-claude",
@@ -1802,6 +1857,28 @@
       "hasContent": true,
       "charCount": 9953,
       "readingMinutes": 6
+    },
+    {
+      "id": "b1ff62f3-a8b7-449e-adeb-46b87a94a112",
+      "title": "paperclipai/paperclip — 组织架构式多 Agent 控制面 (README)",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12076,
+      "readingMinutes": 7
+    },
+    {
+      "id": "cc2c8cfb-b9ce-4e2a-a3e2-4b93aade8fb3",
+      "title": "stablyai/orca — Worktree 原生多 AI Agent 编排工作台 (README)",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 12309,
+      "readingMinutes": 7
     },
     {
       "id": "626e32b8-5d6e-4131-9039-3e729a0a5c38",

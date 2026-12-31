@@ -1,7 +1,7 @@
 # AI Mastery Hub · 功能测试与回归验收文档（TEST PLAN）
 
-> **文档版本**：v1.27  
-> **最后更新**：2026-12-30  
+> **文档版本**：v1.28  
+> **最后更新**：2026-12-31  
 > **对应文档**：[PRD.md](./PRD.md) · [DESIGN.md](./DESIGN.md)  
 > **维护约定**：每次修改功能需求、架构设计或修复 Bug 时，**必须**同步补充/更新 `PRD.md`、`DESIGN.md` 与本文件中的测试用例及验证记录，并在推送前执行第 1 节快速回归门禁。
 
@@ -127,7 +127,7 @@ python3 -m http.server 8765
 | 用例 ID | 优先级 | 测试场景 | 操作步骤 | 预期结果 | 最近状态 |
 |---|---|---|---|---|---|
 | `TC-11.1` | P0 | Gist 云进度检查 | 运行 `python3 scripts/check_yesterday_progress.py --user harris` | 返回 `"source": "github_gist"` 及精确的 `completed_slots` / `advance_next_topic` 判定 | ✅ 已验 |
-| `TC-11.2` | P0 | 双引擎抓源落盘 + Personal Agents / 三赛道 B 站双排序与前置过滤 | 分别运行 `scripts/discover_daily_feeds.py` 与 `scripts/discover_agent_tool_updates.py --month <YYYY-MM>` | 自动落盘候选文件；覆盖 Coding Agents + Personal Agents（`Claude Duet`/`OpenAI Dots`/`Grok Bot`）与 3 赛道 B 站/微信；命中 `feedback-rules.json`（含 `早报`/`日报`）及 `bilibiliNoiseKeywords` 的候选在截断前被剔除；`chai` 不再误匹配 `chain` | ✅ 已验 |
+| `TC-11.2` | P0 | 双引擎抓源落盘 + Personal Agents / 多 Agent 编排器 / 三赛道 B 站双排序与前置过滤 | 分别运行 `scripts/discover_daily_feeds.py` 与 `scripts/discover_agent_tool_updates.py --month <YYYY-MM>` | 自动落盘候选文件；覆盖 Coding Agents + Personal Agents（`Claude Duet`/`OpenAI Dots`/`Grok Bot`）+ 多 Agent 编排器（`Orca`/`Paseo`/`Gas Town`/`Paperclip`/`Claude Squad`/`Vibe Kanban`/`Paradev`）与 3 赛道 B 站/微信；命中 `feedback-rules.json`（含 `早报`/`日报`）及 `bilibiliNoiseKeywords` 的候选在截断前被剔除；`chai` 不再误匹配 `chain` | ✅ 已验 |
 | `TC-11.3` | P0 | NotebookLM 增量同步 | 新增公众号文本源后运行 `python3 scripts/sync_kb_notebooks.py --incremental --notebooks NB-4,NB-7,NB-8` | 仅拉取新增源，更新对应 `data/kb/nb-X*.json`、`data/kb/index.json` 与 `data/plan.json` 计数，0 个 `http` 无效源 | ✅ 已验 (454/454) |
 | `TC-11.4` | P0 | Git 自动提交与推送 | 在 `Commands outside sandbox` 白名单下由自动化执行 `git add / commit / push` | 成功推送至 `origin/main` 并触发 GitHub Pages 更新 | ✅ 已验 |
 
@@ -170,3 +170,4 @@ python3 -m http.server 8765
 | 2026-12-29 | 修复自动化 Git 提权与 5 渠道 Schema 规则 + 发布 `2026-12-29` 更新（门禁 + Schema 校验） | **全部通过** | `sidecar.json` 已热重载（`SIDECAR_STATUS_RUNNING`、`has_schema_rule: True`、`lastError: None`）；补全 9 条 `2026-12-29` 新资源字段（`x` 2、`youtube` 3、`blogs` 1、`wechat` 3）并通过严格 Schema 校验；`node --check app.js`、`py_compile`、37/37 `--audit`、全量 JSON 与零重复 URL 全绿 |
 | 2026-12-29 | 扩展 B 站三赛道/前置过滤、12 条微信检索词与 Personal Agents 全频道入库（TC-11.2 + 门禁） | **全部通过** | 实跑 `discover_agent_tool_updates.py` 自动过滤 35 条噪声/早报并返回 16 YT + 16 B站；修复 `chai` 误匹配 `chain`；首批补入 19 条 Personal Agent（`Claude Duet`/`OpenAI Dots`/`Grok Bot`）及三赛道 B 站精品（`blogs+3`、`youtube+6`、`bilibili+6`、`x+4` 累计 `2026-12-29` 共 28 条）；`NB-4` 增量同步至 **532/532** 全文；`node --check`、`py_compile`、37/37 `--audit`、严格 5 渠道 Schema 与零噪声泄漏断言全绿 |
 | 2026-12-30 | 精选资源收藏与分类反复学习功能（TC-08.7 + 全量门禁） | **全部通过** | `node --check app.js`、`py_compile`（7 脚本）、`fetch_clean_en_markdown.py --audit`（37/37）、`ALL_JSON_CSS_HTML_OK (cats=6, braces=954)`、`BOOKMARK_MERGE_TESTS_OK (4/4)`（验证更新覆盖、`bookmark::` 墓碑防复活、重新收藏覆盖旧墓碑、`custom_bookmark_categories` 并集与 `bookmark_cat::` 墓碑删除）全绿 |
+| 2026-12-31 | 多 AI Agent 编排（Orca / Paseo / Paperclip / Gas Town / Paradev / cmux / Vibe Kanban / Claude Squad）精选包与 `NB-4` 同步（TC-11.2/11.3 + 全量门禁） | **全部通过** | 实时验真入库 +29 条（`blogs+8`、`youtube+8`、`bilibili+6`、`x+4`、`wechat+3`）；`data/config.json` 新增 `orca-paseo` 与 `multi-agent-orchestrators`（共 8 个工具追踪项）；`NB-4` 同步 5 份旗舰 README + 2 个 YouTube 视频达 **168/168**（全库 **542/542** 全文）；`node --check app.js`、`py_compile`（7 脚本）、37/37 `--audit` 与 `ALL_JSON_SCHEMA_KB_OK` 全绿 |

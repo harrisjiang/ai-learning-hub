@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30",
+  "updatedAt": "2026-12-31",
   "description": "AI Mastery Hub 统一配置文件（前端展示规则、打卡缺省时长、精选资源 NEW/保留规则、三赛道权重与抓源关键字统一管理；后期可直接映射为网页统一配置界面）",
   "study": {
     "dailyGoalMinutes": 120,
@@ -90,7 +90,10 @@
         "agent", "agentic", "llm", "prompt", "harness", "eval", "rag", "coding",
         "swe", "openai", "anthropic", "gemini", "skill", "subagent", "编程", "智能体", "大模型",
         "claude duet", "duet", "openai dot", "openai dots", "chatgpt dots",
-        "grok bot", "grok build", "personal agent", "个人智能体", "数字员工"
+        "grok bot", "grok build", "personal agent", "个人智能体", "数字员工",
+        "orca", "paseo", "paradev", "superset", "conductor", "vibe kanban", "claude squad",
+        "gastown", "gas town", "paperclip", "worktree", "orchestration", "multi-agent",
+        "多agent编排", "多智能体编排"
       ],
       "bio": [
         "alphafold", "medgemma", "boltz", "chai-1", "chai-2", "chai-3", "chai discovery", "evo 2", "evo2", "protein", "peptide",
@@ -130,6 +133,12 @@
       { "track": "coding", "query": "x.com \"OpenAI Dots\"" },
       { "track": "coding", "query": "x.com \"Grok Bot\"" },
       { "track": "coding", "query": "x.com xai" },
+      { "track": "coding", "query": "x.com orca.dev" },
+      { "track": "coding", "query": "x.com getpaseo" },
+      { "track": "coding", "query": "x.com \"gas town\"" },
+      { "track": "coding", "query": "x.com \"vibe kanban\"" },
+      { "track": "coding", "query": "x.com \"claude squad\"" },
+      { "track": "coding", "query": "x.com paperclipai" },
       { "track": "bio", "query": "x.com GoogleDeepMind" },
       { "track": "bio", "query": "x.com AlphaFold" },
       { "track": "bio", "query": "x.com IsomorphicLabs" },
@@ -149,6 +158,10 @@
       { "kind": "x", "track": "coding", "query": "\"x.com/\" \"{month}\" \"Claude Duet\"" },
       { "kind": "x", "track": "coding", "query": "\"x.com/\" \"{month}\" \"OpenAI Dots\"" },
       { "kind": "x", "track": "coding", "query": "\"x.com/\" \"{month}\" \"Grok Bot\"" },
+      { "kind": "x", "track": "coding", "query": "\"x.com/\" \"{month}\" \"Orca\"" },
+      { "kind": "x", "track": "coding", "query": "\"x.com/\" \"{month}\" \"Paseo\"" },
+      { "kind": "x", "track": "coding", "query": "\"x.com/\" \"{month}\" \"Gas Town\"" },
+      { "kind": "x", "track": "coding", "query": "\"x.com/\" \"{month}\" \"Paperclip\"" },
       { "kind": "x", "track": "bio", "query": "\"x.com/\" \"{month}\" protein" },
       { "kind": "x", "track": "hardware", "query": "\"x.com/\" \"{month}\" robotics" },
       { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" Agent" },
@@ -158,6 +171,10 @@
       { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" \"OpenAI Dot\"" },
       { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" \"Grok Bot\"" },
       { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" 个人智能体" },
+      { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" \"Orca\"" },
+      { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" \"Paseo\"" },
+      { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" \"worktree\"" },
+      { "kind": "wx", "track": "coding", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" \"多Agent编排\"" },
       { "kind": "wx", "track": "bio", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" AI制药" },
       { "kind": "wx", "track": "bio", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" AlphaFold" },
       { "kind": "wx", "track": "bio", "query": "\"mp.weixin.qq.com/s/\" \"{month}\" MedGemma" },
@@ -169,7 +186,7 @@
     ]
   },
   "agentToolWatch": {
-    "description": "面向 Coding Agents（Claude Code / OpenAI Codex / Google Antigravity）、Personal Agents（Claude Duet / OpenAI Dots / Grok Bot）及三赛道 B 站高质教程的自动追踪与多渠道发现配置",
+    "description": "面向 Coding Agents（Claude Code / OpenAI Codex / Google Antigravity）、Personal Agents（Claude Duet / OpenAI Dots / Grok Bot）、多 Agent 编排器（Orca / Paseo / Gas Town / Paperclip / Claude Squad / Vibe Kanban）及三赛道 B 站高质教程的自动追踪与多渠道发现配置",
     "defaultOutputPath": "/tmp/agent_tool_updates.json",
     "minYoutubeViews": 10000,
     "minBilibiliViews": 10000,
@@ -182,7 +199,9 @@
         "LangGraph 实战 教程 2026",
         "MCP 协议 开发 实战 2026",
         "AI Agent 智能体 评测 实战 2026",
-        "个人智能体 Personal Agent 实战 2026"
+        "个人智能体 Personal Agent 实战 2026",
+        "多Agent编排 Orca Paseo worktree 2026",
+        "Claude Code 并行编程 Vibe Kanban Paperclip 2026"
       ],
       "bio": [
         "AlphaFold 3 教程 实战",
@@ -297,6 +316,40 @@
           "xAI Grok Bot 个人智能体"
         ],
         "wxGhQuery": "\"mp.weixin.qq.com/s/\" \"{month}\" \"Grok Bot\""
+      },
+      {
+        "id": "orca-paseo",
+        "name": "Orca & Paseo (Multi-Agent ADE)",
+        "keywords": ["orca", "paseo", "stablyai", "getpaseo", "worktree", "ade", "agent orchestration", "多agent", "多智能体"],
+        "githubRepo": "stablyai/orca",
+        "changelogUrl": "https://github.com/stablyai/orca/releases",
+        "docsUrl": "https://orca.dev",
+        "youtubeQueries": [
+          "Orca AI coding agent orchestration worktree tutorial 2026",
+          "Paseo multi agent orchestration Claude Code Codex 2026"
+        ],
+        "bilibiliQueries": [
+          "Orca AI 编程 多Agent 编排 2026",
+          "Paseo AI Agent 编排 教程"
+        ],
+        "wxGhQuery": "\"mp.weixin.qq.com/s/\" \"{month}\" \"Orca\""
+      },
+      {
+        "id": "multi-agent-orchestrators",
+        "name": "Multi-Agent Orchestrators (Conductor / Vibe Kanban / Claude Squad / Gas Town / Paperclip)",
+        "keywords": ["vibe kanban", "claude squad", "conductor", "superset", "paradev", "gastown", "gas town", "paperclip", "worktree", "multi-agent orchestration", "agent swarm", "多agent编排", "并行编程"],
+        "githubRepo": "getpaseo/paseo",
+        "changelogUrl": "https://github.com/getpaseo/paseo/releases",
+        "docsUrl": "https://paseo.sh",
+        "youtubeQueries": [
+          "multi agent orchestration Claude Code worktree Conductor Vibe Kanban 2026",
+          "Gas Town Paperclip Claude Squad parallel coding agents 2026"
+        ],
+        "bilibiliQueries": [
+          "多Agent 编排 Claude Code 并行 worktree 2026",
+          "Vibe Kanban Claude Squad Gas Town Paperclip 教程"
+        ],
+        "wxGhQuery": "\"mp.weixin.qq.com/s/\" \"{month}\" \"worktree\""
       }
     ]
   }

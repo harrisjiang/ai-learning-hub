@@ -7,7 +7,7 @@
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 535,
+    "totalSources": 542,
     "paceMode": "continuous_atomic_with_systematic_courses"
   },
   "tracks": [
@@ -98,7 +98,7 @@
       "title": "4. AI原生软件工程与全栈开发实践",
       "category": "核心底座",
       "track": "coding",
-      "sources": 161,
+      "sources": 168,
       "artifacts": [
         "信息图"
       ],
@@ -596,6 +596,198 @@
   ],
   "resources": {
     "youtube": [
+      {
+        "title": "Orca Dev: The Workspace for All Your Coding Agents (It's VERY Powerful)",
+        "channel": "lustoykov",
+        "url": "https://www.youtube.com/watch?v=_kOkx7y333Q",
+        "viewsLabel": "8.9万+ 播放",
+        "tool": "Orca",
+        "track": "coding",
+        "publishDate": "2026-11-17",
+        "addedDate": "2026-12-31",
+        "summary": "8.9万播放实测：深度拆解开源多 Agent 工作台 Orca 的工作区设计、Git Worktree 并行调度与多工具统一体验，附带其 Orca Bots 进阶视频指引。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Orca coding agent worktree",
+          "matchedKeywords": [
+            "orca",
+            "paseo",
+            "orchestration",
+            "multi-agent"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "YouTube 观看页实测 8.9万+ 播放 · 2026-11-17"
+        }
+      },
+      {
+        "title": "A New UI for All Coding Agents",
+        "channel": "Official Channel for Exe Dev",
+        "url": "https://www.youtube.com/watch?v=UmSLm44dfpc",
+        "viewsLabel": "5.3万+ 播放",
+        "tool": "Paseo",
+        "track": "coding",
+        "publishDate": "2026-11-24",
+        "addedDate": "2026-12-31",
+        "summary": "5.3万播放：Exe Dev 官方频道推荐 Paseo 作为所有 CLI 编程 Agent 的统一 UI，实测 SSH 远程连接、移动端控制与主流 Agent 全覆盖。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Paseo AI coding agent",
+          "matchedKeywords": [
+            "orca",
+            "paseo",
+            "orchestration",
+            "multi-agent"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "YouTube 观看页实测 5.3万+ 播放 · 2026-11-24"
+        }
+      },
+      {
+        "title": "🚀Orca ADE彻底改变AI编程方式！多Agent并行、语音输入、定时审查、Git Worktree自动隔离+结构化编排+面板分割布局自由调整，支持手机APP查看进度并启动任务，开发者必备效率工具！",
+        "channel": "AI超元域",
+        "url": "https://www.youtube.com/watch?v=Ide6kgz6Eyk",
+        "viewsLabel": "4.4万+ 播放",
+        "tool": "Orca ADE",
+        "track": "coding",
+        "publishDate": "2026-07-20",
+        "addedDate": "2026-12-31",
+        "summary": "4.4万播放中文全流程：把 Claude Code、Codex、Grok、Pi、OpenCode 统一塞进 Orca，演示语音输入、定时审查、Git Worktree 隔离、额度监控与手机端远程启动任务。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Orca coding agent worktree",
+          "matchedKeywords": [
+            "orca",
+            "paseo",
+            "orchestration",
+            "multi-agent"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "YouTube 观看页实测 4.4万+ 播放 · 2026-07-20"
+        }
+      },
+      {
+        "title": "Orca vs T3 Code: Which Is Better for Managing Multiple AI Coding Agents?",
+        "channel": "Kernel Cast",
+        "url": "https://www.youtube.com/watch?v=xZZuyMZT2WU",
+        "viewsLabel": "3.8万+ 播放",
+        "tool": "Orca vs T3 Code",
+        "track": "coding",
+        "publishDate": "2026-12-12",
+        "addedDate": "2026-12-31",
+        "summary": "3.8万播放对比评测：直击多 Agent 时代核心痛点，对比 Orca 与 T3 Code 在任务派发、并行上下文管理与 Diff 审查体验上的取舍。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Orca coding agent worktree",
+          "matchedKeywords": [
+            "orca",
+            "paseo",
+            "orchestration",
+            "multi-agent"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "YouTube 观看页实测 3.8万+ 播放 · 2026-12-12"
+        }
+      },
+      {
+        "title": "多 agent 工具怎麼選？Orca、Herdr、Paseo、T3 Code 同一任務都過關，差在開工、等待、審查",
+        "channel": "Wayne AI 茶水間",
+        "url": "https://www.youtube.com/watch?v=hlWzmtyr55Q",
+        "viewsLabel": "2.6万+ 播放",
+        "tool": "Orca / Paseo",
+        "track": "coding",
+        "publishDate": "2026-10-12",
+        "addedDate": "2026-12-31",
+        "summary": "2.6万播放中文硬核横评：拿同一开发任务实测 Orca、Herdr、Paseo、T3 Code 四大工具，重点拆解「开工、等待、审查」三个日常高频环节的差异。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Paseo AI coding agent",
+          "matchedKeywords": [
+            "orca",
+            "paseo",
+            "orchestration",
+            "multi-agent"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "YouTube 观看页实测 2.6万+ 播放 · 2026-10-12"
+        }
+      },
+      {
+        "title": "Run an army of coding agents (Paradev)",
+        "channel": "Better Stack",
+        "url": "https://www.youtube.com/watch?v=FZmXUe5GZjo",
+        "viewsLabel": "2.2万+ 播放",
+        "tool": "Paradev (Superset)",
+        "track": "coding",
+        "publishDate": "2026-12-20",
+        "addedDate": "2026-12-31",
+        "summary": "2.2万播放 Better Stack 评测：演示原名 Superset 的开源 macOS 应用 Paradev 如何为 20+ 编程智能体自动隔离 Git Worktree 并行开发。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Superset Paradev coding agents",
+          "matchedKeywords": [
+            "orca",
+            "paseo",
+            "orchestration",
+            "multi-agent"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "YouTube 观看页实测 2.2万+ 播放 · 2026-12-20"
+        }
+      },
+      {
+        "title": "Paperclip vs Multica: Which AI Agent Orchestrator is Actually Good? (2026 Latest Review)",
+        "channel": "Claritics",
+        "url": "https://www.youtube.com/watch?v=mbAOMu3ERyo",
+        "viewsLabel": "1.3万+ 播放",
+        "tool": "Paperclip",
+        "track": "coding",
+        "publishDate": "2026-09-13",
+        "addedDate": "2026-12-31",
+        "summary": "1.3万播放横向评测：对比 Paperclip 与 Multica 两款 AI Agent 编排器在组织协作、任务流转与可控性上的实际表现。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Paperclip AI multi agent",
+          "matchedKeywords": [
+            "orca",
+            "paseo",
+            "orchestration",
+            "multi-agent"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "YouTube 观看页实测 1.3万+ 播放 · 2026-09-13"
+        }
+      },
+      {
+        "title": "Implementation Is Free. Taste Is Expensive. | Steve Yegge, Gas Town",
+        "channel": "AI Native Dev",
+        "url": "https://www.youtube.com/watch?v=uw44gm-LCzU",
+        "viewsLabel": "1.0万+ 播放",
+        "tool": "Gas Town",
+        "track": "coding",
+        "publishDate": "2026-12-07",
+        "addedDate": "2026-12-31",
+        "summary": "1.0万播放访谈：Gas Town 创造者 Steve Yegge 分享同时运行数十个并行编程 Agent 的一线经验——「当代码实现趋近免费，工程品味与编排能力成为最稀缺资产」。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Gas Town Steve Yegge Claude Code",
+          "matchedKeywords": [
+            "orca",
+            "paseo",
+            "orchestration",
+            "multi-agent"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "YouTube 观看页实测 1.0万+ 播放 · 2026-12-07"
+        }
+      },
       {
         "title": "The NEW Google Antigravity is Insane (Master it in 15 Minutes)",
         "channel": "Make First Million - Badar Munir",
@@ -1481,6 +1673,150 @@
     ],
     "bilibili": [
       {
+        "title": "Agent编排工具深度横评：T3, Orca 和 Paseo",
+        "author": "路客OPC",
+        "bvid": "BV1aGyfzLEc8",
+        "url": "https://www.bilibili.com/video/BV1aGyfzLEc8/",
+        "tag": "多Agent横评 · 6.2万播放",
+        "track": "coding",
+        "publishDate": "2026-11-24",
+        "addedDate": "2026-12-31",
+        "summary": "6.2万播放中文高赞横评：同台深度对比 T3 Code、Orca 和 Paseo 三大热门 Agent 编排工具的工作流、优缺点与适用人群。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Orca AI Agent 编排",
+          "matchedKeywords": [
+            "orca",
+            "paseo",
+            "worktree",
+            "多agent编排"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "Bilibili API 实测 6.2万播放 · 2026-11-24"
+        }
+      },
+      {
+        "title": "开源多 Agent 开发神器 Orca 彻底玩明白！Worktree 并行+5大编排模式+从0搭建 Bot 团队【基础教程】",
+        "author": "AI大头兵",
+        "bvid": "BV1TWC3zBEdA",
+        "url": "https://www.bilibili.com/video/BV1TWC3zBEdA/",
+        "tag": "Orca · 4.2万播放",
+        "track": "coding",
+        "publishDate": "2026-12-06",
+        "addedDate": "2026-12-31",
+        "summary": "4.2万播放保姆级基础教程：系统讲解 Orca 底层 Git Worktree 并行隔离、5 大编排模式，以及如何零额外订阅直接接入现有 Codex / Gemini / Claude 从 0 搭建 Bot 团队。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Orca AI Agent 编排",
+          "matchedKeywords": [
+            "orca",
+            "paseo",
+            "worktree",
+            "多agent编排"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "Bilibili API 实测 4.2万播放 · 2026-12-06"
+        }
+      },
+      {
+        "title": "别再浪费AI模型额度了！Paseo从0到1教程：把Gemini、Codex、Claude组队自动干活！Agent编排干活如此简单",
+        "author": "我是戴伦",
+        "bvid": "BV1JHCczFE8z",
+        "url": "https://www.bilibili.com/video/BV1JHCczFE8z/",
+        "tag": "Paseo · 1.4万播放",
+        "track": "coding",
+        "publishDate": "2026-12-08",
+        "addedDate": "2026-12-31",
+        "summary": "1.4万播放 Paseo 从 0 到 1 实战：演示如何把 Gemini、Codex、Claude 组队自动干活，最大化榨干多模型订阅额度并降低手工切换损耗。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Orca AI Agent 编排",
+          "matchedKeywords": [
+            "orca",
+            "paseo",
+            "worktree",
+            "多agent编排"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "Bilibili API 实测 1.4万播放 · 2026-12-08"
+        }
+      },
+      {
+        "title": "gemini指挥codex干活！orca bot超好用",
+        "author": "AI大头兵",
+        "bvid": "BV1wUk1zxES2",
+        "url": "https://www.bilibili.com/video/BV1wUk1zxES2/",
+        "tag": "Orca Bot · 1.4万播放",
+        "track": "coding",
+        "publishDate": "2026-12-03",
+        "addedDate": "2026-12-31",
+        "summary": "1.4万播放实战分享：深度使用 Orca 3 个月后，演示如何用新版 Orca Bot 让 Gemini 充当指挥官调度 Codex 执行具体编码任务。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "Orca AI Agent 编排",
+          "matchedKeywords": [
+            "orca",
+            "paseo",
+            "worktree",
+            "多agent编排"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "Bilibili API 实测 1.4万播放 · 2026-12-03"
+        }
+      },
+      {
+        "title": "别再让 AI 自己审自己的代码了：一个派活、一个写、一个挑刺，长任务无人值守跑完",
+        "author": "抓蛙师",
+        "bvid": "BV13XaA67EdH",
+        "url": "https://www.bilibili.com/video/BV13XaA67EdH/",
+        "tag": "协同编排 · 1.4万播放",
+        "track": "coding",
+        "publishDate": "2026-09-24",
+        "addedDate": "2026-12-31",
+        "summary": "1.4万播放多 Agent 工程思想：拆解「总控派活 + 独立实现 + 跨模型挑刺验收」三角色协同编排，彻底避免同一个 AI 自己审自己的盲区并无人值守跑完长任务。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "多Agent 编排 Claude Code",
+          "matchedKeywords": [
+            "orca",
+            "paseo",
+            "worktree",
+            "多agent编排"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "Bilibili API 实测 1.4万播放 · 2026-09-24"
+        }
+      },
+      {
+        "title": "用 Codex + worktree 做并行开发的完整流程和原理",
+        "author": "大力Thinking",
+        "bvid": "BV1upMw6yEiU",
+        "url": "https://www.bilibili.com/video/BV1upMw6yEiU/",
+        "tag": "Worktree · 1.2万播放",
+        "track": "coding",
+        "publishDate": "2026-07-04",
+        "addedDate": "2026-12-31",
+        "summary": "1.2万播放底层原理必修：完整演示 Codex + Git Worktree 创建并行工作区后的分支合并原理、冲突处理与 AI 辅助/命令行双方案。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "git worktree 并行 AI编程",
+          "matchedKeywords": [
+            "orca",
+            "paseo",
+            "worktree",
+            "多agent编排"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "Bilibili API 实测 1.2万播放 · 2026-07-04"
+        }
+      },
+      {
         "title": "15.8万星开源免费！10分钟上手 Orca：自带中文＋同屏调度 Codex、Claude Code、Antigravity 与 Cursor 并发实战",
         "author": "硅基团子",
         "bvid": "BV1WUkmzPEzo",
@@ -2056,6 +2392,197 @@
       }
     ],
     "blogs": [
+      {
+        "title": "stablyai/orca（22.7万⭐ · MIT）：Worktree 原生多 AI Agent 编排工作台 & Bot 舰队（ADE）",
+        "org": "GitHub · Stably AI",
+        "url": "https://github.com/stablyai/orca",
+        "tag": "开源 ADE · 多Agent编排",
+        "track": "coding",
+        "publishDate": "2026-12-31",
+        "addedDate": "2026-12-31",
+        "summary": "目前星标最高（227.3k⭐）的开源 Agentic Development Environment（ADE）。自带中文与桌面/手机/远程 runtime，支持自带订阅接入 Claude Code、Codex、Grok、Antigravity 等 25+ CLI 智能体；核心能力是 Git Worktree 自动隔离、DAG 结构化舰队编排、嵌入式 Chromium 设计模式与 Slack/手机端远程审批。",
+        "excerpt": "Bots inside of your ADE. Open source. Bring your own everything: your Claude Code or Codex, your local or remote machines, your tools.",
+        "discovery": {
+          "source": "github_repo",
+          "query": "stablyai/orca",
+          "matchedKeywords": [
+            "orca",
+            "worktree",
+            "ade",
+            "orchestration"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "GitHub API 实时验真 227,300 stars（MIT），活跃维护至 2026-12-31"
+        }
+      },
+      {
+        "title": "getpaseo/paseo（2.95万⭐）：自托管守护进程 + 桌面/手机/Web 跨端多 Agent 编排",
+        "org": "GitHub · Paseo",
+        "url": "https://github.com/getpaseo/paseo",
+        "tag": "开源 ADE · 跨端编排",
+        "track": "coding",
+        "publishDate": "2026-12-31",
+        "addedDate": "2026-12-31",
+        "summary": "围绕本地/远程守护进程构建的开源多 Agent 开发环境（29.5k⭐），无缝统一调度 Claude Code、Codex、Copilot、OpenCode、Antigravity 等 CLI。自动为每个任务创建独立 Git Worktree，支持父子 Agent 跨模型互调、本地语音输入、TypeScript SDK/插件生态与 iOS/Android 移动端随时审阅 diff。",
+        "excerpt": "Run many coding agents at once, on any machine. From your desk and from your phone. Paseo is an open source environment for working with coding agents.",
+        "discovery": {
+          "source": "github_repo",
+          "query": "getpaseo/paseo",
+          "matchedKeywords": [
+            "paseo",
+            "worktree",
+            "daemon",
+            "mobile"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "GitHub API 实时验真 29,470 stars，活跃维护至 2026-12-31"
+        }
+      },
+      {
+        "title": "paperclipai/paperclip（12.6万⭐ · MIT）：把 AI Agent 编排成「公司组织架构」的开源控制面",
+        "org": "GitHub · Paperclip AI",
+        "url": "https://github.com/paperclipai/paperclip",
+        "tag": "Agent 组织编排 · 控制面",
+        "track": "coding",
+        "publishDate": "2026-12-31",
+        "addedDate": "2026-12-31",
+        "summary": "超 12.5 万星现象级多 Agent 编排控制面：“如果单个 Agent 是员工，Paperclip 就是整个公司”。把多智能体协作抽象为四大支柱——任务管理器、人机混编组织架构图、预算/Token 上限治理与心跳任务派发，可将任意模型与运行时解耦接入。",
+        "excerpt": "Paperclip is the app people use to manage AI agents for work. Open-source orchestration for teams of AI agents. If OpenClaw is an employee, Paperclip is the company.",
+        "discovery": {
+          "source": "github_repo",
+          "query": "paperclipai/paperclip",
+          "matchedKeywords": [
+            "paperclip",
+            "orchestration",
+            "multi-agent"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "GitHub API 实时验真 125,827 stars（MIT），活跃维护至 2026-12-31"
+        }
+      },
+      {
+        "title": "gastownhall/gastown（1.92万⭐ · MIT）：Steve Yegge 开源的多 Agent 工厂与合并队列系统",
+        "org": "GitHub · Gas Town Hall",
+        "url": "https://github.com/gastownhall/gastown",
+        "tag": "Agent Swarm · 合并队列",
+        "track": "coding",
+        "publishDate": "2026-12-18",
+        "addedDate": "2026-12-31",
+        "summary": "Steve Yegge（Beads 作者）打造的 Go 语言多 Agent 工作区管理器（19.2k⭐）。将 20–30 个并行 Claude Code / Copilot 等 Agent 组织成带有角色分工（总协调、临时工、合并队列 Refinery 等）和持久化任务追踪的“数字化小镇”，现已演进并推荐与 Gas City 配合使用。",
+        "excerpt": "Multi-agent orchestration system for Claude Code, GitHub Copilot, and other AI agents with persistent work tracking.",
+        "discovery": {
+          "source": "github_repo",
+          "query": "gastownhall/gastown",
+          "matchedKeywords": [
+            "gastown",
+            "claude code",
+            "multi-agent",
+            "merge queue"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "GitHub API 实时验真 19,235 stars（MIT / Go），活跃维护至 2026-12-18"
+        }
+      },
+      {
+        "title": "ParadevAI/Paradev（1.78万⭐ · MIT）：原 Superset，开源版 Codex App & Conductor 替代方案",
+        "org": "GitHub · Paradev AI",
+        "url": "https://github.com/ParadevAI/Paradev",
+        "tag": "开源工作台 · 并行 Agent",
+        "track": "coding",
+        "publishDate": "2026-12-31",
+        "addedDate": "2026-12-31",
+        "summary": "原名 Superset，现更名为 Paradev（17.8k⭐，MIT）。主打用你已有的订阅并行驱动一支由 Claude Code、Codex 等 20+ 编程智能体组成的“军团”，覆盖 macOS / Linux / iOS，以极低上手门槛提供独立工作树隔离、状态提醒与代码 diff 审查。",
+        "excerpt": "Paradev is an open-source Codex App and Conductor alternative. Orchestrate an army coding agents in parallel with your own subscriptions.",
+        "discovery": {
+          "source": "github_repo",
+          "query": "ParadevAI/Paradev",
+          "matchedKeywords": [
+            "paradev",
+            "superset",
+            "conductor",
+            "worktree"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "GitHub API 实时验真 17,784 stars（MIT），活跃维护至 2026-12-31"
+        }
+      },
+      {
+        "title": "manaflow-ai/cmux（2.94万⭐）：基于 Ghostty 的开源 macOS 多 Agent 竖向标签终端",
+        "org": "GitHub · Manaflow AI",
+        "url": "https://github.com/manaflow-ai/cmux",
+        "tag": "终端多路复用 · macOS",
+        "track": "coding",
+        "publishDate": "2026-12-31",
+        "addedDate": "2026-12-31",
+        "summary": "专为多 AI 编程 Agent 并发打造的 Swift / Ghostty 内核 macOS 终端（29.4k⭐）。提供竖向标签栏、分支与端口状态提示、面板蓝色提醒环与通知机制，非常适合偏好纯终端极客流派的开发者同时监控多路 CLI 智能体。",
+        "excerpt": "Open source Ghostty-based macOS terminal with vertical tabs and notifications for AI coding agents. Built for multitasking, organization, and programmability.",
+        "discovery": {
+          "source": "github_repo",
+          "query": "manaflow-ai/cmux",
+          "matchedKeywords": [
+            "cmux",
+            "ghostty",
+            "terminal",
+            "multi-agent"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "GitHub API 实时验真 29,358 stars（Swift），活跃维护至 2026-12-31"
+        }
+      },
+      {
+        "title": "BloopAI/vibe-kanban（2.91万⭐ · Apache-2.0）：开源看板式多 Agent 任务编排先驱（参考归档）",
+        "org": "GitHub · BloopAI",
+        "url": "https://github.com/BloopAI/vibe-kanban",
+        "tag": "看板编排 · Rust 开源",
+        "track": "coding",
+        "publishDate": "2026-12-05",
+        "addedDate": "2026-12-31",
+        "summary": "Rust 编写的看板流 Agent 编排代表作（29.1k⭐），每张看板卡片对应一个独立 worktree 与 Claude Code/Codex 会话。注意：官方 README 已标注团队正在关停商业化（sunsetting），但源码与看板规划/审查范式仍具很高学习与自托管参考价值。",
+        "excerpt": "Vibe Kanban is sunsetting. In a world where software engineers spend most of their time planning and reviewing coding agents, the most impactful way to ship more is to get faster at planning and review.",
+        "discovery": {
+          "source": "github_repo",
+          "query": "BloopAI/vibe-kanban",
+          "matchedKeywords": [
+            "vibe kanban",
+            "kanban",
+            "worktree",
+            "rust"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "GitHub API 实时验真 29,124 stars（Apache-2.0 / Rust），2026-12-05 更新"
+        }
+      },
+      {
+        "title": "smtg-ai/claude-squad（9,036⭐ · AGPL-3.0）：轻量 tmux + Worktree 终端多 Agent 管理神器",
+        "org": "GitHub · smtg-ai",
+        "url": "https://github.com/smtg-ai/claude-squad",
+        "tag": "终端 CLI · tmux 编排",
+        "track": "coding",
+        "publishDate": "2026-12-31",
+        "addedDate": "2026-12-31",
+        "summary": "极简 Go 语言终端 TUI 编排器（9k+⭐），零重型 GUI 开销，直接借助 tmux 分离会话与 Git worktree 并行管理 Claude Code、Codex、OpenCode 与 Amp 实例；适合 SSH/远程服务器党随时挂后台跑长任务。",
+        "excerpt": "Manage multiple AI terminal agents like Claude Code, Codex, OpenCode, and Amp.",
+        "discovery": {
+          "source": "github_repo",
+          "query": "smtg-ai/claude-squad",
+          "matchedKeywords": [
+            "claude squad",
+            "tmux",
+            "worktree",
+            "cli"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "GitHub API 实时验真 9,036 stars（Go），活跃维护至 2026-12-31"
+        }
+      },
       {
         "title": "Claude Duet | Proactive AI agent for work（Anthropic 官方主动式个人智能体）",
         "org": "Anthropic Official",
@@ -2716,6 +3243,102 @@
       }
     ],
     "x": [
+      {
+        "track": "coding",
+        "title": "dotta 📎：Paperclip 核心设计论点（3.7万浏览）",
+        "author": "dotta 📎",
+        "handle": "@dotta",
+        "tag": "Paperclip · 架构论点",
+        "publishDate": "2026-07-13",
+        "addedDate": "2026-12-31",
+        "summary": "Paperclip 核心设计论点（3.7万浏览）：企业级多 Agent 编排必须与单一模型解耦，同时构建私有 Evals 定义业务领域的「好结果」，让编排闭环随时间产生复利。",
+        "excerpt": "The Paperclip thesis in a nutshell: Enterprises need to ensure the orchestration is decoupled from any single model and build private evals that define what \"good\" means for their domain and these loops compound value for your firm",
+        "url": "https://x.com/dotta/status/2076355610698731801",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"Paperclip\" agent",
+          "matchedKeywords": [
+            "paperclip",
+            "paseo",
+            "orchestration"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "fxtwitter 实时验真 230♥ 37541👁 · 2026-07-13"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "dotta 📎：无需自研内部 Agent 平台",
+        "author": "dotta 📎",
+        "handle": "@dotta",
+        "tag": "Paperclip · 四大支柱",
+        "publishDate": "2026-07-14",
+        "addedDate": "2026-12-31",
+        "summary": "无需自研内部 Agent 平台：拆解运行一个多智能体组织所需的四大核心支柱——Agent 任务管理器、人机混编组织架构图、Agent 员工训练与 Agentic OS。",
+        "excerpt": "Everything you need to run an agentic organization is in these four pillars: • Agentic Task Manager • Org chart (for Agents and Humans) • Agent Employee Training • Agentic OS",
+        "url": "https://x.com/dotta/status/2077029848602874009",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"Paperclip\" agent",
+          "matchedKeywords": [
+            "paperclip",
+            "paseo",
+            "orchestration"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "fxtwitter 实时验真 222♥ 16868👁 · 2026-07-14"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "Mattt：Paseo 社区硬核玩法",
+        "author": "Mattt",
+        "handle": "@mattt",
+        "tag": "Paseo · 插件生态",
+        "publishDate": "2026-11-03",
+        "addedDate": "2026-12-31",
+        "summary": "Paseo 社区硬核玩法：开发者 Mattt 开源 Paseo Micro 插件与 macOS 应用，直接把 Creator Micro 2 物理旋钮键盘变成并行 Paseo 编程 Agent 的实体控制台。",
+        "excerpt": "I made Paseo Micro: a plugin and macOS app that turns a @work_louder Creator Micro 2 keypad into a controller for my Paseo coding agents.",
+        "url": "https://x.com/mattt/status/2117410704991084571",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"Paseo\" agent",
+          "matchedKeywords": [
+            "paperclip",
+            "paseo",
+            "orchestration"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "fxtwitter 实时验真 42♥ 7330👁 · 2026-11-03"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "Thomas H. Ptacek 谈多 Agent 编排",
+        "author": "Thomas H. Ptacek",
+        "handle": "@tqbf",
+        "tag": "Paseo · 硬件控制台",
+        "publishDate": "2026-12-18",
+        "addedDate": "2026-12-31",
+        "summary": "安全工程师 Thomas H. Ptacek 实测用 Streamdeck 硬件面板配合自定义插件操控 Paseo 多 Agent 会话，展示 Paseo 高度可扩展的客户端插件架构。",
+        "excerpt": "Got one of those goofy Streamdeck thingies as a vibecoding target for the phone. Now it's my Paseo UI. It rules very much.",
+        "url": "https://x.com/tqbf/status/2133773070825668732",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"Paseo\" agent",
+          "matchedKeywords": [
+            "paperclip",
+            "paseo",
+            "orchestration"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "fxtwitter 实时验真 40♥ 4944👁 · 2026-12-18"
+        }
+      },
       {
         "track": "coding",
         "title": "ShadowSync CLI 开源：面向多操作员与 AI Agent 的共享上下文协作工具",
@@ -3767,6 +4390,75 @@
       }
     ],
     "wechat": [
+      {
+        "title": "太强了！狂揽18万Star，Orca这个开源工具同时让多AI Agent组队帮你干活！",
+        "author": "测试开发技术",
+        "category": "多Agent实战",
+        "wordCount": "4,696字",
+        "url": "https://mp.weixin.qq.com/s/h_xwelQeo9eVN-tYW0hCtw",
+        "track": "coding",
+        "publishDate": "2026-12-18",
+        "addedDate": "2026-12-31",
+        "summary": "4,696 字深度拆解开源多 Agent 编排工具 Orca：核心能力、Git Worktree 并发隔离机制、多 CLI 接入方式以及让多个 AI Agent 组队协作开发的实战落地路径。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"Orca\" Agent",
+          "matchedKeywords": [
+            "orca",
+            "multi-agent",
+            "worktree"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "微信原文实时验真 2026-12-18 · 4696 字"
+        }
+      },
+      {
+        "title": "最近很火的 T3 Code、Orca，到底好在哪",
+        "author": "ChallengeHub",
+        "category": "工作台横评",
+        "wordCount": "3,578字",
+        "url": "https://mp.weixin.qq.com/s/ZXmZLv-ephQQDpsYWVX5jw",
+        "track": "coding",
+        "publishDate": "2026-12-10",
+        "addedDate": "2026-12-31",
+        "summary": "3,578 字解析「一个人带一群 AI 写代码」时代下 T3 Code 与 Orca 到底在解决什么痛点，帮你理清从单会话编辑器迈向多 Agent 工作台的选型逻辑。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"Orca\" Agent",
+          "matchedKeywords": [
+            "orca",
+            "multi-agent",
+            "worktree"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "微信原文实时验真 2026-12-10 · 3578 字"
+        }
+      },
+      {
+        "title": "Rex、Herdr、T3 Code、Orca：四款多 Agent 工作台横评",
+        "author": "钉子之家",
+        "category": "四款横评",
+        "wordCount": "3,755字",
+        "url": "https://mp.weixin.qq.com/s/RlGqTXuz4FQ1QTXKkoMoRg",
+        "track": "coding",
+        "publishDate": "2026-12-01",
+        "addedDate": "2026-12-31",
+        "summary": "3,755 字长文编译总结 lustoykov 一个月高强度实测 Rex、Herdr、T3 Code、Orca 四款多 Agent 工作台的真实体验与偏好取舍结论。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"Orca\" Agent",
+          "matchedKeywords": [
+            "orca",
+            "multi-agent",
+            "worktree"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2026-12-31",
+          "reason": "微信原文实时验真 2026-12-01 · 3755 字"
+        }
+      },
       {
         "title": "如何使用 Codex + UE5 自动开发游戏",
         "author": "微信公众号",
