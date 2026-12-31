@@ -7,7 +7,7 @@
     "totalDays": 60,
     "dailyHours": 2,
     "totalHours": 120,
-    "totalSources": 542,
+    "totalSources": 545,
     "paceMode": "continuous_atomic_with_systematic_courses"
   },
   "tracks": [
@@ -98,7 +98,7 @@
       "title": "4. AI原生软件工程与全栈开发实践",
       "category": "核心底座",
       "track": "coding",
-      "sources": 168,
+      "sources": 171,
       "artifacts": [
         "信息图"
       ],
@@ -596,6 +596,99 @@
   ],
   "resources": {
     "youtube": [
+      {
+        "title": "Claude Duet Finally Clicked When I Learned This",
+        "channel": "Paul J Lipsky",
+        "url": "https://www.youtube.com/watch?v=KIZbmH_1LY8",
+        "viewsLabel": "22.4万+ 播放",
+        "tool": "Claude Duet",
+        "track": "coding",
+        "publishDate": "2026-12-22",
+        "addedDate": "2027-01-01",
+        "summary": "拆解 Anthropic 主动式个人智能体 Claude Duet 的核心心智模型与日常自动化工作流，帮助区分它与普通对话版 Claude 的边界。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Duet Anthropic tutorial review 2026",
+          "matchedKeywords": [
+            "claude duet",
+            "duet"
+          ],
+          "aiAnchors": [
+            "agent"
+          ],
+          "discoveredAt": "2027-01-01"
+        }
+      },
+      {
+        "title": "I Finally Understand Why Claude Duet Exists (My Full Setup)",
+        "channel": "Grace Leung",
+        "url": "https://www.youtube.com/watch?v=SXv12o3RJsc",
+        "viewsLabel": "11.4万+ 播放",
+        "tool": "Claude Duet",
+        "track": "coding",
+        "publishDate": "2026-12-18",
+        "addedDate": "2027-01-01",
+        "summary": "完整演示 Claude Duet 个人后台智能体的配置方案与触发工作流，适合对比评估常驻型 Personal Agent 落地价值。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Duet personal agent workflow 2026",
+          "matchedKeywords": [
+            "claude duet",
+            "anthropic"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent"
+          ],
+          "discoveredAt": "2027-01-01"
+        }
+      },
+      {
+        "title": "Claude Duet in 10 Minutes",
+        "channel": "Developers Digest",
+        "url": "https://www.youtube.com/watch?v=z-FKXNwOUpc",
+        "viewsLabel": "4.3万+ 播放",
+        "tool": "Claude Duet",
+        "track": "coding",
+        "publishDate": "2026-12-13",
+        "addedDate": "2027-01-01",
+        "summary": "10 分钟速览 Claude Duet 取消候补名单后的核心能力：主动式后台 Agent、独立云端 VM 与远程浏览器执行。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Duet Anthropic tutorial review 2026",
+          "matchedKeywords": [
+            "claude duet",
+            "anthropic"
+          ],
+          "aiAnchors": [
+            "agent"
+          ],
+          "discoveredAt": "2027-01-01"
+        }
+      },
+      {
+        "title": "Claude Explore and Profiles Are Here! Everything You Need to Know in 20 Min",
+        "channel": "Peter Yang",
+        "url": "https://www.youtube.com/watch?v=gr3IisyT_mg",
+        "viewsLabel": "2.0万+ 播放",
+        "tool": "Claude / Claude Code",
+        "track": "coding",
+        "publishDate": "2026-12-09",
+        "addedDate": "2027-01-01",
+        "summary": "20 分钟详解 Claude Explore 与 Profiles 新特性，覆盖多场景配置隔离与高效研究工作流。",
+        "discovery": {
+          "source": "youtube_search",
+          "query": "Claude Explore Meetings new feature tutorial 2026",
+          "matchedKeywords": [
+            "claude",
+            "claude explore"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2027-01-01"
+        }
+      },
       {
         "title": "Orca Dev: The Workspace for All Your Coding Agents (It's VERY Powerful)",
         "channel": "lustoykov",
@@ -1672,6 +1765,55 @@
       }
     ],
     "bilibili": [
+      {
+        "title": "个人智能体，究竟是一门好生意吗？｜对话Grokbot、Harvey、Creao AI及Pokee AI【Alignment 2026】",
+        "author": "硅谷101",
+        "bvid": "BV18114zxE3o",
+        "url": "https://www.bilibili.com/video/BV18114zxE3o/",
+        "tag": "Personal Agent · 2.6万播放",
+        "track": "coding",
+        "publishDate": "2026-11-28",
+        "addedDate": "2027-01-01",
+        "summary": "深度对谈 Grok Bot、Harvey 等一线团队，剖析 24 小时常驻个人智能体的算力成本结构、商业模式与垂直 Agent 护城河。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "个人智能体 Personal Agent 实战 2026",
+          "matchedKeywords": [
+            "agent",
+            "智能体",
+            "grok bot",
+            "personal agent"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent",
+            "智能体"
+          ],
+          "discoveredAt": "2027-01-01"
+        }
+      },
+      {
+        "title": "【2026最新】Codex保姆级个人工作台搭建完整教程！",
+        "author": "陈默老师带你学AI",
+        "bvid": "BV1mvkezvEdR",
+        "url": "https://www.bilibili.com/video/BV1mvkezvEdR/",
+        "tag": "Codex · 3.5万播放",
+        "track": "coding",
+        "publishDate": "2026-12-05",
+        "addedDate": "2027-01-01",
+        "summary": "面向新手的 OpenAI Codex 个人工作台完整安装与日常工作流配置指南，帮助快速跑通并行编程与任务委派。",
+        "discovery": {
+          "source": "bilibili_search",
+          "query": "个人智能体 Personal Agent 实战 2026",
+          "matchedKeywords": [
+            "codex"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2027-01-01"
+        }
+      },
       {
         "title": "Agent编排工具深度横评：T3, Orca 和 Paseo",
         "author": "路客OPC",
@@ -4390,6 +4532,30 @@
       }
     ],
     "wechat": [
+      {
+        "title": "只带手机出门：Tailscale + Orca 把工位装进口袋",
+        "author": "字里码外",
+        "category": "AI 编程 · 多 Agent 编排",
+        "wordCount": "3,229 字",
+        "url": "https://mp.weixin.qq.com/s/xwMj1tEDmRqHQ6RZ5xn6vg",
+        "track": "coding",
+        "publishDate": "2026-12-24",
+        "addedDate": "2027-01-01",
+        "summary": "不用公网 IP、不用带电脑：通过 Tailscale 打通手机与家中常开 Mac，由 Orca 在后台调度 worktree 与多 AI Agent 跑测试和建分支，手机只负责审批与决策。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2026-12\" \"worktree\"",
+          "matchedKeywords": [
+            "worktree"
+          ],
+          "aiAnchors": [
+            "ai",
+            "agent",
+            "模型"
+          ],
+          "discoveredAt": "2027-01-01"
+        }
+      },
       {
         "title": "太强了！狂揽18万Star，Orca这个开源工具同时让多AI Agent组队帮你干活！",
         "author": "测试开发技术",

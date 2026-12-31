@@ -104,10 +104,10 @@
       "title": "AI原生软件工程全景指南"
     }
   ],
-  "sourceCount": 168,
-  "fullTextCount": 168,
-  "youtubeCount": 31,
-  "lastSynced": "2026-12-31",
+  "sourceCount": 171,
+  "fullTextCount": 171,
+  "youtubeCount": 33,
+  "lastSynced": "2027-01-01",
   "sources": [
     {
       "id": "8a57df27-d18d-4fe3-8c44-bbcab08ae70b",
@@ -438,6 +438,28 @@
       "hasContent": true,
       "charCount": 80066,
       "readingMinutes": 44
+    },
+    {
+      "id": "8d567325-8ac9-4bf6-a65e-799a072f5185",
+      "title": "Claude Duet Finally Clicked When I Learned This",
+      "url": "https://www.youtube.com/watch?v=KIZbmH_1LY8",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "KIZbmH_1LY8",
+      "hasContent": true,
+      "charCount": 21493,
+      "readingMinutes": 12
+    },
+    {
+      "id": "22c8ef21-6440-4ae0-bec9-7662403429d5",
+      "title": "Claude Duet in 10 Minutes",
+      "url": "https://www.youtube.com/watch?v=z-FKXNwOUpc",
+      "domain": "youtube.com",
+      "kind": "youtube",
+      "youtubeId": "z-FKXNwOUpc",
+      "hasContent": true,
+      "charCount": 11333,
+      "readingMinutes": 6
     },
     {
       "id": "e25a84fb-322a-487b-87e9-8e32a9798f59",
@@ -1923,6 +1945,17 @@
       "hasContent": true,
       "charCount": 8806,
       "readingMinutes": 5
+    },
+    {
+      "id": "5b38e27d-fbc2-4af6-9c43-56f54d50f1cc",
+      "title": "只带手机出门：Tailscale + Orca 把工位装进口袋",
+      "url": "",
+      "domain": "NotebookLM 文档",
+      "kind": "text",
+      "youtubeId": null,
+      "hasContent": true,
+      "charCount": 419,
+      "readingMinutes": 1
     },
     {
       "id": "b7610da7-73c2-43cb-be01-f9871306d3fa",

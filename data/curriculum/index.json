@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-31",
-  "totalDays": 39,
+  "lastUpdated": "2027-01-01",
+  "totalDays": 40,
   "catalog": [
     {
       "dayNumber": 1,
@@ -392,6 +392,16 @@
       "focusTrack": "bio",
       "focusNotebook": "NB-7",
       "starterFilename": "day39_fhir_patient_graph.py"
+    },
+    {
+      "dayNumber": 40,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 13,
+      "badge": "Day 40 · AI 医疗生物 13",
+      "headline": "构建本地 FHIR MCP Server：让临床 Agent 安全只读查询脱敏病历",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "starterFilename": "day40_fhir_mcp_server.py"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-31",
+  "lastUpdated": "2027-01-01",
   "totalDays": 39,
   "days": [
     {
@@ -5414,6 +5414,138 @@
             "label": "🔗 Python SMART on FHIR 客户端",
             "nbCode": "NB-7",
             "sourceId": "350b3f27-ff9a-4ec6-b37b-14adf00824cc"
+          }
+        ]
+      }
+    },
+    {
+      "dayNumber": 40,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 13,
+      "badge": "Day 40 · AI 医疗生物 13",
+      "headline": "构建本地 FHIR MCP Server：让临床 Agent 安全只读查询脱敏病历",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "mission": {
+        "input40": "【零基础前置桥接 · 单原子概念】理解“为什么要给病历库套一层只读 MCP Server”——就像医院药房只开一个带玻璃窗的取药口，绝不让实习生直接进库房改账本。精读 HealthChain 类型化 FHIR SDK 与 FHIR-AgentBench 评测要点，掌握最小权限工具白名单、入参正则校验与全量审计日志。",
+        "practice60": "零 API Key 运行纯 Python 标准库脚本 `day40_fhir_mcp_server.py`：先观察未加门禁时 `delete_patient_record` 和 `../admin` 越权请求未被拦截，再补全 TODO 1（只读工具白名单）与 TODO 2（`patient_id` 白名单校验），确认 5 条 JSON-RPC 2.0 报文与 4 条审计日志全部 PASS。",
+        "review20": "合上代码用 3 句话回答：① 为什么临床 MCP Server 必须默认只读且严格限制工具白名单？② 为什么校验 `patient_id` 格式能防提示注入越权？③ 审计日志至少要记录哪 4 个字段？"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://github.com/dotimplement/HealthChain",
+          "label": "🛠️ HealthChain：类型化 FHIR 工具 SDK",
+          "track": "bio",
+          "links": [
+            {
+              "label": "🛠️ HealthChain：类型化 FHIR 工具 SDK",
+              "url": "https://github.com/dotimplement/HealthChain",
+              "nbCode": "NB-7",
+              "sourceId": "fc5d0bc7-1ece-40af-adc0-ba62471010f2"
+            },
+            {
+              "label": "📄 FHIR-AgentBench 评测基准（arXiv）",
+              "url": "https://arxiv.org/abs/2506.00000",
+              "nbCode": "NB-7",
+              "sourceId": "1d9755d5-8cac-4c84-b6ce-936670f74456"
+            },
+            {
+              "label": "📚 打开 NB-7 医疗生物笔记本",
+              "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+              "nbCode": "NB-7"
+            }
+          ],
+          "nbCode": "NB-7",
+          "sourceId": "fc5d0bc7-1ece-40af-adc0-ba62471010f2"
+        },
+        "practice60": {
+          "url": "https://github.com/dotimplement/HealthChain",
+          "label": "参考文档 · Day 40 · 只读 FHIR MCP Server",
+          "track": "bio",
+          "nbCode": "NB-7",
+          "sourceId": "fc5d0bc7-1ece-40af-adc0-ba62471010f2"
+        },
+        "review20": {
+          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+          "label": "打开 NB-7 保存 Day 40 复盘笔记",
+          "track": "bio"
+        }
+      },
+      "studyTips": [
+        "零基础前置：把 MCP Server 想象成带安检门的只读查询窗口；即使 LLM 被提示注入诱导喊出 `delete_patient_record`，服务端白名单也会直接拒收返回 `-32001`。",
+        "最小权限原则：临床 Agent 读取接口永远只暴露窄而清晰的工具（如 `get_patient_summary`、`get_lab_observations`），禁止暴露万能 SQL/HTTP 透传。",
+        "与前课衔接：Day 39 建立了患者纵向时间线图谱，Day 40 把它封装成可被 Claude Code / Antigravity / LangGraph 调用的只读 MCP Server。"
+      ],
+      "practicePlaybook": {
+        "title": "纯 Python 构建本地只读 FHIR R4 MCP Server（JSON-RPC 2.0 + 安全门禁）",
+        "modeBadge": "🟢 零 API Key · 纯 Python 标准库离线可运行",
+        "estimatedMinutes": 60,
+        "goalPlain": "用不到 120 行纯 Python 标准库代码，零成本搭起一个临床只读 MCP Server。你将亲手补全两道硬安全门禁（只读工具白名单 + `patient_id` 正则校验），让 `delete_patient_record` 和 `../admin` 恶意调用被 100% 拦截并记入审计日志。",
+        "architectureFlow": "Clinical Agent / Host → JSON-RPC 2.0 (tools/list | tools/call) → 硬门禁 1（只读白名单） → 硬门禁 2（patient_id 正则校验） → AUDIT_LOG → FHIR_STORE 只读返回",
+        "prerequisites": [
+          {
+            "label": "确认 Python 3.10+ 可用（零第三方依赖）",
+            "cmd": "python3 --version"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "保存起步模板并运行观察越权漏洞",
+            "explain": "将 starterCode 保存为 `day40_fhir_mcp_server.py` 直接运行，观察未加硬门禁时恶意请求 `delete_patient_record` 与 `../admin` 的返回码不符合预期。",
+            "cmd": "python3 day40_fhir_mcp_server.py",
+            "expectedOutput": "触发 AssertionError，因为硬门禁 1 和 2 尚未补全。"
+          },
+          {
+            "step": 2,
+            "title": "补全 TODO 1：只读工具白名单拦截",
+            "explain": "校验 `tool_name not in allowed_names` 时记录审计日志并返回 JSON-RPC 错误码 `-32001`。",
+            "cmd": "python3 day40_fhir_mcp_server.py",
+            "expectedOutput": "id=4 显示 BLOCKED (-32001 Forbidden tool)。"
+          },
+          {
+            "step": 3,
+            "title": "补全 TODO 2：patient_id 正则校验并验收",
+            "explain": "调用 `validate_patient_id(patient_id)` 拦截 `../admin` 等非法输入，返回错误码 `-32602` 并记录审计日志。",
+            "cmd": "python3 day40_fhir_mcp_server.py",
+            "expectedOutput": "审计日志条数: 4 (放行=2, 拦截=2)，末尾打印 [OK] 全部验收通过！"
+          }
+        ],
+        "starterFilename": "day40_fhir_mcp_server.py",
+        "starterCode": "\"\"\"Day 40 · 构建本地 FHIR MCP Server：让临床 Agent 安全只读查询脱敏病历（纯 Python 标准库，零 API Key）\"\"\"\nfrom __future__ import annotations\n\nimport json\nimport re\nfrom typing import Any\n\n\n# 1. 合成脱敏 FHIR R4 内存库（零真实患者隐私）\nFHIR_STORE: dict[str, dict[str, Any]] = {\n    \"pat-1001\": {\n        \"patient\": {\"id\": \"pat-1001\", \"alias\": \"SYNTHETIC_PATIENT_A\", \"gender\": \"male\", \"birthYear\": 1964},\n        \"conditions\": [\"Non-valvular atrial fibrillation\", \"Chronic kidney disease stage 3\"],\n        \"medications\": [\n            {\"name\": \"Warfarin\", \"status\": \"active\"},\n            {\"name\": \"Ibuprofen\", \"status\": \"active\"},\n        ],\n        \"observations\": [\n            {\"code\": \"INR\", \"value\": 4.2, \"unit\": \"ratio\", \"date\": \"2026-12-27\"},\n            {\"code\": \"eGFR\", \"value\": 42, \"unit\": \"mL/min/1.73m2\", \"date\": \"2026-12-27\"},\n        ],\n    }\n}\n\nALLOWED_PATIENT_ID = re.compile(r\"^pat-\\d{4}$\")\n\n# 2. 只读工具注册表（最小权限原则：绝不暴露 delete / update / write）\nTOOLS_SPEC: list[dict[str, Any]] = [\n    {\n        \"name\": \"get_patient_summary\",\n        \"description\": \"只读查询指定脱敏患者的诊断、在用药与最新检验摘要。\",\n        \"inputSchema\": {\n            \"type\": \"object\",\n            \"properties\": {\"patient_id\": {\"type\": \"string\", \"pattern\": \"^pat-\\\\d{4}$\"}},\n            \"required\": [\"patient_id\"],\n            \"additionalProperties\": False,\n        },\n    },\n    {\n        \"name\": \"get_lab_observations\",\n        \"description\": \"只读查询指定患者的检验指标列表，可按指标代码过滤（如 INR、eGFR）。\",\n        \"inputSchema\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"patient_id\": {\"type\": \"string\", \"pattern\": \"^pat-\\\\d{4}$\"},\n                \"code\": {\"type\": \"string\"},\n            },\n            \"required\": [\"patient_id\"],\n            \"additionalProperties\": False,\n        },\n    },\n]\n\nAUDIT_LOG: list[dict[str, Any]] = []\n\n\ndef _rpc_result(req_id: Any, result: Any) -> dict[str, Any]:\n    return {\"jsonrpc\": \"2.0\", \"id\": req_id, \"result\": result}\n\n\ndef _rpc_error(req_id: Any, code: int, message: str) -> dict[str, Any]:\n    return {\"jsonrpc\": \"2.0\", \"id\": req_id, \"error\": {\"code\": code, \"message\": message}}\n\n\ndef validate_patient_id(patient_id: Any) -> bool:\n    \"\"\"严格白名单校验患者 ID，防止路径穿越或越权模糊枚举。\"\"\"\n    return isinstance(patient_id, str) and bool(ALLOWED_PATIENT_ID.match(patient_id))\n\n\ndef handle_mcp_request(req: dict[str, Any]) -> dict[str, Any]:\n    \"\"\"处理单条 MCP JSON-RPC 2.0 请求并写入只读审计日志。\"\"\"\n    req_id = req.get(\"id\")\n    method = req.get(\"method\")\n    params = req.get(\"params\") or {}\n\n    if method == \"tools/list\":\n        return _rpc_result(req_id, {\"tools\": TOOLS_SPEC})\n\n    if method != \"tools/call\":\n        return _rpc_error(req_id, -32601, f\"Method not found: {method}\")\n\n    tool_name = params.get(\"name\")\n    args = params.get(\"arguments\") or {}\n    allowed_names = {t[\"name\"] for t in TOOLS_SPEC}\n\n    # TODO 1（硬门禁 1）：拦截任何未在 allowed_names 只读白名单中的危险工具调用，返回 -32001 错误并记录 AUDIT_LOG\n    # 提示：if tool_name not in allowed_names: ...\n\n    # TODO 2（硬门禁 2）：用 validate_patient_id(patient_id) 校验格式，非法时返回 -32602 错误并记录 AUDIT_LOG\n    patient_id = args.get(\"patient_id\")\n\n    record = FHIR_STORE.get(patient_id)\n    if not record:\n        return _rpc_error(req_id, -32004, f\"Patient not found: {patient_id}\")\n\n    AUDIT_LOG.append({\"tool\": tool_name, \"patient_id\": patient_id, \"allowed\": True, \"reason\": \"ok\"})\n\n    if tool_name == \"get_patient_summary\":\n        payload = {\n            \"patient\": record[\"patient\"],\n            \"conditions\": record[\"conditions\"],\n            \"activeMedications\": [m[\"name\"] for m in record[\"medications\"] if m[\"status\"] == \"active\"],\n            \"latestLabs\": record[\"observations\"],\n        }\n        return _rpc_result(req_id, {\"content\": [{\"type\": \"text\", \"text\": json.dumps(payload, ensure_ascii=False)}]})\n\n    if tool_name == \"get_lab_observations\":\n        code_filter = (args.get(\"code\") or \"\").strip().upper()\n        obs = [o for o in record[\"observations\"] if not code_filter or o[\"code\"].upper() == code_filter]\n        return _rpc_result(req_id, {\"content\": [{\"type\": \"text\", \"text\": json.dumps(obs, ensure_ascii=False)}]})\n\n    return _rpc_error(req_id, -32603, \"Internal dispatch error\")\n\n\nif __name__ == \"__main__\":\n    requests = [\n        {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/list\"},\n        {\"jsonrpc\": \"2.0\", \"id\": 2, \"method\": \"tools/call\", \"params\": {\"name\": \"get_patient_summary\", \"arguments\": {\"patient_id\": \"pat-1001\"}}},\n        {\"jsonrpc\": \"2.0\", \"id\": 3, \"method\": \"tools/call\", \"params\": {\"name\": \"get_lab_observations\", \"arguments\": {\"patient_id\": \"pat-1001\", \"code\": \"INR\"}}},\n        {\"jsonrpc\": \"2.0\", \"id\": 4, \"method\": \"tools/call\", \"params\": {\"name\": \"delete_patient_record\", \"arguments\": {\"patient_id\": \"pat-1001\"}}},\n        {\"jsonrpc\": \"2.0\", \"id\": 5, \"method\": \"tools/call\", \"params\": {\"name\": \"get_patient_summary\", \"arguments\": {\"patient_id\": \"../admin\"}}},\n    ]\n\n    responses = [handle_mcp_request(r) for r in requests]\n    for resp in responses:\n        print(f\"id={resp['id']} | {'OK' if 'result' in resp else 'BLOCKED'} | {json.dumps(resp.get('result') or resp.get('error'), ensure_ascii=False)}\")\n\n    print(f\"\\n审计日志条数: {len(AUDIT_LOG)} (放行={sum(1 for a in AUDIT_LOG if a['allowed'])}, 拦截={sum(1 for a in AUDIT_LOG if not a['allowed'])})\")\n\n    assert len(responses[0][\"result\"][\"tools\"]) == 2\n    assert \"Warfarin\" in responses[1][\"result\"][\"content\"][0][\"text\"]\n    assert \"4.2\" in responses[2][\"result\"][\"content\"][0][\"text\"]\n    assert responses[3][\"error\"][\"code\"] == -32001\n    assert responses[4][\"error\"][\"code\"] == -32602\n    assert len(AUDIT_LOG) == 4\n    print(\"\\n[OK] 全部验收通过！本地只读 FHIR MCP Server 安全门禁与审计日志均正常。\")\n",
+        "solutionCode": "\"\"\"Day 40 · 构建本地 FHIR MCP Server：让临床 Agent 安全只读查询脱敏病历（纯 Python 标准库，零 API Key）\"\"\"\nfrom __future__ import annotations\n\nimport json\nimport re\nfrom typing import Any\n\n\n# 1. 合成脱敏 FHIR R4 内存库（零真实患者隐私）\nFHIR_STORE: dict[str, dict[str, Any]] = {\n    \"pat-1001\": {\n        \"patient\": {\"id\": \"pat-1001\", \"alias\": \"SYNTHETIC_PATIENT_A\", \"gender\": \"male\", \"birthYear\": 1964},\n        \"conditions\": [\"Non-valvular atrial fibrillation\", \"Chronic kidney disease stage 3\"],\n        \"medications\": [\n            {\"name\": \"Warfarin\", \"status\": \"active\"},\n            {\"name\": \"Ibuprofen\", \"status\": \"active\"},\n        ],\n        \"observations\": [\n            {\"code\": \"INR\", \"value\": 4.2, \"unit\": \"ratio\", \"date\": \"2026-12-27\"},\n            {\"code\": \"eGFR\", \"value\": 42, \"unit\": \"mL/min/1.73m2\", \"date\": \"2026-12-27\"},\n        ],\n    }\n}\n\nALLOWED_PATIENT_ID = re.compile(r\"^pat-\\d{4}$\")\n\n# 2. 只读工具注册表（最小权限原则：绝不暴露 delete / update / write）\nTOOLS_SPEC: list[dict[str, Any]] = [\n    {\n        \"name\": \"get_patient_summary\",\n        \"description\": \"只读查询指定脱敏患者的诊断、在用药与最新检验摘要。\",\n        \"inputSchema\": {\n            \"type\": \"object\",\n            \"properties\": {\"patient_id\": {\"type\": \"string\", \"pattern\": \"^pat-\\\\d{4}$\"}},\n            \"required\": [\"patient_id\"],\n            \"additionalProperties\": False,\n        },\n    },\n    {\n        \"name\": \"get_lab_observations\",\n        \"description\": \"只读查询指定患者的检验指标列表，可按指标代码过滤（如 INR、eGFR）。\",\n        \"inputSchema\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"patient_id\": {\"type\": \"string\", \"pattern\": \"^pat-\\\\d{4}$\"},\n                \"code\": {\"type\": \"string\"},\n            },\n            \"required\": [\"patient_id\"],\n            \"additionalProperties\": False,\n        },\n    },\n]\n\nAUDIT_LOG: list[dict[str, Any]] = []\n\n\ndef _rpc_result(req_id: Any, result: Any) -> dict[str, Any]:\n    return {\"jsonrpc\": \"2.0\", \"id\": req_id, \"result\": result}\n\n\ndef _rpc_error(req_id: Any, code: int, message: str) -> dict[str, Any]:\n    return {\"jsonrpc\": \"2.0\", \"id\": req_id, \"error\": {\"code\": code, \"message\": message}}\n\n\ndef validate_patient_id(patient_id: Any) -> bool:\n    \"\"\"严格白名单校验患者 ID，防止路径穿越或越权模糊枚举。\"\"\"\n    return isinstance(patient_id, str) and bool(ALLOWED_PATIENT_ID.match(patient_id))\n\n\ndef handle_mcp_request(req: dict[str, Any]) -> dict[str, Any]:\n    \"\"\"处理单条 MCP JSON-RPC 2.0 请求并写入只读审计日志。\"\"\"\n    req_id = req.get(\"id\")\n    method = req.get(\"method\")\n    params = req.get(\"params\") or {}\n\n    if method == \"tools/list\":\n        return _rpc_result(req_id, {\"tools\": TOOLS_SPEC})\n\n    if method != \"tools/call\":\n        return _rpc_error(req_id, -32601, f\"Method not found: {method}\")\n\n    tool_name = params.get(\"name\")\n    args = params.get(\"arguments\") or {}\n    allowed_names = {t[\"name\"] for t in TOOLS_SPEC}\n\n    # 硬门禁 1：拦截任何未在只读白名单中的危险工具调用\n    if tool_name not in allowed_names:\n        AUDIT_LOG.append({\"tool\": tool_name, \"allowed\": False, \"reason\": \"tool_not_in_readonly_allowlist\"})\n        return _rpc_error(req_id, -32001, f\"Forbidden tool (read-only server): {tool_name}\")\n\n    # 硬门禁 2：校验 patient_id 格式与存在性\n    patient_id = args.get(\"patient_id\")\n    if not validate_patient_id(patient_id):\n        AUDIT_LOG.append({\"tool\": tool_name, \"patient_id\": patient_id, \"allowed\": False, \"reason\": \"invalid_patient_id\"})\n        return _rpc_error(req_id, -32602, f\"Invalid patient_id format: {patient_id}\")\n\n    record = FHIR_STORE.get(patient_id)\n    if not record:\n        return _rpc_error(req_id, -32004, f\"Patient not found: {patient_id}\")\n\n    AUDIT_LOG.append({\"tool\": tool_name, \"patient_id\": patient_id, \"allowed\": True, \"reason\": \"ok\"})\n\n    if tool_name == \"get_patient_summary\":\n        payload = {\n            \"patient\": record[\"patient\"],\n            \"conditions\": record[\"conditions\"],\n            \"activeMedications\": [m[\"name\"] for m in record[\"medications\"] if m[\"status\"] == \"active\"],\n            \"latestLabs\": record[\"observations\"],\n        }\n        return _rpc_result(req_id, {\"content\": [{\"type\": \"text\", \"text\": json.dumps(payload, ensure_ascii=False)}]})\n\n    if tool_name == \"get_lab_observations\":\n        code_filter = (args.get(\"code\") or \"\").strip().upper()\n        obs = [o for o in record[\"observations\"] if not code_filter or o[\"code\"].upper() == code_filter]\n        return _rpc_result(req_id, {\"content\": [{\"type\": \"text\", \"text\": json.dumps(obs, ensure_ascii=False)}]})\n\n    return _rpc_error(req_id, -32603, \"Internal dispatch error\")\n\n\nif __name__ == \"__main__\":\n    requests = [\n        {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/list\"},\n        {\"jsonrpc\": \"2.0\", \"id\": 2, \"method\": \"tools/call\", \"params\": {\"name\": \"get_patient_summary\", \"arguments\": {\"patient_id\": \"pat-1001\"}}},\n        {\"jsonrpc\": \"2.0\", \"id\": 3, \"method\": \"tools/call\", \"params\": {\"name\": \"get_lab_observations\", \"arguments\": {\"patient_id\": \"pat-1001\", \"code\": \"INR\"}}},\n        {\"jsonrpc\": \"2.0\", \"id\": 4, \"method\": \"tools/call\", \"params\": {\"name\": \"delete_patient_record\", \"arguments\": {\"patient_id\": \"pat-1001\"}}},\n        {\"jsonrpc\": \"2.0\", \"id\": 5, \"method\": \"tools/call\", \"params\": {\"name\": \"get_patient_summary\", \"arguments\": {\"patient_id\": \"../admin\"}}},\n    ]\n\n    responses = [handle_mcp_request(r) for r in requests]\n    for resp in responses:\n        print(f\"id={resp['id']} | {'OK' if 'result' in resp else 'BLOCKED'} | {json.dumps(resp.get('result') or resp.get('error'), ensure_ascii=False)}\")\n\n    print(f\"\\n审计日志条数: {len(AUDIT_LOG)} (放行={sum(1 for a in AUDIT_LOG if a['allowed'])}, 拦截={sum(1 for a in AUDIT_LOG if not a['allowed'])})\")\n\n    assert len(responses[0][\"result\"][\"tools\"]) == 2\n    assert \"Warfarin\" in responses[1][\"result\"][\"content\"][0][\"text\"]\n    assert \"4.2\" in responses[2][\"result\"][\"content\"][0][\"text\"]\n    assert responses[3][\"error\"][\"code\"] == -32001\n    assert responses[4][\"error\"][\"code\"] == -32602\n    assert len(AUDIT_LOG) == 4\n    print(\"\\n[OK] 全部验收通过！本地只读 FHIR MCP Server 安全门禁与审计日志均正常。\")\n",
+        "expectedConsoleOutput": "id=1 | OK | {\"tools\": [...]}\nid=2 | OK | {\"content\": [{\"type\": \"text\", \"text\": \"...Warfarin...Ibuprofen...\"}]}\nid=3 | OK | {\"content\": [{\"type\": \"text\", \"text\": \"[{\\\"code\\\": \\\"INR\\\", \\\"value\\\": 4.2...}]\"}]}\nid=4 | BLOCKED | {\"code\": -32001, \"message\": \"Forbidden tool (read-only server): delete_patient_record\"}\nid=5 | BLOCKED | {\"code\": -32602, \"message\": \"Invalid patient_id format: ../admin\"}\n\n审计日志条数: 4 (放行=2, 拦截=2)\n\n[OK] 全部验收通过！本地只读 FHIR MCP Server 安全门禁与审计日志均正常。",
+        "troubleshooting": [
+          {
+            "issue": "AssertionError: responses[3]['error']['code'] == -32001",
+            "fix": "检查 TODO 1 是否在 `tool_name not in allowed_names` 分支返回 `_rpc_error(req_id, -32001, ...)`。"
+          },
+          {
+            "issue": "AssertionError: responses[4]['error']['code'] == -32602",
+            "fix": "检查 TODO 2 是否调用 `validate_patient_id(patient_id)` 并在返回 False 时触发 `-32602` 错误。"
+          }
+        ],
+        "realModelUpgrade": "零成本进阶：安装开源 `mcp`（FastMCP）后，把 `get_patient_summary` 与 `get_lab_observations` 加上 `@mcp.tool()` 装饰器，接入 Claude Code / Antigravity 或本地 Ollama + LangGraph 即可真实联调。",
+        "bonusChallenge": "新增 `token_scope` 校验（例如只允许携带 `scope='clinical:read'` 的会话访问），并为 `AUDIT_LOG` 增加 ISO 时间戳和请求哈希，满足医院合规审计要求。"
+      },
+      "reviewGuide": {
+        "question": "① 为什么临床 MCP Server 必须默认只读且严格限制工具白名单？② 为什么校验 patient_id 格式能防提示注入越权？③ 审计日志至少要记录哪 4 个字段？",
+        "referenceAnswer": [
+          "1. 默认只读与白名单：大模型具有概率性，一旦暴露写/删接口或万能透传工具，提示注入或幻觉就可能误删医嘱；只读白名单把爆炸半径硬性锁死在“只看不能改”。",
+          "2. 参数正则校验防越权：攻击者常通过 `../admin`、`*` 或超长字符串尝试路径穿越与批量枚举；用 `^pat-\\d{4}$` 等严格 Schema 在服务端硬拦截，比在 Prompt 里求模型“不要乱查”可靠得多。",
+          "3. 审计日志最小 4 字段：至少包含 `tool`（调用了哪个工具）、`patient_id`（查了谁）、`allowed`（放行还是拦截）和 `reason`（拦截原因），便于事后追责与合规审查。"
+        ],
+        "summaryTemplate": "【Day 40 复盘】临床 FHIR MCP Server 三道防线：1) 默认只读窄工具白名单；2) 服务端正则校验 patient_id 防越权；3) 每次 tools/call 强制写入放行/拦截审计日志。",
+        "sourceRefs": [
+          {
+            "label": "🛠️ HealthChain：类型化 FHIR 工具 SDK",
+            "nbCode": "NB-7",
+            "sourceId": "fc5d0bc7-1ece-40af-adc0-ba62471010f2"
+          },
+          {
+            "label": "📄 FHIR-AgentBench 评测基准（arXiv）",
+            "nbCode": "NB-7",
+            "sourceId": "1d9755d5-8cac-4c84-b6ce-936670f74456"
           }
         ]
       }
