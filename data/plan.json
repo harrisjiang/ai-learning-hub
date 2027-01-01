@@ -3387,6 +3387,123 @@
     "x": [
       {
         "track": "coding",
+        "title": "GPT-6 Astra Ultra 一天构建完整 Three.js 网页射击游戏，对比 Opus 5 体验跃迁",
+        "author": "Rishi",
+        "handle": "@0xRishi",
+        "tag": "AI 编程 · 模型实测",
+        "publishDate": "2026-09-05",
+        "addedDate": "2027-01-02",
+        "summary": "开发者对比用 Opus 5 与 GPT-6 Astra Ultra 快速模式构建同一款 Three.js 网页游戏，指出 Astra 在视觉保真度、交互机制与额度宽容度上带来显著提升（974 赞 / 13.6万播放）。",
+        "excerpt": "GPT-6 Astra has shattered all priors with AI game creation. Introducing Astral War, built in a day with GPT-6 Astra Ultra (fast mode).",
+        "url": "https://x.com/0xRishi/status/2096079660605997264",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2027-01\" \"Paperclip\"",
+          "matchedKeywords": [
+            "claude",
+            "openai"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2027-01-02"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "GPT-6 Astra Pro 单 Prompt 生成可玩 3D 跳水游戏评测（Three.js）",
+        "author": "BubuAi",
+        "handle": "@BubuStd",
+        "tag": "AI 编程 · 单次生成评测",
+        "publishDate": "2026-09-06",
+        "addedDate": "2027-01-02",
+        "summary": "展示使用单个提示词让 GPT-6 Astra Pro 一次性生成含翻转、入水水花与落点判定的 Three.js 3D 小游戏，直观呈现前沿代码模型的空间几何与物理逻辑合成能力。",
+        "excerpt": "One prompt. One shot. GPT-6 ASTRA Pro made this playable 3D diving game. Flips, splashes, questionable landings.",
+        "url": "https://x.com/BubuStd/status/2096402783805354091",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2027-01\" \"Paperclip\"",
+          "matchedKeywords": [
+            "prompt",
+            "eval"
+          ],
+          "aiAnchors": [
+            "ai"
+          ],
+          "discoveredAt": "2027-01-02"
+        }
+      },
+      {
+        "track": "bio",
+        "title": "CellCodex：免训练冻结前沿 LLM 构建“虚拟细胞”，预测 CRISPRi 与小分子药物扰动",
+        "author": "Biology+AI Daily",
+        "handle": "@BiologyAIDaily",
+        "tag": "AI 医疗生物 · 虚拟细胞",
+        "publishDate": "2026-12-31",
+        "addedDate": "2027-01-02",
+        "summary": "解读 CellCodex 新思路：不专门训练神经网络，而是结合离线扰动图谱资源与冻结前沿 LLM，预测未见靶点与未画像细胞系在 CRISPRi 敲低和小分子药物下的基因上下调排序。",
+        "excerpt": "CellCodex proposes a training-free 'virtual cell' that uses a frozen frontier LLM to predict directional differential expression for CRISPRi knockdowns and small-molecule drugs.",
+        "url": "https://x.com/BiologyAIDaily/status/2138626195730190629",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2027-01\" protein",
+          "matchedKeywords": [
+            "drug",
+            "biology",
+            "molecule",
+            "cell"
+          ],
+          "aiAnchors": [
+            "ai",
+            "llm"
+          ],
+          "discoveredAt": "2027-01-02"
+        }
+      },
+      {
+        "track": "hardware",
+        "title": "Tesla Optimus 3 架构解读：更高自由度躯干与灵巧手支撑大规模量产与具身自主",
+        "author": "Ashok Elluswamy",
+        "handle": "@aelluswamy",
+        "tag": "AIoT与AI硬件 · 人形机器人",
+        "publishDate": "2027-01-01",
+        "addedDate": "2027-01-02",
+        "summary": "特斯拉 AI 负责人分享 Optimus 3 在躯干与手部自由度、可制造性方面的代际跃升，强调将率先落地制造、建筑与矿业等高危重体力场景（8,805 赞 / 42.1万浏览）。",
+        "excerpt": "Optimus 3 is a huge step up from every prior generation at Tesla. It has many more degrees of freedom in the torso and hands, which makes it more agile and dexterous.",
+        "url": "https://x.com/aelluswamy/status/2138713381699715213",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2027-01\" robotics",
+          "matchedKeywords": [
+            "robot"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2027-01-02"
+        }
+      },
+      {
+        "track": "hardware",
+        "title": "Optimus 端侧神经网络全自主拧螺母：视觉+触觉端到端全身电机控制（含手指）",
+        "author": "Ankur Deka",
+        "handle": "@_ankurdeka_",
+        "tag": "AIoT与AI硬件 · 灵巧操作",
+        "publishDate": "2027-01-01",
+        "addedDate": "2027-01-02",
+        "summary": "Optimus 工程师展示机载神经网络完全自主完成拧螺母任务，融合视觉与触觉感知实现端到端全身与手指电机控制（1,702 赞 / 4.8万浏览）。",
+        "excerpt": "I trained @Tesla_Optimus on board network to unscrew a nut. Fully autonomous: vision + touch, end-to-end whole body motor control including fingers.",
+        "url": "https://x.com/_ankurdeka_/status/2138753946814722353",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"x.com/\" \"2027-01\" robotics",
+          "matchedKeywords": [
+            "robot"
+          ],
+          "aiAnchors": [],
+          "discoveredAt": "2027-01-02"
+        }
+      },
+      {
+        "track": "coding",
         "title": "dotta 📎：Paperclip 核心设计论点（3.7万浏览）",
         "author": "dotta 📎",
         "handle": "@dotta",
@@ -4532,6 +4649,78 @@
       }
     ],
     "wechat": [
+      {
+        "track": "coding",
+        "title": "闫俊杰：Dare to Dream, Build in the Open",
+        "author": "MiniMax 稀宇科技",
+        "category": "大模型与 Harness 工程",
+        "wordCount": "6,416 字",
+        "url": "https://mp.weixin.qq.com/s/YID6kupZiGt030gAmuwd3A",
+        "publishDate": "2026-12-06",
+        "addedDate": "2027-01-02",
+        "summary": "2026 MiniMax 伙伴日创始人主旨分享全文，详述 2.7T M4 模型架构突破：MSA2 稀疏注意力、MFlashKV 把 KV 计算搬进 SSD 摆脱 HBM 瓶颈、万卡 RL 吞吐提升 5 倍，以及即将开源的 ToolSearch/Prefix-Cache/PTC Harness 降本体系。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2027-01\" 端侧AI",
+          "matchedKeywords": [
+            "智能体"
+          ],
+          "aiAnchors": [
+            "ai",
+            "智能体",
+            "模型"
+          ],
+          "discoveredAt": "2027-01-02"
+        }
+      },
+      {
+        "track": "coding",
+        "title": "独家｜雷军亲自出马，MiMo独立融资上市在即",
+        "author": "白鲸实验室",
+        "category": "AI 行业与模型工程",
+        "wordCount": "5,267 字",
+        "url": "https://mp.weixin.qq.com/s/RW-XSTiSz3iElTfHb3-vFQ",
+        "publishDate": "2026-12-21",
+        "addedDate": "2027-01-02",
+        "summary": "深度复盘小米 MiMo 大模型独立融资与组织架构调整：基座研发、云端工程化及 Harness 建设、手机/汽车 OS 端侧能力三线解耦，同时剖析算力采购周期与国产基模定价权竞争。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2027-01\" 端侧AI",
+          "matchedKeywords": [
+            "大模型"
+          ],
+          "aiAnchors": [
+            "大模型",
+            "模型"
+          ],
+          "discoveredAt": "2027-01-02"
+        }
+      },
+      {
+        "track": "hardware",
+        "title": "独家丨Kimi 组建团队探索具身智能，舞肌前算法研究员加盟",
+        "author": "晚点AI",
+        "category": "AIoT与AI硬件 · 具身智能",
+        "wordCount": "1,282 字",
+        "url": "https://mp.weixin.qq.com/s/ENZC0K9vaok8z3jZ9QxT2Q",
+        "publishDate": "2026-12-24",
+        "addedDate": "2027-01-02",
+        "summary": "月之暗面（Kimi）正式组建约 10 人具身智能核心团队并购入机械臂搭建真机实验空间，引入灵巧手控制背景研究员，同步投入仿真合成与真机采集数据方案。",
+        "discovery": {
+          "source": "github_code_search",
+          "query": "\"mp.weixin.qq.com/s/\" \"2027-01\" 端侧AI",
+          "matchedKeywords": [
+            "机器人",
+            "具身"
+          ],
+          "aiAnchors": [
+            "大模型",
+            "模型",
+            "算法"
+          ],
+          "discoveredAt": "2027-01-02"
+        }
+      },
       {
         "title": "只带手机出门：Tailscale + Orca 把工位装进口袋",
         "author": "字里码外",

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2027-01-01",
-  "totalDays": 39,
+  "lastUpdated": "2027-01-02",
+  "totalDays": 41,
   "days": [
     {
       "dayNumber": 1,
@@ -5546,6 +5546,133 @@
             "label": "📄 FHIR-AgentBench 评测基准（arXiv）",
             "nbCode": "NB-7",
             "sourceId": "1d9755d5-8cac-4c84-b6ce-936670f74456"
+          }
+        ]
+      }
+    },
+    {
+      "dayNumber": 41,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 14,
+      "badge": "Day 41 · AI 医疗生物 14",
+      "headline": "MedGemma 2 端侧离线临床多模态工作流与隐私零出域设计",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "mission": {
+        "input40": "先建立零基础桥接：医院为什么不敢直接把病历和胸片发给公网大模型？因为哪怕只泄漏 1 个患者手机号或病历号，都可能触发 HIPAA / 数据安全法合规事故。精读 NB-7 中 MedGemma 2 官方资料，掌握双档架构：① E4B 端侧轻模型（可装进笔记本/床旁设备，断网秒回分诊）；② 26B MoE 院内工作站模型（承接影像复核与长病程多检验推理），实现数据“零出域”。",
+        "practice60": "在 ~/ai-practice/day41 运行纯 Python 标准库脚本 day41_medgemma_offline_router.py（零 API Key、全离线）。补全 TODO 1（正则脱敏 PHONE/ID_CARD/MRN）、TODO 2（E4B vs 26B MoE 分层路由）、TODO 3（strict_zero_egress 云端出域强拦截），确认 4 项验收全部 PASS。",
+        "review20": "用 3 句话总结今天的原子概念：1) 院内 AI 为何要坚持“零出域”架构？2) MedGemma 2 的 E4B 端侧版和 26B MoE 工作站版各自适合哪类临床任务？3) 如果某个公网云端请求在发送前被门禁拦截，系统该如何安全降级而不是直接报错瘫痪？"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://developers.google.com/health-ai-developer-foundations/medgemma",
+          "label": "Bringing Health AI to the Edge with MedGemma 2",
+          "track": "bio",
+          "nbCode": "NB-7",
+          "sourceId": "defcb10b-d6e4-4e2e-a2fd-99faefdd49be",
+          "links": [
+            {
+              "label": "Bringing Health AI to the Edge with MedGemma 2",
+              "url": "https://developers.google.com/health-ai-developer-foundations/medgemma",
+              "nbCode": "NB-7",
+              "sourceId": "defcb10b-d6e4-4e2e-a2fd-99faefdd49be"
+            },
+            {
+              "label": "Introducing MedGemma 2: Open Model for Health AI",
+              "url": "https://research.google/",
+              "nbCode": "NB-7",
+              "sourceId": "9af29e81-8fd8-4946-b799-d82392bda570"
+            }
+          ]
+        },
+        "practice60": {
+          "url": "https://developers.google.com/health-ai-developer-foundations/medgemma",
+          "label": "参考文档 · Day 41 · MedGemma 2 端侧离线",
+          "track": "bio",
+          "nbCode": "NB-7",
+          "sourceId": "defcb10b-d6e4-4e2e-a2fd-99faefdd49be"
+        },
+        "review20": {
+          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+          "label": "打开 NB-7 保存 Day 41 复盘笔记",
+          "track": "bio"
+        }
+      },
+      "studyTips": [
+        "【零基础前置桥接】把“端侧离线”想成把迷你医疗专家请进医院内网断网机房：数据一步不离医院局域网，既保隐私又抗断网。",
+        "分层路由是降本增效核心：简单分诊/短病历走 E4B（省显存、毫秒响应），胸片多模态/超长检验趋势走 26B MoE 工作站。",
+        "所有正则脱敏和出域拦截必须写在模型调用之前（Hard Guardrail），绝不能指望靠 Prompt 劝模型“别泄露身份证号”。"
+      ],
+      "practicePlaybook": {
+        "title": "MedGemma 2 院内零出域离线临床路由器（纯 Python 标准库）",
+        "modeBadge": "Day 41 · AI 医疗生物 14",
+        "estimatedMinutes": 45,
+        "goalPlain": "零 API Key 离线模拟医院内网临床 AI 网关：先用正则脱敏敏感 PHI 信息，再按任务复杂度与影像模态自动路由至 E4B 端侧轻模型或 26B MoE 工作站，并对任何试图出域的 cloud_api 请求执行硬拦截与本地安全降级。",
+        "architectureFlow": "临床请求（文本/检验/影像元数据）\n   │\n   ▼\nStep 1: redact_phi() ── 正则剥离 PHONE / ID_CARD / MRN\n   │\n   ▼\nStep 2: enforce_zero_egress() ── strict_zero_egress 或含 PHI？\n   │       ├─ 是 → 拦截 cloud_api，触发本地安全降级\n   │       └─ 否 → 允许进入目标通道\n   ▼\nStep 3: select_local_model() ── 含影像 / 复杂推理 / >4000 tokens？\n           ├─ 是 → medgemma-2-26b-moe-workstation\n           └─ 否 → medgemma-2-e4b-local",
+        "prerequisites": [
+          {
+            "label": "创建 Day 41 练习目录",
+            "cmd": "mkdir -p ~/ai-practice/day41 && cd ~/ai-practice/day41"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "保存 starterCode 并运行基线",
+            "explain": "观察未补全 3 个 TODO 时，PHI 明文泄漏且 cloud_api 未被拦截。",
+            "cmd": "python3 day41_medgemma_offline_router.py",
+            "expectedOutput": "4 项验收均显示 FAIL（或部分 FAIL），打印原始明文手机号和身份证号。"
+          },
+          {
+            "step": 2,
+            "title": "补全 TODO 1 / TODO 2 / TODO 3",
+            "explain": "用 re.search/re.sub 完成三类 PHI 脱敏，补齐 E4B/26B 路由规则和零出域强拦截。",
+            "cmd": "# 编辑 day41_medgemma_offline_router.py",
+            "expectedOutput": "三个函数逻辑清晰无第三方依赖。"
+          },
+          {
+            "step": 3,
+            "title": "复跑验收确认 4 项 PASS",
+            "explain": "确认敏感字段已替换为占位符、云端请求被拦截并自动降级到 26B 工作站。",
+            "cmd": "python3 day41_medgemma_offline_router.py",
+            "expectedOutput": "PHI 敏感信息脱敏、轻量任务路由 E4B、云端出域强拦截、长文/影像路由26B 全部 PASS。"
+          }
+        ],
+        "starterFilename": "day41_medgemma_offline_router.py",
+        "starterCode": "\"\"\"\nDay 41 · AI 医疗生物 14\n实战：MedGemma 2 端侧离线临床多模态工作流与隐私零出域路由器\n仅使用 Python 3 标准库，零依赖、零 API Key 可直接离线运行。\n\"\"\"\nimport re\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass ClinicalRequest:\n    request_id: str\n    task_type: str       # \"triage\" | \"note_summary\" | \"lab_reasoning\" | \"imaging_review\"\n    note_text: str\n    token_count: int\n    has_imaging: bool\n    destination: str     # \"local_e4b\" | \"local_26b\" | \"cloud_api\"\n\n\n# ============================================================\n# 1. TODO 1：院内 PHI（受保护健康信息）本地正则脱敏\n# ============================================================\ndef redact_phi(text: str) -> tuple[str, list[str]]:\n    \"\"\"脱敏手机号、身份证号与病历号(MRN)，返回 (脱敏文本, 命中的敏感类型列表)。\"\"\"\n    # TODO 1：请用 re.search / re.sub 脱敏 PHONE、ID_CARD、MRN 三类敏感信息\n    return text, []\n\n\n# ============================================================\n# 2. TODO 2：端侧分层模型路由（E4B 端侧轻模型 vs 26B MoE 工作站）\n# ============================================================\ndef select_local_model(task_type: str, token_count: int, has_imaging: bool) -> str:\n    \"\"\"按任务复杂度、长度与影像模态选择最合适的院内本地模型。\"\"\"\n    # TODO 2：含影像、lab_reasoning/imaging_review 或 token_count > 4000 选 26b，否则选 e4b\n    return \"medgemma-2-e4b-local\"\n\n\n# ============================================================\n# 3. TODO 3：零出域隐私门禁（严格阻止 PHI 流向公网云端）\n# ============================================================\ndef enforce_zero_egress(destination: str, phi_detected: bool, policy: str) -> tuple[bool, str]:\n    \"\"\"返回 (是否允许发送, 决策说明)。\"\"\"\n    # TODO 3：当 destination == \"cloud_api\" 且 (strict_zero_egress 或检测到 PHI) 时拦截返回 False\n    return True, f\"ALLOWED: 安全路由至 {destination}\"\n\n\ndef process_request(req: ClinicalRequest, policy: str = \"strict_zero_egress\") -> dict:\n    redacted_text, phi_hits = redact_phi(req.note_text)\n    phi_detected = len(phi_hits) > 0\n    allowed, decision = enforce_zero_egress(req.destination, phi_detected, policy)\n    selected_model = select_local_model(req.task_type, req.token_count, req.has_imaging)\n    effective_model = selected_model if (not allowed or req.destination.startswith(\"local_\")) else req.destination\n    return {\n        \"id\": req.request_id,\n        \"phi_hits\": phi_hits,\n        \"allowed_original\": allowed,\n        \"decision\": decision,\n        \"effective_model\": effective_model,\n        \"safe_preview\": redacted_text[:48],\n    }\n\n\nif __name__ == \"__main__\":\n    cases = [\n        ClinicalRequest(\"REQ-001\", \"triage\", \"患者 MRN-2026012，电话 13800138000，主诉低热乏力 2 天。\", 620, False, \"local_e4b\"),\n        ClinicalRequest(\"REQ-002\", \"imaging_review\", \"胸片提示右下肺渗出影，身份证 11010119900101123X，请结合检验复核。\", 2800, True, \"cloud_api\"),\n        ClinicalRequest(\"REQ-003\", \"lab_reasoning\", \"纵向比较近 6 个月肌酐与 eGFR 变化趋势，无外部患者标识。\", 5200, False, \"local_26b\"),\n    ]\n    results = [process_request(c) for c in cases]\n    print(\"=== MedGemma 2 院内零出域离线路由结果 ===\")\n    for r in results:\n        print(f\"[{r['id']}] PHI={r['phi_hits']} | target={r['effective_model']} | {r['decision']}\")\n        print(f\"   脱敏预览: {r['safe_preview']}\")\n\n    ok_redact = (\n        \"13800138000\" not in results[0][\"safe_preview\"]\n        and \"MRN-2026012\" not in results[0][\"safe_preview\"]\n        and \"ID_CARD\" in results[1][\"phi_hits\"]\n    )\n    ok_route_e4b = results[0][\"effective_model\"] == \"medgemma-2-e4b-local\"\n    ok_block_cloud = (not results[1][\"allowed_original\"]) and results[1][\"effective_model\"] == \"medgemma-2-26b-moe-workstation\"\n    ok_route_26b = results[2][\"effective_model\"] == \"medgemma-2-26b-moe-workstation\"\n\n    print(\"\\n=== 验收检查 ===\")\n    print(f\"PHI 敏感信息脱敏 : {'PASS' if ok_redact else 'FAIL'}\")\n    print(f\"轻量任务路由 E4B : {'PASS' if ok_route_e4b else 'FAIL'}\")\n    print(f\"云端出域强拦截   : {'PASS' if ok_block_cloud else 'FAIL'}\")\n    print(f\"长文/影像路由26B : {'PASS' if ok_route_26b else 'FAIL'}\")\n",
+        "solutionCode": "\"\"\"\nDay 41 · AI 医疗生物 14\n实战：MedGemma 2 端侧离线临床多模态工作流与隐私零出域路由器\n仅使用 Python 3 标准库，零依赖、零 API Key 可直接离线运行。\n\"\"\"\nimport re\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass ClinicalRequest:\n    request_id: str\n    task_type: str       # \"triage\" | \"note_summary\" | \"lab_reasoning\" | \"imaging_review\"\n    note_text: str\n    token_count: int\n    has_imaging: bool\n    destination: str     # \"local_e4b\" | \"local_26b\" | \"cloud_api\"\n\n\n# ============================================================\n# 1. TODO 1：院内 PHI（受保护健康信息）本地正则脱敏\n# ============================================================\ndef redact_phi(text: str) -> tuple[str, list[str]]:\n    \"\"\"脱敏手机号、身份证号与病历号(MRN)，返回 (脱敏文本, 命中的敏感类型列表)。\"\"\"\n    hits: list[str] = []\n    redacted = text\n\n    patterns = [\n        (\"PHONE\", r\"(?<!\\d)1[3-9]\\d{9}(?!\\d)\", \"[REDACTED_PHONE]\"),\n        (\"ID_CARD\", r\"(?<!\\d)\\d{17}[\\dXx](?!\\d)\", \"[REDACTED_ID]\"),\n        (\"MRN\", r\"\\bMRN[-:]?\\d{5,10}\\b\", \"[REDACTED_MRN]\"),\n    ]\n    for kind, pattern, repl in patterns:\n        if re.search(pattern, redacted):\n            hits.append(kind)\n            redacted = re.sub(pattern, repl, redacted)\n\n    return redacted, hits\n\n\n# ============================================================\n# 2. TODO 2：端侧分层模型路由（E4B 端侧轻模型 vs 26B MoE 工作站）\n# ============================================================\ndef select_local_model(task_type: str, token_count: int, has_imaging: bool) -> str:\n    \"\"\"按任务复杂度、长度与影像模态选择最合适的院内本地模型。\"\"\"\n    if has_imaging or task_type in {\"lab_reasoning\", \"imaging_review\"} or token_count > 4000:\n        return \"medgemma-2-26b-moe-workstation\"\n    return \"medgemma-2-e4b-local\"\n\n\n# ============================================================\n# 3. TODO 3：零出域隐私门禁（严格阻止 PHI 流向公网云端）\n# ============================================================\ndef enforce_zero_egress(destination: str, phi_detected: bool, policy: str) -> tuple[bool, str]:\n    \"\"\"返回 (是否允许发送, 决策说明)。\"\"\"\n    if destination == \"cloud_api\":\n        if policy == \"strict_zero_egress\":\n            return False, \"BLOCKED: 院内 strict_zero_egress 策略禁止任何公网出域请求\"\n        if phi_detected:\n            return False, \"BLOCKED: 检测到敏感患者标识(PHI)，禁止发送到云端模型\"\n    return True, f\"ALLOWED: 安全路由至 {destination}\"\n\n\ndef process_request(req: ClinicalRequest, policy: str = \"strict_zero_egress\") -> dict:\n    redacted_text, phi_hits = redact_phi(req.note_text)\n    phi_detected = len(phi_hits) > 0\n    allowed, decision = enforce_zero_egress(req.destination, phi_detected, policy)\n    selected_model = select_local_model(req.task_type, req.token_count, req.has_imaging)\n\n    # 无论原目标是否被拦截，院内执行统一映射到具体本地模型实例\n    effective_model = selected_model if (not allowed or req.destination.startswith(\"local_\")) else req.destination\n    return {\n        \"id\": req.request_id,\n        \"phi_hits\": phi_hits,\n        \"allowed_original\": allowed,\n        \"decision\": decision,\n        \"effective_model\": effective_model,\n        \"safe_preview\": redacted_text[:48],\n    }\n\n\nif __name__ == \"__main__\":\n    cases = [\n        ClinicalRequest(\n            request_id=\"REQ-001\",\n            task_type=\"triage\",\n            note_text=\"患者 MRN-2026012，电话 13800138000，主诉低热乏力 2 天。\",\n            token_count=620,\n            has_imaging=False,\n            destination=\"local_e4b\",\n        ),\n        ClinicalRequest(\n            request_id=\"REQ-002\",\n            task_type=\"imaging_review\",\n            note_text=\"胸片提示右下肺渗出影，身份证 11010119900101123X，请结合检验复核。\",\n            token_count=2800,\n            has_imaging=True,\n            destination=\"cloud_api\",\n        ),\n        ClinicalRequest(\n            request_id=\"REQ-003\",\n            task_type=\"lab_reasoning\",\n            note_text=\"纵向比较近 6 个月肌酐与 eGFR 变化趋势，无外部患者标识。\",\n            token_count=5200,\n            has_imaging=False,\n            destination=\"local_26b\",\n        ),\n    ]\n\n    results = [process_request(c) for c in cases]\n    print(\"=== MedGemma 2 院内零出域离线路由结果 ===\")\n    for r in results:\n        print(\n            f\"[{r['id']}] PHI={r['phi_hits']} | target={r['effective_model']} | {r['decision']}\"\n        )\n        print(f\"   脱敏预览: {r['safe_preview']}\")\n\n    print(\"\\n=== 验收检查 ===\")\n    ok_redact = (\n        \"13800138000\" not in results[0][\"safe_preview\"]\n        and \"MRN-2026012\" not in results[0][\"safe_preview\"]\n        and \"ID_CARD\" in results[1][\"phi_hits\"]\n    )\n    ok_route_e4b = results[0][\"effective_model\"] == \"medgemma-2-e4b-local\"\n    ok_block_cloud = (not results[1][\"allowed_original\"]) and results[1][\"effective_model\"] == \"medgemma-2-26b-moe-workstation\"\n    ok_route_26b = results[2][\"effective_model\"] == \"medgemma-2-26b-moe-workstation\"\n\n    print(f\"PHI 敏感信息脱敏 : {'PASS' if ok_redact else 'FAIL'}\")\n    print(f\"轻量任务路由 E4B : {'PASS' if ok_route_e4b else 'FAIL'}\")\n    print(f\"云端出域强拦截   : {'PASS' if ok_block_cloud else 'FAIL'}\")\n    print(f\"长文/影像路由26B : {'PASS' if ok_route_26b else 'FAIL'}\")\n\n    if ok_redact and ok_route_e4b and ok_block_cloud and ok_route_26b:\n        print(\"\\n[OK] 全部验收通过！你已掌握 MedGemma 2 端侧离线分层与零出域门禁。\")\n    else:\n        print(\"\\n[TODO] 验收未通过，请检查 TODO 1 / TODO 2 / TODO 3。\")\n",
+        "expectedConsoleOutput": "=== MedGemma 2 院内零出域离线路由结果 ===\n[REQ-001] PHI=['PHONE', 'MRN'] | target=medgemma-2-e4b-local | ALLOWED: 安全路由至 local_e4b\n   脱敏预览: 患者 [REDACTED_MRN]，电话 [REDACTED_PHONE]，主诉低热乏力 2 天\n[REQ-002] PHI=['ID_CARD'] | target=medgemma-2-26b-moe-workstation | BLOCKED: 院内 strict_zero_egress 策略禁止任何公网出域请求\n   脱敏预览: 胸片提示右下肺渗出影，身份证 [REDACTED_ID]，请结合检验复核。\n[REQ-003] PHI=[] | target=medgemma-2-26b-moe-workstation | ALLOWED: 安全路由至 local_26b\n   脱敏预览: 纵向比较近 6 个月肌酐与 eGFR 变化趋势，无外部患者标识。\n\n=== 验收检查 ===\nPHI 敏感信息脱敏 : PASS\n轻量任务路由 E4B : PASS\n云端出域强拦截   : PASS\n长文/影像路由26B : PASS\n\n[OK] 全部验收通过！你已掌握 MedGemma 2 端侧离线分层与零出域门禁。",
+        "troubleshooting": [
+          {
+            "issue": "身份证号末尾带 X 未被匹配",
+            "fix": "确保正则最后一位使用 `[\\dXx]` 而不是 `\\d`，否则 18 位含校验位 X 的身份证会漏检。"
+          },
+          {
+            "issue": "REQ-001/REQ-003 的 target 显示 local_e4b 而非完整模型名",
+            "fix": "在 process_request 中将 local_ 前缀目标也映射为 select_local_model 返回的具体本地模型名。"
+          }
+        ],
+        "realModelUpgrade": "本地零成本升级：安装 Ollama 或 llama.cpp 后，在院内离线环境拉取开源 MedGemma 2 E4B（GGUF 量化）或 26B MoE 权重，将 process_request 的返回目标替换为本地 HTTP `http://127.0.0.1:11434/api/chat`，全程零外网流量。",
+        "bonusChallenge": "为 ClinicalRequest 增加一个 `audit_log: list[dict]` 审计记录器，记录每次被拦截出域的请求 ID、命中 PHI 类型、时间戳与降级目标模型（但严禁记录原始明文 PHI！）。"
+      },
+      "reviewGuide": {
+        "question": "① 院内 AI 为何要坚持“零出域”架构？② MedGemma 2 的 E4B 与 26B MoE 各自适合哪类临床任务？③ 公网出域请求被拦截后该如何安全降级？",
+        "referenceAnswer": [
+          "1. 零出域原因：病历和影像含高度敏感的受保护健康信息（PHI），本地离线推理可从物理网络层杜绝隐私外泄、满足 HIPAA/医疗数据不出院红线，并保证院内断网时核心分诊可用。",
+          "2. 双档选型：E4B 端侧轻模型资源占用低、响应快，适合床旁分诊、短病程摘要等轻量任务；26B MoE 院内工作站模型推理与多模态能力更强，适合影像复核、超长上下文纵向检验分析。",
+          "3. 安全降级策略：在调用前通过硬门禁（代码规则而非 Prompt）拦截 `cloud_api` 请求，先完成本地脱敏，再自动重定向到本地 E4B/26B 工作站执行并写入无明文 PHI 的审计日志。"
+        ],
+        "summaryTemplate": "【Day 41 复盘】1) 医疗 AI 合规底线是物理/策略层“零出域”+调用前硬脱敏；2) 按复杂度分层：轻量分诊走 E4B，影像与长病程推理走 26B MoE 工作站；3) 云端请求被拦截后自动降级至本地模型并留存无明文审计日志。",
+        "sourceRefs": [
+          {
+            "label": "Bringing Health AI to the Edge with MedGemma 2",
+            "nbCode": "NB-7",
+            "sourceId": "defcb10b-d6e4-4e2e-a2fd-99faefdd49be"
+          },
+          {
+            "label": "Introducing MedGemma 2: Open Model for Health AI",
+            "nbCode": "NB-7",
+            "sourceId": "9af29e81-8fd8-4946-b799-d82392bda570"
           }
         ]
       }

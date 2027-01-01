@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2027-01-01",
-  "totalDays": 40,
+  "lastUpdated": "2027-01-02",
+  "totalDays": 41,
   "catalog": [
     {
       "dayNumber": 1,
@@ -402,6 +402,16 @@
       "focusTrack": "bio",
       "focusNotebook": "NB-7",
       "starterFilename": "day40_fhir_mcp_server.py"
+    },
+    {
+      "dayNumber": 41,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 14,
+      "badge": "Day 41 · AI 医疗生物 14",
+      "headline": "MedGemma 2 端侧离线临床多模态工作流与隐私零出域设计",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "starterFilename": "day41_medgemma_offline_router.py"
     }
   ]
 }
