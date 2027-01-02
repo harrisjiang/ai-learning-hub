@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2027-01-02",
-  "totalDays": 41,
+  "lastUpdated": "2027-01-03",
+  "totalDays": 42,
   "catalog": [
     {
       "dayNumber": 1,
@@ -412,6 +412,16 @@
       "focusTrack": "bio",
       "focusNotebook": "NB-7",
       "starterFilename": "day41_medgemma_offline_router.py"
+    },
+    {
+      "dayNumber": 42,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 15,
+      "badge": "Day 42 · AI 医疗生物 15",
+      "headline": "FDA AI/ML SaMD 与 PCCP（预定变更控制计划）2026 合规核心清单",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "starterFilename": "day42_pccp_audit_checker.py"
     }
   ]
 }

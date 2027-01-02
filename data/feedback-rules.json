@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-02",
+  "updatedAt": "2027-01-03",
   "description": "由用户在网页端点击「👎 不喜欢」并云同步至 Gist 后自动聚合生成的负反馈过滤规则；scripts/discover_daily_feeds.py 与 Daily AI Learning Coach 每次检索前必须加载并严格遵守。",
   "blockedUrls": [
     "https://mp.weixin.qq.com/s/LERhtW9xdHjG5pUB2BVLPw",

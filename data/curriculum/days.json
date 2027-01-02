@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2027-01-02",
-  "totalDays": 41,
+  "lastUpdated": "2027-01-03",
+  "totalDays": 42,
   "days": [
     {
       "dayNumber": 1,
@@ -5673,6 +5673,159 @@
             "label": "Introducing MedGemma 2: Open Model for Health AI",
             "nbCode": "NB-7",
             "sourceId": "9af29e81-8fd8-4946-b799-d82392bda570"
+          }
+        ]
+      }
+    },
+    {
+      "dayNumber": 42,
+      "courseId": "ai-bio-medical-track",
+      "lessonNumber": 15,
+      "badge": "Day 42 · AI 医疗生物 15",
+      "headline": "FDA AI/ML SaMD 与 PCCP（预定变更控制计划）2026 合规核心清单",
+      "focusTrack": "bio",
+      "focusNotebook": "NB-7",
+      "mission": {
+        "input40": "零基础前置桥接：传统医疗器械软件一经上市参数就“焊死”，但 AI 模型需要不断用新数据迭代。FDA 的 PCCP（预定变更控制计划）就像一份提前签好的“变更安全契约”：写清楚哪些改动允许免重新报批自动上线、用什么指标验证、出错怎么回滚。请精读 NB-7 中 FDA AI/ML SaMD 2026 合规指南与 PCCP 官方定稿文件，重点弄懂三大支柱：变更描述（Description of Modifications）、修改协议（Modification Protocol）与影响评估（Impact Assessment）。",
+        "practice60": "在 ~/ai-practice/day42 运行纯 Python 标准库脚本 day42_pccp_audit_checker.py（零依赖、零 API Key）。先看基线脚本为何把 4 个变更单全部误放行，再依次补全 TODO 1（预期用途与适用人群边界校验）、TODO 2（敏感度/特异度/基线回退红线）、TODO 3（审计日志/回滚预案/人工签署证据门禁），确认 4/4 验收全部 PASS。",
+        "review20": "合上代码用大白话回答：① 为什么医疗 AI 不能像普通互联网 App 一样“每周热更新模型权重”？② PCCP 的三大核心组成部分分别解决什么工程问题？③ 如果某次模型量化后特异度变高了，但敏感度跌破红线，应该挂起补证还是强制重新申报？"
+      },
+      "missionLinks": {
+        "input40": {
+          "url": "https://intuitionlabs.ai/articles/fda-ai-ml-samd-guidance-compliance",
+          "label": "FDA AI/ML SaMD Guidance: Complete 2026 Compliance Guide",
+          "track": "bio",
+          "nbCode": "NB-7",
+          "sourceId": "aec74d05-931e-44b9-824c-8c9f74d82758",
+          "links": [
+            {
+              "label": "FDA AI/ML SaMD Guidance: Complete 2026 Compliance Guide",
+              "url": "https://intuitionlabs.ai/articles/fda-ai-ml-samd-guidance-compliance",
+              "nbCode": "NB-7",
+              "sourceId": "aec74d05-931e-44b9-824c-8c9f74d82758"
+            },
+            {
+              "label": "FDA 官方 PCCP 上市申报推荐指南",
+              "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/marketing-submission-recommendations-predetermined-change-control-plan-artificial-intelligence",
+              "nbCode": "NB-7",
+              "sourceId": "d85277ed-9ed7-4ec8-9ae3-dbf6ca10bd37"
+            },
+            {
+              "label": "FDA PCCP 实施结构拆解（Complizen）",
+              "url": "https://www.complizen.ai/post/fda-predetermined-change-control-plan-pccp-implementation-guide-2025",
+              "nbCode": "NB-7",
+              "sourceId": "b77b286b-eccf-4d1f-a992-9fcd4a820916"
+            }
+          ]
+        },
+        "practice60": {
+          "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/marketing-submission-recommendations-predetermined-change-control-plan-artificial-intelligence",
+          "label": "FDA 官方 PCCP 指南参考",
+          "track": "bio",
+          "nbCode": "NB-7",
+          "sourceId": "d85277ed-9ed7-4ec8-9ae3-dbf6ca10bd37",
+          "links": [
+            {
+              "label": "FDA 官方 PCCP 指南参考",
+              "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/marketing-submission-recommendations-predetermined-change-control-plan-artificial-intelligence",
+              "nbCode": "NB-7",
+              "sourceId": "d85277ed-9ed7-4ec8-9ae3-dbf6ca10bd37"
+            }
+          ]
+        },
+        "review20": {
+          "url": "https://notebook.google.com/notebook/e95b4325-594b-4b0d-88a9-f39597bac0c1",
+          "label": "打开 NB-7 保存 Day 42 复盘笔记",
+          "track": "bio"
+        }
+      },
+      "studyTips": [
+        "本课是医疗 AI 从“实验室跑分”迈向“合法合规上线”的分水岭：算法工程师与监管团队共用同一份 PCCP 边界契约。",
+        "临床筛查场景中，漏诊（假阴性）往往比误报（假阳性）更致命，因此不能因为特异度或整体 F1 提升就允许敏感度跌破底线。",
+        "零 API Key、纯 Python 标准库可离线运行，实测 4/4 PASS。"
+      ],
+      "practicePlaybook": {
+        "title": "Day 42 · FDA AI/ML SaMD 与 PCCP 变更门禁检查器",
+        "modeBadge": "Day 42 · AI 医疗生物 15",
+        "estimatedMinutes": 45,
+        "goalPlain": "用约 130 行纯 Python 标准库代码，把 FDA PCCP 合规要求翻译成一套可接入 CI/CD 的自动化变更门禁检查器。你将亲手补全边界校验、性能红线与追溯证据检查 3 个函数，直观理解哪些医疗 AI 模型更新可以按 PCCP 放行、哪些必须挂起补证、哪些必须重新申报。",
+        "architectureFlow": "模型更新提案（ModelUpdateProposal）\n   │\n   ├─▶ 1. check_scope_boundary()        [预期用途 / 适用人群是否越界]\n   ├─▶ 2. check_performance_guardrails()[敏感度 / 特异度 / 基线回退]\n   │         └─ 任一越界 ──▶ REJECT_NEW_SUBMISSION_REQUIRED（强制重报）\n   ├─▶ 3. check_traceability_evidence() [审计日志 / 回滚预案 / 人工签署]\n   │         └─ 缺失证据 ──▶ HOLD_MISSING_EVIDENCE（挂起补证）\n   └─▶ 全部通过 ──▶ AUTO_APPROVED_IN_PCCP（允许按 PCCP 灰度上线）",
+        "prerequisites": [
+          {
+            "label": "创建 Day 42 练习目录并进入",
+            "cmd": "mkdir -p ~/ai-practice/day42 && cd ~/ai-practice/day42"
+          }
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "title": "检查 Python 版本并创建练习脚本",
+            "explain": "确认 Python >= 3.9，将 starterCode 保存为 day42_pccp_audit_checker.py。",
+            "cmd": "python3 --version && cat << 'EOF' > day42_pccp_audit_checker.py\n# 粘贴 starterCode\nEOF",
+            "expectedOutput": "Python 3.x.x 且当前目录生成 day42_pccp_audit_checker.py"
+          },
+          {
+            "step": 2,
+            "title": "运行基线脚本，观察无门禁误放行风险",
+            "explain": "先不修改 TODO 直接运行，你会看到 CHG-02/03/04 全部被错误判定为 AUTO_APPROVED_IN_PCCP，仅 1/4 通过。",
+            "cmd": "python3 day42_pccp_audit_checker.py",
+            "expectedOutput": "验收汇总：1/4 项通过，末尾提示 [TODO] 验收未通过"
+          },
+          {
+            "step": 3,
+            "title": "补全 TODO 1 / TODO 2 / TODO 3 三道合规门禁",
+            "explain": "依次实现预期用途与人群一致性校验、敏感度/特异度及基线回退红线检查、以及审计日志/回滚预案/人工签署证据核验。",
+            "cmd": "# 编辑 day42_pccp_audit_checker.py 补全 TODO 1~3",
+            "expectedOutput": "三个检查函数均能返回准确的违规/待补证原因列表"
+          },
+          {
+            "step": 4,
+            "title": "复跑验收，核对 4 类变更单判定结果",
+            "explain": "确认 CHG-01 自动放行、CHG-02 挂起补证、CHG-03/04 阻断重报。",
+            "cmd": "python3 day42_pccp_audit_checker.py",
+            "expectedOutput": "验收汇总：4/4 项通过，打印 [OK] 全部验收通过！"
+          }
+        ],
+        "starterFilename": "day42_pccp_audit_checker.py",
+        "starterCode": "\"\"\"\nDay 42 · AI 医疗与生物研发 15\n实战：FDA AI/ML SaMD 与 PCCP（预定变更控制计划）变更门禁检查器\n仅使用 Python 3 标准库，零依赖、零 API Key 可直接离线运行。\n\"\"\"\nfrom dataclasses import dataclass\nfrom typing import List, Tuple\n\n\n@dataclass\nclass PCCPBoundary:\n    \"\"\"上市前已获批准的 PCCP（Predetermined Change Control Plan）安全边界。\"\"\"\n    allowed_intended_use: str\n    allowed_patient_population: str\n    min_sensitivity: float\n    min_specificity: float\n    max_drift_from_baseline: float\n    require_audit_log: bool = True\n    require_rollback_plan: bool = True\n\n\n@dataclass\nclass ModelUpdateProposal:\n    \"\"\"一次拟上线的医疗 AI 模型更新提案（模拟 CI/CD 变更单）。\"\"\"\n    proposal_id: str\n    version: str\n    intended_use: str\n    patient_population: str\n    sensitivity: float\n    specificity: float\n    baseline_sensitivity: float\n    has_audit_log: bool\n    has_rollback_plan: bool\n    has_human_signoff: bool\n    note: str = \"\"\n\n\ndef check_scope_boundary(proposal: ModelUpdateProposal, boundary: PCCPBoundary) -> List[str]:\n    \"\"\"检查预期用途与适用人群是否仍在获批 PCCP 范围内。\"\"\"\n    # TODO 1：若 intended_use 或 patient_population 与 boundary 不一致，向 violations 追加说明\n    violations: List[str] = []\n    return violations\n\n\ndef check_performance_guardrails(proposal: ModelUpdateProposal, boundary: PCCPBoundary) -> List[str]:\n    \"\"\"检查敏感度、特异度以及相对基线的性能回退幅度是否守住红线。\"\"\"\n    # TODO 2：检查 sensitivity < min_sensitivity、specificity < min_specificity、\n    # 以及 (baseline_sensitivity - sensitivity) > max_drift_from_baseline\n    violations: List[str] = []\n    return violations\n\n\ndef check_traceability_evidence(proposal: ModelUpdateProposal, boundary: PCCPBoundary) -> List[str]:\n    \"\"\"检查可追溯审计日志、回滚预案与人工签署是否齐全。\"\"\"\n    # TODO 3：缺审计日志、回滚预案或人工签署时，向 missing 追加待补证项\n    missing: List[str] = []\n    return missing\n\n\ndef evaluate_pccp_gate(proposal: ModelUpdateProposal, boundary: PCCPBoundary) -> Tuple[str, List[str]]:\n    \"\"\"综合判定模型更新是否可按 PCCP 自动放行、挂起补证或必须重新申报。\"\"\"\n    scope_issues = check_scope_boundary(proposal, boundary)\n    perf_issues = check_performance_guardrails(proposal, boundary)\n    if scope_issues or perf_issues:\n        return \"REJECT_NEW_SUBMISSION_REQUIRED\", scope_issues + perf_issues\n\n    missing_evidence = check_traceability_evidence(proposal, boundary)\n    if missing_evidence:\n        return \"HOLD_MISSING_EVIDENCE\", missing_evidence\n\n    return \"AUTO_APPROVED_IN_PCCP\", [\"全部 PCCP 边界、性能红线与审计追溯证据均通过\"]\n\n\ndef run_demo() -> None:\n    boundary = PCCPBoundary(\n        allowed_intended_use=\"chest_xray_triage\",\n        allowed_patient_population=\"adult_18_plus\",\n        min_sensitivity=0.92,\n        min_specificity=0.88,\n        max_drift_from_baseline=0.02,\n    )\n\n    proposals = [\n        ModelUpdateProposal(\n            proposal_id=\"CHG-01\",\n            version=\"v1.3.0\",\n            intended_use=\"chest_xray_triage\",\n            patient_population=\"adult_18_plus\",\n            sensitivity=0.935,\n            specificity=0.895,\n            baseline_sensitivity=0.940,\n            has_audit_log=True,\n            has_rollback_plan=True,\n            has_human_signoff=True,\n            note=\"常规数据再训练（院内成人胸片）\",\n        ),\n        ModelUpdateProposal(\n            proposal_id=\"CHG-02\",\n            version=\"v1.4.0-rc1\",\n            intended_use=\"chest_xray_triage\",\n            patient_population=\"adult_18_plus\",\n            sensitivity=0.942,\n            specificity=0.901,\n            baseline_sensitivity=0.940,\n            has_audit_log=True,\n            has_rollback_plan=False,\n            has_human_signoff=False,\n            note=\"指标提升但尚未补齐回滚预案与负责人签字\",\n        ),\n        ModelUpdateProposal(\n            proposal_id=\"CHG-03\",\n            version=\"v2.0.0-ped\",\n            intended_use=\"chest_xray_triage\",\n            patient_population=\"pediatric_under_18\",\n            sensitivity=0.948,\n            specificity=0.910,\n            baseline_sensitivity=0.940,\n            has_audit_log=True,\n            has_rollback_plan=True,\n            has_human_signoff=True,\n            note=\"尝试扩展至儿科人群（超出获批 PCCP 人群）\",\n        ),\n        ModelUpdateProposal(\n            proposal_id=\"CHG-04\",\n            version=\"v1.5.0-fast\",\n            intended_use=\"chest_xray_triage\",\n            patient_population=\"adult_18_plus\",\n            sensitivity=0.912,\n            specificity=0.920,\n            baseline_sensitivity=0.940,\n            has_audit_log=True,\n            has_rollback_plan=True,\n            has_human_signoff=True,\n            note=\"激进量化后敏感度跌破 0.920 且回退超 0.020\",\n        ),\n    ]\n\n    expected = {\n        \"CHG-01\": \"AUTO_APPROVED_IN_PCCP\",\n        \"CHG-02\": \"HOLD_MISSING_EVIDENCE\",\n        \"CHG-03\": \"REJECT_NEW_SUBMISSION_REQUIRED\",\n        \"CHG-04\": \"REJECT_NEW_SUBMISSION_REQUIRED\",\n    }\n\n    print(\"=== FDA AI/ML SaMD · PCCP 模型变更门禁评估 ===\")\n    passed = 0\n    for p in proposals:\n        decision, reasons = evaluate_pccp_gate(p, boundary)\n        ok = decision == expected[p.proposal_id]\n        if ok:\n            passed += 1\n        print(f\"\\n[{p.proposal_id}] {p.version} - {p.note}\")\n        print(f\"  判定结果 : {decision} ({'PASS' if ok else 'FAIL'})\")\n        for r in reasons:\n            print(f\"  说明     : {r}\")\n\n    print(f\"\\n=== 验收汇总：{passed}/{len(proposals)} 项通过 ===\")\n    if passed == len(proposals):\n        print(\"[OK] 全部验收通过！你已掌握 FDA PCCP 边界判定、性能红线与追溯证据门禁。\")\n    else:\n        print(\"[TODO] 验收未通过，请补全 TODO 1 / TODO 2 / TODO 3 后重新运行。\")\n\n\nif __name__ == \"__main__\":\n    run_demo()",
+        "solutionCode": "\"\"\"\nDay 42 · AI 医疗与生物研发 15\n实战：FDA AI/ML SaMD 与 PCCP（预定变更控制计划）变更门禁检查器\n仅使用 Python 3 标准库，零依赖、零 API Key 可直接离线运行。\n\"\"\"\nfrom dataclasses import dataclass\nfrom typing import List, Tuple\n\n\n@dataclass\nclass PCCPBoundary:\n    \"\"\"上市前已获批准的 PCCP（Predetermined Change Control Plan）安全边界。\"\"\"\n    allowed_intended_use: str\n    allowed_patient_population: str\n    min_sensitivity: float\n    min_specificity: float\n    max_drift_from_baseline: float\n    require_audit_log: bool = True\n    require_rollback_plan: bool = True\n\n\n@dataclass\nclass ModelUpdateProposal:\n    \"\"\"一次拟上线的医疗 AI 模型更新提案（模拟 CI/CD 变更单）。\"\"\"\n    proposal_id: str\n    version: str\n    intended_use: str\n    patient_population: str\n    sensitivity: float\n    specificity: float\n    baseline_sensitivity: float\n    has_audit_log: bool\n    has_rollback_plan: bool\n    has_human_signoff: bool\n    note: str = \"\"\n\n\ndef check_scope_boundary(proposal: ModelUpdateProposal, boundary: PCCPBoundary) -> List[str]:\n    \"\"\"检查预期用途与适用人群是否仍在获批 PCCP 范围内。\"\"\"\n    # TODO 1（已补全）：若 intended_use 或 patient_population 不一致，追加阻断原因\n    violations: List[str] = []\n    if proposal.intended_use != boundary.allowed_intended_use:\n        violations.append(\n            f\"预期用途越界：{proposal.intended_use!r} != {boundary.allowed_intended_use!r}\"\n        )\n    if proposal.patient_population != boundary.allowed_patient_population:\n        violations.append(\n            f\"适用人群越界：{proposal.patient_population!r} != {boundary.allowed_patient_population!r}\"\n        )\n    return violations\n\n\ndef check_performance_guardrails(proposal: ModelUpdateProposal, boundary: PCCPBoundary) -> List[str]:\n    \"\"\"检查敏感度、特异度以及相对基线的性能回退幅度是否守住红线。\"\"\"\n    # TODO 2（已补全）：检查三项性能指标并收集越界原因\n    violations: List[str] = []\n    if proposal.sensitivity < boundary.min_sensitivity:\n        violations.append(\n            f\"敏感度低于红线：{proposal.sensitivity:.3f} < {boundary.min_sensitivity:.3f}\"\n        )\n    if proposal.specificity < boundary.min_specificity:\n        violations.append(\n            f\"特异度低于红线：{proposal.specificity:.3f} < {boundary.min_specificity:.3f}\"\n        )\n    drop = proposal.baseline_sensitivity - proposal.sensitivity\n    if drop > boundary.max_drift_from_baseline:\n        violations.append(\n            f\"敏感度较基线回退过大：-{drop:.3f} (上限 -{boundary.max_drift_from_baseline:.3f})\"\n        )\n    return violations\n\n\ndef check_traceability_evidence(proposal: ModelUpdateProposal, boundary: PCCPBoundary) -> List[str]:\n    \"\"\"检查可追溯审计日志、回滚预案与人工签署是否齐全。\"\"\"\n    # TODO 3（已补全）：缺任意必需合规证据时追加待补证项\n    missing: List[str] = []\n    if boundary.require_audit_log and not proposal.has_audit_log:\n        missing.append(\"缺少不可篡改审计日志（Audit Log）\")\n    if boundary.require_rollback_plan and not proposal.has_rollback_plan:\n        missing.append(\"缺少一键回滚预案（Rollback Plan）\")\n    if not proposal.has_human_signoff:\n        missing.append(\"缺少质量/临床负责人签署（Human Sign-off）\")\n    return missing\n\n\ndef evaluate_pccp_gate(proposal: ModelUpdateProposal, boundary: PCCPBoundary) -> Tuple[str, List[str]]:\n    \"\"\"综合判定模型更新是否可按 PCCP 自动放行、挂起补证或必须重新申报。\"\"\"\n    scope_issues = check_scope_boundary(proposal, boundary)\n    perf_issues = check_performance_guardrails(proposal, boundary)\n    if scope_issues or perf_issues:\n        return \"REJECT_NEW_SUBMISSION_REQUIRED\", scope_issues + perf_issues\n\n    missing_evidence = check_traceability_evidence(proposal, boundary)\n    if missing_evidence:\n        return \"HOLD_MISSING_EVIDENCE\", missing_evidence\n\n    return \"AUTO_APPROVED_IN_PCCP\", [\"全部 PCCP 边界、性能红线与审计追溯证据均通过\"]\n\n\ndef run_demo() -> None:\n    boundary = PCCPBoundary(\n        allowed_intended_use=\"chest_xray_triage\",\n        allowed_patient_population=\"adult_18_plus\",\n        min_sensitivity=0.92,\n        min_specificity=0.88,\n        max_drift_from_baseline=0.02,\n    )\n\n    proposals = [\n        ModelUpdateProposal(\n            proposal_id=\"CHG-01\",\n            version=\"v1.3.0\",\n            intended_use=\"chest_xray_triage\",\n            patient_population=\"adult_18_plus\",\n            sensitivity=0.935,\n            specificity=0.895,\n            baseline_sensitivity=0.940,\n            has_audit_log=True,\n            has_rollback_plan=True,\n            has_human_signoff=True,\n            note=\"常规数据再训练（院内成人胸片）\",\n        ),\n        ModelUpdateProposal(\n            proposal_id=\"CHG-02\",\n            version=\"v1.4.0-rc1\",\n            intended_use=\"chest_xray_triage\",\n            patient_population=\"adult_18_plus\",\n            sensitivity=0.942,\n            specificity=0.901,\n            baseline_sensitivity=0.940,\n            has_audit_log=True,\n            has_rollback_plan=False,\n            has_human_signoff=False,\n            note=\"指标提升但尚未补齐回滚预案与负责人签字\",\n        ),\n        ModelUpdateProposal(\n            proposal_id=\"CHG-03\",\n            version=\"v2.0.0-ped\",\n            intended_use=\"chest_xray_triage\",\n            patient_population=\"pediatric_under_18\",\n            sensitivity=0.948,\n            specificity=0.910,\n            baseline_sensitivity=0.940,\n            has_audit_log=True,\n            has_rollback_plan=True,\n            has_human_signoff=True,\n            note=\"尝试扩展至儿科人群（超出获批 PCCP 人群）\",\n        ),\n        ModelUpdateProposal(\n            proposal_id=\"CHG-04\",\n            version=\"v1.5.0-fast\",\n            intended_use=\"chest_xray_triage\",\n            patient_population=\"adult_18_plus\",\n            sensitivity=0.912,\n            specificity=0.920,\n            baseline_sensitivity=0.940,\n            has_audit_log=True,\n            has_rollback_plan=True,\n            has_human_signoff=True,\n            note=\"激进量化后敏感度跌破 0.920 且回退超 0.020\",\n        ),\n    ]\n\n    expected = {\n        \"CHG-01\": \"AUTO_APPROVED_IN_PCCP\",\n        \"CHG-02\": \"HOLD_MISSING_EVIDENCE\",\n        \"CHG-03\": \"REJECT_NEW_SUBMISSION_REQUIRED\",\n        \"CHG-04\": \"REJECT_NEW_SUBMISSION_REQUIRED\",\n    }\n\n    print(\"=== FDA AI/ML SaMD · PCCP 模型变更门禁评估 ===\")\n    passed = 0\n    for p in proposals:\n        decision, reasons = evaluate_pccp_gate(p, boundary)\n        ok = decision == expected[p.proposal_id]\n        if ok:\n            passed += 1\n        print(f\"\\n[{p.proposal_id}] {p.version} - {p.note}\")\n        print(f\"  判定结果 : {decision} ({'PASS' if ok else 'FAIL'})\")\n        for r in reasons:\n            print(f\"  说明     : {r}\")\n\n    print(f\"\\n=== 验收汇总：{passed}/{len(proposals)} 项通过 ===\")\n    if passed == len(proposals):\n        print(\"[OK] 全部验收通过！你已掌握 FDA PCCP 边界判定、性能红线与追溯证据门禁。\")\n    else:\n        print(\"[TODO] 验收未通过，请补全 TODO 1 / TODO 2 / TODO 3 后重新运行。\")\n\n\nif __name__ == \"__main__\":\n    run_demo()",
+        "expectedConsoleOutput": "=== FDA AI/ML SaMD · PCCP 模型变更门禁评估 ===\n\n[CHG-01] v1.3.0 - 常规数据再训练（院内成人胸片）\n  判定结果 : AUTO_APPROVED_IN_PCCP (PASS)\n  说明     : 全部 PCCP 边界、性能红线与审计追溯证据均通过\n\n[CHG-02] v1.4.0-rc1 - 指标提升但尚未补齐回滚预案与负责人签字\n  判定结果 : HOLD_MISSING_EVIDENCE (PASS)\n  说明     : 缺少一键回滚预案（Rollback Plan）\n  说明     : 缺少质量/临床负责人签署（Human Sign-off）\n\n[CHG-03] v2.0.0-ped - 尝试扩展至儿科人群（超出获批 PCCP 人群）\n  判定结果 : REJECT_NEW_SUBMISSION_REQUIRED (PASS)\n  说明     : 适用人群越界：'pediatric_under_18' != 'adult_18_plus'\n\n[CHG-04] v1.5.0-fast - 激进量化后敏感度跌破 0.920 且回退超 0.020\n  判定结果 : REJECT_NEW_SUBMISSION_REQUIRED (PASS)\n  说明     : 敏感度低于红线：0.912 < 0.920\n  说明     : 敏感度较基线回退过大：-0.028 (上限 -0.020)\n\n=== 验收汇总：4/4 项通过 ===\n[OK] 全部验收通过！你已掌握 FDA PCCP 边界判定、性能红线与追溯证据门禁。",
+        "troubleshooting": [
+          {
+            "issue": "CHG-04 没有报“回退过大”，只报了敏感度低于红线",
+            "fix": "请检查回退幅度的计算公式：`drop = proposal.baseline_sensitivity - proposal.sensitivity`，并用 `drop > boundary.max_drift_from_baseline` 判断（注意不是 `abs` 或写反减数）。"
+          },
+          {
+            "issue": "CHG-02 被误判成 REJECT 而不是 HOLD",
+            "fix": "请确认 `evaluate_pccp_gate` 中先检查 scope 与 performance（越界才 REJECT），只有边界与性能都达标、仅缺证据时才返回 `HOLD_MISSING_EVIDENCE`。"
+          }
+        ],
+        "realModelUpgrade": "真实工程升级路径：将本检查器封装为 GitHub Actions CI 步骤，在每次模型训练或量化产出新权重时自动读取 `eval_report.json` 与 `release_manifest.json` 执行校验；同时对接 MLflow / OpenTelemetry 记录不可篡改的版本血缘与部署审批记录。",
+        "bonusChallenge": "进阶挑战：在 `ModelUpdateProposal` 中新增 `subgroup_min_sensitivity: dict[str, float]`（如不同年龄段/性别/设备型号的亚组敏感度），确保不仅整体敏感度达标，没有任何一个弱势亚组出现显著性能塌陷（Fairness & Subgroup Guardrail）。"
+      },
+      "reviewGuide": {
+        "question": "① 为什么医疗 AI 不能像普通互联网 App 一样“每周热更新模型权重”？② PCCP 的三大核心组成部分分别解决什么工程问题？③ 如果某次模型量化后特异度变高了，但敏感度跌破红线，应该挂起补证还是强制重新申报？",
+        "referenceAnswer": [
+          "1. 医疗 AI 直接影响患者诊疗与生命安全，无约束热更新可能引入“性能漂移”（比如对新人群或罕见病漏诊率飙升），因此监管要求每次算法变更都必须可验证、可追溯、可回滚。",
+          "2. PCCP 三大支柱：变更描述（明确允许改什么、不许改什么）、修改协议（定义数据管理、重训练、评测与回滚的自动化 SOP）、影响评估（评估变更对患者安全性、亚组公平性与临床工作流的风险）。",
+          "3. 必须判定为强制重新申报（REJECT_NEW_SUBMISSION_REQUIRED）：临床筛查中敏感度跌破红线属于关键安全指标越界，不能用特异度升高来“抵消”，也不能靠补文档（HOLD）混过关，必须回退方案或重新走监管评估。"
+        ],
+        "summaryTemplate": "【Day 42 复盘】1) FDA PCCP 是医疗 AI 安全迭代的“预先契约”，由变更描述、修改协议、影响评估组成；2) 工程落地需在 CI/CD 中硬编码三道门禁：范围边界 → 性能红线（敏感度不妥协）→ 追溯证据；3) 越界强制重报，缺证挂起拦截，全部通过才允许按 PCCP 放行。",
+        "sourceRefs": [
+          {
+            "label": "FDA AI/ML SaMD Guidance: Complete 2026 Compliance Guide",
+            "nbCode": "NB-7",
+            "sourceId": "aec74d05-931e-44b9-824c-8c9f74d82758"
+          },
+          {
+            "label": "FDA 官方 PCCP 上市申报推荐指南",
+            "nbCode": "NB-7",
+            "sourceId": "d85277ed-9ed7-4ec8-9ae3-dbf6ca10bd37"
+          },
+          {
+            "label": "FDA PCCP 实施结构拆解（Complizen）",
+            "nbCode": "NB-7",
+            "sourceId": "b77b286b-eccf-4d1f-a992-9fcd4a820916"
           }
         ]
       }
